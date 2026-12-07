@@ -378,7 +378,11 @@
   }
 
   function sampleCurrencyFormatter() {
-    const format = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
+    const format = new Intl.NumberFormat(flightLocale(), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    });
     const rate = SAMPLE_CURRENCY_RATES[currency];
     return euros => format.format(euros * rate);
   }
