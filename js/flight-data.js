@@ -1,0 +1,61 @@
+"use strict";
+
+const AIRPORTS = {
+  DAC: ["Dhaka", "Bangladesh", "Hazrat Shahjalal International Airport"],
+  FCO: ["Rome", "Italy", "Leonardo da Vinci–Fiumicino Airport"],
+  LHR: ["London", "United Kingdom", "Heathrow Airport"],
+  CDG: ["Paris", "France", "Charles de Gaulle Airport"],
+  JFK: ["New York", "United States", "John F. Kennedy International Airport"],
+  DXB: ["Dubai", "United Arab Emirates", "Dubai International Airport"],
+  IST: ["Istanbul", "Türkiye", "Istanbul Airport"],
+  DOH: ["Doha", "Qatar", "Hamad International Airport"],
+  MXP: ["Milan", "Italy", "Malpensa Airport"],
+  SIN: ["Singapore", "Singapore", "Changi Airport"],
+};
+
+const AIRLINES = {
+  QR: "Qatar Airways",
+  EK: "Emirates",
+  TK: "Turkish Airlines",
+  AZ: "ITA Airways",
+  BA: "British Airways",
+  AF: "Air France",
+};
+
+const DEFAULT_SEARCH = {
+  trip: "round",
+  legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
+  returnDate: "2027-02-10",
+  travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy Standard" },
+  airline: "",
+  flexible: true,
+};
+
+const INITIAL_HISTORY = [
+  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "DAC", date: "2026-12-20" }], returnDate: "2027-02-18",
+    travelers: { ...DEFAULT_SEARCH.travelers, adults: 2 } },
+  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "LHR", date: "2026-12-30" }] },
+  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "CDG", date: "2026-12-24" }], returnDate: "2026-12-26",
+    travelers: { ...DEFAULT_SEARCH.travelers, adults: 1 } },
+  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "JFK", date: "2027-01-01" }],
+    displayEnd: "2027-01-30", travelers: { ...DEFAULT_SEARCH.travelers, adults: 3 } },
+];
+
+// Illustrative inventory. Each service lists the dates available in the demo.
+const SAMPLE_SERVICES = [
+  { from: "DAC", to: "FCO", airline: "QR", via: "DOH", dates: ["2026-12-20", "2026-12-22"], minutes: 795, fare: 410 },
+  { from: "FCO", to: "DAC", airline: "QR", via: "DOH", dates: ["2026-12-20", "2027-02-10"], minutes: 765, fare: 390 },
+  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 855, fare: 425 },
+  { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 825, fare: 410 },
+  { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: ["2026-12-21", "2027-02-18"], minutes: 780, fare: 365 },
+  { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: ["2026-12-20", "2027-02-11"], minutes: 750, fare: 385 },
+  { from: "FCO", to: "LHR", airline: "BA", dates: ["2026-12-30", "2027-01-01"], minutes: 165, fare: 118 },
+  { from: "FCO", to: "LHR", airline: "AZ", dates: ["2026-12-30"], minutes: 160, fare: 109 },
+  { from: "FCO", to: "CDG", airline: "AF", dates: ["2026-12-24"], minutes: 130, fare: 98 },
+  { from: "CDG", to: "FCO", airline: "AF", dates: ["2026-12-26", "2026-12-28"], minutes: 125, fare: 111 },
+  { from: "FCO", to: "JFK", airline: "AZ", dates: ["2027-01-01", "2027-01-03"], minutes: 575, fare: 414 },
+  { from: "LHR", to: "JFK", airline: "BA", dates: ["2027-01-01"], minutes: 470, fare: 371 },
+];
+
+const CABIN_MULTIPLIERS = { "Economy Standard": 1, "Premium Economy": 1.45, Business: 2.2, First: 3.4 };
+const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
