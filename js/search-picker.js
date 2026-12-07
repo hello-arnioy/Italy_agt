@@ -306,7 +306,7 @@ class FlightSearchPicker {
       choices.append(label);
     }
     const footer = make("div", "", "traveler-footer");
-    const done = button("Done", "primary");
+    const done = button("Done", "traveler-done");
     done.type = "submit";
     footer.append(done);
     content.append(fieldset, footer);
@@ -316,7 +316,7 @@ class FlightSearchPicker {
       onDone(draft);
     });
     refreshRows.forEach(refresh => refresh());
-    this.show(anchor, "travelers", "Travellers", content);
+    this.show(anchor, "travelers", "Traveler & Class", content);
     this.heading.focus({ preventScroll: true });
   }
 

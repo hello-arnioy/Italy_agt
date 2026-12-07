@@ -65,7 +65,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
 .swap { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .125rem; }
 .swap img { width: 1.65rem; height: 1.65rem; }
-.primary { min-height: 2.75rem; padding: .6rem 1.15rem; font-weight: 600; }
+.primary, .traveler-done { min-height: 2.75rem; padding: .6rem 1.15rem; font-weight: 600; }
 .search-actions { display: grid; grid-template-columns: 1fr auto 13.75rem; gap: 3.15rem; align-items: center; margin-top: 1rem; }
 .search-submit { font-size: 1rem; font-weight: 500; }
 .flexible { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; width: fit-content; cursor: pointer; }
@@ -196,32 +196,11 @@ dialog::backdrop { background: #0007; }
 }
 #search-picker:popover-open { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 #search-picker[data-picker="calendar"] { width: 39rem; }
-#search-picker[data-picker="travelers"] {
-  --traveler-accent: #941b1e;
-  --traveler-edge: #dfe2e6;
-  --traveler-badge: #f2f2f2;
-  --traveler-counter: #f8f8f8;
-  --traveler-selected: #f9f3f3;
-  width: 22.5rem;
-  border-top: 1px solid var(--line);
-  border-radius: .85rem;
-}
-[data-theme="dark"] #search-picker[data-picker="travelers"] {
-  --traveler-accent: var(--accent-text);
-  --traveler-edge: var(--line);
-  --traveler-badge: var(--soft);
-  --traveler-counter: var(--soft);
-  --traveler-selected: var(--selected);
-}
-#search-picker[data-picker="travelers"] .picker-header {
-  padding: .33rem .9rem 0;
-  border-bottom: 0;
-}
-#search-picker[data-picker="travelers"] #picker-heading,
+#search-picker[data-picker="travelers"] { width: 22.5rem; }
 .cabin-options legend {
   color: var(--muted);
   font-size: .72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -311,7 +290,6 @@ dialog::backdrop { background: #0007; }
   gap: .8rem;
   padding: .58rem .9rem;
 }
-.traveler-row:first-child { padding-top: 0; }
 .traveler-row:has(+ .cabin-options) { padding-bottom: .85rem; }
 .traveler-badge {
   display: grid;
@@ -319,8 +297,8 @@ dialog::backdrop { background: #0007; }
   width: 2.6rem;
   height: 2.6rem;
   border-radius: .95rem;
-  background: var(--traveler-badge);
-  color: var(--traveler-accent);
+  background: var(--soft);
+  color: var(--accent-text);
 }
 .traveler-badge::before {
   content: "";
@@ -343,14 +321,14 @@ dialog::backdrop { background: #0007; }
   padding: .19rem;
   border: 1px solid var(--line);
   border-radius: 2rem;
-  background: var(--traveler-counter);
+  background: var(--soft);
 }
 .traveler-step {
   position: relative;
   width: 2.05rem;
   height: 2.05rem;
   border-radius: 50%;
-  color: var(--traveler-accent);
+  color: var(--accent-text);
   background: var(--paper);
   box-shadow: 0 1px 2px #0002;
 }
@@ -365,7 +343,7 @@ dialog::backdrop { background: #0007; }
   background: currentColor;
 }
 .traveler-step-add::after { width: 1px; height: .65rem; }
-.traveler-step:hover:not(:disabled) { background: var(--traveler-selected); }
+.traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { opacity: .28; box-shadow: none; cursor: default; }
 .traveler-count { font-size: .92rem; font-weight: 700; }
 .cabin-options {
@@ -379,7 +357,7 @@ dialog::backdrop { background: #0007; }
   width: calc(100% + 1.8rem);
   margin: 0 -.9rem .58rem;
   padding: .8rem .9rem 0;
-  border-top: 1px solid var(--traveler-edge);
+  border-top: 1px solid var(--line);
 }
 .cabin-choices {
   clear: both;
@@ -395,7 +373,7 @@ dialog::backdrop { background: #0007; }
   color: var(--body-ink);
   min-height: 2.75rem;
   padding: .57rem .78rem;
-  border: 1px solid var(--traveler-edge);
+  border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--paper);
   font-size: .8rem;
@@ -404,9 +382,9 @@ dialog::backdrop { background: #0007; }
   cursor: pointer;
 }
 .cabin-choices label:has(:checked) {
-  color: var(--traveler-accent);
-  background: var(--traveler-selected);
-  box-shadow: 0 0 0 .17rem var(--traveler-selected);
+  color: var(--accent-text);
+  background: var(--selected);
+  box-shadow: 0 0 0 .17rem var(--selected);
 }
 .cabin-choices label:has(:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .cabin-choices input {
@@ -416,12 +394,12 @@ dialog::backdrop { background: #0007; }
   margin: 0;
   width: 1rem;
   height: 1rem;
-  border: 1px solid var(--traveler-edge);
+  border: 1px solid var(--line);
   border-radius: 50%;
   outline: none;
   cursor: pointer;
 }
-.cabin-choices input:checked { background: var(--traveler-accent); border-color: var(--traveler-accent); }
+.cabin-choices input:checked { background: var(--accent-text); border-color: var(--accent-text); }
 .cabin-choices input:checked::after {
   content: "";
   width: .43rem;
@@ -431,9 +409,11 @@ dialog::backdrop { background: #0007; }
   rotate: -45deg;
   translate: 0 -.04rem;
 }
-.traveler-footer { padding: .78rem .62rem .62rem; border-top: 1px solid var(--traveler-edge); }
-.traveler-footer button { width: 100%; border-radius: 2rem; background: #FFCC14; color: #000; }
-.traveler-footer button:hover { box-shadow: inset 0 0 0 1px #0002; }
+.traveler-footer { padding: .78rem .9rem .85rem; border-top: 1px solid var(--line); }
+.traveler-done { width: 100%; border-radius: .2rem; background: #FFCC14; color: #000; }
+.traveler-done:hover { box-shadow: inset 0 0 0 1px #0002; }
+.traveler-done:active { box-shadow: inset 0 1px 3px #0004; }
+.traveler-done:focus-visible { outline-color: var(--ink); }
 
 @media (max-width: 700px) {
   #search-picker[data-picker="calendar"] { width: 26rem; }
