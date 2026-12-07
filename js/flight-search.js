@@ -5,10 +5,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const form = $("#flight-search");
   const controls = form.elements;
-  const airportDialog = $("#airport-dialog");
-  const airportQuery = $("#airport-query");
-  const travelerDialog = $("#travelers-dialog");
-  const travelerForm = $("#traveler-form");
+  const picker = new FlightSearchPicker($("#search-picker"));
   const infoDialog = $("#info-dialog");
   const results = $("#results");
   const workspace = $(".workspace");
@@ -16,7 +13,6 @@
   let history = readPreference(historyKey, INITIAL_HISTORY);
   let currency = readPreference("popular.currency", "EUR");
   let search = structuredClone(DEFAULT_SEARCH);
-  let airportTarget;
   let submittedSearch;
 
   function readPreference(key, fallback) {
@@ -76,20 +72,23 @@
   }
 
   function renderDates() {
-    for (const input of [controls.departure, controls.return]) {
-      const field = input.closest("label");
-      const date = input.value;
-      $("strong", field).textContent = date ? `${shortDate(date)} ‘${date.slice(2, 4)}` : "Select date";
-      $("small", field).textContent = date ? localDate(date).toLocaleDateString("en-GB", { weekday: "long" }) : "";
+    for (const field of $$("[data-date]", form)) {
+      const index = Number(field.dataset.leg || 0);
+      const date = field.dataset.date === "return" ? search.returnDate : search.legs[index].date;
+      const value = date ? `${shortDate(date)} ‘${date.slice(2, 4)}` : "Select date";
+      $("strong", field).textContent = value;
+      const weekday = $("small", field);
+      if (weekday) weekday.textContent = date ? localDate(date).toLocaleDateString("en-GB", { weekday: "long" }) : "";
     }
-    controls.return.min = controls.departure.value;
   }
 
   function renderAirports() {
-    for (const button of $$("[data-airport]", $("#search-fields"))) {
-      const code = search.legs[0][button.dataset.airport];
+    for (const button of $$("[data-airport]", form)) {
+      const index = Number(button.dataset.leg || 0);
+      const code = search.legs[index][button.dataset.airport];
       $("strong", button).textContent = airportName(code);
-      $("small", button).textContent = AIRPORTS[code].slice(0, 2).join(", ");
+      const details = $("small", button);
+      if (details) details.textContent = AIRPORTS[code].slice(0, 2).join(", ");
     }
   }
 
@@ -107,13 +106,9 @@
 
   function renderForm() {
     controls.trip.value = search.trip;
-    controls.departure.value = search.legs[0].date;
-    controls.return.value = search.returnDate;
     controls.airline.value = search.airline;
     controls.flexible.checked = search.flexible;
     renderTrip();
-    renderAirports();
-    renderDates();
     renderTravelers();
   }
 
@@ -122,13 +117,14 @@
     $("#search-fields").dataset.trip = search.trip;
     $("#return-field").hidden = !roundTrip;
     $("#date-separator").hidden = !roundTrip;
-    controls.return.disabled = !roundTrip;
     $("#multi-city").hidden = search.trip !== "multi";
     if (search.trip === "multi" && search.legs.length === 1) {
       const first = search.legs[0];
-      search.legs.push({ from: first.to, to: first.from, date: controls.return.value || first.date });
+      search.legs.push({ from: first.to, to: first.from, date: search.returnDate || first.date });
     }
     renderAdditionalFlights();
+    renderAirports();
+    renderDates();
   }
 
   function legField(label, control) {
@@ -142,31 +138,20 @@
     container.replaceChildren();
     if (search.trip !== "multi") return;
 
-    search.legs.slice(1).forEach((leg, offset) => {
+    search.legs.slice(1).forEach((_, offset) => {
       const index = offset + 1;
       const row = element("div", "", "leg-row");
       row.append(element("strong", `Flight ${index + 1}`));
 
       for (const key of ["from", "to"]) {
-        const button = element("button", airportName(leg[key]), "plain-link");
-        button.type = "button";
+        const button = legTrigger(index, key === "from" ? "From" : "To");
         button.dataset.airport = key;
-        button.dataset.leg = index;
-        row.append(legField(key === "from" ? "From" : "To", button));
+        row.append(button);
       }
 
-      const date = document.createElement("input");
-      date.type = "date";
-      date.value = leg.date;
-      date.min = search.legs[index - 1].date;
-      date.required = true;
-      date.addEventListener("change", () => {
-        leg.date = date.value;
-        const nextDate = row.nextElementSibling?.querySelector("input");
-        if (nextDate) nextDate.min = date.value;
-        showError();
-      });
-      row.append(legField("Departure", date));
+      const date = legTrigger(index, "Departure");
+      date.dataset.date = "departure";
+      row.append(date);
 
       if (search.legs.length > 2) {
         const remove = element("button", "Remove", "plain-link");
@@ -175,6 +160,8 @@
         remove.addEventListener("click", () => {
           search.legs.splice(index, 1);
           renderAdditionalFlights();
+          renderAirports();
+          renderDates();
           const nextRow = container.children[offset];
           (nextRow?.querySelector("button") ?? $("#add-flight")).focus();
         });
@@ -185,37 +172,99 @@
     $("#add-flight").hidden = search.legs.length >= 6;
   }
 
-  function renderAirportOptions() {
-    const filter = airportQuery.value.trim().toLowerCase();
-    const options = $("#airport-options");
-    options.replaceChildren();
-
-    for (const [code, [city, country, name]] of Object.entries(AIRPORTS)) {
-      if (!`${code} ${city} ${country} ${name}`.toLowerCase().includes(filter)) continue;
-      const option = element("button", "", "airport-option");
-      option.type = "button";
-      option.setAttribute("aria-pressed", String(search.legs[airportTarget.index][airportTarget.key] === code));
-      option.append(element("strong", airportName(code)), element("small", `${city}, ${country}`));
-      option.addEventListener("click", () => {
-        search.legs[airportTarget.index][airportTarget.key] = code;
-        renderAirports();
-        if (airportTarget.index) airportTarget.trigger.textContent = airportName(code);
-        showError();
-        airportDialog.close();
-      });
-      options.append(option);
-    }
-    if (!options.children.length) options.append(element("p", "No matching airports."));
+  function legTrigger(index, label) {
+    const button = element("button", "", "search-field leg-field");
+    button.type = "button";
+    button.dataset.leg = index;
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", "search-picker");
+    button.setAttribute("aria-expanded", "false");
+    button.append(element("span", label, "field-label"), element("strong", ""));
+    return button;
   }
 
-  function selectAirport(button) {
-    const key = button.dataset.airport;
-    airportTarget = { key, index: Number(button.dataset.leg || 0), trigger: button };
-    $("#airport-title").textContent = key === "from" ? "Choose departure airport" : "Choose destination airport";
-    airportQuery.value = "";
-    renderAirportOptions();
-    airportDialog.showModal();
-    airportQuery.focus();
+  function advanceTo(selector, viewDate) {
+    const next = $(selector, form);
+    if (!next) return;
+    const bounds = next.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > document.documentElement.clientHeight) {
+      next.scrollIntoView({ block: "center" });
+    }
+    openPicker(next, viewDate);
+  }
+
+  function legSelector(field, value, index) {
+    const leg = index ? `[data-leg="${index}"]` : ":not([data-leg])";
+    return `[data-${field}="${value}"]${leg}`;
+  }
+
+  function openPicker(button, viewDate) {
+    const index = Number(button.dataset.leg || 0);
+    const leg = search.legs[index];
+
+    if (button.dataset.airport) {
+      const key = button.dataset.airport;
+      const from = key === "from";
+      picker.airports(button, {
+        title: from ? "Select departure airport" : "Select destination airport",
+        airports: AIRPORTS,
+        selected: leg[key],
+        excluded: leg[from ? "to" : "from"],
+        onSelect(code) {
+          leg[key] = code;
+          renderAirports();
+          showError();
+          advanceTo(from ? legSelector("airport", "to", index) : legSelector("date", "departure", index));
+        },
+      });
+      return;
+    }
+
+    if (button.dataset.date) {
+      const returning = button.dataset.date === "return";
+      const roundTrip = search.trip === "round";
+      const today = FlightSearchPicker.dateKey(new Date());
+      const preceding = returning ? search.legs[0].date : search.legs[index - 1]?.date;
+      picker.calendar(button, {
+        title: returning ? "Select return date" : "Select departure date",
+        value: returning ? search.returnDate : leg.date,
+        start: roundTrip ? search.legs[0].date : "",
+        end: roundTrip ? search.returnDate : "",
+        min: preceding && preceding > today ? preceding : today,
+        viewDate,
+        onSelect(date) {
+          if (returning) {
+            search.returnDate = date;
+          } else {
+            leg.date = date;
+            if (roundTrip && search.returnDate < date) search.returnDate = "";
+            if (search.trip === "multi") {
+              for (const following of search.legs.slice(index + 1)) {
+                if (following.date < date) following.date = "";
+              }
+            }
+          }
+          renderDates();
+          showError();
+
+          if (roundTrip && !returning) {
+            advanceTo("#return-field", date);
+          } else if (search.trip === "multi" && index + 1 < search.legs.length) {
+            advanceTo(legSelector("airport", "from", index + 1));
+          } else {
+            advanceTo("#travelers");
+          }
+        },
+      });
+      return;
+    }
+
+    picker.travelers(button, search.travelers, Object.keys(CABIN_MULTIPLIERS), travelers => {
+      search.travelers = travelers;
+      renderTravelers();
+      picker.close();
+      $(".search-submit").focus();
+    });
   }
 
   function renderHistory() {
@@ -330,9 +379,8 @@
     event.preventDefault();
     const request = structuredClone(search);
     delete request.displayEnd;
-    request.legs[0].date = controls.departure.value;
     if (request.trip !== "multi") request.legs = request.legs.slice(0, 1);
-    request.returnDate = request.trip === "round" ? controls.return.value : "";
+    if (request.trip !== "round") request.returnDate = "";
     request.airline = controls.airline.value;
     request.flexible = controls.flexible.checked;
     const duplicate = request.legs.findIndex(leg => leg.from === leg.to);
@@ -341,6 +389,18 @@
       $$(`[data-airport="to"]`, form)[duplicate].focus();
       return;
     }
+    const invalidDate = request.legs.findIndex((leg, index) => !leg.date || leg.date < (request.legs[index - 1]?.date ?? ""));
+    if (invalidDate !== -1) {
+      showError(`Choose a valid departure date for flight ${invalidDate + 1}.`);
+      $(legSelector("date", "departure", invalidDate), form).focus();
+      return;
+    }
+    if (request.trip === "round" && (!request.returnDate || request.returnDate < request.legs[0].date)) {
+      showError("Choose a return date on or after departure.");
+      $("#return-field").focus();
+      return;
+    }
+    picker.close();
     showError();
     submittedSearch = request;
     rememberSearch(request);
@@ -351,20 +411,15 @@
   form.addEventListener("change", event => {
     showError();
     if (event.target.name === "trip") {
+      picker.close();
       search.trip = controls.trip.value;
       renderTrip();
-    }
-    if (event.target === controls.departure || event.target === controls.return) {
-      search.legs[0].date = controls.departure.value;
-      search.returnDate = controls.return.value;
-      renderDates();
-      const next = $("#additional-flights input");
-      if (next) next.min = controls.departure.value;
     }
   });
 
   form.addEventListener("reset", event => {
     event.preventDefault();
+    picker.close();
     search = structuredClone(DEFAULT_SEARCH);
     results.hidden = true;
     renderForm();
@@ -372,12 +427,15 @@
   });
 
   form.addEventListener("click", event => {
-    const button = event.target.closest("[data-airport]");
-    if (button) selectAirport(button);
+    const button = event.target.closest("[data-airport], [data-date], #travelers");
+    if (!button) return;
+    if (button === picker.anchor) picker.close(true);
+    else openPicker(button);
   });
 
   $("#swap-airports").addEventListener("click", () => {
     const leg = search.legs[0];
+    picker.close();
     [leg.from, leg.to] = [leg.to, leg.from];
     renderAirports();
     showError();
@@ -387,41 +445,9 @@
     const previous = search.legs.at(-1);
     search.legs.push({ from: previous.to, to: previous.from, date: previous.date });
     renderAdditionalFlights();
-    $("#additional-flights").lastElementChild.querySelector("button").focus();
-  });
-
-  $("#travelers").addEventListener("click", () => {
-    for (const [key, value] of Object.entries(search.travelers)) travelerForm.elements[key].value = value;
-    $("#traveler-error").hidden = true;
-    travelerDialog.showModal();
-  });
-
-  travelerForm.addEventListener("submit", event => {
-    event.preventDefault();
-    const { adults, children, infants, cabin } = travelerForm.elements;
-    const travelers = { adults: adults.valueAsNumber, children: children.valueAsNumber, infants: infants.valueAsNumber, cabin: cabin.value };
-    const error = $("#traveler-error");
-
-    if (travelerCount(travelers) > 9 || travelers.infants > travelers.adults) {
-      error.textContent = "Select up to nine travelers and at least one adult for each infant.";
-      error.hidden = false;
-      return;
-    }
-    search.travelers = travelers;
-    renderTravelers();
-    travelerDialog.close();
-  });
-
-  airportQuery.addEventListener("input", renderAirportOptions);
-  airportQuery.addEventListener("keydown", event => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      $("#airport-options button")?.focus();
-    }
-    if (event.key === "Enter") {
-      event.preventDefault();
-      $("#airport-options button")?.click();
-    }
+    renderAirports();
+    renderDates();
+    advanceTo(legSelector("airport", "from", search.legs.length - 1));
   });
 
   for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());

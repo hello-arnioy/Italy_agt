@@ -2,6 +2,10 @@
 
 const AIRPORTS = {
   DAC: ["Dhaka", "Bangladesh", "Hazrat Shahjalal International Airport"],
+  CXB: ["Cox's Bazar", "Bangladesh", "Cox's Bazar Airport"],
+  JSR: ["Jessore", "Bangladesh", "Jessore Airport"],
+  CGP: ["Chittagong", "Bangladesh", "Shah Amanat International Airport"],
+  SPD: ["Saidpur", "Bangladesh", "Saidpur Airport"],
   FCO: ["Rome", "Italy", "Leonardo da Vinci–Fiumicino Airport"],
   LHR: ["London", "United Kingdom", "Heathrow Airport"],
   CDG: ["Paris", "France", "Charles de Gaulle Airport"],

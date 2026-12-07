@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css">
   <script src="js/flight-data.js" defer></script>
+  <script src="js/search-picker.js" defer></script>
   <script src="js/flight-search.js" defer></script>
 </head>
 <body>
@@ -78,26 +79,24 @@
           </div>
           <div id="search-fields" class="search-fields" data-trip="round">
             <div class="airport-pair">
-              <button class="search-field airport" type="button" data-airport="from">
+              <button class="search-field airport" type="button" data-airport="from" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
                 <span class="field-label">From</span><strong>DAC · Hazrat Shahjalal International Airport</strong><small>Dhaka, Bangladesh</small>
               </button>
               <button id="swap-airports" class="swap" type="button" aria-label="Swap airports"><img src="assets/icons/swap.svg" alt=""></button>
-              <button class="search-field airport" type="button" data-airport="to">
+              <button class="search-field airport" type="button" data-airport="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
                 <span class="field-label">To</span><strong>FCO · Leonardo da Vinci–Fiumicino Airport</strong><small>Rome, Italy</small>
               </button>
             </div>
             <div class="date-pair">
-              <label class="search-field date-field">
-                <span class="field-label">Departure</span><strong aria-hidden="true">20 Dec ‘26</strong><small aria-hidden="true">Sunday</small>
-                <input name="departure" type="date" aria-label="Departure date" value="2026-12-20" required>
-              </label>
+              <button class="search-field date-field" type="button" data-date="departure" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+                <span class="field-label">Departure</span><strong>20 Dec ‘26</strong><small>Sunday</small>
+              </button>
               <span id="date-separator" class="date-separator" aria-hidden="true">—</span>
-              <label id="return-field" class="search-field date-field">
-                <span class="field-label">Return</span><strong aria-hidden="true">10 Feb ‘27</strong><small aria-hidden="true">Wednesday</small>
-                <input name="return" type="date" aria-label="Return date" value="2027-02-10" required>
-              </label>
+              <button id="return-field" class="search-field date-field" type="button" data-date="return" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+                <span class="field-label">Return</span><strong>10 Feb ‘27</strong><small>Wednesday</small>
+              </button>
             </div>
-            <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog">
+            <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
               <span class="field-label">Traveler, class</span><strong>4 Travelers</strong><small>Economy Standard</small>
             </button>
           </div>
@@ -128,24 +127,13 @@
       </main>
     </div>
   </div>
-  <dialog id="airport-dialog" aria-labelledby="airport-title">
-    <div class="dialog-heading"><h2 id="airport-title">Choose an airport</h2><button type="button" data-close aria-label="Close">×</button></div>
-    <label class="dialog-field">Search by city, airport, or code<input id="airport-query" type="search" autocomplete="off" autofocus></label>
-    <div id="airport-options" class="airport-options"></div>
-  </dialog>
-  <dialog id="travelers-dialog" aria-labelledby="travelers-title">
-    <div class="dialog-heading"><h2 id="travelers-title">Traveler, class</h2><button type="button" data-close aria-label="Close">×</button></div>
-    <form id="traveler-form">
-      <label class="dialog-field">Adults<input name="adults" type="number" min="1" max="9" required></label>
-      <label class="dialog-field">Children (2–11)<input name="children" type="number" min="0" max="8" required></label>
-      <label class="dialog-field">Infants (under 2)<input name="infants" type="number" min="0" max="9" required></label>
-      <label class="dialog-field">Cabin class
-        <select name="cabin"><option>Economy Standard</option><option>Premium Economy</option><option>Business</option><option>First</option></select>
-      </label>
-      <p id="traveler-error" class="error" role="alert" hidden></p>
-      <button type="submit" class="primary">Apply</button>
-    </form>
-  </dialog>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" aria-label="Close picker">×</button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
   <dialog id="info-dialog" aria-labelledby="info-title">
     <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close aria-label="Close">×</button></div>
     <div id="info-body"></div>
