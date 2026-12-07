@@ -107,11 +107,9 @@
           </div>
           <div class="search-actions">
             <label class="flexible"><input class="selection-box" name="flexible" type="checkbox" checked><span>Flexible dates ±3 days</span></label>
-            <div class="airline-select" data-airline-label="All Airlines">
-              <select name="airline" aria-label="Airline preference">
-                <option value="">All Airlines</option>
-              </select>
-            </div>
+            <button id="airline-select" class="airline-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+              <span>All Airlines</span>
+            </button>
             <button class="primary search-submit" type="submit">Search flights</button>
           </div>
           <p id="search-error" class="error" role="alert" hidden></p>

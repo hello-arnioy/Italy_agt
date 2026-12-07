@@ -30,12 +30,28 @@ for (const [code, city, countryCode, name] of AIRPORT_CATALOG) {
 }
 
 const AIRLINES = {
-  QR: "Qatar Airways",
+  G9: "Air Arabia",
+  BG: "Biman Bangladesh Airlines",
   EK: "Emirates",
+  EY: "Etihad Airways",
+  QR: "Qatar Airways",
+  SV: "Saudi Arabian Airlines",
   TK: "Turkish Airlines",
+  FZ: "flydubai",
   AZ: "ITA Airways",
   BA: "British Airways",
   AF: "Air France",
+};
+
+const AIRLINE_LOGOS = {
+  G9: "air-arabia",
+  BG: "biman",
+  EK: "emirates",
+  EY: "etihad",
+  QR: "qatar",
+  SV: "saudia",
+  TK: "turkish",
+  FZ: "flydubai",
 };
 
 const DEFAULT_SEARCH = {
@@ -43,7 +59,7 @@ const DEFAULT_SEARCH = {
   legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
   returnDate: "2027-02-10",
   travelers: { adults: 4, children: 0, kids: 0, infants: 0, cabin: "Economy Standard" },
-  airline: "",
+  airlines: [],
   flexible: true,
 };
 

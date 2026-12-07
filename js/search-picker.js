@@ -183,6 +183,72 @@ class FlightSearchPicker {
     input.focus({ preventScroll: true });
   }
 
+  airlines(anchor, { airlines, logos, selected, onContinue }) {
+    const { make, button, searchText } = FlightSearchPicker;
+    const content = make("form", "", "airline-picker");
+    const field = make("label", "", "airline-filter");
+    const input = document.createElement("input");
+    const list = make("div", "", "airline-options");
+    const empty = make("p", "No matching airlines.", "airline-empty");
+    const footer = make("div", "", "airline-footer");
+    const apply = button("Continue", "primary");
+    const draft = new Set(selected);
+    const rows = [];
+
+    input.type = "search";
+    input.autocomplete = "off";
+    input.placeholder = "Search airlines";
+    input.setAttribute("aria-label", "Search airlines");
+    field.append(input);
+    empty.setAttribute("role", "status");
+    empty.hidden = true;
+    apply.type = "submit";
+    footer.append(apply);
+
+    for (const [code, name] of Object.entries(airlines)) {
+      const row = make("label", "", "airline-option");
+      const checkbox = document.createElement("input");
+      const logo = make("span", "", "airline-logo");
+      logo.setAttribute("aria-hidden", "true");
+      if (logos[code]) {
+        const image = document.createElement("img");
+        image.alt = "";
+        image.src = `assets/airlines/${logos[code]}.png`;
+        logo.append(image);
+      } else {
+        logo.textContent = code;
+      }
+
+      checkbox.type = "checkbox";
+      checkbox.name = "airline";
+      checkbox.value = code;
+      checkbox.className = "selection-box";
+      checkbox.checked = draft.has(code);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) draft.add(code);
+        else draft.delete(code);
+      });
+      row.append(logo, make("span", name), checkbox);
+      rows.push({ row, query: searchText(`${code} ${name}`) });
+      list.append(row);
+    }
+
+    input.addEventListener("input", () => {
+      const query = searchText(input.value);
+      for (const entry of rows) entry.row.hidden = !entry.query.includes(query);
+      empty.hidden = rows.some(entry => !entry.row.hidden);
+      this.body.scrollTop = 0;
+      this.position();
+    });
+    content.addEventListener("submit", event => {
+      event.preventDefault();
+      onContinue(Object.keys(airlines).filter(code => draft.has(code)));
+    });
+    content.append(field, list, empty, footer);
+    this.show(anchor, "airlines", "Select airlines", content);
+    input.focus({ preventScroll: true });
+  }
+
   calendar(anchor, { title, value, start, end, min, viewDate, onSelect }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");

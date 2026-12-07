@@ -10,9 +10,10 @@
   const results = $("#results");
   const workspace = $(".workspace");
   const historyKey = "popular.flight-search.history.v1";
-  let history = readPreference(historyKey, INITIAL_HISTORY).map(item => ({
+  let history = readPreference(historyKey, INITIAL_HISTORY).map(({ airline, ...item }) => ({
     ...item,
     travelers: { ...DEFAULT_SEARCH.travelers, ...item.travelers },
+    airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),
   }));
   let currency = readPreference("popular.currency", "EUR");
   let search = structuredClone(DEFAULT_SEARCH);
@@ -103,18 +104,20 @@
     error.hidden = !message;
   }
 
-  function syncAirlineLabel() {
-    const select = controls.airline;
-    select.parentElement.dataset.airlineLabel = select.selectedOptions[0].text;
+  function renderAirlineLabel() {
+    const [first, ...others] = search.airlines;
+    const label = first ? (others.length ? `${search.airlines.length} selected` : AIRLINES[first]) : "All Airlines";
+    const button = $("#airline-select");
+    $("span", button).textContent = label;
+    button.setAttribute("aria-label", `Airline preference, ${label}`);
   }
 
   function renderForm() {
     controls.trip.value = search.trip;
-    controls.airline.value = search.airline;
-    syncAirlineLabel();
     controls.flexible.checked = search.flexible;
     renderTrip();
     renderTravelers();
+    renderAirlineLabel();
   }
 
   function renderTrip() {
@@ -263,6 +266,21 @@
       return;
     }
 
+    if (button.id === "airline-select") {
+      picker.airlines(button, {
+        airlines: AIRLINES,
+        logos: AIRLINE_LOGOS,
+        selected: search.airlines,
+        onContinue(airlines) {
+          search.airlines = airlines;
+          renderAirlineLabel();
+          showError();
+          picker.close(true);
+        },
+      });
+      return;
+    }
+
     picker.travelers(button, search.travelers, Object.keys(CABIN_MULTIPLIERS), travelers => {
       search.travelers = travelers;
       renderTravelers();
@@ -313,7 +331,7 @@
 
   function matchingItineraries(request, requestedLegs) {
     const tolerance = request.flexible ? 3 : 0;
-    const airlines = request.airline ? [request.airline] : Object.keys(AIRLINES);
+    const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
     return airlines.flatMap(code => {
       const services = SAMPLE_SERVICES.filter(service => service.airline === code);
       const candidatesByLeg = requestedLegs.map(leg => services
@@ -385,7 +403,6 @@
     delete request.displayEnd;
     if (request.trip !== "multi") request.legs = request.legs.slice(0, 1);
     if (request.trip !== "round") request.returnDate = "";
-    request.airline = controls.airline.value;
     request.flexible = controls.flexible.checked;
     const duplicate = request.legs.findIndex(leg => leg.from === leg.to);
     if (duplicate !== -1) {
@@ -431,7 +448,7 @@
   });
 
   form.addEventListener("click", event => {
-    const button = event.target.closest("[data-airport], [data-date], #travelers");
+    const button = event.target.closest("[data-airport], [data-date], #travelers, #airline-select");
     if (!button) return;
     if (button === picker.anchor) picker.close(true);
     else openPicker(button);
@@ -557,12 +574,6 @@
     updateTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 
-  const airlineSelect = controls.airline;
-  airlineSelect.addEventListener("change", syncAirlineLabel);
-  airlineSelect.addEventListener("pointerdown", () => airlineSelect.setAttribute("data-pointer-focus", ""));
-  airlineSelect.addEventListener("keydown", () => airlineSelect.removeAttribute("data-pointer-focus"));
-  airlineSelect.addEventListener("blur", () => airlineSelect.removeAttribute("data-pointer-focus"));
-  for (const [code, name] of Object.entries(AIRLINES)) airlineSelect.add(new Option(name, code));
   setSidebar(!mobile.matches);
   updateTheme(readPreference("popular.theme", "light"));
   updateCurrencyButton();
