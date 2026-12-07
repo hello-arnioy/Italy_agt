@@ -21,7 +21,8 @@
     airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),
     directOnly: item.directOnly ?? DEFAULT_SEARCH.directOnly,
   }));
-  let currency = readPreference("popular.currency", "EUR");
+  const savedCurrency = readPreference("popular.currency", "EUR");
+  let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : "EUR";
   let search = structuredClone(DEFAULT_SEARCH);
   let submittedSearch;
   let currentError = ["", {}];
@@ -376,6 +377,21 @@
     }).sort((first, second) => first.price - second.price);
   }
 
+  function sampleCurrencyFormatter() {
+    const format = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
+    const rate = SAMPLE_CURRENCY_RATES[currency];
+    return euros => format.format(euros * rate);
+  }
+
+  function renderCurrency() {
+    const format = sampleCurrencyFormatter();
+    $("[data-balance-currency]").textContent = currency;
+    for (const amount of $$("[data-balance-amount]")) {
+      amount.textContent = format(Number(amount.dataset.balanceAmount));
+    }
+    if (submittedSearch && !results.hidden) renderResults(submittedSearch);
+  }
+
   function renderResults(request) {
     const legs = [...request.legs];
     if (request.trip === "round") {
@@ -383,7 +399,7 @@
       legs.push({ from: first.to, to: first.from, date: request.returnDate });
     }
     const matches = matchingItineraries(request, legs);
-    const money = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
+    const money = sampleCurrencyFormatter();
     const count = matches.length;
     const countLabel = flightText(count === 1 ? "{count} sample itinerary" : "{count} sample itineraries", { count });
     $("#result-summary").textContent = count
@@ -403,7 +419,7 @@
       }
       details.append(element("h3", AIRLINES[match.code]), list);
       const price = element("div", "");
-      price.append(element("strong", money.format(match.price * SAMPLE_CURRENCY_RATES[currency])), element("small", flightText("Sample total")));
+      price.append(element("strong", money(match.price)), element("small", flightText("Sample total")));
       article.append(details, price);
       container.append(article);
     }
@@ -586,10 +602,6 @@
     document.title = flightText("Flight Search | Popular Travels & Tours");
     for (const [node, original] of translatedText) node.textContent = flightText(original);
     for (const [node, attribute, original] of translatedAttributes) node.setAttribute(attribute, flightText(original));
-    const balanceFormat = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "EUR" });
-    for (const amount of $$("[data-balance-amount]")) {
-      amount.textContent = balanceFormat.format(Number(amount.dataset.balanceAmount));
-    }
     setSidebar(collapse.getAttribute("aria-expanded") === "true");
     updatePreferences();
     renderAdditionalFlights();
@@ -599,7 +611,7 @@
     renderAirlineLabel();
     renderHistory();
     showError(...currentError);
-    if (submittedSearch && !results.hidden) renderResults(submittedSearch);
+    renderCurrency();
   }
 
   currencyButton.addEventListener("click", () => {
@@ -612,7 +624,7 @@
       currency = value;
       savePreference("popular.currency", currency);
       updatePreferences();
-      if (submittedSearch && !results.hidden) renderResults(submittedSearch);
+      renderCurrency();
       picker.close(true);
     });
   });
