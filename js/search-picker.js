@@ -334,6 +334,7 @@ class FlightSearchPicker {
       const label = make("label", "");
       const radio = document.createElement("input");
       radio.type = "radio";
+      radio.className = "selection-box";
       radio.name = "cabin";
       radio.value = cabin;
       radio.checked = cabin === draft.cabin;

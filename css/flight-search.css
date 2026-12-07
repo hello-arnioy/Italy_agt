@@ -50,20 +50,23 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-field {
   --field-inset-inline: var(--selection-inset);
   --field-inset-block: var(--selection-inset);
+  --field-hover-padding: 24px;
+  --field-hover-inline: var(--field-hover-padding);
   position: relative;
   isolation: isolate;
   display: grid;
   gap: .55rem;
   width: 100%;
   min-width: 0;
-  padding: calc(var(--field-inset-block) + 3px) calc(var(--field-inset-inline) + 4px);
+  padding: calc(var(--field-inset-block) + var(--field-hover-padding))
+    calc(var(--field-inset-inline) + var(--field-hover-inline));
   text-align: left;
 }
 .search-field > :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field-label { color: var(--muted); font-size: .8rem; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; }
 .search-field strong { margin-top: .1rem; font-size: 1.28rem; font-weight: 600; line-height: 1.25; }
 .search-field small { margin-top: .1rem; color: var(--muted); font-size: .8rem; }
-.search-field[aria-expanded="true"]::after {
+.search-field:is(:hover, :focus-visible, [aria-expanded="true"])::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -72,9 +75,9 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 }
 .search-field[aria-expanded="true"] .field-label { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
-.travelers { position: relative; padding-inline: 1.95rem 4px; }
+.travelers { --field-hover-inline: 12px; }
 .travelers .field-label { white-space: nowrap; }
-.date-field { --field-inset-inline: 2px; }
+.date-field { --field-inset-inline: 2px; --field-hover-inline: 6px; }
 .travelers::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
@@ -84,17 +87,23 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-actions { display: grid; grid-template-columns: 1fr auto 13.75rem; gap: 3.15rem; align-items: center; margin-top: 1rem; }
 .search-submit { font-size: 1rem; font-weight: 500; }
 .flexible { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; width: fit-content; cursor: pointer; }
-.flexible input {
+.selection-box {
   appearance: none;
-  display: block;
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 1.55rem;
   height: 1.55rem;
-  flex: none;
   margin: 0;
   cursor: pointer;
 }
-.flexible input:checked { background: url("../assets/icons/checked.svg") center / contain no-repeat; }
-.flexible input:not(:checked) { border: 1px solid var(--muted); width: 1.1rem; height: 1.1rem; margin-inline: .225rem; }
+.selection-box:checked { background: url("../assets/icons/checked.svg") center / contain no-repeat; }
+.selection-box:not(:checked)::before {
+  content: "";
+  width: 75%;
+  height: 75%;
+  border: 1px solid var(--muted);
+}
 .search-actions select {
   appearance: none;
   border: 0;
@@ -155,7 +164,7 @@ dialog::backdrop { background: #0007; }
   .airport-pair { gap: .8rem; padding-right: .9rem; }
   .date-pair { gap: .65rem; padding-inline: .9rem; }
   .airport, .travelers { --field-inset-inline: 6px; }
-  .travelers { padding-left: .9rem; }
+  .date-field, .travelers { --field-hover-inline: var(--field-hover-padding); }
   .search-field strong { font-size: 1.11rem; }
   .field-label { letter-spacing: .1em; }
   .search-fields {
@@ -177,6 +186,9 @@ dialog::backdrop { background: #0007; }
   .airline-banner { margin-top: 1.6rem; }
   .recent { margin-top: 1.7rem; }
 }
+@media (max-width: 650px) {
+  .date-field, .travelers { --field-hover-inline: 12px; }
+}
 @media (max-width: 520px) {
   .trip-bar { gap: .35rem; }
   .trip-types { gap: .32rem; }
@@ -187,7 +199,8 @@ dialog::backdrop { background: #0007; }
   .trip-types :checked + span::after { margin-left: .2rem; }
   .search-fields { grid-template-columns: minmax(0, 1fr); }
   .date-pair { padding: 0; }
-  .travelers { padding-left: calc(var(--field-inset-inline) + 4px); }
+  .search-field { --field-hover-padding: 12px; }
+  .airport, .date-field, .travelers { --field-hover-inline: 8px; }
   .travelers::before { display: none; }
   .search-actions { grid-template-columns: 1fr auto; gap: .5rem; }
   .search-actions select:valid:not(:has(option[value=""]:checked)) { width: 7rem; }
@@ -294,14 +307,14 @@ dialog::backdrop { background: #0007; }
 
 .calendar-picker {
   --calendar-header-height: 2.25rem;
-  --calendar-top-padding: .65rem;
+  --calendar-title-gutter: 12px;
   position: relative;
-  padding: var(--calendar-top-padding) var(--selection-inset) var(--selection-inset);
+  padding: 0 var(--selection-inset) var(--selection-inset);
 }
 .calendar-navigation {
   position: absolute;
   z-index: 2;
-  inset: var(--calendar-top-padding) var(--selection-inset) auto;
+  inset: var(--calendar-title-gutter) var(--selection-inset) auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -331,8 +344,8 @@ dialog::backdrop { background: #0007; }
 .calendar-month h3 {
   display: grid;
   place-items: center;
-  min-height: var(--calendar-header-height);
-  padding-inline: 2rem;
+  min-height: calc(var(--calendar-header-height) + 2 * var(--calendar-title-gutter));
+  padding: var(--calendar-title-gutter) 2rem;
   text-align: center;
   font-size: .87rem;
   font-weight: 600;
@@ -377,13 +390,11 @@ dialog::backdrop { background: #0007; }
 }
 .traveler-badge::before {
   content: "";
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 24px;
+  height: 24px;
   background: currentColor;
   mask: url("../assets/icons/traveler-person.svg") center / contain no-repeat;
 }
-.traveler-badge-children::before { scale: .88; }
-.traveler-badge-kids::before { scale: .76; }
 .traveler-badge-infants::before { mask-image: url("../assets/icons/traveler-infant.svg"); }
 .traveler-description { display: grid; gap: .03rem; }
 .traveler-description strong { font-size: .92rem; font-weight: 700; }
@@ -440,9 +451,9 @@ dialog::backdrop { background: #0007; }
 }
 .cabin-choices label {
   display: grid;
-  grid-template-columns: 1rem minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: .58rem;
+  gap: .4rem;
   color: var(--body-ink);
   min-height: 2.75rem;
   padding: .57rem .78rem;
@@ -458,27 +469,6 @@ dialog::backdrop { background: #0007; }
   background: var(--selected);
 }
 .cabin-choices label:has(:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.cabin-choices input {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--line);
-  outline: none;
-  cursor: pointer;
-}
-.cabin-choices input:checked { background: var(--accent-text); border-color: var(--accent-text); }
-.cabin-choices input:checked::after {
-  content: "";
-  width: .43rem;
-  height: .24rem;
-  border: solid #fff;
-  border-width: 0 0 1.5px 1.5px;
-  rotate: -45deg;
-  translate: 0 -.04rem;
-}
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; background: #FFCC14; color: #000; }
 .traveler-done:hover { box-shadow: inset 0 0 0 1px #0002; }
