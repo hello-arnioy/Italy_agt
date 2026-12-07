@@ -553,7 +553,11 @@
     updateTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 
-  for (const [code, name] of Object.entries(AIRLINES)) controls.airline.add(new Option(name, code));
+  const airlineSelect = controls.airline;
+  airlineSelect.addEventListener("pointerdown", () => airlineSelect.setAttribute("data-pointer-focus", ""));
+  airlineSelect.addEventListener("keydown", () => airlineSelect.removeAttribute("data-pointer-focus"));
+  airlineSelect.addEventListener("blur", () => airlineSelect.removeAttribute("data-pointer-focus"));
+  for (const [code, name] of Object.entries(AIRLINES)) airlineSelect.add(new Option(name, code));
   setSidebar(!mobile.matches);
   updateTheme(readPreference("popular.theme", "light"));
   updateCurrencyButton();

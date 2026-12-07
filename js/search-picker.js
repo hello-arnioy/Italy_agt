@@ -262,8 +262,8 @@ class FlightSearchPicker {
       const row = make("div", "", "traveler-row");
       const info = make("span", "", "traveler-description");
       const steps = make("span", "", "traveler-stepper");
-      const minus = button("−", "traveler-step");
-      const plus = button("+", "traveler-step");
+      const minus = button("", "traveler-step");
+      const plus = button("", "traveler-step traveler-step-add");
       const count = make("output", String(draft[key]), "traveler-count");
       minus.setAttribute("aria-label", `Remove one from ${label.toLowerCase()}`);
       plus.setAttribute("aria-label", `Add one to ${label.toLowerCase()}`);

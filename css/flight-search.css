@@ -55,11 +55,11 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-field[aria-expanded="true"] {
   border-radius: .25rem;
   background: var(--selected);
-  box-shadow: 0 0 0 .38rem var(--selected);
 }
 .search-field[aria-expanded="true"] .field-label { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
 .travelers { position: relative; padding-left: 1.95rem; }
+.travelers[aria-expanded="true"] { background: linear-gradient(to right, transparent 1px, var(--selected) 1px); }
 .travelers::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
@@ -90,6 +90,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   text-overflow: ellipsis;
 }
 .search-actions select:valid:not(:has(option[value=""]:checked)) { width: min(12rem, 22vw); }
+.search-actions select[data-pointer-focus]:focus { outline: none; }
 [data-theme="dark"] .search-actions select { background-image: url("../assets/icons/caret-light.svg"); }
 
 .airline-banner { width: 100%; aspect-ratio: 4.21; margin-top: 2.5rem; object-fit: fill; }
@@ -166,6 +167,7 @@ dialog::backdrop { background: #0007; }
   .date-pair { padding: 0; }
   .travelers { padding: 0; }
   .travelers::before { display: none; }
+  .travelers[aria-expanded="true"] { background: var(--selected); }
   .search-actions { grid-template-columns: 1fr auto; gap: .5rem; }
   .search-actions select:valid:not(:has(option[value=""]:checked)) { width: 7rem; }
   .search-submit { grid-column: 1 / -1; }
@@ -194,7 +196,7 @@ dialog::backdrop { background: #0007; }
 }
 #search-picker:popover-open { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 #search-picker[data-picker="calendar"] { width: 39rem; }
-#search-picker[data-picker="travelers"] { width: 23rem; }
+#search-picker[data-picker="travelers"] { width: 25rem; }
 #picker-body { overflow: auto; overscroll-behavior: contain; }
 .picker-header {
   display: flex;
@@ -275,31 +277,44 @@ dialog::backdrop { background: #0007; }
 .traveler-picker { display: grid; }
 .traveler-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .68rem .9rem; border-bottom: 1px solid var(--faint-line); }
 .traveler-description { display: grid; gap: .23rem; }
-.traveler-description strong, .cabin-options legend { font-size: .88rem; font-weight: 600; }
+.traveler-description strong { font-size: .88rem; font-weight: 600; }
 .traveler-description small { color: var(--muted); font-size: .75rem; }
-.traveler-stepper { display: grid; grid-template-columns: 1.65rem 1.65rem 1.65rem; gap: .15rem; align-items: center; text-align: center; }
+.traveler-stepper { display: grid; grid-template-columns: 1.65rem 1.65rem 1.65rem; gap: .2rem; place-items: center; text-align: center; }
 .traveler-step {
-  display: grid;
-  place-items: center;
+  position: relative;
   width: 1.65rem;
   height: 1.65rem;
   border: 1px solid currentColor;
   border-radius: 50%;
   color: var(--accent-text);
-  line-height: 1;
 }
+.traveler-step::before, .traveler-step-add::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: .6rem;
+  height: 1px;
+  background: currentColor;
+}
+.traveler-step-add::after { width: 1px; height: .6rem; }
 .traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { color: var(--muted); opacity: .45; cursor: default; }
 .traveler-count { font-size: .9rem; }
-.cabin-options { border: 0; margin: .8rem 0 .5rem; padding: .38rem .9rem 0; }
-.cabin-options legend { padding: 0; }
-.cabin-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .2rem; }
-.cabin-choices label { display: flex; align-items: center; gap: .35rem; font-size: .8rem; cursor: pointer; }
+.cabin-options { min-width: 0; border: 0; margin: 1rem 0 .7rem; padding: .65rem .9rem 0; }
+.cabin-options legend { padding: 0; font-weight: 600; }
+.cabin-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem .85rem; }
+.cabin-choices label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .45rem; cursor: pointer; }
 .cabin-choices input { margin: 0; accent-color: var(--red); }
 .traveler-footer { display: flex; justify-content: flex-end; padding: .45rem .9rem .85rem; }
-.traveler-footer button { min-width: 5rem; border-radius: .2rem; }
+.traveler-footer button { min-width: 5rem; border-radius: .2rem; background: #FFCC14; color: #000; }
+.traveler-footer button:hover { box-shadow: inset 0 0 0 1px #0002; }
 
 @media (max-width: 700px) {
   #search-picker[data-picker="calendar"] { width: 26rem; }
   .calendar-months { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .cabin-choices { grid-template-columns: minmax(0, 1fr); }
 }
