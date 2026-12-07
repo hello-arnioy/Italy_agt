@@ -191,7 +191,8 @@ class FlightSearchPicker {
     const list = make("div", "", "airline-options");
     const empty = make("p", "No matching airlines.", "airline-empty");
     const footer = make("div", "", "airline-footer");
-    const apply = button("Continue", "primary");
+    const clear = button("Clear all", "plain-link airline-clear");
+    const apply = button("Continue", "yellow-action");
     const draft = new Set(selected);
     const rows = [];
 
@@ -202,8 +203,9 @@ class FlightSearchPicker {
     field.append(input);
     empty.setAttribute("role", "status");
     empty.hidden = true;
+    clear.disabled = draft.size === 0;
     apply.type = "submit";
-    footer.append(apply);
+    footer.append(clear, apply);
 
     for (const [code, name] of Object.entries(airlines)) {
       const row = make("label", "", "airline-option");
@@ -227,12 +229,19 @@ class FlightSearchPicker {
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) draft.add(code);
         else draft.delete(code);
+        clear.disabled = draft.size === 0;
       });
       row.append(logo, make("span", name), checkbox);
-      rows.push({ row, query: searchText(`${code} ${name}`) });
+      rows.push({ row, checkbox, query: searchText(`${code} ${name}`) });
       list.append(row);
     }
 
+    clear.addEventListener("click", () => {
+      draft.clear();
+      for (const { checkbox } of rows) checkbox.checked = false;
+      clear.disabled = true;
+      apply.focus({ preventScroll: true });
+    });
     input.addEventListener("input", () => {
       const query = searchText(input.value);
       for (const entry of rows) entry.row.hidden = !entry.query.includes(query);
@@ -408,7 +417,7 @@ class FlightSearchPicker {
       choices.append(label);
     }
     const footer = make("div", "", "traveler-footer");
-    const done = button("Done", "traveler-done");
+    const done = button("Done", "traveler-done yellow-action");
     done.type = "submit";
     footer.append(done);
     content.append(fieldset, footer);

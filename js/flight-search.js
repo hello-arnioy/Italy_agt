@@ -106,7 +106,7 @@
 
   function renderAirlineLabel() {
     const [first, ...others] = search.airlines;
-    const label = first ? (others.length ? `${search.airlines.length} selected` : AIRLINES[first]) : "All Airlines";
+    const label = first ? (others.length ? `${search.airlines.length} airlines selected` : AIRLINES[first]) : "All Airlines";
     const button = $("#airline-select");
     $("span", button).textContent = label;
     button.setAttribute("aria-label", `Airline preference, ${label}`);
