@@ -10,7 +10,10 @@
   const results = $("#results");
   const workspace = $(".workspace");
   const historyKey = "popular.flight-search.history.v1";
-  let history = readPreference(historyKey, INITIAL_HISTORY);
+  let history = readPreference(historyKey, INITIAL_HISTORY).map(item => ({
+    ...item,
+    travelers: { ...DEFAULT_SEARCH.travelers, ...item.travelers },
+  }));
   let currency = readPreference("popular.currency", "EUR");
   let search = structuredClone(DEFAULT_SEARCH);
   let submittedSearch;
@@ -45,10 +48,6 @@
 
   function airportName(code) {
     return `${code} · ${AIRPORTS[code][2]}`;
-  }
-
-  function travelerCount(travelers) {
-    return travelers.adults + travelers.children + travelers.infants;
   }
 
   function travelerLabel(travelers) {
@@ -336,7 +335,7 @@
       }
 
       const travelers = request.travelers;
-      const equivalentAdults = travelers.adults + travelers.children * 0.75 + travelers.infants * 0.1;
+      const equivalentAdults = travelers.adults + (travelers.children + travelers.kids) * 0.75 + travelers.infants * 0.1;
       const subtotal = itinerary.reduce((sum, flight) => sum + flight.fare, 0);
       return [{ code, itinerary, price: subtotal * equivalentAdults * CABIN_MULTIPLIERS[travelers.cabin] }];
     }).sort((first, second) => first.price - second.price);

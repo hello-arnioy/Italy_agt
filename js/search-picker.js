@@ -4,6 +4,7 @@ class FlightSearchPicker {
   constructor(panel) {
     this.panel = panel;
     this.heading = panel.querySelector("#picker-heading");
+    this.heading.tabIndex = -1;
     this.body = panel.querySelector("#picker-body");
     this.anchor = null;
     this.compact = matchMedia("(max-width: 700px)");
@@ -252,14 +253,17 @@ class FlightSearchPicker {
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
     const rows = [
-      ["adults", "Adults", "12 years and above"],
-      ["children", "Children", "2–11 years"],
-      ["infants", "Infants", "Under 2 years"],
+      ["adults", "Adult", "12 years and above"],
+      ["children", "Child", "5–11 years"],
+      ["kids", "Kid", "2–4 years"],
+      ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];
 
     for (const [key, label, age] of rows) {
       const row = make("div", "", "traveler-row");
+      const badge = make("span", "", `traveler-badge traveler-badge-${key}`);
+      badge.setAttribute("aria-hidden", "true");
       const info = make("span", "", "traveler-description");
       const steps = make("span", "", "traveler-stepper");
       const minus = button("", "traveler-step");
@@ -270,7 +274,7 @@ class FlightSearchPicker {
       count.setAttribute("aria-label", label);
       info.append(make("strong", label), make("small", age));
       steps.append(minus, count, plus);
-      row.append(info, steps);
+      row.append(badge, info, steps);
       content.append(row);
 
       const changeCount = (delta, control) => {
@@ -283,13 +287,14 @@ class FlightSearchPicker {
       refreshRows.push(() => {
         count.value = draft[key];
         minus.disabled = draft[key] <= (key === "adults" ? Math.max(1, draft.infants) : 0);
-        plus.disabled = draft.adults + draft.children + draft.infants >= 9 || (key === "infants" && draft.infants >= draft.adults);
+        plus.disabled = travelerCount(draft) >= 9 || (key === "infants" && draft.infants >= draft.adults);
       });
     }
 
     const fieldset = make("fieldset", "", "cabin-options");
     const choices = make("div", "", "cabin-choices");
     fieldset.append(make("legend", "Cabin class"), choices);
+    const cabinLabels = { "Economy Standard": "Economy", Business: "Business Class", First: "First Class" };
     for (const cabin of cabins) {
       const label = make("label", "");
       const radio = document.createElement("input");
@@ -297,7 +302,7 @@ class FlightSearchPicker {
       radio.name = "cabin";
       radio.value = cabin;
       radio.checked = cabin === draft.cabin;
-      label.append(radio, document.createTextNode(cabin));
+      label.append(radio, make("span", cabinLabels[cabin] ?? cabin));
       choices.append(label);
     }
     const footer = make("div", "", "traveler-footer");
@@ -311,8 +316,8 @@ class FlightSearchPicker {
       onDone(draft);
     });
     refreshRows.forEach(refresh => refresh());
-    this.show(anchor, "travelers", "Travelers & cabin", content);
-    content.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    this.show(anchor, "travelers", "Travellers", content);
+    this.heading.focus({ preventScroll: true });
   }
 
   static dateKey(date) {

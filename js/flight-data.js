@@ -30,7 +30,7 @@ const DEFAULT_SEARCH = {
   trip: "round",
   legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
   returnDate: "2027-02-10",
-  travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy Standard" },
+  travelers: { adults: 4, children: 0, kids: 0, infants: 0, cabin: "Economy Standard" },
   airline: "",
   flexible: true,
 };
@@ -63,3 +63,7 @@ const SAMPLE_SERVICES = [
 
 const CABIN_MULTIPLIERS = { "Economy Standard": 1, "Premium Economy": 1.45, Business: 2.2, First: 3.4 };
 const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
+
+function travelerCount({ adults, children, kids, infants }) {
+  return adults + children + kids + infants;
+}
