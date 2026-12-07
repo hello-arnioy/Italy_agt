@@ -102,13 +102,13 @@ class FlightSearchPicker {
         const option = FlightSearchPicker.button("", "airport-option");
         option.dataset.code = code;
         option.setAttribute("aria-pressed", String(code === selected));
-        const symbol = FlightSearchPicker.make("span", "✈", "airport-symbol");
-        symbol.setAttribute("aria-hidden", "true");
+        option.title = `${code} · ${city} · ${country}, ${airport}`;
         const details = FlightSearchPicker.make("span", "", "airport-details");
-        const nameLine = FlightSearchPicker.make("span", "", "airport-name");
-        nameLine.append(FlightSearchPicker.make("strong", airport), FlightSearchPicker.make("span", code, "airport-code"));
-        details.append(nameLine, FlightSearchPicker.make("small", `${city}, ${country}`));
-        option.append(symbol, details);
+        details.append(
+          FlightSearchPicker.make("strong", city, "airport-city"),
+          FlightSearchPicker.make("small", `${country}, ${airport}`, "airport-location"),
+        );
+        option.append(FlightSearchPicker.make("span", code, "airport-code"), details);
         option.addEventListener("click", () => onSelect(code));
         options.append(option);
       }

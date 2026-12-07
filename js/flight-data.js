@@ -15,6 +15,8 @@ const AIRPORTS = {
   DOH: ["Doha", "Qatar", "Hamad International Airport"],
   MXP: ["Milan", "Italy", "Malpensa Airport"],
   SIN: ["Singapore", "Singapore", "Changi Airport"],
+  BKK: ["Bangkok", "Thailand", "Suvarnabhumi Airport"],
+  KUL: ["Kuala Lumpur", "Malaysia", "Kuala Lumpur International Airport"],
 };
 
 const AIRLINES = {
