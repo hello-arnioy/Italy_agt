@@ -61,6 +61,7 @@ const DEFAULT_SEARCH = {
   travelers: { adults: 4, children: 0, kids: 0, infants: 0, cabin: "Economy Standard" },
   airlines: [],
   flexible: true,
+  directOnly: false,
 };
 
 const INITIAL_HISTORY = [

@@ -107,7 +107,18 @@
             <button id="add-flight" class="plain-link" type="button">+ Add another flight</button>
           </div>
           <div class="search-actions">
-            <label class="flexible"><input class="selection-box" name="flexible" type="checkbox" checked><span>Flexible dates ±3 days</span></label>
+            <div class="search-options" role="group" aria-label="Flight search options">
+              <div class="search-option-row">
+                <label class="search-option flexible">
+                  <input class="selection-box" name="flexible" type="checkbox" checked>
+                  <span>Flexible dates ±3 days</span>
+                </label>
+                <label class="search-option direct-only">
+                  <input class="selection-box" name="directOnly" type="checkbox">
+                  <span>Direct flights only</span>
+                </label>
+              </div>
+            </div>
             <button id="airline-select" class="airline-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
               <span>All Airlines</span>
             </button>

@@ -14,6 +14,7 @@
     ...item,
     travelers: { ...DEFAULT_SEARCH.travelers, ...item.travelers },
     airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),
+    directOnly: item.directOnly ?? DEFAULT_SEARCH.directOnly,
   }));
   let currency = readPreference("popular.currency", "EUR");
   let search = structuredClone(DEFAULT_SEARCH);
@@ -115,6 +116,7 @@
   function renderForm() {
     controls.trip.value = search.trip;
     controls.flexible.checked = search.flexible;
+    controls.directOnly.checked = search.directOnly;
     renderTrip();
     renderTravelers();
     renderAirlineLabel();
@@ -333,7 +335,7 @@
     const tolerance = request.flexible ? 3 : 0;
     const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
     return airlines.flatMap(code => {
-      const services = SAMPLE_SERVICES.filter(service => service.airline === code);
+      const services = SAMPLE_SERVICES.filter(service => service.airline === code && (!request.directOnly || !service.via));
       const candidatesByLeg = requestedLegs.map(leg => services
         .filter(service => service.from === leg.from && service.to === leg.to)
         .flatMap(service => service.dates.map(date => ({ ...service, date, offset: Math.abs(dayDistance(date, leg.date)) })))
@@ -404,6 +406,7 @@
     if (request.trip !== "multi") request.legs = request.legs.slice(0, 1);
     if (request.trip !== "round") request.returnDate = "";
     request.flexible = controls.flexible.checked;
+    request.directOnly = controls.directOnly.checked;
     const duplicate = request.legs.findIndex(leg => leg.from === leg.to);
     if (duplicate !== -1) {
       showError(`Choose different departure and destination airports for flight ${duplicate + 1}.`);
