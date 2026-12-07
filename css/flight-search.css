@@ -48,36 +48,21 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 }
 .search-fields:not([data-trip="round"]) .date-pair { grid-template-columns: minmax(0, 1fr); }
 .search-field {
-  --field-inset-inline: var(--selection-inset);
-  --field-inset-block: var(--selection-inset);
-  --field-hover-padding: 24px;
-  --field-hover-inline: var(--field-hover-padding);
-  position: relative;
-  isolation: isolate;
   display: grid;
   gap: .55rem;
   width: 100%;
   min-width: 0;
-  padding: calc(var(--field-inset-block) + var(--field-hover-padding))
-    calc(var(--field-inset-inline) + var(--field-hover-inline));
+  padding: .18rem 0;
   text-align: left;
 }
 .search-field > :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field-label { color: var(--muted); font-size: .8rem; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; }
 .search-field strong { margin-top: .1rem; font-size: 1.28rem; font-weight: 600; line-height: 1.25; }
 .search-field small { margin-top: .1rem; color: var(--muted); font-size: .8rem; }
-.search-field:is(:hover, :focus-visible, [aria-expanded="true"])::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: var(--field-inset-block) var(--field-inset-inline);
-  background: var(--selected);
-}
-.search-field[aria-expanded="true"] .field-label { color: var(--accent-text); }
+.search-field[aria-expanded="true"] :is(.field-label, strong) { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
-.travelers { --field-hover-inline: 12px; }
+.travelers { position: relative; padding-left: 1.95rem; }
 .travelers .field-label { white-space: nowrap; }
-.date-field { --field-inset-inline: 2px; --field-hover-inline: 6px; }
 .travelers::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
@@ -141,7 +126,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 #multi-city { padding-block: .9rem; border-bottom: 1px solid var(--line); }
 .leg-row { display: grid; grid-template-columns: 4rem repeat(3, minmax(0, 1fr)) auto; gap: .8rem; align-items: center; margin-bottom: .8rem; }
 .leg-row > strong, .leg-row > button { align-self: center; }
-.leg-field { --field-inset-inline: 4px; --field-inset-block: 4px; }
+.leg-field { padding: .35rem .4rem; }
 .leg-field strong { font-size: .85rem; }
 .plain-link { color: var(--accent-text); font-weight: 600; }
 .error { margin-top: .6rem; color: var(--accent-text); }
@@ -163,31 +148,27 @@ dialog::backdrop { background: #0007; }
 @media (max-width: 1190px) {
   .airport-pair { gap: .8rem; padding-right: .9rem; }
   .date-pair { gap: .65rem; padding-inline: .9rem; }
-  .airport, .travelers { --field-inset-inline: 6px; }
-  .date-field, .travelers { --field-hover-inline: var(--field-hover-padding); }
+  .travelers { padding-left: .9rem; }
   .search-field strong { font-size: 1.11rem; }
   .field-label { letter-spacing: .1em; }
+}
+@media (max-width: 1040px) {
   .search-fields {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     padding-block: .65rem;
-    row-gap: .5rem;
+    row-gap: 1rem;
   }
   .airport-pair { grid-column: 1 / -1; border: 0; padding: 0; }
-  .search-field { --field-inset-block: 6px; }
   .date-pair { padding-inline: 0 .6rem; }
 }
 @media (max-width: 800px) {
   main { padding-top: 1.7rem; }
   h1 { font-size: clamp(1.9rem, 5.9vw, 3.05rem); }
   #flight-search { margin-top: 1.5rem; }
-  .airport { --field-inset-inline: 4px; }
   .search-actions { grid-template-columns: 1fr auto auto; gap: 1rem; }
   .history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .airline-banner { margin-top: 1.6rem; }
   .recent { margin-top: 1.7rem; }
-}
-@media (max-width: 650px) {
-  .date-field, .travelers { --field-hover-inline: 12px; }
 }
 @media (max-width: 520px) {
   .trip-bar { gap: .35rem; }
@@ -199,8 +180,7 @@ dialog::backdrop { background: #0007; }
   .trip-types :checked + span::after { margin-left: .2rem; }
   .search-fields { grid-template-columns: minmax(0, 1fr); }
   .date-pair { padding: 0; }
-  .search-field { --field-hover-padding: 12px; }
-  .airport, .date-field, .travelers { --field-hover-inline: 8px; }
+  .travelers { padding-left: 0; }
   .travelers::before { display: none; }
   .search-actions { grid-template-columns: 1fr auto; gap: .5rem; }
   .search-actions select:valid:not(:has(option[value=""]:checked)) { width: 7rem; }
