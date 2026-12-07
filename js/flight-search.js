@@ -640,6 +640,10 @@
     }
     picker.preferences(languageButton, flightText("Language"), languageOptions, document.documentElement.lang, value => {
       savePreference("popular.language", value);
+      if (value === "it" && currency !== "EUR") {
+        currency = "EUR";
+        savePreference("popular.currency", currency);
+      }
       applyLanguage(value);
       picker.close(true);
     });
