@@ -103,9 +103,15 @@
     error.hidden = !message;
   }
 
+  function syncAirlineLabel() {
+    const select = controls.airline;
+    select.parentElement.dataset.airlineLabel = select.selectedOptions[0].text;
+  }
+
   function renderForm() {
     controls.trip.value = search.trip;
     controls.airline.value = search.airline;
+    syncAirlineLabel();
     controls.flexible.checked = search.flexible;
     renderTrip();
     renderTravelers();
@@ -552,6 +558,7 @@
   });
 
   const airlineSelect = controls.airline;
+  airlineSelect.addEventListener("change", syncAirlineLabel);
   airlineSelect.addEventListener("pointerdown", () => airlineSelect.setAttribute("data-pointer-focus", ""));
   airlineSelect.addEventListener("keydown", () => airlineSelect.removeAttribute("data-pointer-focus"));
   airlineSelect.addEventListener("blur", () => airlineSelect.removeAttribute("data-pointer-focus"));
