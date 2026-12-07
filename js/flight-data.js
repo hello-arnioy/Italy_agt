@@ -1,6 +1,6 @@
 "use strict";
 
-const AIRPORTS = {
+const FEATURED_AIRPORTS = {
   DAC: ["Dhaka", "Bangladesh", "Hazrat Shahjalal International Airport"],
   CXB: ["Cox's Bazar", "Bangladesh", "Cox's Bazar Airport"],
   JSR: ["Jessore", "Bangladesh", "Jessore Airport"],
@@ -18,6 +18,16 @@ const AIRPORTS = {
   BKK: ["Bangkok", "Thailand", "Suvarnabhumi Airport"],
   KUL: ["Kuala Lumpur", "Malaysia", "Kuala Lumpur International Airport"],
 };
+
+const airportCountries = new Intl.DisplayNames(["en-GB"], { type: "region" });
+const countryNames = new Map();
+const AIRPORTS = { ...FEATURED_AIRPORTS };
+
+for (const [code, city, countryCode, name] of AIRPORT_CATALOG) {
+  if (Object.hasOwn(AIRPORTS, code)) continue;
+  if (!countryNames.has(countryCode)) countryNames.set(countryCode, airportCountries.of(countryCode));
+  AIRPORTS[code] = [city, countryNames.get(countryCode), name];
+}
 
 const AIRLINES = {
   QR: "Qatar Airways",

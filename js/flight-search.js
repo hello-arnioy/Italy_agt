@@ -5,7 +5,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const form = $("#flight-search");
   const controls = form.elements;
-  const picker = new FlightSearchPicker($("#search-picker"));
+  const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
   const infoDialog = $("#info-dialog");
   const results = $("#results");
   const workspace = $(".workspace");
@@ -206,7 +206,6 @@
       const from = key === "from";
       picker.airports(button, {
         title: from ? "Select departure airport" : "Select destination airport",
-        airports: AIRPORTS,
         selected: leg[key],
         excluded: leg[from ? "to" : "from"],
         onSelect(code) {

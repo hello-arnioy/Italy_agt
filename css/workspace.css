@@ -38,6 +38,7 @@
   --soft: #f8f8f8;
   --selected: #fcf4f4;
   --selection-inset: 16px;
+  --picker-gap: 10px;
   --line: #e3e3e3;
   --faint-line: #f0f0f0;
   --gutter: 2rem;
@@ -59,7 +60,6 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd { margin: 0; }
-body { min-width: 320px; }
 button, input, select { font: inherit; color: inherit; }
 :where(button, input, select, dialog) { border-radius: 0; }
 button { padding: 0; border: 0; background: none; cursor: pointer; }

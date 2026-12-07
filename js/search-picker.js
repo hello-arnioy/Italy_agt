@@ -1,12 +1,17 @@
 "use strict";
 
 class FlightSearchPicker {
-  constructor(panel) {
+  constructor(panel, airports) {
     this.panel = panel;
     this.heading = panel.querySelector("#picker-heading");
     this.heading.tabIndex = -1;
     this.body = panel.querySelector("#picker-body");
     this.anchor = null;
+    this.airportsBySearch = Object.entries(airports).map(([code, [city, country, airport]]) => ({
+      code, city, country, airport,
+      citySearch: FlightSearchPicker.searchText(city),
+      search: FlightSearchPicker.searchText(`${code} ${city} ${country} ${airport}`),
+    }));
     this.compact = matchMedia("(max-width: 700px)");
 
     panel.querySelector("#close-picker").addEventListener("click", () => this.close(true));
@@ -58,8 +63,9 @@ class FlightSearchPicker {
     const viewport = window.visualViewport;
     const viewportTop = viewport?.offsetTop ?? 0;
     const viewportBottom = viewportTop + (viewport?.height ?? document.documentElement.clientHeight);
-    const edge = 12;
-    const gap = 8;
+    const styles = getComputedStyle(this.panel);
+    const edge = Number.parseFloat(styles.getPropertyValue("--selection-inset"));
+    const gap = Number.parseFloat(styles.getPropertyValue("--picker-gap"));
     if (anchor.bottom < viewportTop || anchor.top > document.documentElement.clientHeight) {
       this.close();
       return;
@@ -71,7 +77,9 @@ class FlightSearchPicker {
     const below = Math.max(0, viewportBottom - anchor.bottom - gap - edge);
     const above = Math.max(0, Math.min(anchor.top, viewportBottom) - viewportTop - gap - edge);
     const borderHeight = this.panel.offsetHeight - this.panel.clientHeight;
-    const preferred = this.panel.querySelector(".picker-header").offsetHeight + this.body.scrollHeight + borderHeight;
+    const bodyLimit = Number.parseFloat(getComputedStyle(this.body).maxHeight) || Infinity;
+    const preferred = this.panel.querySelector(".picker-header").offsetHeight
+      + Math.min(this.body.scrollHeight, bodyLimit) + borderHeight;
     const displayAbove = below < preferred && above > below;
     const height = Math.min(preferred, displayAbove ? above : below);
 
@@ -80,11 +88,17 @@ class FlightSearchPicker {
     this.panel.style.maxHeight = `${height}px`;
   }
 
-  airports(anchor, { title, airports, selected, excluded, onSelect }) {
-    const content = FlightSearchPicker.make("div", "", "airport-picker");
-    const field = FlightSearchPicker.make("label", "", "airport-filter");
+  airports(anchor, { title, selected, excluded, onSelect }) {
+    const { make, button, searchText } = FlightSearchPicker;
+    const content = make("div", "", "airport-picker");
+    const field = make("label", "", "airport-filter");
     const input = document.createElement("input");
-    const options = FlightSearchPicker.make("div", "", "airport-options");
+    const options = make("div", "", "airport-options");
+    const more = button("Show more airports", "airport-more");
+    const pageSize = 24;
+    let matches = [];
+    let rendered = 0;
+
     input.type = "search";
     input.autocomplete = "off";
     input.placeholder = "City, airport, or code";
@@ -92,60 +106,80 @@ class FlightSearchPicker {
     field.append(input);
     content.append(field, options);
 
-    const update = () => {
-      const query = input.value.trim().toLowerCase().split(/\s+/);
-      options.replaceChildren();
-      for (const [code, [city, country, airport]] of Object.entries(airports)) {
-        const name = `${code} ${city} ${country} ${airport}`.toLowerCase();
-        if (code === excluded || !query.every(term => name.includes(term))) continue;
-
-        const option = FlightSearchPicker.button("", "airport-option");
+    const appendOptions = (focusFirst = false) => {
+      more.remove();
+      const page = document.createDocumentFragment();
+      for (const { code, city, country, airport } of matches.slice(rendered, rendered + pageSize)) {
+        const option = button("", "airport-option");
         option.dataset.code = code;
         option.setAttribute("aria-pressed", String(code === selected));
         option.title = `${code} · ${city} · ${country}, ${airport}`;
-        const details = FlightSearchPicker.make("span", "", "airport-details");
-        details.append(
-          FlightSearchPicker.make("strong", city, "airport-city"),
-          FlightSearchPicker.make("small", `${country}, ${airport}`, "airport-location"),
-        );
-        option.append(FlightSearchPicker.make("span", code, "airport-code"), details);
+        const details = make("span", "", "airport-details");
+        details.append(make("strong", city, "airport-city"), make("small", `${country}, ${airport}`, "airport-location"));
+        option.append(make("span", code, "airport-code"), details);
         option.addEventListener("click", () => onSelect(code));
-        options.append(option);
+        page.append(option);
       }
-      if (!options.children.length) {
-        const empty = FlightSearchPicker.make("p", "No matching airports.", "airport-empty");
+      const firstNewOption = page.firstElementChild;
+      rendered += page.childElementCount;
+      options.append(page);
+      if (rendered < matches.length) options.append(more);
+      if (focusFirst) firstNewOption?.focus();
+      this.position();
+    };
+
+    const update = () => {
+      const query = searchText(input.value);
+      const terms = query.split(" ").filter(Boolean);
+      matches = this.airportsBySearch.filter(item => item.code !== excluded && terms.every(term => item.search.includes(term)));
+      if (query) {
+        const priority = item => {
+          const code = item.code.toLowerCase();
+          if (code === query) return 0;
+          if (item.citySearch === query) return 1;
+          if (code.startsWith(query) || item.citySearch.startsWith(query)) return 2;
+          return 3;
+        };
+        matches.sort((first, second) => priority(first) - priority(second));
+      }
+      options.replaceChildren();
+      rendered = 0;
+      this.body.scrollTop = 0;
+      if (matches.length) {
+        appendOptions();
+      } else {
+        const empty = make("p", "No matching airports.", "airport-empty");
         empty.setAttribute("role", "status");
         options.append(empty);
+        this.position();
       }
     };
 
-    input.addEventListener("input", () => {
-      update();
-      this.position();
-    });
+    more.addEventListener("click", () => appendOptions(true));
+    input.addEventListener("input", update);
     content.addEventListener("keydown", event => {
-      const matches = [...options.querySelectorAll("button")];
-      if (!matches.length) return;
-      const index = matches.indexOf(event.target);
+      const buttons = [...options.querySelectorAll("button")];
+      if (!buttons.length) return;
+      const index = buttons.indexOf(event.target);
       switch (event.key) {
         case "ArrowDown":
           event.preventDefault();
-          matches[Math.min(index + 1, matches.length - 1)].focus();
+          buttons[Math.min(index + 1, buttons.length - 1)].focus();
           break;
         case "ArrowUp":
           event.preventDefault();
-          (matches[index - 1] ?? input).focus();
+          (buttons[index - 1] ?? input).focus();
           break;
         case "Enter":
           if (event.target === input) {
             event.preventDefault();
-            matches[0].click();
+            buttons[0].click();
           }
           break;
       }
     });
-    update();
     this.show(anchor, "airport", title, content);
+    update();
     input.focus({ preventScroll: true });
   }
 
@@ -155,8 +189,9 @@ class FlightSearchPicker {
     const navigation = make("div", "", "calendar-navigation");
     const months = make("div", "", "calendar-months");
     const heading = make("span", "", "visually-hidden");
-    const previous = button("‹", "calendar-arrow");
-    const next = button("›", "calendar-arrow");
+    const previous = button("", "calendar-arrow calendar-previous");
+    const next = button("", "calendar-arrow");
+    for (const arrow of [previous, next]) arrow.append(make("span", "", "calendar-chevron"));
     const firstAllowed = min ? dateObject(min) : null;
     let active = dateObject(viewDate || value || min || dateKey(new Date()));
     if (firstAllowed && active < firstAllowed) active = firstAllowed;
@@ -318,6 +353,11 @@ class FlightSearchPicker {
     refreshRows.forEach(refresh => refresh());
     this.show(anchor, "travelers", "Traveler & Class", content);
     this.heading.focus({ preventScroll: true });
+  }
+
+  static searchText(text) {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   }
 
   static dateKey(date) {
