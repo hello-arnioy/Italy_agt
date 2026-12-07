@@ -63,6 +63,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .date-separator { color: #ccc; font-size: 1.55rem; }
 .travelers { position: relative; padding-left: 1.95rem; }
 .travelers .field-label { white-space: nowrap; }
+:lang(it) .travelers .field-label { white-space: normal; letter-spacing: .1em; }
 .travelers::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
@@ -226,6 +227,7 @@ dialog::backdrop { background: #0007; }
 #search-picker[data-picker="calendar"] { width: 39rem; }
 #search-picker[data-picker="travelers"] { width: 22.5rem; }
 #search-picker[data-picker="airlines"] { width: 24rem; }
+#search-picker[data-picker="preferences"] { width: 20rem; }
 .cabin-options legend {
   color: var(--muted);
   font-size: .72rem;
@@ -355,6 +357,39 @@ dialog::backdrop { background: #0007; }
   background: var(--paper);
 }
 .airline-clear:disabled { color: var(--muted); cursor: default; }
+
+.preference-options { display: grid; gap: 8px; padding: var(--selection-inset); }
+.preference-option {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 1.55rem;
+  align-items: center;
+  gap: .7rem;
+  min-height: 3rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  font-size: .9rem;
+}
+.preference-option:is(:hover, [aria-pressed="true"]) { background: var(--selected); }
+.preference-option[aria-pressed="true"] { color: var(--accent-text); font-weight: 600; }
+.preference-icon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: var(--soft);
+  color: var(--accent-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.preference-icon img { width: 1.25rem; height: 1.25rem; }
+.preference-check {
+  width: 1.55rem;
+  height: 1.55rem;
+  visibility: hidden;
+  background: url("../assets/icons/checked.svg") center / contain no-repeat;
+}
+.preference-option[aria-pressed="true"] .preference-check { visibility: visible; }
 
 .calendar-picker {
   --calendar-header-height: 2.25rem;

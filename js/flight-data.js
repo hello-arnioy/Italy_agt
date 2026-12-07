@@ -24,9 +24,12 @@ const countryNames = new Map();
 const AIRPORTS = { ...FEATURED_AIRPORTS };
 
 for (const [code, city, countryCode, name] of AIRPORT_CATALOG) {
-  if (Object.hasOwn(AIRPORTS, code)) continue;
+  if (Object.hasOwn(FEATURED_AIRPORTS, code)) {
+    AIRPORTS[code] = [...FEATURED_AIRPORTS[code], countryCode];
+    continue;
+  }
   if (!countryNames.has(countryCode)) countryNames.set(countryCode, airportCountries.of(countryCode));
-  AIRPORTS[code] = [city, countryNames.get(countryCode), name];
+  AIRPORTS[code] = [city, countryNames.get(countryCode), name, countryCode];
 }
 
 const AIRLINES = {

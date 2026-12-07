@@ -4,6 +4,11 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const form = $("#flight-search");
+  const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
+  const translatedAttributes = [
+    ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
+    ...$$("[data-i18n-alt]").map(node => [node, "alt", node.getAttribute("alt")]),
+  ];
   const controls = form.elements;
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
   const infoDialog = $("#info-dialog");
@@ -19,6 +24,7 @@
   let currency = readPreference("popular.currency", "EUR");
   let search = structuredClone(DEFAULT_SEARCH);
   let submittedSearch;
+  let currentError = ["", {}];
 
   function readPreference(key, fallback) {
     try {
@@ -41,7 +47,7 @@
   }
 
   function shortDate(value) {
-    return localDate(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+    return localDate(value).toLocaleDateString(flightLocale(), { day: "2-digit", month: "short" });
   }
 
   function dayDistance(first, second) {
@@ -54,7 +60,7 @@
 
   function travelerLabel(travelers) {
     const count = travelerCount(travelers);
-    return `${count} ${count === 1 ? "Traveler" : "Travelers"}`;
+    return flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
   }
 
   function icon(name, className = "") {
@@ -76,10 +82,10 @@
     for (const field of $$("[data-date]", form)) {
       const index = Number(field.dataset.leg || 0);
       const date = field.dataset.date === "return" ? search.returnDate : search.legs[index].date;
-      const value = date ? `${shortDate(date)} ‘${date.slice(2, 4)}` : "Select date";
+      const value = date ? `${shortDate(date)} ‘${date.slice(2, 4)}` : flightText("Select date");
       $("strong", field).textContent = value;
       const weekday = $("small", field);
-      if (weekday) weekday.textContent = date ? localDate(date).toLocaleDateString("en-GB", { weekday: "long" }) : "";
+      if (weekday) weekday.textContent = date ? localDate(date).toLocaleDateString(flightLocale(), { weekday: "long" }) : "";
     }
   }
 
@@ -89,28 +95,32 @@
       const code = search.legs[index][button.dataset.airport];
       $("strong", button).textContent = airportName(code);
       const details = $("small", button);
-      if (details) details.textContent = AIRPORTS[code].slice(0, 2).join(", ");
+      const [city, country, , countryCode] = AIRPORTS[code];
+      if (details) details.textContent = `${flightText(city)}, ${flightCountry(country, countryCode)}`;
     }
   }
 
   function renderTravelers() {
     const button = $("#travelers");
     $("strong", button).textContent = travelerLabel(search.travelers);
-    $("small", button).textContent = search.travelers.cabin;
+    $("small", button).textContent = flightText(search.travelers.cabin);
   }
 
-  function showError(message = "") {
+  function showError(message = "", values = {}) {
+    currentError = [message, values];
     const error = $("#search-error");
-    error.textContent = message;
+    error.textContent = flightText(message, values);
     error.hidden = !message;
   }
 
   function renderAirlineLabel() {
     const [first, ...others] = search.airlines;
-    const label = first ? (others.length ? `${search.airlines.length} airlines selected` : AIRLINES[first]) : "All Airlines";
+    const label = first
+      ? (others.length ? flightText("{count} airlines selected", { count: search.airlines.length }) : AIRLINES[first])
+      : flightText("All Airlines");
     const button = $("#airline-select");
     $("span", button).textContent = label;
-    button.setAttribute("aria-label", `Airline preference, ${label}`);
+    button.setAttribute("aria-label", flightText("Airline preference, {label}", { label }));
   }
 
   function renderForm() {
@@ -151,7 +161,7 @@
     search.legs.slice(1).forEach((_, offset) => {
       const index = offset + 1;
       const row = element("div", "", "leg-row");
-      row.append(element("strong", `Flight ${index + 1}`));
+      row.append(element("strong", flightText("Flight {number}", { number: index + 1 })));
 
       for (const key of ["from", "to"]) {
         const button = legTrigger(index, key === "from" ? "From" : "To");
@@ -164,9 +174,9 @@
       row.append(date);
 
       if (search.legs.length > 2) {
-        const remove = element("button", "Remove", "plain-link");
+        const remove = element("button", flightText("Remove"), "plain-link");
         remove.type = "button";
-        remove.setAttribute("aria-label", `Remove flight ${index + 1}`);
+        remove.setAttribute("aria-label", flightText("Remove flight {number}", { number: index + 1 }));
         remove.addEventListener("click", () => {
           search.legs.splice(index, 1);
           renderAdditionalFlights();
@@ -189,7 +199,7 @@
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-controls", "search-picker");
     button.setAttribute("aria-expanded", "false");
-    button.append(element("span", label, "field-label"), element("strong", ""));
+    button.append(element("span", flightText(label), "field-label"), element("strong", ""));
     return button;
   }
 
@@ -216,7 +226,7 @@
       const key = button.dataset.airport;
       const from = key === "from";
       picker.airports(button, {
-        title: from ? "Select departure airport" : "Select destination airport",
+        title: flightText(from ? "Select departure airport" : "Select destination airport"),
         selected: leg[key],
         excluded: leg[from ? "to" : "from"],
         onSelect(code) {
@@ -235,7 +245,7 @@
       const today = FlightSearchPicker.dateKey(new Date());
       const preceding = returning ? search.legs[0].date : search.legs[index - 1]?.date;
       picker.calendar(button, {
-        title: returning ? "Select return date" : "Select departure date",
+        title: flightText(returning ? "Select return date" : "Select departure date"),
         value: returning ? search.returnDate : leg.date,
         start: roundTrip ? search.legs[0].date : "",
         end: roundTrip ? search.returnDate : "",
@@ -308,7 +318,7 @@
       route.append(icon(mode, "ink-icon"), document.createTextNode(last.to));
       const dates = end ? `${shortDate(first.date)} – ${shortDate(end)}` : shortDate(first.date);
       button.append(
-        element("strong", AIRPORTS[last.to][0]),
+        element("strong", flightText(AIRPORTS[last.to][0])),
         icon("open", "open-icon ink-icon"),
         route,
         element("small", `${dates} · ${travelerLabel(item.travelers).toLowerCase()}`),
@@ -373,11 +383,12 @@
       legs.push({ from: first.to, to: first.from, date: request.returnDate });
     }
     const matches = matchingItineraries(request, legs);
-    const money = new Intl.NumberFormat("en-GB", { style: "currency", currency });
+    const money = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
     const count = matches.length;
+    const countLabel = flightText(count === 1 ? "{count} sample itinerary" : "{count} sample itineraries", { count });
     $("#result-summary").textContent = count
-      ? `${count} sample ${count === 1 ? "itinerary" : "itineraries"} · ${travelerLabel(request.travelers)} · ${request.travelers.cabin}. Prices and availability are illustrative.`
-      : "No sample itineraries match these airports, dates, and airline preferences.";
+      ? `${countLabel} · ${travelerLabel(request.travelers)} · ${flightText(request.travelers.cabin)}. ${flightText("Prices and availability are illustrative.")}`
+      : flightText("No sample itineraries match these airports, dates, and airline preferences.");
     const container = $("#flight-results");
     container.replaceChildren();
 
@@ -387,12 +398,12 @@
       const list = element("ul", "");
       for (const flight of match.itinerary) {
         const duration = `${Math.floor(flight.minutes / 60)}h ${flight.minutes % 60}m`;
-        const stops = flight.via ? `1 stop via ${flight.via}` : "Nonstop";
+        const stops = flight.via ? flightText("1 stop via {airport}", { airport: flight.via }) : flightText("Nonstop");
         list.append(element("li", `${flight.from} → ${flight.to} · ${shortDate(flight.date)} · ${duration} · ${stops}`));
       }
       details.append(element("h3", AIRLINES[match.code]), list);
       const price = element("div", "");
-      price.append(element("strong", money.format(match.price * SAMPLE_CURRENCY_RATES[currency])), element("small", "Sample total"));
+      price.append(element("strong", money.format(match.price * SAMPLE_CURRENCY_RATES[currency])), element("small", flightText("Sample total")));
       article.append(details, price);
       container.append(article);
     }
@@ -409,13 +420,13 @@
     request.directOnly = controls.directOnly.checked;
     const duplicate = request.legs.findIndex(leg => leg.from === leg.to);
     if (duplicate !== -1) {
-      showError(`Choose different departure and destination airports for flight ${duplicate + 1}.`);
+      showError("Choose different departure and destination airports for flight {number}.", { number: duplicate + 1 });
       $$(`[data-airport="to"]`, form)[duplicate].focus();
       return;
     }
     const invalidDate = request.legs.findIndex((leg, index) => !leg.date || leg.date < (request.legs[index - 1]?.date ?? ""));
     if (invalidDate !== -1) {
-      showError(`Choose a valid departure date for flight ${invalidDate + 1}.`);
+      showError("Choose a valid departure date for flight {number}.", { number: invalidDate + 1 });
       $(legSelector("date", "departure", invalidDate), form).focus();
       return;
     }
@@ -490,13 +501,12 @@
   });
 
   function showInfo(title, content) {
-    $("#info-title").textContent = title;
+    $("#info-title").textContent = flightText(title);
     $("#info-body").replaceChildren(content);
     infoDialog.showModal();
   }
 
   const messages = {
-    language: ["Language", "English (United Kingdom)"],
     support: ["Support", "A workspace support channel has not been connected."],
     notifications: ["Notifications", "You have no new notifications."],
     profile: ["Sky Air Travels", "Travel agency"],
@@ -504,27 +514,13 @@
 
   for (const button of $$("[data-info]")) {
     button.addEventListener("click", () => {
-      if (button.dataset.info === "currency") {
-        const select = document.createElement("select");
-        for (const code of Object.keys(SAMPLE_CURRENCY_RATES)) select.add(new Option(code, code));
-        select.value = currency;
-        select.addEventListener("change", () => {
-          currency = select.value;
-          savePreference("popular.currency", currency);
-          updateCurrencyButton();
-          if (submittedSearch && !results.hidden) renderResults(submittedSearch);
-          infoDialog.close();
-        });
-        showInfo("Search currency", legField("Currency for sample fares", select));
-        return;
-      }
       const [title, message] = messages[button.dataset.info];
-      showInfo(title, element("p", message));
+      showInfo(title, element("p", flightText(message)));
     });
   }
 
   for (const button of $$("[data-section]")) {
-    button.addEventListener("click", () => showInfo(button.dataset.section, element("p", "This page is not available in this release.")));
+    button.addEventListener("click", () => showInfo(button.dataset.section, element("p", flightText("This page is not available in this release."))));
   }
 
   const collapse = $("#collapse-sidebar");
@@ -536,12 +532,12 @@
       workspace.classList.toggle("is-menu-open", active);
       mobileMenu.setAttribute("aria-expanded", String(active));
       collapse.setAttribute("aria-expanded", String(active));
-      collapse.setAttribute("aria-label", "Close sidebar");
+      collapse.setAttribute("aria-label", flightText("Close sidebar"));
       return;
     }
     workspace.classList.toggle("is-collapsed", !active);
     collapse.setAttribute("aria-expanded", String(active));
-    collapse.setAttribute("aria-label", active ? "Collapse sidebar" : "Expand sidebar");
+    collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }
 
   collapse.addEventListener("click", () => {
@@ -568,10 +564,70 @@
     savePreference("popular.theme", theme);
   }
 
-  function updateCurrencyButton() {
-    $("#currency-button").textContent = currency;
-    $("#currency-button").setAttribute("aria-label", `Search currency, ${currency}`);
+  const currencyButton = $("#currency-button");
+  const languageButton = $("#language-button");
+  const currencyOptions = [
+    { value: "EUR", symbol: "€", name: "Euro" },
+    { value: "GBP", symbol: "£", name: "British pound" },
+    { value: "USD", symbol: "$", name: "US dollar" },
+  ];
+  const languageOptions = Object.entries(FLIGHT_LANGUAGES).map(([value, { name, flag }]) => ({ value, label: name, flag }));
+
+  function updatePreferences() {
+    const language = FLIGHT_LANGUAGES[document.documentElement.lang];
+    currencyButton.textContent = currency;
+    currencyButton.setAttribute("aria-label", flightText("Search currency, {currency}", { currency }));
+    languageButton.setAttribute("aria-label", flightText("Language, {language}", { language: language.name }));
+    $("img", languageButton).src = `assets/icons/${language.flag}.svg`;
   }
+
+  function applyLanguage(value) {
+    document.documentElement.lang = Object.hasOwn(FLIGHT_LANGUAGES, value) ? value : "en";
+    document.title = flightText("Flight Search | Popular Travels & Tours");
+    for (const [node, original] of translatedText) node.textContent = flightText(original);
+    for (const [node, attribute, original] of translatedAttributes) node.setAttribute(attribute, flightText(original));
+    const balanceFormat = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "EUR" });
+    for (const amount of $$("[data-balance-amount]")) {
+      amount.textContent = balanceFormat.format(Number(amount.dataset.balanceAmount));
+    }
+    setSidebar(collapse.getAttribute("aria-expanded") === "true");
+    updatePreferences();
+    renderAdditionalFlights();
+    renderAirports();
+    renderDates();
+    renderTravelers();
+    renderAirlineLabel();
+    renderHistory();
+    showError(...currentError);
+    if (submittedSearch && !results.hidden) renderResults(submittedSearch);
+  }
+
+  currencyButton.addEventListener("click", () => {
+    if (picker.anchor === currencyButton) {
+      picker.close(true);
+      return;
+    }
+    const options = currencyOptions.map(({ value, symbol, name }) => ({ value, symbol, label: `${value} · ${flightText(name)}` }));
+    picker.preferences(currencyButton, flightText("Search currency"), options, currency, value => {
+      currency = value;
+      savePreference("popular.currency", currency);
+      updatePreferences();
+      if (submittedSearch && !results.hidden) renderResults(submittedSearch);
+      picker.close(true);
+    });
+  });
+
+  languageButton.addEventListener("click", () => {
+    if (picker.anchor === languageButton) {
+      picker.close(true);
+      return;
+    }
+    picker.preferences(languageButton, flightText("Language"), languageOptions, document.documentElement.lang, value => {
+      savePreference("popular.language", value);
+      applyLanguage(value);
+      picker.close(true);
+    });
+  });
 
   $("#theme-button").addEventListener("click", () => {
     updateTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -579,7 +635,5 @@
 
   setSidebar(!mobile.matches);
   updateTheme(readPreference("popular.theme", "light"));
-  updateCurrencyButton();
-  renderForm();
-  renderHistory();
+  applyLanguage(readPreference("popular.language", "en"));
 })();

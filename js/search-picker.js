@@ -7,11 +7,15 @@ class FlightSearchPicker {
     this.heading.tabIndex = -1;
     this.body = panel.querySelector("#picker-body");
     this.anchor = null;
-    this.airportsBySearch = Object.entries(airports).map(([code, [city, country, airport]]) => ({
-      code, city, country, airport,
-      citySearch: FlightSearchPicker.searchText(city),
-      search: FlightSearchPicker.searchText(`${code} ${city} ${country} ${airport}`),
-    }));
+    this.airportsBySearch = Object.entries(airports).map(([code, [city, country, airport, countryCode]]) => {
+      const italianCity = flightText(city, {}, "it");
+      const italianCountry = flightCountry(country, countryCode, "it");
+      return {
+        code, city, country, airport, countryCode,
+        cities: [city, italianCity].map(FlightSearchPicker.searchText),
+        search: FlightSearchPicker.searchText(`${code} ${city} ${country} ${airport} ${italianCity} ${italianCountry}`),
+      };
+    });
     this.compact = matchMedia("(max-width: 700px)");
 
     panel.querySelector("#close-picker").addEventListener("click", () => this.close(true));
@@ -94,28 +98,30 @@ class FlightSearchPicker {
     const field = make("label", "", "airport-filter");
     const input = document.createElement("input");
     const options = make("div", "", "airport-options");
-    const more = button("Show more airports", "airport-more");
+    const more = button(flightText("Show more airports"), "airport-more");
     const pageSize = 24;
     let matches = [];
     let rendered = 0;
 
     input.type = "search";
     input.autocomplete = "off";
-    input.placeholder = "City, airport, or code";
-    input.setAttribute("aria-label", "Search by city, airport, or code");
+    input.placeholder = flightText("City, airport, or code");
+    input.setAttribute("aria-label", flightText("Search by city, airport, or code"));
     field.append(input);
     content.append(field, options);
 
     const appendOptions = (focusFirst = false) => {
       more.remove();
       const page = document.createDocumentFragment();
-      for (const { code, city, country, airport } of matches.slice(rendered, rendered + pageSize)) {
+      for (const { code, city, country, airport, countryCode } of matches.slice(rendered, rendered + pageSize)) {
+        const cityLabel = flightText(city);
+        const countryLabel = flightCountry(country, countryCode);
         const option = button("", "airport-option");
         option.dataset.code = code;
         option.setAttribute("aria-pressed", String(code === selected));
-        option.title = `${code} · ${city} · ${country}, ${airport}`;
+        option.title = `${code} · ${cityLabel} · ${countryLabel}, ${airport}`;
         const details = make("span", "", "airport-details");
-        details.append(make("strong", city, "airport-city"), make("small", `${country}, ${airport}`, "airport-location"));
+        details.append(make("strong", cityLabel, "airport-city"), make("small", `${countryLabel}, ${airport}`, "airport-location"));
         option.append(make("span", code, "airport-code"), details);
         option.addEventListener("click", () => onSelect(code));
         page.append(option);
@@ -136,8 +142,8 @@ class FlightSearchPicker {
         const priority = item => {
           const code = item.code.toLowerCase();
           if (code === query) return 0;
-          if (item.citySearch === query) return 1;
-          if (code.startsWith(query) || item.citySearch.startsWith(query)) return 2;
+          if (item.cities.includes(query)) return 1;
+          if (code.startsWith(query) || item.cities.some(city => city.startsWith(query))) return 2;
           return 3;
         };
         matches.sort((first, second) => priority(first) - priority(second));
@@ -148,7 +154,7 @@ class FlightSearchPicker {
       if (matches.length) {
         appendOptions();
       } else {
-        const empty = make("p", "No matching airports.", "airport-empty");
+        const empty = make("p", flightText("No matching airports."), "airport-empty");
         empty.setAttribute("role", "status");
         options.append(empty);
         this.position();
@@ -189,17 +195,17 @@ class FlightSearchPicker {
     const field = make("label", "", "airline-filter");
     const input = document.createElement("input");
     const list = make("div", "", "airline-options");
-    const empty = make("p", "No matching airlines.", "airline-empty");
+    const empty = make("p", flightText("No matching airlines."), "airline-empty");
     const footer = make("div", "", "airline-footer");
-    const clear = button("Clear all", "plain-link airline-clear");
-    const apply = button("Continue", "yellow-action");
+    const clear = button(flightText("Clear all"), "plain-link airline-clear");
+    const apply = button(flightText("Continue"), "yellow-action");
     const draft = new Set(selected);
     const rows = [];
 
     input.type = "search";
     input.autocomplete = "off";
-    input.placeholder = "Search airlines";
-    input.setAttribute("aria-label", "Search airlines");
+    input.placeholder = flightText("Search airlines");
+    input.setAttribute("aria-label", flightText("Search airlines"));
     field.append(input);
     empty.setAttribute("role", "status");
     empty.hidden = true;
@@ -254,8 +260,33 @@ class FlightSearchPicker {
       onContinue(Object.keys(airlines).filter(code => draft.has(code)));
     });
     content.append(field, list, empty, footer);
-    this.show(anchor, "airlines", "Select airlines", content);
+    this.show(anchor, "airlines", flightText("Select airlines"), content);
     input.focus({ preventScroll: true });
+  }
+
+  preferences(anchor, title, options, selected, onSelect) {
+    const { make, button } = FlightSearchPicker;
+    const list = make("div", "", "preference-options");
+    for (const { value, label, flag, symbol } of options) {
+      const choice = button("", "preference-option");
+      choice.dataset.preference = value;
+      choice.setAttribute("aria-pressed", String(value === selected));
+      const adornment = make("span", symbol ?? "", "preference-icon");
+      adornment.setAttribute("aria-hidden", "true");
+      if (flag) {
+        const image = document.createElement("img");
+        image.src = `assets/icons/${flag}.svg`;
+        image.alt = "";
+        adornment.append(image);
+      }
+      const check = make("span", "", "preference-check");
+      check.setAttribute("aria-hidden", "true");
+      choice.append(adornment, make("span", label, "preference-label"), check);
+      choice.addEventListener("click", () => onSelect(value));
+      list.append(choice);
+    }
+    this.show(anchor, "preferences", title, list);
+    this.heading.focus({ preventScroll: true });
   }
 
   calendar(anchor, { title, value, start, end, min, viewDate, onSelect }) {
@@ -271,11 +302,14 @@ class FlightSearchPicker {
     let active = dateObject(viewDate || value || min || dateKey(new Date()));
     if (firstAllowed && active < firstAllowed) active = firstAllowed;
     let firstMonth = new Date(active.getFullYear(), active.getMonth(), 1, 12);
-    const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
-    const dayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const mondayFirst = document.documentElement.lang === "it";
+    const weekStart = mondayFirst ? 1 : 0;
+    const weekdayLabels = mondayFirst ? ["Lu", "Ma", "Me", "Gi", "Ve", "Sa", "Do"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+    const monthLabel = new Intl.DateTimeFormat(flightLocale(), { month: "long", year: "numeric" });
+    const dayLabel = new Intl.DateTimeFormat(flightLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-    previous.setAttribute("aria-label", "Previous month");
-    next.setAttribute("aria-label", "Next month");
+    previous.setAttribute("aria-label", flightText("Previous month"));
+    next.setAttribute("aria-label", flightText("Next month"));
     heading.setAttribute("aria-live", "polite");
     navigation.append(previous, heading, next);
     content.append(navigation, months);
@@ -295,12 +329,12 @@ class FlightSearchPicker {
         section.setAttribute("aria-label", label);
         section.append(make("h3", label));
 
-        for (const weekday of ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]) {
+        for (const weekday of weekdayLabels) {
           const caption = make("span", weekday, "calendar-weekday");
           caption.setAttribute("aria-hidden", "true");
           grid.append(caption);
         }
-        for (let index = 0; index < month.getDay(); index++) grid.append(make("span", ""));
+        for (let index = 0; index < (month.getDay() - weekStart + 7) % 7; index++) grid.append(make("span", ""));
         const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
         for (let day = 1; day <= days; day++) {
           const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
@@ -324,7 +358,7 @@ class FlightSearchPicker {
         section.append(grid);
         months.append(section);
       }
-      heading.textContent = labels.join(" and ");
+      heading.textContent = labels.join(flightText(" and "));
       this.position();
     };
 
@@ -338,7 +372,8 @@ class FlightSearchPicker {
     next.addEventListener("click", () => shiftMonth(1));
     months.addEventListener("keydown", event => {
       if (!event.target.matches("[data-day]")) return;
-      const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -active.getDay(), End: 6 - active.getDay() };
+      const weekday = (active.getDay() - weekStart + 7) % 7;
+      const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday };
       if (!Object.hasOwn(offsets, event.key)) return;
       event.preventDefault();
       const date = new Date(active.getFullYear(), active.getMonth(), active.getDate() + offsets[event.key], 12);
@@ -379,10 +414,10 @@ class FlightSearchPicker {
       const minus = button("", "traveler-step");
       const plus = button("", "traveler-step traveler-step-add");
       const count = make("output", String(draft[key]), "traveler-count");
-      minus.setAttribute("aria-label", `Remove one from ${label.toLowerCase()}`);
-      plus.setAttribute("aria-label", `Add one to ${label.toLowerCase()}`);
-      count.setAttribute("aria-label", label);
-      info.append(make("strong", label), make("small", age));
+      minus.setAttribute("aria-label", flightText("Remove one from {group}", { group: flightText(label).toLowerCase() }));
+      plus.setAttribute("aria-label", flightText("Add one to {group}", { group: flightText(label).toLowerCase() }));
+      count.setAttribute("aria-label", flightText(label));
+      info.append(make("strong", flightText(label)), make("small", flightText(age)));
       steps.append(minus, count, plus);
       row.append(badge, info, steps);
       content.append(row);
@@ -403,7 +438,7 @@ class FlightSearchPicker {
 
     const fieldset = make("fieldset", "", "cabin-options");
     const choices = make("div", "", "cabin-choices");
-    fieldset.append(make("legend", "Cabin class"), choices);
+    fieldset.append(make("legend", flightText("Cabin class")), choices);
     const cabinLabels = { "Economy Standard": "Economy", Business: "Business Class", First: "First Class" };
     for (const cabin of cabins) {
       const label = make("label", "");
@@ -413,11 +448,11 @@ class FlightSearchPicker {
       radio.name = "cabin";
       radio.value = cabin;
       radio.checked = cabin === draft.cabin;
-      label.append(radio, make("span", cabinLabels[cabin] ?? cabin));
+      label.append(radio, make("span", flightText(cabinLabels[cabin] ?? cabin)));
       choices.append(label);
     }
     const footer = make("div", "", "traveler-footer");
-    const done = button("Done", "traveler-done yellow-action");
+    const done = button(flightText("Done"), "traveler-done yellow-action");
     done.type = "submit";
     footer.append(done);
     content.append(fieldset, footer);
@@ -427,7 +462,7 @@ class FlightSearchPicker {
       onDone(draft);
     });
     refreshRows.forEach(refresh => refresh());
-    this.show(anchor, "travelers", "Traveler & Class", content);
+    this.show(anchor, "travelers", flightText("Traveler & Class"), content);
     this.heading.focus({ preventScroll: true });
   }
 
