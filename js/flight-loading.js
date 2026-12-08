@@ -8,9 +8,34 @@
   document.title = flightText("Finding flights | Popular Travels & Tours");
 
   const request = readFlightSearch();
-  const route = [request.legs[0].from, ...request.legs.map(leg => leg.to)];
-  const city = code => flightText(AIRPORTS[code][0]);
-  $("#loading-route").textContent = route.map(city).join(" → ");
+  const preview = new URLSearchParams(location.search).get("preview") === "1";
+  const requestedLegs = [...request.legs];
+  if (request.trip === "round") {
+    const { from, to } = requestedLegs[0];
+    requestedLegs.push({ from: to, to: from, date: request.returnDate });
+  }
+  const matches = matchingItineraries(request).sort((first, second) => first.price - second.price);
+  const layovers = flight => flight?.via?.split(",").map(code => code.trim()) ?? [];
+  const preferredExampleHubs = { "DAC:FCO": "DXB", "FCO:DAC": "DOH" };
+  const city = code => flightText(AIRPORTS[code]?.[0] ?? code);
+  const routeDescriptions = [];
+  const segments = [];
+  const layoverCodes = new Set();
+  const endpoints = new Set();
+  requestedLegs.forEach((leg, index) => {
+    const returning = request.trip === "round" && index === 1;
+    const exampleHub = preferredExampleHubs[`${leg.from}:${leg.to}`];
+    const example = exampleHub && matches.find(match => layovers(match.itinerary[index]).includes(exampleHub));
+    const stops = layovers((example || matches[0])?.itinerary[index]);
+    const route = [leg.from, ...stops, leg.to];
+    routeDescriptions.push(route.map(city).join(" → "));
+    stops.forEach(code => layoverCodes.add(code));
+    endpoints.add(leg.from);
+    endpoints.add(leg.to);
+    for (let step = 1; step < route.length; step++) segments.push({ from: route[step - 1], to: route[step], returning });
+  });
+  const route = [...new Set(segments.flatMap(({ from, to }) => [from, to]))];
+  $("#loading-route").textContent = routeDescriptions.join(" · ");
 
   $("#loading-status").textContent = flightText("Finding flights…");
 
@@ -37,7 +62,7 @@
   const positions = route.map(code => FLIGHT_MAP_LOCATIONS[code]);
   const wrapLongitude = (lon, reference) => lon + 360 * Math.round((reference - lon) / 360);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reducedMotion ? 1450 : 2850;
+  const duration = reducedMotion ? 1450 : preview && request.trip === "round" ? 5600 : 2850;
   let paths = [];
   let progress = 0;
 
@@ -88,25 +113,35 @@
 
     pathGroup.replaceChildren();
     paths = [];
-    for (let index = 1; index < points.length; index++) {
-      if (!points[index - 1] || !points[index]) continue;
-      const [fromX, fromY] = points[index - 1];
-      const [toX, toY] = points[index];
-      const lift = Math.min(height * .46, Math.hypot(toX - fromX, toY - fromY) * .32);
-      const path = svgElement("path", { class: "map-route",
-        d: `M${fromX} ${fromY} Q${(fromX + toX) / 2} ${(fromY + toY) / 2 - lift} ${toX} ${toY}` });
+    const projectedAirports = new Map(route.map((code, index) => [code, points[index]]));
+    for (const { from, to, returning } of segments) {
+      const startPoint = projectedAirports.get(from);
+      const endPoint = projectedAirports.get(to);
+      if (!startPoint || !endPoint) continue;
+      const [fromX, fromY] = startPoint;
+      const [toX, toY] = endPoint;
+      const lift = Math.min(height * .32, Math.hypot(toX - fromX, toY - fromY) * .32);
+      const controlY = (fromY + toY) / 2 + (returning ? lift : -lift);
+      const path = svgElement("path", {
+        class: returning ? "map-route map-route-return" : "map-route",
+        d: `M${fromX} ${fromY} Q${(fromX + toX) / 2} ${controlY} ${toX} ${toY}`,
+      });
       pathGroup.append(path);
       paths.push({ path, length: path.getTotalLength() });
     }
 
     markerGroup.replaceChildren();
-    const shown = new Set();
+    const labeledAbove = [];
     points.forEach((point, index) => {
-      if (!point || shown.has(route[index])) return;
+      if (!point) return;
       const code = route[index];
       const [x, y] = point;
       const marker = document.createElement("div");
       marker.className = "airport-marker";
+      marker.classList.toggle("is-layover", layoverCodes.has(code) && !endpoints.has(code));
+      const placeBelow = labeledAbove.some(([left, top]) => Math.abs(left - x) < 85 && Math.abs(top - y) < 52);
+      if (!placeBelow) labeledAbove.push(point);
+      marker.classList.toggle("tag-below", placeBelow);
       marker.style.setProperty("--x", `${x}px`);
       marker.style.setProperty("--y", `${y}px`);
       const tag = document.createElement("span");
@@ -118,7 +153,6 @@
       tag.append(airportCode, name);
       marker.append(tag);
       markerGroup.append(marker);
-      shown.add(code);
     });
     updatePlane();
   }
@@ -130,10 +164,11 @@
   function animate(time) {
     progress = Math.max(0, Math.min(.97, (time - start) / duration));
     updatePlane();
-    frame = requestAnimationFrame(animate);
+    if (time - start < duration) frame = requestAnimationFrame(animate);
   }
 
   if (!reducedMotion) frame = requestAnimationFrame(animate);
+  if (preview) return;
   setTimeout(() => {
     observer.disconnect();
     cancelAnimationFrame(frame);

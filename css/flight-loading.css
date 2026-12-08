@@ -12,6 +12,7 @@
 .loading-map-graphic { display: block; width: 100%; height: 100%; }
 #country-labels text { fill: #676d79; font-size: .69rem; font-weight: 600; }
 .map-route { fill: none; stroke: var(--map-accent); stroke-width: 2.65; stroke-linecap: round; }
+.map-route-return { stroke-dasharray: 6 5; }
 .map-plane { fill: var(--map-accent); stroke: #fff; stroke-width: 1.1; paint-order: stroke; }
 .airport-marker { position: absolute; left: var(--x); top: var(--y); }
 .airport-marker::after {
@@ -26,6 +27,7 @@
   box-shadow: 0 0 0 .25rem #9a1b2020;
   transform: translate(-50%, -50%);
 }
+.airport-marker.is-layover::after { background: #fff; border-color: var(--map-accent); }
 .airport-tag {
   position: absolute;
   bottom: 1.55rem;
@@ -41,6 +43,7 @@
   text-align: center;
   transform: translateX(-50%);
 }
+.tag-below .airport-tag { top: 1.1rem; bottom: auto; }
 .airport-tag strong { font-size: 1.05rem; color: var(--map-accent); }
 .airport-tag small { color: var(--muted); font-size: .69rem; }
 [data-theme="dark"] .airport-tag strong { color: #ff7778; }
