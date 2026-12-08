@@ -167,6 +167,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Flexible dates ±3 days": "Date flessibili ±3 giorni",
   "Direct flights only": "Solo voli diretti",
   "All Airlines": "Tutte le compagnie",
+  "{count} airline selected": "{count} compagnia selezionata",
   "{count} airlines selected": "{count} compagnie selezionate",
   "Airline preference, {label}": "Preferenza compagnia aerea, {label}",
   "Search flights": "Cerca voli",

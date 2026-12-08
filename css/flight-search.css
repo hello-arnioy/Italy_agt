@@ -235,7 +235,7 @@ dialog::backdrop { background: #0007; }
 }
 #search-picker[data-picker="airlines"] #picker-body {
   max-height: 30rem;
-  scroll-padding-block: 4rem 4.25rem;
+  scroll-padding-block: 7rem 4.25rem;
 }
 .picker-header {
   display: flex;
@@ -301,7 +301,20 @@ dialog::backdrop { background: #0007; }
 .airport-more:hover { background: var(--selected); }
 
 .airline-picker { display: grid; grid-template-columns: minmax(0, 1fr); }
+.airline-picker-header { position: sticky; z-index: 1; top: 0; }
+.airline-filter { display: block; position: relative; }
 .airline-filter input { padding-left: 2.15rem; }
+.airline-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: .6rem var(--selection-inset);
+  background: var(--soft);
+  font-size: .9rem;
+}
+.airline-clear { text-decoration: underline; text-underline-offset: .15em; }
 .airline-filter::before {
   content: "";
   position: absolute;
@@ -341,9 +354,6 @@ dialog::backdrop { background: #0007; }
 .airline-footer {
   position: sticky;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
   bottom: 0;
   padding: .7rem var(--selection-inset) var(--selection-inset);
   border-top: 1px solid var(--line);

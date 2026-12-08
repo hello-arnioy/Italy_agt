@@ -192,7 +192,10 @@ class FlightSearchPicker {
   airlines(anchor, { airlines, logos, selected, onContinue }) {
     const { make, button, searchText } = FlightSearchPicker;
     const content = make("form", "", "airline-picker");
+    const controls = make("div", "", "airline-picker-header");
     const field = make("label", "", "airline-filter");
+    const summary = make("div", "", "airline-summary");
+    const count = make("span", "");
     const input = document.createElement("input");
     const list = make("div", "", "airline-options");
     const empty = make("p", flightText("No matching airlines."), "airline-empty");
@@ -209,9 +212,18 @@ class FlightSearchPicker {
     field.append(input);
     empty.setAttribute("role", "status");
     empty.hidden = true;
-    clear.disabled = draft.size === 0;
+    count.setAttribute("role", "status");
+    summary.append(count, clear);
+    controls.append(field, summary);
     apply.type = "submit";
-    footer.append(clear, apply);
+    footer.append(apply);
+
+    function updateSummary() {
+      const value = draft.size;
+      count.textContent = flightText(value === 1 ? "{count} airline selected" : "{count} airlines selected", { count: value });
+      clear.disabled = value === 0;
+    }
+    updateSummary();
 
     for (const [code, name] of Object.entries(airlines)) {
       const row = make("label", "", "airline-option");
@@ -235,7 +247,7 @@ class FlightSearchPicker {
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) draft.add(code);
         else draft.delete(code);
-        clear.disabled = draft.size === 0;
+        updateSummary();
       });
       row.append(logo, make("span", name), checkbox);
       rows.push({ row, checkbox, query: searchText(`${code} ${name}`) });
@@ -245,7 +257,7 @@ class FlightSearchPicker {
     clear.addEventListener("click", () => {
       draft.clear();
       for (const { checkbox } of rows) checkbox.checked = false;
-      clear.disabled = true;
+      updateSummary();
       apply.focus({ preventScroll: true });
     });
     input.addEventListener("input", () => {
@@ -259,7 +271,7 @@ class FlightSearchPicker {
       event.preventDefault();
       onContinue(Object.keys(airlines).filter(code => draft.has(code)));
     });
-    content.append(field, list, empty, footer);
+    content.append(controls, list, empty, footer);
     this.show(anchor, "airlines", flightText("Select airlines"), content);
     input.focus({ preventScroll: true });
   }
