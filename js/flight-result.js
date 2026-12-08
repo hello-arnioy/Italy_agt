@@ -765,9 +765,9 @@
     modifyDialog.scrollTop = 0;
   });
   modifyDialog.addEventListener("click", event => {
-    if (event.target !== modifyDialog) return;
-    const { left, bottom } = modifyDialog.getBoundingClientRect();
-    if (event.clientX >= left && event.clientY >= bottom) modifyDialog.close();
+    if (event.target === modifyDialog && event.clientY >= modifyDialog.getBoundingClientRect().bottom) {
+      modifyDialog.close();
+    }
   });
   modifyDialog.addEventListener("close", () => {
     picker.close();
