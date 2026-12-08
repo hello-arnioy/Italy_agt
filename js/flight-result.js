@@ -752,6 +752,9 @@
   const modifyButton = $("#modify-search");
   const modifyDialog = $("#modify-search-dialog");
   const pickerHome = picker.panel.parentElement;
+  const toolbar = $(".results-header .toolbar");
+  const toolbarHome = toolbar.parentElement;
+  const modifyTopbar = $(".modify-search-topbar", modifyDialog);
   const searchEditor = mountFlightSearchForm($("#flight-search"), picker, {
     initialSearch: request,
     onSubmit(search) {
@@ -762,6 +765,7 @@
   modifyButton.addEventListener("click", () => {
     picker.close();
     searchEditor.setSearch(request);
+    modifyTopbar.append(toolbar);
     modifyDialog.append(picker.panel);
     modifyDialog.showModal();
     modifyDialog.scrollTop = 0;
@@ -772,7 +776,9 @@
     }
   });
   modifyDialog.addEventListener("close", () => {
+    if (modifyDialog.open) return;
     picker.close();
+    toolbarHome.append(toolbar);
     pickerHome.append(picker.panel);
     modifyButton.focus({ preventScroll: true });
   });
