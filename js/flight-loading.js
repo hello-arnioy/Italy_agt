@@ -12,22 +12,7 @@
   const city = code => flightText(AIRPORTS[code][0]);
   $("#loading-route").textContent = route.map(city).join(" → ");
 
-  const stages = [
-    ["Fares", "Checking available fares…"],
-    ["Routes & layovers", "Comparing routes and layovers…"],
-    ["Best prices", "Comparing ticket prices…"],
-    ["Ranking options", "Sorting available flights…"],
-  ];
-  const stageList = $(".loading-stages");
-  stageList.setAttribute("aria-label", flightText("Search progress"));
-  const steps = [...stageList.children];
-  steps.forEach((step, index) => { step.querySelector("strong").textContent = flightText(stages[index][0]); });
-
-  function setStage(index) {
-    for (const step of steps) step.removeAttribute("aria-current");
-    steps[index].setAttribute("aria-current", "step");
-    $("#loading-status").textContent = flightText(stages[index][1]);
-  }
+  $("#loading-status").textContent = flightText("Finding flights…");
 
   function svgElement(tag, attributes) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -148,9 +133,7 @@
     frame = requestAnimationFrame(animate);
   }
 
-  setStage(0);
   if (!reducedMotion) frame = requestAnimationFrame(animate);
-  stages.slice(1).forEach((_, index) => setTimeout(() => setStage(index + 1), duration * (index + 1) / stages.length));
   setTimeout(() => {
     observer.disconnect();
     cancelAnimationFrame(frame);

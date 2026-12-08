@@ -16,14 +16,9 @@
   <script src="js/flight-loading.js" defer></script>
 </head>
 <body class="flight-loading-page">
-  <main class="loading-card" aria-labelledby="loading-route">
-    <header class="loading-header">
-      <span class="loading-icon" aria-hidden="true"></span>
-      <div>
-        <h1 id="loading-route">Finding flights</h1>
-        <p id="loading-status" role="status"></p>
-      </div>
-    </header>
+  <main aria-labelledby="loading-route">
+    <h1 id="loading-route" class="visually-hidden">Finding flights</h1>
+    <p id="loading-status" class="visually-hidden" role="status"></p>
     <div id="loading-map" class="loading-map" aria-hidden="true">
       <svg class="loading-map-graphic" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -39,12 +34,6 @@
       </svg>
       <div id="airport-markers"></div>
     </div>
-    <ol class="loading-stages" aria-label="Search progress">
-      <li><span aria-hidden="true">1</span><strong>Fares</strong></li>
-      <li><span aria-hidden="true">2</span><strong>Routes &amp; layovers</strong></li>
-      <li><span aria-hidden="true">3</span><strong>Best prices</strong></li>
-      <li><span aria-hidden="true">4</span><strong>Ranking options</strong></li>
-    </ol>
     <noscript><p><a href="flight-search.html">Return to Flight Search</a></p></noscript>
   </main>
 </body>
