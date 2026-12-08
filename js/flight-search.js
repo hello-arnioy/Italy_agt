@@ -356,7 +356,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     initialSearch: readFlightSearch(),
     onSubmit(request) {
       saveFlightHistory(request);
-      location.assign(flightSearchUrl("flight-result.html", request, Date.now() + 789_000));
+      location.assign(flightSearchUrl("flight-loading.html", request));
     },
   });
   let history = readFlightHistory();

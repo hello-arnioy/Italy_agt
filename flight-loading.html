@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <title>Finding flights | Popular Travels &amp; Tours</title>
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/flight-loading.css">
+  <script src="js/airport-catalog.js" defer></script>
+  <script src="js/flight-data.js" defer></script>
+  <script src="js/flight-language.js" defer></script>
+  <script src="js/flight-workspace.js" defer></script>
+  <script src="js/flight-results-data.js" defer></script>
+  <script src="js/flight-map-locations.js" defer></script>
+  <script src="js/flight-loading.js" defer></script>
+</head>
+<body class="flight-loading-page">
+  <main class="loading-card" aria-labelledby="loading-route">
+    <header class="loading-header">
+      <span class="loading-icon" aria-hidden="true"></span>
+      <div>
+        <h1 id="loading-route">Finding flights</h1>
+        <p id="loading-status" role="status"></p>
+      </div>
+    </header>
+    <div id="loading-map" class="loading-map" aria-hidden="true">
+      <svg class="loading-map-graphic" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <image id="world-map" href="assets/images/search-world-map.svg" x="-180" y="-90" width="360" height="180"/>
+          <path id="plane-shape" d="M2 10L8 10L5 4H8L13 10H19A2 2 0 0 1 19 14H13L8 20H5L8 14H2L0 17H-2L-1 12L-2 7H0Z"/>
+        </defs>
+        <g id="world-view">
+          <use href="#world-map" x="-360"/><use href="#world-map"/><use href="#world-map" x="360"/>
+        </g>
+        <g id="country-labels"></g>
+        <g id="flight-paths"></g>
+        <use id="route-plane" class="map-plane" href="#plane-shape"/>
+      </svg>
+      <div id="airport-markers"></div>
+    </div>
+    <ol class="loading-stages" aria-label="Search progress">
+      <li><span aria-hidden="true">1</span><strong>Fares</strong></li>
+      <li><span aria-hidden="true">2</span><strong>Routes &amp; layovers</strong></li>
+      <li><span aria-hidden="true">3</span><strong>Best prices</strong></li>
+      <li><span aria-hidden="true">4</span><strong>Ranking options</strong></li>
+    </ol>
+    <noscript><p><a href="flight-search.html">Return to Flight Search</a></p></noscript>
+  </main>
+</body>
+</html>

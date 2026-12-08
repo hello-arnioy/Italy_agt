@@ -4,7 +4,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  let original = readFlightSearch();
+  const original = readFlightSearch();
   let request = structuredClone(original);
   let dateWindow = 0;
   let sort = "price";
@@ -17,7 +17,7 @@
   const expanded = new Set();
   const supportedAirlines = Object.keys(AIRLINES);
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
-  let expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
+  const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
     ? Math.min(providedExpiry, Date.now() + DEMO_OFFER_DURATION)
     : Date.now() + DEMO_OFFER_DURATION;
 
@@ -421,7 +421,7 @@
     const title = flightElement("h3", flightText(match.plans.length === 1 ? "{count} Fare Option" : "{count} Fare Options", {
       count: match.plans.length,
     }) + ` · ${flightText(tripLabels[request.trip])}`);
-    title.id = `fare-heading-${match.code}`;
+    title.id = `fare-heading-${match.id}`;
     section.setAttribute("aria-labelledby", title.id);
     const header = flightElement("header", "", "fare-carousel-header");
     const labels = flightElement("div", "");
@@ -430,7 +430,7 @@
     const previous = flightElement("button", "", "fare-previous");
     const next = flightElement("button", "", "fare-next");
     const track = flightElement("div", "", "fare-carousel-track");
-    track.id = `fare-track-${match.code}`;
+    track.id = `fare-track-${match.id}`;
     track.tabIndex = 0;
     track.setAttribute("role", "group");
     track.setAttribute("aria-labelledby", title.id);
@@ -451,7 +451,6 @@
     section.append(header, track);
     previous.disabled = true;
     next.disabled = match.plans.length < 2;
-    const itinerary = match.itinerary.map(leg => leg.date).join("/");
     const count = travelerCount(request.travelers);
     for (const fare of match.plans) {
       const option = flightElement("article", "", "fare-option");
@@ -461,7 +460,7 @@
         flightElement("small", flightText(count === 1 ? "{count} passenger" : "{count} passengers", { count })));
       const select = flightElement("button", "", "yellow-action fare-select");
       select.type = "button";
-      select.dataset.selectFare = `${match.code}:${itinerary}:${fare.id}`;
+      select.dataset.selectFare = `${match.id}:${fare.id}`;
       select.addEventListener("click", () => {
         selectedFare = select.dataset.selectFare;
         syncSelectedFare();
@@ -486,10 +485,10 @@
     const toggleLabel = flightElement("span", "");
     toggle.append(toggleLabel, flightIcon("chevron"));
     const options = fareOptions(match);
-    options.id = `fare-options-${match.code}`;
+    options.id = `fare-options-${match.id}`;
     toggle.setAttribute("aria-controls", options.id);
     const update = () => {
-      const open = expanded.has(match.code);
+      const open = expanded.has(match.id);
       toggle.setAttribute("aria-expanded", String(open));
       toggleLabel.textContent = flightText(open ? "Hide fares" : "View fares");
       options.hidden = !open;
@@ -497,8 +496,8 @@
       amount.classList.toggle("is-open", open);
     };
     toggle.addEventListener("click", () => {
-      if (expanded.has(match.code)) expanded.delete(match.code);
-      else expanded.add(match.code);
+      if (expanded.has(match.id)) expanded.delete(match.id);
+      else expanded.add(match.id);
       update();
     });
     update();
@@ -595,20 +594,8 @@
   const searchEditor = mountFlightSearchForm($("#flight-search"), picker, {
     initialSearch: request,
     onSubmit(search) {
-      request = search;
-      original = structuredClone(search);
-      dateWindow = 0;
-      filters = emptyFilters();
-      if (search.directOnly) filters.stops = new Set([0]);
-      direction = "outbound";
-      $("#find-airline").value = "";
-      expanded.clear();
-      selectedFare = "";
-      expiry = Date.now() + DEMO_OFFER_DURATION;
       saveFlightHistory(search);
-      setSearchUrl();
-      modifyDialog.close();
-      render();
+      location.assign(flightSearchUrl("flight-loading.html", search));
     },
   });
   modifyButton.addEventListener("click", () => {

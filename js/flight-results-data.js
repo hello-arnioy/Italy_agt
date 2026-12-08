@@ -77,34 +77,43 @@ function matchingItineraries(request) {
 
   const tolerance = request.flexible ? 3 : 0;
   const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
+  const { adults, children, kids, infants, cabin } = request.travelers;
+  const equivalentAdults = adults + (children + kids) * 0.75 + infants * 0.1;
+  const priceMultiplier = equivalentAdults * CABIN_MULTIPLIERS[cabin];
+  const eligible = SAMPLE_SERVICES.flatMap((service, index) => {
+    if (!airlines.includes(service.airline) || (request.directOnly && flightStops(service))) return [];
+    return service.dates.map(date => ({ ...service, date, serviceId: index }));
+  });
+
+  const schedules = new Map();
+  function schedule(flight) {
+    const key = `${flight.serviceId}-${flight.date}`;
+    if (!schedules.has(key)) schedules.set(key, flightSchedule(flight));
+    return schedules.get(key);
+  }
+
+  // Include every eligible service/date combination for each carrier.
   return airlines.flatMap(code => {
-    const services = SAMPLE_SERVICES.filter(service => service.airline === code && (!request.directOnly || !service.via));
-    const candidatesByLeg = requestedLegs.map(leg => services
-      .filter(service => service.from === leg.from && service.to === leg.to)
-      .flatMap(service => service.dates.map(date => ({ ...service, date, offset: Math.abs((Date.parse(date) - Date.parse(leg.date)) / DAY_MS) })))
-      .filter(service => service.offset <= tolerance));
+    const services = eligible.filter(service => service.airline === code);
+    const candidates = requestedLegs.map(leg => services.flatMap(service => {
+      if (service.from !== leg.from || service.to !== leg.to) return [];
+      const offset = Math.abs((Date.parse(service.date) - Date.parse(leg.date)) / DAY_MS);
+      return offset <= tolerance ? [{ ...service, offset }] : [];
+    }).sort((first, second) => first.offset - second.offset || first.fare - second.fare));
 
-    const latest = [];
-    for (let index = candidatesByLeg.length - 1; index >= 0; index--) {
-      const next = latest[index + 1];
-      const dates = candidatesByLeg[index].map(flight => flight.date).filter(date => !next || date <= next);
-      if (!dates.length) return [];
-      latest[index] = dates.sort().at(-1);
+    function combine(index, itinerary, fare, duration) {
+      if (index === candidates.length) {
+        const id = itinerary.map(flight => `${flight.serviceId}-${flight.date}`).join("_");
+        return [{ id, code, itinerary, duration, price: fare * priceMultiplier }];
+      }
+      const previous = itinerary.at(-1);
+      return candidates[index].flatMap(flight => {
+        if (previous && schedule(flight).departureTimestamp < schedule(previous).arrivalTimestamp) return [];
+        return combine(index + 1, [...itinerary, flight], fare + flight.fare, duration + flight.minutes);
+      });
     }
 
-    const itinerary = [];
-    for (const [index, candidates] of candidatesByLeg.entries()) {
-      const previous = itinerary.at(-1)?.date;
-      const valid = candidates.filter(flight => (!previous || flight.date >= previous) && flight.date <= latest[index])
-        .sort((first, second) => first.offset - second.offset || first.fare - second.fare);
-      itinerary.push(valid[0]);
-    }
-
-    const { adults, children, kids, infants, cabin } = request.travelers;
-    const equivalentAdults = adults + (children + kids) * 0.75 + infants * 0.1;
-    const fare = itinerary.reduce((sum, flight) => sum + flight.fare, 0);
-    const duration = itinerary.reduce((sum, flight) => sum + flight.minutes, 0);
-    return [{ code, itinerary, duration, price: fare * equivalentAdults * CABIN_MULTIPLIERS[cabin] }];
+    return combine(0, [], 0, 0);
   });
 }
 
@@ -124,6 +133,8 @@ function flightSchedule(flight) {
     const local = localClockReading(departure, SAMPLE_TIME_ZONES[flight.from]);
     departure += wallTime - Date.parse(`${local.date}T${local.time}:00Z`);
   }
-  const arrival = localClockReading(departure + flight.minutes * 60_000, SAMPLE_TIME_ZONES[flight.to]);
-  return { departureTime, arrival, number, arrivalOffset: (Date.parse(arrival.date) - Date.parse(flight.date)) / DAY_MS };
+  const arrivalTimestamp = departure + flight.minutes * 60_000;
+  const arrival = localClockReading(arrivalTimestamp, SAMPLE_TIME_ZONES[flight.to]);
+  const arrivalOffset = (Date.parse(arrival.date) - Date.parse(flight.date)) / DAY_MS;
+  return { departureTime, arrival, number, arrivalOffset, departureTimestamp: departure, arrivalTimestamp };
 }
