@@ -2,12 +2,40 @@
 
 const DEMO_OFFER_DURATION = 789_000;
 const DAY_MS = 86_400_000;
+const BAGGAGE_FILTERS = [20, 25, 30, 40, 50];
+const FLIGHT_TIME_RANGES = ["00:00–05:59", "06:00–11:59", "12:00–17:59", "18:00–23:59"];
+
+const SAMPLE_TRANSIT_TIMES = {
+  "EK:DAC": 790, "EK:FCO": 120, "QR:DAC": 245, "QR:FCO": 190,
+  "TK:DAC": 220, "TK:FCO": 140, "SV:DAC": 540, "SV:FCO": 440,
+};
+
+function flightStops(flight) {
+  return flight.stops ?? Number(Boolean(flight.via));
+}
+
+function flightTransit(flight) {
+  return SAMPLE_TRANSIT_TIMES[`${flight.airline}:${flight.from}`] ?? 0;
+}
+
+function resultFarePlans(match, cabin) {
+  const smartBaggage = { EK: 35, QR: 40, TK: 50 };
+  const category = cabin === "Economy Standard" ? "Economy" : cabin;
+  return [
+    { id: "light", category, detail: "light", price: match.price, baggage: 25, cabinBaggage: match.code === "AZ" ? null : 7,
+      changes: 169, cancellation: 267, refundable: false },
+    { id: "smart", category, detail: "smart", price: Math.round(match.price * 1.017 * 100) / 100,
+      baggage: smartBaggage[match.code] ?? 35, cabinBaggage: 7, changes: 169, cancellation: 92, refundable: true },
+  ];
+}
 
 const SAMPLE_FLIGHT_TIMES = {
   "EK:DAC": ["18:45", "EK-583, EK-95"],
   "EK:FCO": ["20:50", "EK-96, EK-584"],
   "QR:DAC": ["10:05", "QR-641, QR-113"],
   "QR:FCO": ["15:10", "QR-132, QR-640"],
+  "SV:DAC": ["02:20", "SV-803, SV-1030, SV-207"],
+  "SV:FCO": ["15:10", "SV-208, SV-1029, SV-804"],
   "TK:DAC": ["06:55", "TK-713, TK-1865"],
   "TK:FCO": ["19:50", "TK-1864, TK-712"],
   "BA:FCO": ["11:35", "BA-551"],

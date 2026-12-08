@@ -85,6 +85,8 @@ const SAMPLE_SERVICES = [
   { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 675, fare: 365 },
   { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: ["2026-12-21", "2027-02-18"], minutes: 780, fare: 365 },
   { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: ["2026-12-20", "2027-02-11"], minutes: 750, fare: 385 },
+  { from: "DAC", to: "FCO", airline: "SV", via: "JED, RUH", stops: 2, dates: ["2026-12-20"], minutes: 1260, fare: 475 },
+  { from: "FCO", to: "DAC", airline: "SV", via: "RUH, JED", stops: 2, dates: ["2027-02-10"], minutes: 1090, fare: 450 },
   { from: "FCO", to: "LHR", airline: "BA", dates: ["2026-12-30", "2027-01-01"], minutes: 165, fare: 118 },
   { from: "FCO", to: "LHR", airline: "AZ", dates: ["2026-12-30"], minutes: 160, fare: 109 },
   { from: "FCO", to: "CDG", airline: "AF", dates: ["2026-12-24"], minutes: 130, fare: 98 },

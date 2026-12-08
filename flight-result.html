@@ -101,7 +101,8 @@
                 <span id="filter-count" aria-live="polite"></span>
                 <button id="clear-filters" class="result-link accent" type="button" data-i18n>Clear all</button>
               </div>
-              <button id="toggle-result-filters" class="result-link accent" type="button" aria-controls="airline-filters" aria-expanded="false"></button>
+              <button id="toggle-result-filters" class="result-link accent" type="button" aria-controls="flight-filter-options" aria-expanded="false"></button>
+              <div id="flight-filter-options">
               <section id="airline-filters" class="airline-filters" aria-labelledby="airline-filter-title">
                 <h2 id="airline-filter-title" data-i18n>Airlines</h2>
                 <label class="result-airline-search">
@@ -110,6 +111,51 @@
                 <div id="result-airlines" class="result-airlines"></div>
                 <button id="browse-airlines" class="result-link accent" type="button" aria-controls="result-airlines" aria-expanded="false"></button>
               </section>
+              <div id="advanced-filters">
+                <section class="result-filter-section">
+                  <h2 data-i18n>Connections</h2>
+                  <div id="connection-options"></div>
+                </section>
+                <section class="result-filter-section filter-box">
+                  <h2 data-i18n>Your total budget</h2>
+                  <p id="budget-passengers" class="filter-help"></p>
+                  <output id="budget-value" for="budget-limit" class="filter-amount"></output>
+                  <input id="budget-limit" class="filter-range" type="range" aria-label="Maximum fare" data-i18n-aria>
+                  <div class="filter-range-ends"><span id="budget-min"></span><span id="budget-max"></span></div>
+                </section>
+                <section class="result-filter-section">
+                  <h2 data-i18n>Travel with your essentials</h2>
+                  <label class="filter-toggle">
+                    <span><strong data-i18n>Cabin baggage included</strong><small data-i18n>Confirmed allowances only</small></span>
+                    <input id="confirmed-baggage" class="filter-switch" type="checkbox" role="switch">
+                  </label>
+                  <div id="baggage-options" class="filter-chip-grid" role="group" aria-label="Checked baggage allowance" data-i18n-aria></div>
+                  <p class="filter-footnote" data-i18n>Fares with unknown baggage allowances are excluded.</p>
+                </section>
+                <section class="result-filter-section">
+                  <h2 data-i18n>A little more flexibility</h2>
+                  <label class="filter-toggle">
+                    <span><strong data-i18n>Refundable fares only</strong><small data-i18n>Cancellation fees may still apply.</small></span>
+                    <input id="refundable-fares" class="filter-switch" type="checkbox" role="switch">
+                  </label>
+                </section>
+                <section class="result-filter-section">
+                  <h2 data-i18n>Transit time &amp; departure</h2>
+                  <div id="direction-options" class="filter-chip-grid direction-options" role="group" aria-label="Flight direction" data-i18n-aria>
+                    <button type="button" data-direction="outbound" aria-pressed="true" data-i18n>Outbound</button>
+                    <button type="button" data-direction="return" aria-pressed="false" data-i18n>Inbound</button>
+                  </div>
+                  <div id="transit-controls" class="filter-box transit-box">
+                    <label for="transit-limit" class="filter-help" data-i18n>Maximum transit time</label>
+                    <output id="transit-value" for="transit-limit" class="filter-amount"></output>
+                    <input id="transit-limit" class="filter-range" type="range">
+                    <div class="filter-range-ends"><span id="transit-min"></span><span id="transit-max"></span></div>
+                  </div>
+                  <p id="departure-local-time" class="filter-help local-time"></p>
+                  <div id="time-options" class="filter-chip-grid" role="group" aria-label="Departure time" data-i18n-aria></div>
+                </section>
+              </div>
+              </div>
             </aside>
             <section aria-labelledby="result-count" class="result-list">
               <header class="result-toolbar">
