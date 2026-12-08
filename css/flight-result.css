@@ -152,6 +152,7 @@
 .airline-filters { margin-top: var(--space-xl); padding-bottom: var(--space-xl); border-bottom: 1px solid var(--line); }
 .result-filters h2 { font-size: 1.25rem; }
 .airline-filters h2 { margin-bottom: var(--space-lg); }
+#browse-airlines { font-size: 14px; }
 .result-airline-search { position: relative; display: block; }
 .result-airline-search::before {
   position: absolute;
@@ -597,7 +598,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .fare-allowance small { font-size: .66rem; }
 .fare-allowance strong { font-size: .74rem; font-weight: 600; }
 .luggage-mark { display: flex; gap: .13rem; margin-inline-start: auto; }
-.luggage-mark i { width: 16px; height: 16px; border-radius: .13rem; background: var(--red); }
+.luggage-mark i { width: 16px; height: 24px; border-radius: .13rem; background: var(--red); }
 .luggage-mark i + i { opacity: .28; }
 .fare-option:nth-child(2) .fare-allowance:nth-child(2) .luggage-mark i + i { opacity: 1; }
 .fare-terms { border-top: 1px solid var(--line); }
