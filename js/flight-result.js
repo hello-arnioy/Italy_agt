@@ -120,6 +120,50 @@
     $("#offer-seconds").textContent = String(seconds % 60).padStart(2, "0");
   }
 
+  function enableMouseDrag(track) {
+    let gesture;
+    let suppressClick = false;
+
+    track.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      suppressClick = false;
+      if (track.scrollWidth <= track.clientWidth) return;
+      gesture = { id: event.pointerId, x: event.clientX, scrollLeft: track.scrollLeft };
+    });
+    track.addEventListener("pointermove", event => {
+      if (gesture?.id !== event.pointerId) return;
+      const offset = event.clientX - gesture.x;
+      if (!suppressClick) {
+        if (Math.abs(offset) < 6) return;
+        suppressClick = true;
+        track.classList.add("is-dragging");
+        track.setPointerCapture(event.pointerId);
+      }
+      event.preventDefault();
+      track.scrollLeft = gesture.scrollLeft - offset;
+    });
+
+    function finishDrag(event) {
+      if (gesture?.id !== event.pointerId) return;
+      gesture = undefined;
+      track.classList.remove("is-dragging");
+    }
+
+    track.addEventListener("pointerup", finishDrag);
+    track.addEventListener("pointercancel", finishDrag);
+    track.addEventListener("lostpointercapture", finishDrag);
+    track.addEventListener("pointerleave", event => {
+      if (!suppressClick) finishDrag(event);
+    });
+    track.addEventListener("dragstart", event => event.preventDefault());
+    track.addEventListener("click", event => {
+      if (!suppressClick || event.detail === 0) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  }
+
   function centerActiveDate() {
     const options = $("#date-options");
     const active = $('[aria-pressed="true"]', options);
@@ -434,6 +478,7 @@
     track.tabIndex = 0;
     track.setAttribute("role", "group");
     track.setAttribute("aria-labelledby", title.id);
+    enableMouseDrag(track);
     for (const [button, label, amount] of [[previous, "Previous fares", -1], [next, "Next fares", 1]]) {
       button.type = "button";
       button.setAttribute("aria-label", flightText(label));
@@ -561,6 +606,7 @@
     renderDateStrip();
   }
 
+  enableMouseDrag($("#date-options"));
   window.addEventListener("resize", () => { centerActiveDate(); updateVisibleFareArrows(); });
   $("#earlier-dates").addEventListener("click", () => shiftWindow(-1));
   $("#later-dates").addEventListener("click", () => shiftWindow(1));
