@@ -14,7 +14,7 @@
   if (request.directOnly) filters.stops = new Set([0]);
   let selectedFare = "";
   let money;
-  const expanded = new Set();
+  let expandedFareId = null;
   const supportedAirlines = Object.keys(AIRLINES);
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
   const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
@@ -527,8 +527,10 @@
       const graphic = flightElement("span", "", "luggage-mark");
       graphic.setAttribute("aria-hidden", "true");
       graphic.append(flightElement("i", ""), flightElement("i", ""));
-      box.append(flightElement("small", flightText(directionLabel)),
-        flightElement("strong", flightText("{weight}kg/adult", { weight: fare.baggage })), graphic);
+      const label = flightElement("div", "", "fare-allowance-label");
+      label.append(flightElement("small", flightText(directionLabel)),
+        flightElement("strong", flightText("{weight}kg/adult", { weight: fare.baggage })));
+      box.append(label, graphic);
       allowances.append(box);
     }
     return allowances;
@@ -616,19 +618,18 @@
     const options = fareOptions(match);
     options.id = `fare-options-${match.id}`;
     toggle.setAttribute("aria-controls", options.id);
-    const update = () => {
-      const open = expanded.has(match.id);
-      toggle.setAttribute("aria-expanded", String(open));
-      options.hidden = !open;
-      if (open && options.isConnected) updateFareArrows(options);
-      amount.classList.toggle("is-open", open);
-    };
     toggle.addEventListener("click", () => {
-      if (expanded.has(match.id)) expanded.delete(match.id);
-      else expanded.add(match.id);
-      update();
+      const previous = $("#flight-list .result-fare-button[aria-expanded=true]");
+      const open = expandedFareId !== match.id;
+      expandedFareId = open ? match.id : null;
+      const headerBottom = $(".results-header").getBoundingClientRect().bottom;
+      const topBefore = toggle.getBoundingClientRect().top;
+      if (previous && previous !== toggle) setFareCardOpen(previous.closest(".result-flight"), false);
+      setFareCardOpen(card, open);
+      if (open && topBefore >= headerBottom && topBefore < innerHeight && toggle.getBoundingClientRect().top < headerBottom) {
+        toggle.scrollIntoView({ block: "center" });
+      }
     });
-    update();
     fare.append(amount, toggle);
     body.append(legs, fare);
 
@@ -647,7 +648,16 @@
     links.append(rules, details);
     footer.append(notes, links);
     card.append(body, footer, options);
+    setFareCardOpen(card, expandedFareId === match.id);
     return card;
+  }
+
+  function setFareCardOpen(card, open) {
+    const options = $(".fare-options", card);
+    $(".result-fare-button", card).setAttribute("aria-expanded", String(open));
+    $(".fare-amount", card).classList.toggle("is-open", open);
+    options.hidden = !open;
+    if (open && options.isConnected) updateFareArrows(options);
   }
 
   function updateFareArrows(section) {

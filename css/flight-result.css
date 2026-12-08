@@ -275,6 +275,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 16px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .fare-toggle-label { display: grid; }
@@ -582,11 +583,21 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .fare-option-amount small { font-size: var(--result-text-small); }
 .fare-select { min-height: 2.2rem; padding: .4rem .85rem; font-size: .85rem; }
 .fare-allowances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.fare-allowance { position: relative; display: grid; gap: .2rem; padding: .65rem .55rem; border-radius: .42rem; background: var(--selected); }
+.fare-allowance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+  padding: .65rem .55rem;
+  border-radius: .42rem;
+  background: var(--selected);
+}
+.fare-allowance-label { display: grid; gap: .2rem; }
 .fare-allowance small { font-size: .66rem; }
-.fare-allowance strong { padding-right: 1.4rem; font-size: .74rem; font-weight: 600; }
-.luggage-mark { position: absolute; right: .5rem; top: 50%; display: flex; gap: .13rem; translate: 0 -50%; }
-.luggage-mark i { width: .42rem; height: .96rem; border-radius: .13rem; background: var(--red); }
+.fare-allowance strong { font-size: .74rem; font-weight: 600; }
+.luggage-mark { display: flex; gap: .13rem; margin-inline-start: auto; }
+.luggage-mark i { width: 16px; height: 16px; border-radius: .13rem; background: var(--red); }
 .luggage-mark i + i { opacity: .28; }
 .fare-option:nth-child(2) .fare-allowance:nth-child(2) .luggage-mark i + i { opacity: 1; }
 .fare-terms { border-top: 1px solid var(--line); }
