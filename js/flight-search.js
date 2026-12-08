@@ -1,19 +1,26 @@
 "use strict";
 
-(() => {
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const form = $("#flight-search");
-  const controls = form.elements;
-  const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  const historyKey = "popular.flight-search.history.v1";
-  let history = readPreference(historyKey, INITIAL_HISTORY).map(({ airline, ...item }) => ({
+const FLIGHT_HISTORY_KEY = "popular.flight-search.history.v1";
+
+function readFlightHistory() {
+  return readPreference(FLIGHT_HISTORY_KEY, INITIAL_HISTORY).map(({ airline, ...item }) => ({
     ...item,
     travelers: { ...DEFAULT_SEARCH.travelers, ...item.travelers },
     airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),
     directOnly: item.directOnly ?? DEFAULT_SEARCH.directOnly,
   }));
-  let search = readFlightSearch();
+}
+function saveFlightHistory(request) {
+  const key = JSON.stringify(request);
+  const previous = readFlightHistory().filter(item => JSON.stringify(item) !== key);
+  savePreference(FLIGHT_HISTORY_KEY, [request, ...previous].slice(0, 4));
+}
+
+function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
+  const $ = (selector, root = form) => root.querySelector(selector);
+  const $$ = (selector, root = form) => [...root.querySelectorAll(selector)];
+  const controls = form.elements;
+  let search = structuredClone(initialSearch);
   let currentError = ["", {}];
 
   function localDate(value) {
@@ -250,45 +257,6 @@
     });
   }
 
-  function renderHistory() {
-    const container = $("#history");
-    container.replaceChildren();
-    $("#history-empty").hidden = history.length > 0;
-    $("#clear-history").hidden = history.length === 0;
-
-    for (const item of history) {
-      const first = item.legs[0];
-      const last = item.legs.at(-1);
-      const end = item.displayEnd || (item.trip === "round" ? item.returnDate : item.trip === "multi" ? last.date : "");
-      const mode = item.trip === "round" ? "round-trip" : "one-way";
-      const button = flightElement("button", "", "history-card");
-      button.type = "button";
-      const route = flightElement("span", first.from, "history-route");
-      route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
-      const dates = end ? `${shortDate(first.date)} – ${shortDate(end)}` : shortDate(first.date);
-      button.append(
-        flightElement("strong", flightText(AIRPORTS[last.to][0])),
-        flightIcon("open", "open-icon ink-icon"),
-        route,
-        flightElement("small", `${dates} · ${travelerLabel(item.travelers).toLowerCase()}`),
-      );
-      button.addEventListener("click", () => {
-        search = structuredClone(item);
-        showError();
-        renderForm();
-        $("[data-airport='from']").focus();
-      });
-      container.append(button);
-    }
-  }
-
-  function rememberSearch(request) {
-    const key = JSON.stringify(request);
-    history = [request, ...history.filter(item => JSON.stringify(item) !== key)].slice(0, 4);
-    savePreference(historyKey, history);
-    renderHistory();
-  }
-
   form.addEventListener("submit", event => {
     event.preventDefault();
     const request = structuredClone(search);
@@ -316,8 +284,7 @@
     }
     picker.close();
     showError();
-    rememberSearch(request);
-    location.assign(flightSearchUrl("flight-result.html", request, Date.now() + 789_000));
+    onSubmit(request);
   });
 
   form.addEventListener("change", event => {
@@ -361,25 +328,91 @@
     advanceTo(legSelector("airport", "from", search.legs.length - 1));
   });
 
-  $("#clear-history").addEventListener("click", () => {
-    history = [];
-    savePreference(historyKey, history);
-    renderHistory();
-    $("#recent-heading").tabIndex = -1;
-    $("#recent-heading").focus();
-  });
-
   renderForm();
-  setupFlightWorkspace(picker, {
-    title: "Flight Search | Popular Travels & Tours",
-    onLanguageChange() {
+  return {
+    setSearch(request) {
+      search = structuredClone(request);
+      renderForm();
+      showError();
+    },
+    translate() {
       renderAdditionalFlights();
       renderAirports();
       renderDates();
       renderTravelers();
       renderAirlineLabel();
-      renderHistory();
       showError(...currentError);
+    },
+  };
+}
+
+(() => {
+  const historyList = document.querySelector("#history");
+  if (!historyList) return;
+
+  const $ = selector => document.querySelector(selector);
+  const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
+  const searchForm = mountFlightSearchForm($("#flight-search"), picker, {
+    initialSearch: readFlightSearch(),
+    onSubmit(request) {
+      saveFlightHistory(request);
+      location.assign(flightSearchUrl("flight-result.html", request, Date.now() + 789_000));
+    },
+  });
+  let history = readFlightHistory();
+
+  function historyDate(value) {
+    return new Date(`${value}T12:00:00`).toLocaleDateString(flightLocale(), { day: "2-digit", month: "short" });
+  }
+
+  function historyTravelers(travelers) {
+    const count = travelerCount(travelers);
+    return flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
+  }
+
+  function renderHistory() {
+    const container = $("#history");
+    container.replaceChildren();
+    $("#history-empty").hidden = history.length > 0;
+    $("#clear-history").hidden = history.length === 0;
+
+    for (const item of history) {
+      const first = item.legs[0];
+      const last = item.legs.at(-1);
+      const end = item.displayEnd || (item.trip === "round" ? item.returnDate : item.trip === "multi" ? last.date : "");
+      const mode = item.trip === "round" ? "round-trip" : "one-way";
+      const button = flightElement("button", "", "history-card");
+      button.type = "button";
+      const route = flightElement("span", first.from, "history-route");
+      route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
+      const dates = end ? `${historyDate(first.date)} – ${historyDate(end)}` : historyDate(first.date);
+      button.append(
+        flightElement("strong", flightText(AIRPORTS[last.to][0])),
+        flightIcon("open", "open-icon ink-icon"),
+        route,
+        flightElement("small", `${dates} · ${historyTravelers(item.travelers).toLowerCase()}`),
+      );
+      button.addEventListener("click", () => {
+        searchForm.setSearch(item);
+        $("[data-airport='from']").focus();
+      });
+      container.append(button);
+    }
+  }
+
+  $("#clear-history").addEventListener("click", () => {
+    history = [];
+    savePreference(FLIGHT_HISTORY_KEY, history);
+    renderHistory();
+    $("#recent-heading").tabIndex = -1;
+    $("#recent-heading").focus();
+  });
+
+  setupFlightWorkspace(picker, {
+    title: "Flight Search | Popular Travels & Tours",
+    onLanguageChange() {
+      searchForm.translate();
+      renderHistory();
     },
   });
 })();

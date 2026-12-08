@@ -15,6 +15,7 @@
   <script src="js/search-picker.js" defer></script>
   <script src="js/flight-workspace.js" defer></script>
   <script src="js/flight-results-data.js" defer></script>
+  <script src="js/flight-search.js" defer></script>
   <script src="js/flight-result.js" defer></script>
 </head>
 <body class="flight-result-page">
@@ -79,7 +80,7 @@
             <h1 id="route-title"></h1>
             <p id="trip-summary"></p>
           </div>
-          <a id="modify-search" class="yellow-action modify-search" href="flight-search.html" data-i18n>Modify search</a>
+          <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
         </header>
         <div class="result-body">
           <section class="date-strip" aria-label="Compare dates" data-i18n-aria>
@@ -116,12 +117,14 @@
                   <h2 data-i18n>Connections</h2>
                   <div id="connection-options"></div>
                 </section>
-                <section class="result-filter-section filter-box">
+                <section class="result-filter-section">
+                  <div class="filter-box budget-box">
                   <h2 data-i18n>Your total budget</h2>
                   <p id="budget-passengers" class="filter-help"></p>
                   <output id="budget-value" for="budget-limit" class="filter-amount"></output>
                   <input id="budget-limit" class="filter-range" type="range" aria-label="Maximum fare" data-i18n-aria>
                   <div class="filter-range-ends"><span id="budget-min"></span><span id="budget-max"></span></div>
+                  </div>
                 </section>
                 <section class="result-filter-section">
                   <h2 data-i18n>Travel with your essentials</h2>
@@ -175,6 +178,65 @@
       </main>
     </div>
   </div>
+  <dialog id="modify-search-dialog" autofocus data-i18n-aria aria-label="Modify search">
+    <form id="flight-search" data-i18n-aria aria-label="Flight search">
+      <div class="trip-bar">
+        <fieldset class="trip-types">
+          <legend class="visually-hidden" data-i18n>Trip type</legend>
+          <label><input class="visually-hidden" type="radio" name="trip" value="one"><span data-i18n>One way</span></label>
+          <label><input class="visually-hidden" type="radio" name="trip" value="round" checked><span data-i18n>Round trip</span></label>
+          <label><input class="visually-hidden" type="radio" name="trip" value="multi"><span data-i18n>Multi-city</span></label>
+        </fieldset>
+        <button id="reset-search" class="text-link" type="reset" data-i18n>Reset search</button>
+      </div>
+      <div id="search-fields" class="search-fields" data-trip="round">
+        <div class="airport-pair">
+          <button class="search-field airport" type="button" data-airport="from" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+            <span class="field-label" data-i18n>From</span><strong>DAC · Hazrat Shahjalal International Airport</strong><small>Dhaka, Bangladesh</small>
+          </button>
+          <button id="swap-airports" class="swap" type="button" data-i18n-aria aria-label="Swap airports"><img src="assets/icons/swap.svg" alt=""></button>
+          <button class="search-field airport" type="button" data-airport="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+            <span class="field-label" data-i18n>To</span><strong>FCO · Leonardo da Vinci–Fiumicino Airport</strong><small>Rome, Italy</small>
+          </button>
+        </div>
+        <div class="date-pair">
+          <button class="search-field date-field" type="button" data-date="departure" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+            <span class="field-label" data-i18n>Departure</span><strong>20 Dec ‘26</strong><small>Sunday</small>
+          </button>
+          <span id="date-separator" class="date-separator" aria-hidden="true">—</span>
+          <button id="return-field" class="search-field date-field" type="button" data-date="return" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+            <span class="field-label" data-i18n>Return</span><strong>10 Feb ‘27</strong><small>Wednesday</small>
+          </button>
+        </div>
+        <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+          <span class="field-label" data-i18n>Traveler, class</span><strong>4 Travelers</strong><small>Economy Standard</small>
+        </button>
+      </div>
+      <div id="multi-city" hidden>
+        <div id="additional-flights"></div>
+        <button id="add-flight" class="plain-link" type="button" data-i18n>+ Add another flight</button>
+      </div>
+      <div class="search-actions">
+        <div class="search-options" role="group" data-i18n-aria aria-label="Flight search options">
+          <div class="search-option-row">
+            <label class="search-option flexible">
+              <input class="selection-box" name="flexible" type="checkbox" checked>
+              <span data-i18n>Flexible dates ±3 days</span>
+            </label>
+            <label class="search-option direct-only">
+              <input class="selection-box" name="directOnly" type="checkbox">
+              <span data-i18n>Direct flights only</span>
+            </label>
+          </div>
+        </div>
+        <button id="airline-select" class="airline-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+          <span>All Airlines</span>
+        </button>
+        <button class="yellow-action search-submit" type="submit" data-i18n>Modify search</button>
+      </div>
+      <p id="search-error" class="error" role="alert" hidden></p>
+    </form>
+  </dialog>
   <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
     <div class="picker-header">
       <h2 id="picker-heading"></h2>

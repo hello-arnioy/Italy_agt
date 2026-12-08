@@ -251,48 +251,50 @@
 }
 
 .result-filter-section {
-  padding-block: 1.18rem;
+  padding-block: 1.6rem;
   border-bottom: 1px solid var(--line);
 }
 .result-filter-section h2 {
-  margin: 0 0 1rem;
-  font-size: 1.05rem;
+  margin: 0 0 1.2rem;
+  font-size: 1.22rem;
   font-weight: 600;
 }
-.filter-box { padding-inline: .85rem; }
+.filter-box { padding: 1.3rem 1.2rem; background: var(--paper); }
 .connection-option, .filter-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .65rem;
-  font-size: .83rem;
+  font-size: .9rem;
   cursor: pointer;
 }
-.connection-option { min-height: 2.85rem; }
+.connection-option { min-height: 3.35rem; }
+.filter-toggle { padding: 1.05rem 1rem; background: var(--paper); }
 .connection-option:has(input:disabled) { opacity: .38; cursor: default; }
 .connection-option strong, .filter-toggle strong { display: block; font-weight: 600; }
 .connection-option small, .filter-toggle small { display: block; margin-top: .22rem; line-height: 1.4; font-size: .71rem; }
 .filter-toggle small, .filter-footnote { color: var(--muted); }
 .filter-help, .filter-footnote { font-size: .72rem; line-height: 1.45; }
-.filter-amount { display: block; margin-top: .55rem; font-size: 1.45rem; font-weight: 600; }
+.filter-amount { display: block; margin-top: .8rem; font-size: 1.75rem; font-weight: 600; }
 .filter-range {
   appearance: none;
   display: block;
   width: 100%;
   height: 1.25rem;
-  margin: .44rem 0;
+  margin: .8rem 0;
   background: linear-gradient(to right, var(--red) var(--filter-progress, 100%), var(--line) 0) center / 100% 2px no-repeat;
   cursor: pointer;
 }
-.filter-range::-webkit-slider-thumb { appearance: none; width: .95rem; height: .95rem; border: 2px solid var(--red); background: var(--paper); }
-.filter-range::-moz-range-thumb { width: .95rem; height: .95rem; border: 2px solid var(--red); border-radius: 0; background: var(--paper); }
+.filter-range::-webkit-slider-thumb { appearance: none; width: .95rem; height: .95rem; border: 2px solid var(--red); border-radius: 50%; background: var(--paper); }
+.filter-range::-moz-range-thumb { width: .95rem; height: .95rem; border: 2px solid var(--red); border-radius: 50%; background: var(--paper); }
 .filter-range-ends { display: flex; justify-content: space-between; gap: .4rem; font-size: .71rem; }
 .filter-switch {
   appearance: none;
   position: relative;
   flex: none;
   width: 2.25rem;
-  height: 1.18rem;
+  height: 1.22rem;
+  border-radius: 1rem;
   margin: 0;
   background: var(--line);
   cursor: pointer;
@@ -300,7 +302,8 @@
 .filter-switch::before {
   position: absolute;
   inset: .17rem auto .17rem .17rem;
-  width: .84rem;
+  width: .88rem;
+  border-radius: 50%;
   background: var(--paper);
   content: "";
 }
@@ -308,43 +311,92 @@
 .filter-switch:checked::before { left: auto; right: .17rem; }
 .filter-chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .38rem; margin-top: .9rem; }
 .filter-chip-grid button {
-  min-height: 2rem;
+  min-height: 2.45rem;
   padding: .28rem .16rem;
   border: 1px solid transparent;
-  font-size: .75rem;
+  background: var(--paper);
+  font-size: .82rem;
 }
 .filter-chip-grid button:hover { background: var(--selected); }
 .filter-chip-grid button[aria-pressed="true"] { border-color: var(--red); background: var(--selected); color: var(--accent-text); }
+.direction-options { background: var(--paper); padding: .35rem; gap: 0; }
 .direction-options button[aria-pressed="true"] { background: var(--red); color: #fff; }
-.filter-footnote { margin-top: .75rem; }
-.transit-box { padding-block: 1.3rem .85rem; }
-.local-time { margin-top: .5rem; }
+.filter-footnote { margin-top: 1.25rem; }
+.transit-box { margin-top: 1.2rem; }
+.local-time { margin-top: 1.25rem; }
 
-.fare-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; border-top: 1px dashed var(--line); padding: 1rem 0; }
-.fare-option { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--line); }
+.result-flight:has(.fare-options:not([hidden])) { box-shadow: 0 6px 16px #0002; }
+.fare-options { border-top: 1px dashed var(--line); padding: 1.45rem 0 1.9rem; }
+.fare-carousel-header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1.35rem; }
+.fare-carousel-header p { margin: 0 0 .35rem; font-size: .84rem; font-weight: 600; letter-spacing: .1em; }
+.fare-carousel-header h3 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.fare-carousel-arrows { display: flex; flex: none; gap: .85rem; }
+.fare-carousel-arrows button { display: grid; width: 2.55rem; height: 2.55rem; place-items: center; border: 1px solid var(--line); }
+.fare-carousel-arrows button:disabled { opacity: .42; cursor: default; }
+.fare-carousel-arrows img { width: 1.45rem; height: 1.45rem; }
+.fare-previous img { transform: rotate(180deg); }
+.fare-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 44%;
+  gap: 1rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.fare-carousel-track:has(> :only-child) { grid-auto-columns: min(100%, 21rem); }
+.fare-option { display: grid; min-width: 0; gap: 1.15rem; padding: 1.15rem; border: 1px solid var(--line); scroll-snap-align: start; }
 .fare-option:has(.fare-select[aria-pressed="true"]) { border-color: var(--red); }
 .fare-option-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem; }
 .fare-option-amount { display: grid; gap: .38rem; }
 .fare-option-amount h3 { font-size: .84rem; font-weight: 500; }
-.fare-option-amount strong { font-family: var(--mono); font-size: 1.05rem; overflow-wrap: anywhere; }
+.fare-option-amount strong { font-family: var(--mono); font-size: 1.2rem; overflow-wrap: anywhere; }
 .fare-option-amount small { font-size: .8rem; }
 .fare-select { min-height: 2.2rem; padding: .4rem .85rem; font-size: .85rem; }
 .fare-allowances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.fare-allowance { position: relative; display: grid; gap: .2rem; padding: .52rem .5rem; background: var(--selected); }
+.fare-allowance { position: relative; display: grid; gap: .2rem; padding: .65rem .55rem; border-radius: .42rem; background: var(--selected); }
 .fare-allowance small { font-size: .66rem; }
 .fare-allowance strong { padding-right: 1.4rem; font-size: .74rem; font-weight: 600; }
 .luggage-mark { position: absolute; right: .5rem; top: 50%; display: flex; gap: .13rem; translate: 0 -50%; }
-.luggage-mark i { width: .42rem; height: .96rem; background: var(--red); }
+.luggage-mark i { width: .42rem; height: .96rem; border-radius: .13rem; background: var(--red); }
 .luggage-mark i + i { opacity: .28; }
 .fare-option:nth-child(2) .fare-allowance:nth-child(2) .luggage-mark i + i { opacity: 1; }
 .fare-terms { border-top: 1px solid var(--line); }
-.fare-terms > div { display: grid; grid-template-columns: 1fr 1.05fr; gap: .38rem; padding: .52rem 0; font-size: .78rem; }
+.fare-terms > div { display: grid; grid-template-columns: 1fr 1.05fr; gap: .38rem; padding: .62rem 0; font-size: .78rem; }
+.fare-terms dt { font-weight: 600; }
 .fare-terms > div + div { border-top: 1px solid var(--line); }
 .fare-rules-content h3 { margin: .7rem 0 .45rem; }
 @media (max-width: 700px) {
   #flight-filter-options { grid-column: 1 / -1; }
   .result-filters:has(#toggle-result-filters[aria-expanded="false"]) #flight-filter-options { display: none; }
 }
+@media (max-width: 1080px) {
+  .fare-carousel-track { grid-auto-columns: min(86%, 20rem); }
+}
 @media (max-width: 480px) {
-  .fare-options { grid-template-columns: minmax(0, 1fr); }
+  .fare-carousel-arrows { gap: .35rem; }
+  .fare-carousel-arrows button { width: 2rem; height: 2rem; }
+  .fare-carousel-header h3 { font-size: 1.05rem; }
+  .fare-option { padding: .75rem; }
+}
+
+#modify-search-dialog {
+  position: fixed;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 1.6rem max(var(--gutter), calc((100% - 68.5rem) / 2)) 2.5rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+#modify-search-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+#modify-search-dialog #flight-search { margin: 0; }
+body:has(#modify-search-dialog[open]) { overflow: hidden; }
+@media (max-width: 520px) {
+  #modify-search-dialog { padding-block: .85rem 1.25rem; }
 }
