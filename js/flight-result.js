@@ -482,15 +482,16 @@
     amount.append(flightElement("span", flightText("Starting from"), "result-muted"), flightElement("strong", money(match.price), "price-accent"));
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
-    const toggleLabel = flightElement("span", "");
-    toggle.append(toggleLabel, flightIcon("chevron"));
+    const toggleLabel = flightElement("span", "", "fare-toggle-label");
+    toggleLabel.append(flightElement("span", flightText("View fares"), "fare-view-label"),
+      flightElement("span", flightText("Hide fares"), "fare-hide-label"));
+    toggle.append(toggleLabel);
     const options = fareOptions(match);
     options.id = `fare-options-${match.id}`;
     toggle.setAttribute("aria-controls", options.id);
     const update = () => {
       const open = expanded.has(match.id);
       toggle.setAttribute("aria-expanded", String(open));
-      toggleLabel.textContent = flightText(open ? "Hide fares" : "View fares");
       options.hidden = !open;
       if (open && options.isConnected) updateFareArrows(options);
       amount.classList.toggle("is-open", open);
@@ -573,11 +574,45 @@
     browsing = !browsing;
     renderFilters();
   });
+  const smartForm = $("#smart-filter-form");
+  const smartQuery = $("#smart-filter-query");
+  const smartSubmit = $("button[type=submit]", smartForm);
+  const smartStatus = $("#smart-filter-status");
+  let smartFeedback = "";
+
+  function setSmartFeedback(message = "") {
+    smartFeedback = message;
+    smartStatus.textContent = flightText(message);
+  }
+
+  smartQuery.addEventListener("input", () => {
+    smartSubmit.disabled = !smartQuery.value.trim();
+    setSmartFeedback();
+  });
+  smartForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const { values, airlines } = parseSmartFlightFilters(smartQuery.value, $("#currency-button").textContent.trim());
+    if (!Object.keys(values).length && !airlines.length) {
+      setSmartFeedback("Try a budget, number of stops, airline, or baggage allowance.");
+      return;
+    }
+    Object.assign(filters, values);
+    if (airlines.length) request.airlines = airlines;
+    renderFilters();
+    updateResultFilters();
+    setSmartFeedback("Filters applied. Check your selections below.");
+  });
+  $("#smart-filter-help").addEventListener("click", () => resultDialog("Smart Filters", () =>
+    flightElement("p", flightText("Smart Filters reads common requests for price limits, stops, airlines, baggage, and refundable fares. Review and adjust the selections with the filters below."))));
+
   $("#clear-filters").addEventListener("click", () => {
     request.airlines = [];
     filters = emptyFilters();
     request.directOnly = false;
     $("#find-airline").value = "";
+    smartQuery.value = "";
+    smartSubmit.disabled = true;
+    setSmartFeedback();
     setSearchUrl();
     render();
   });
@@ -624,6 +659,8 @@
       money = format;
       searchEditor.translate();
       $("#find-airline").placeholder = flightText("Search airlines");
+      smartQuery.placeholder = flightText("Try direct flights under €300.");
+      setSmartFeedback(smartFeedback);
       render();
     },
     onCurrencyChange(format) {

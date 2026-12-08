@@ -85,6 +85,41 @@
 .result-link.accent { color: var(--accent-text); }
 .result-link:disabled { opacity: .5; cursor: default; }
 #toggle-result-filters { display: none; }
+.smart-filters {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.smart-filters h2 { display: flex; align-items: center; gap: .5rem; }
+.smart-filter-icon {
+  flex: 0 0 1.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  background: currentColor;
+  clip-path: polygon(50% 0, 63% 33%, 100% 38%, 73% 63%, 81% 100%, 50% 81%, 19% 100%, 27% 63%, 0 38%, 37% 33%);
+}
+.smart-filter-help { margin: .45rem 0 .85rem 1.7rem; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.smart-filter-help button { color: var(--ink); }
+#smart-filter-form { display: grid; gap: .65rem; }
+#smart-filter-query {
+  display: block;
+  width: 100%;
+  min-height: 6.7rem;
+  padding: .65rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: .87rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+#smart-filter-query::placeholder { color: var(--muted); }
+#smart-filter-form button:disabled { background: var(--soft); color: var(--muted); cursor: default; }
+#smart-filter-status { font-size: .8rem; line-height: 1.4; }
+#smart-filter-status:empty { display: none; }
 .airline-filters { margin-top: 1.55rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
 .airline-filters h2 { margin-bottom: 1.55rem; }
 .result-airline-search { position: relative; display: block; }
@@ -146,7 +181,7 @@
 
 .flight-list { display: grid; gap: 1.25rem; }
 .result-flight { min-width: 0; padding: 1.65rem 1.25rem 0; background: var(--paper); }
-.result-flight-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 19%); gap: 1rem; align-items: center; }
+.result-flight-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 19%); gap: 1rem; align-items: center; }
 .result-legs { display: grid; gap: 1.5rem; min-width: 0; }
 .result-leg { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(4rem, .86fr) minmax(4rem, 1.11fr) minmax(4rem, .9fr); gap: .55rem; align-items: center; }
 .result-carrier { display: flex; align-items: center; gap: .7rem; min-width: 0; }
@@ -179,10 +214,30 @@
 .fare-amount { display: grid; gap: .34rem; }
 .fare-amount.is-open { visibility: hidden; }
 .price-accent { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-text); white-space: nowrap; }
-.result-fare-button { display: flex; align-items: center; justify-content: center; gap: .4rem; white-space: nowrap; padding-inline: .65rem; }
-.result-fare-button img { width: .9rem; height: .9rem; transform: rotate(90deg); filter: brightness(0) invert(1); }
+.result-fare-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+.fare-toggle-label { display: grid; }
+.fare-toggle-label > span { grid-area: 1 / 1; }
+.result-fare-button[aria-expanded="false"] .fare-hide-label,
+.result-fare-button[aria-expanded="true"] .fare-view-label { visibility: hidden; }
+.result-fare-button::after {
+  content: "";
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask: url("../assets/icons/chevron.svg") center / contain no-repeat;
+  transform: rotate(90deg);
+}
 .result-fare-button[aria-expanded="true"] { color: var(--accent-text); background: var(--paper); outline: 1px solid var(--red); outline-offset: -1px; }
-.result-fare-button[aria-expanded="true"] img { transform: rotate(-90deg); filter: invert(26%) sepia(92%) saturate(3545%) hue-rotate(347deg) brightness(88%) contrast(90%); }
+.result-fare-button[aria-expanded="true"]::after { transform: rotate(-90deg); }
 .result-fare-button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 .result-muted { color: var(--muted); }
 .result-flight-footer {
@@ -220,7 +275,8 @@
 }
 @media (max-width: 1080px) {
   .result-flight-body { grid-template-columns: minmax(0, 1fr); }
-  .result-fare { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+  .result-fare { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; text-align: left; }
+  .result-fare-button { margin-inline-start: auto; }
   .result-fare:has([aria-expanded="true"]) { justify-content: flex-end; }
   .result-toolbar { flex-wrap: wrap; }
   .result-sort { flex: auto; }

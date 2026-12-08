@@ -16,6 +16,7 @@
   <script src="js/flight-workspace.js" defer></script>
   <script src="js/flight-results-data.js" defer></script>
   <script src="js/flight-search.js" defer></script>
+  <script src="js/smart-flight-filters.js" defer></script>
   <script src="js/flight-result.js" defer></script>
 </head>
 <body class="flight-result-page">
@@ -104,6 +105,15 @@
               </div>
               <button id="toggle-result-filters" class="result-link accent" type="button" aria-controls="flight-filter-options" aria-expanded="false"></button>
               <div id="flight-filter-options">
+              <section class="smart-filters" aria-labelledby="smart-filter-title">
+                <h2 id="smart-filter-title"><span class="smart-filter-icon" aria-hidden="true"></span><span data-i18n>Smart Filters</span></h2>
+                <p class="smart-filter-help"><span data-i18n>Describe the flights you want.</span> <button id="smart-filter-help" class="result-link" type="button" aria-haspopup="dialog" data-i18n>Learn more</button></p>
+                <form id="smart-filter-form">
+                  <textarea id="smart-filter-query" rows="4" maxlength="300" aria-label="Describe the flights to filter" data-i18n-aria></textarea>
+                  <button class="primary" type="submit" disabled data-i18n>Filter flights</button>
+                  <p id="smart-filter-status" role="status"></p>
+                </form>
+              </section>
               <section id="airline-filters" class="airline-filters" aria-labelledby="airline-filter-title">
                 <h2 id="airline-filter-title" data-i18n>Airlines</h2>
                 <label class="result-airline-search">
@@ -122,7 +132,7 @@
                   <h2 data-i18n>Your total budget</h2>
                   <p id="budget-passengers" class="filter-help"></p>
                   <output id="budget-value" for="budget-limit" class="filter-amount"></output>
-                  <input id="budget-limit" class="filter-range" type="range" aria-label="Maximum fare" data-i18n-aria>
+                  <input id="budget-limit" class="filter-range" type="range" step="0.01" aria-label="Maximum fare" data-i18n-aria>
                   <div class="filter-range-ends"><span id="budget-min"></span><span id="budget-max"></span></div>
                   </div>
                 </section>
