@@ -1,0 +1,98 @@
+"use strict";
+
+const DEMO_OFFER_DURATION = 789_000;
+const DAY_MS = 86_400_000;
+
+const SAMPLE_FLIGHT_TIMES = {
+  "EK:DAC": ["18:45", "EK-583, EK-95"],
+  "EK:FCO": ["20:50", "EK-96, EK-584"],
+  "QR:DAC": ["10:05", "QR-641, QR-113"],
+  "QR:FCO": ["15:10", "QR-132, QR-640"],
+  "TK:DAC": ["06:55", "TK-713, TK-1865"],
+  "TK:FCO": ["19:50", "TK-1864, TK-712"],
+  "BA:FCO": ["11:35", "BA-551"],
+  "BA:LHR": ["13:10", "BA-177"],
+  "AZ:FCO": ["09:05", "AZ-202"],
+  "AF:FCO": ["12:45", "AF-1205"],
+  "AF:CDG": ["14:20", "AF-1304"],
+};
+
+const SAMPLE_TIME_ZONES = {
+  DAC: "Asia/Dhaka",
+  FCO: "Europe/Rome",
+  LHR: "Europe/London",
+  CDG: "Europe/Paris",
+  JFK: "America/New_York",
+};
+
+function shiftFlightDate(value, days) {
+  return new Date(Date.parse(value) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+function shiftFlightSearch(request, days) {
+  return {
+    ...request,
+    legs: request.legs.map(leg => ({ ...leg, date: shiftFlightDate(leg.date, days) })),
+    returnDate: request.returnDate ? shiftFlightDate(request.returnDate, days) : "",
+  };
+}
+
+function matchingItineraries(request) {
+  const requestedLegs = [...request.legs];
+  if (request.trip === "round") {
+    const [first] = requestedLegs;
+    requestedLegs.push({ from: first.to, to: first.from, date: request.returnDate });
+  }
+
+  const tolerance = request.flexible ? 3 : 0;
+  const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
+  return airlines.flatMap(code => {
+    const services = SAMPLE_SERVICES.filter(service => service.airline === code && (!request.directOnly || !service.via));
+    const candidatesByLeg = requestedLegs.map(leg => services
+      .filter(service => service.from === leg.from && service.to === leg.to)
+      .flatMap(service => service.dates.map(date => ({ ...service, date, offset: Math.abs((Date.parse(date) - Date.parse(leg.date)) / DAY_MS) })))
+      .filter(service => service.offset <= tolerance));
+
+    const latest = [];
+    for (let index = candidatesByLeg.length - 1; index >= 0; index--) {
+      const next = latest[index + 1];
+      const dates = candidatesByLeg[index].map(flight => flight.date).filter(date => !next || date <= next);
+      if (!dates.length) return [];
+      latest[index] = dates.sort().at(-1);
+    }
+
+    const itinerary = [];
+    for (const [index, candidates] of candidatesByLeg.entries()) {
+      const previous = itinerary.at(-1)?.date;
+      const valid = candidates.filter(flight => (!previous || flight.date >= previous) && flight.date <= latest[index])
+        .sort((first, second) => first.offset - second.offset || first.fare - second.fare);
+      itinerary.push(valid[0]);
+    }
+
+    const { adults, children, kids, infants, cabin } = request.travelers;
+    const equivalentAdults = adults + (children + kids) * 0.75 + infants * 0.1;
+    const fare = itinerary.reduce((sum, flight) => sum + flight.fare, 0);
+    const duration = itinerary.reduce((sum, flight) => sum + flight.minutes, 0);
+    return [{ code, itinerary, duration, price: fare * equivalentAdults * CABIN_MULTIPLIERS[cabin] }];
+  });
+}
+
+function localClockReading(time, zone) {
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  });
+  const parts = Object.fromEntries(formatter.formatToParts(time).map(part => [part.type, part.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+}
+
+function flightSchedule(flight) {
+  const [departureTime, number] = SAMPLE_FLIGHT_TIMES[`${flight.airline}:${flight.from}`] ?? ["09:30", ""];
+  const wallTime = Date.parse(`${flight.date}T${departureTime}:00Z`);
+  let departure = wallTime;
+  for (let pass = 0; pass < 2; pass++) {
+    const local = localClockReading(departure, SAMPLE_TIME_ZONES[flight.from]);
+    departure += wallTime - Date.parse(`${local.date}T${local.time}:00Z`);
+  }
+  const arrival = localClockReading(departure + flight.minutes * 60_000, SAMPLE_TIME_ZONES[flight.to]);
+  return { departureTime, arrival, number, arrivalOffset: (Date.parse(arrival.date) - Date.parse(flight.date)) / DAY_MS };
+}

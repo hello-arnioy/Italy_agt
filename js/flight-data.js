@@ -81,8 +81,8 @@ const INITIAL_HISTORY = [
 const SAMPLE_SERVICES = [
   { from: "DAC", to: "FCO", airline: "QR", via: "DOH", dates: ["2026-12-20", "2026-12-22"], minutes: 795, fare: 410 },
   { from: "FCO", to: "DAC", airline: "QR", via: "DOH", dates: ["2026-12-20", "2027-02-10"], minutes: 765, fare: 390 },
-  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 855, fare: 425 },
-  { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 825, fare: 410 },
+  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 1375, fare: 340 },
+  { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 675, fare: 365 },
   { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: ["2026-12-21", "2027-02-18"], minutes: 780, fare: 365 },
   { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: ["2026-12-20", "2027-02-11"], minutes: 750, fare: 385 },
   { from: "FCO", to: "LHR", airline: "BA", dates: ["2026-12-30", "2027-01-01"], minutes: 165, fare: 118 },
@@ -98,4 +98,46 @@ const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
 
 function travelerCount({ adults, children, kids, infants }) {
   return adults + children + kids + infants;
+}
+
+function isFlightDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+function readFlightSearch() {
+  const fallback = structuredClone(DEFAULT_SEARCH);
+  const encoded = new URLSearchParams(location.search).get("search");
+  if (!encoded) return fallback;
+  try {
+    const input = JSON.parse(encoded);
+    const { trip, legs, returnDate, travelers } = input;
+    if (!["one", "round", "multi"].includes(trip)) return fallback;
+    if (!Array.isArray(legs) || (trip === "multi" ? legs.length < 2 || legs.length > 6 : legs.length !== 1)) return fallback;
+    if (!legs.every((leg, index) => leg && Object.hasOwn(AIRPORTS, leg.from) && Object.hasOwn(AIRPORTS, leg.to)
+      && leg.from !== leg.to && isFlightDate(leg.date) && (!index || leg.date >= legs[index - 1].date))) return fallback;
+    if (trip === "round" && (!isFlightDate(returnDate) || returnDate < legs[0].date)) return fallback;
+    const { adults, children, kids, infants, cabin } = { ...fallback.travelers, ...travelers };
+    const party = { adults, children, kids, infants, cabin };
+    if (![adults, children, kids, infants].every(count => Number.isInteger(count) && count >= 0)
+      || adults < 1 || infants > adults || travelerCount(party) > 9 || !Object.hasOwn(CABIN_MULTIPLIERS, cabin)) return fallback;
+    return {
+      trip,
+      legs: legs.map(({ from, to, date }) => ({ from, to, date })),
+      returnDate: trip === "round" ? returnDate : "",
+      travelers: party,
+      airlines: Array.isArray(input.airlines) ? [...new Set(input.airlines.filter(code => Object.hasOwn(AIRLINES, code)))] : [],
+      flexible: input.flexible === true,
+      directOnly: input.directOnly === true,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function flightSearchUrl(page, request, expiresAt) {
+  const params = new URLSearchParams({ search: JSON.stringify(request) });
+  if (expiresAt) params.set("expires", expiresAt);
+  return `${page}?${params}`;
 }

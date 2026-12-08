@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="139.781" height="20" viewBox="0 0 139.781 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Route Progress">
+<path id="Line 6" d="M8.6875 10H10.7589M66.6875 10H64.6161M14.9018 10H19.0446M23.1875 10H27.3304M31.4732 10H35.6161M39.7589 10H43.9018M48.0446 10H52.1875M56.3304 10H60.4732" stroke="#EDB2B2"/>
+<path id="Line 7" d="M75.3906 10L77.3549 10M130.391 10L128.426 10M81.2835 10L85.2121 10M89.1406 10L93.0692 10M96.9978 10L100.926 10M104.855 10L108.783 10M112.712 10L116.641 10M120.569 10L124.498 10" stroke="#EDB2B2"/>
+<circle id="Ellipse 5" cx="133.281" cy="10" r="6.5" fill="#D42324"/>
+<circle id="Ellipse 6" cx="6.5" cy="10" r="6" fill="#F8EAEA" stroke="#D42324"/>
+<g id="Flight Icon">
+<mask id="mask0_0_55" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="60" y="0" width="21" height="20">
+<rect id="Bounding box" x="60.6875" width="20" height="20" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_55)">
+<path id="flight" d="M62.3542 5.83333H64.4375L66.1875 8.33333H69.1875L66.5208 1.66667H69.0208L73.6875 8.33333H77.3542C77.8125 8.33333 78.2049 8.49653 78.5313 8.82292C78.8576 9.14931 79.0208 9.54167 79.0208 10C79.0208 10.4583 78.8576 10.8507 78.5313 11.1771C78.2049 11.5035 77.8125 11.6667 77.3542 11.6667H73.6875L69.0208 18.3333H66.5208L69.1875 11.6667H66.1875L64.4375 14.1667H62.3542L63.6042 10L62.3542 5.83333Z" fill="#D42324"/>
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,197 @@
+"use strict";
+
+function readPreference(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // The page still works for the current session if storage is disabled.
+  }
+}
+
+function flightElement(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function flightIcon(name, className = "") {
+  const img = document.createElement("img");
+  img.src = `assets/icons/${name}.svg`;
+  img.alt = "";
+  img.className = className;
+  return img;
+}
+
+function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {} }) {
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
+  const translatedAttributes = [
+    ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
+    ...$$("[data-i18n-alt]").map(node => [node, "alt", node.getAttribute("alt")]),
+  ];
+  const infoDialog = $("#info-dialog");
+  const workspace = $(".workspace");
+  const savedCurrency = readPreference("popular.currency", "EUR");
+  let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : "EUR";
+
+  function sampleCurrencyFormatter() {
+    const format = new Intl.NumberFormat(flightLocale(), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    });
+    const rate = SAMPLE_CURRENCY_RATES[currency];
+    return euros => format.format(euros * rate);
+  }
+
+  function renderCurrency() {
+    const format = sampleCurrencyFormatter();
+    $("[data-balance-currency]").textContent = currency;
+    for (const amount of $$("[data-balance-amount]")) {
+      amount.textContent = format(Number(amount.dataset.balanceAmount));
+    }
+  }
+
+  function showInfo(title, content) {
+    $("#info-title").textContent = flightText(title);
+    $("#info-body").replaceChildren(content);
+    infoDialog.showModal();
+  }
+
+  const messages = {
+    support: ["Support", "A workspace support channel has not been connected."],
+    notifications: ["Notifications", "You have no new notifications."],
+    profile: ["Sky Air Travels", "Travel agency"],
+  };
+
+  for (const button of $$("[data-info]")) {
+    button.addEventListener("click", () => {
+      const [title, message] = messages[button.dataset.info];
+      showInfo(title, flightElement("p", flightText(message)));
+    });
+  }
+
+  for (const button of $$("[data-section]")) {
+    button.addEventListener("click", () => showInfo(button.dataset.section, flightElement("p", flightText("This page is not available in this release."))));
+  }
+
+  const collapse = $("#collapse-sidebar");
+  const mobileMenu = $("#mobile-menu");
+  const mobile = matchMedia("(max-width: 800px)");
+
+  function setSidebar(active) {
+    if (mobile.matches) {
+      workspace.classList.toggle("is-menu-open", active);
+      mobileMenu.setAttribute("aria-expanded", String(active));
+      collapse.setAttribute("aria-expanded", String(active));
+      collapse.setAttribute("aria-label", flightText("Close sidebar"));
+      return;
+    }
+    workspace.classList.toggle("is-collapsed", !active);
+    collapse.setAttribute("aria-expanded", String(active));
+    collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
+  }
+
+  collapse.addEventListener("click", () => {
+    const next = collapse.getAttribute("aria-expanded") !== "true";
+    setSidebar(next);
+    if (mobile.matches && !next) mobileMenu.focus();
+  });
+
+  mobileMenu.addEventListener("click", () => {
+    const next = mobileMenu.getAttribute("aria-expanded") !== "true";
+    setSidebar(next);
+    if (next) collapse.focus();
+  });
+
+  mobile.addEventListener("change", () => {
+    workspace.classList.remove("is-menu-open");
+    mobileMenu.setAttribute("aria-expanded", "false");
+    setSidebar(!mobile.matches && !workspace.classList.contains("is-collapsed"));
+  });
+
+  function updateTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    $("#theme-button").setAttribute("aria-pressed", String(theme === "dark"));
+    savePreference("popular.theme", theme);
+  }
+
+  const currencyButton = $("#currency-button");
+  const languageButton = $("#language-button");
+  const currencyOptions = [
+    { value: "EUR", symbol: "€", name: "Euro" },
+    { value: "GBP", symbol: "£", name: "British pound" },
+    { value: "USD", symbol: "$", name: "US dollar" },
+  ];
+  const languageOptions = Object.entries(FLIGHT_LANGUAGES).map(([value, { name, flag }]) => ({ value, label: name, flag }));
+
+  function updatePreferences() {
+    const language = FLIGHT_LANGUAGES[document.documentElement.lang];
+    currencyButton.textContent = currency;
+    currencyButton.setAttribute("aria-label", flightText("Search currency, {currency}", { currency }));
+    languageButton.setAttribute("aria-label", flightText("Language, {language}", { language: language.name }));
+    $("img", languageButton).src = `assets/icons/${language.flag}.svg`;
+  }
+
+  function applyLanguage(value) {
+    document.documentElement.lang = Object.hasOwn(FLIGHT_LANGUAGES, value) ? value : "en";
+    document.title = flightText(title);
+    for (const [node, original] of translatedText) node.textContent = flightText(original);
+    for (const [node, attribute, original] of translatedAttributes) node.setAttribute(attribute, flightText(original));
+    setSidebar(collapse.getAttribute("aria-expanded") === "true");
+    updatePreferences();
+    renderCurrency();
+    onLanguageChange(sampleCurrencyFormatter());
+  }
+
+  currencyButton.addEventListener("click", () => {
+    if (picker.anchor === currencyButton) {
+      picker.close(true);
+      return;
+    }
+    const options = currencyOptions.map(({ value, symbol, name }) => ({ value, symbol, label: `${value} · ${flightText(name)}` }));
+    picker.preferences(currencyButton, flightText("Search currency"), options, currency, value => {
+      currency = value;
+      savePreference("popular.currency", currency);
+      updatePreferences();
+      renderCurrency();
+      onCurrencyChange(sampleCurrencyFormatter());
+      picker.close(true);
+    });
+  });
+
+  languageButton.addEventListener("click", () => {
+    if (picker.anchor === languageButton) {
+      picker.close(true);
+      return;
+    }
+    picker.preferences(languageButton, flightText("Language"), languageOptions, document.documentElement.lang, value => {
+      savePreference("popular.language", value);
+      if (value === "it" && currency !== "EUR") {
+        currency = "EUR";
+        savePreference("popular.currency", currency);
+      }
+      applyLanguage(value);
+      picker.close(true);
+    });
+  });
+
+  $("#theme-button").addEventListener("click", () => {
+    updateTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
+  setSidebar(!mobile.matches);
+  updateTheme(readPreference("popular.theme", "light"));
+  applyLanguage(readPreference("popular.language", "en"));
+}
