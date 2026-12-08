@@ -47,14 +47,17 @@ const AIRLINES = {
 };
 
 const AIRLINE_LOGOS = {
-  G9: "air-arabia",
-  BG: "biman",
-  EK: "emirates",
-  EY: "etihad",
-  QR: "qatar",
-  SV: "saudia",
-  TK: "turkish",
-  FZ: "flydubai",
+  G9: "air-arabia.png",
+  BG: "biman.png",
+  EK: "emirates.png",
+  EY: "etihad.png",
+  QR: "qatar.png",
+  SV: "saudia.png",
+  TK: "turkish.png",
+  FZ: "flydubai.png",
+  AZ: "ita-airways.svg",
+  BA: "british-airways.svg",
+  AF: "air-france.svg",
 };
 
 const DEFAULT_SEARCH = {

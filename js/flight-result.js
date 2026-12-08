@@ -203,7 +203,7 @@
     const badge = flightElement("span", "", "result-logo");
     if (AIRLINE_LOGOS[code]) {
       const image = document.createElement("img");
-      image.src = `assets/airlines/${AIRLINE_LOGOS[code]}.png`;
+      image.src = `assets/airlines/${AIRLINE_LOGOS[code]}`;
       image.alt = "";
       badge.append(image);
     } else {

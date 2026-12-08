@@ -234,7 +234,7 @@ class FlightSearchPicker {
       if (logos[code]) {
         const image = document.createElement("img");
         image.alt = "";
-        image.src = `assets/airlines/${logos[code]}.png`;
+        image.src = `assets/airlines/${logos[code]}`;
         logo.append(image);
       } else {
         logo.textContent = code;
