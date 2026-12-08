@@ -8,10 +8,10 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=airline-summary">
-  <link rel="stylesheet" href="css/flight-result.css">
+  <link rel="stylesheet" href="css/flight-result.css?v=modify-topbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js" defer></script>
-  <script src="js/flight-language.js?v=airline-summary" defer></script>
+  <script src="js/flight-language.js?v=modify-topbar" defer></script>
   <script src="js/search-picker.js?v=all-airlines-default" defer></script>
   <script src="js/flight-workspace.js" defer></script>
   <script src="js/flight-results-data.js" defer></script>
@@ -61,6 +61,10 @@
     <div class="work-area">
       <header class="results-header">
         <div class="topbar">
+          <div class="modify-search-brand" aria-hidden="true">
+            <img src="assets/icons/brand.svg" alt="">
+            <img src="assets/icons/tagline.svg" alt="">
+          </div>
           <div class="breadcrumb">
             <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
             <span data-i18n>Workspace</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
@@ -236,7 +240,7 @@
                   </label>
                   <label class="search-option direct-only">
                     <input class="selection-box" name="directOnly" type="checkbox">
-                    <span data-i18n>Direct flights only</span>
+                    <span data-i18n>Direct flights</span>
                   </label>
                 </div>
               </div>

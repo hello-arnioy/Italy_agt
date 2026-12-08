@@ -607,11 +607,16 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   --result-sidebar-width: var(--sidebar-width);
 }
 .flight-result-page .topbar { height: var(--result-header-height); }
+.modify-search-brand { display: none; }
 .work-area:has(#modify-search-dialog[open]) .results-header { z-index: 3; }
 .work-area:has(#modify-search-dialog[open]) .topbar {
   margin-inline-start: calc(-1 * var(--result-sidebar-width));
   background: var(--paper);
 }
+.work-area:has(#modify-search-dialog[open]) .breadcrumb { display: none; }
+.work-area:has(#modify-search-dialog[open]) .modify-search-brand { display: grid; gap: .45rem; }
+.modify-search-brand img:first-child { width: 5.4rem; }
+.modify-search-brand img:last-child { width: 6rem; }
 .workspace:has(#modify-search-dialog[open])::after {
   content: "";
   position: fixed;
@@ -634,6 +639,9 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 }
 #modify-search-dialog::backdrop { background: transparent; }
 #modify-search-dialog #flight-search { max-width: 68.5rem; margin: 0 auto; }
+@media (min-width: 801px) {
+  #modify-search-dialog .search-actions { column-gap: 2.5rem; }
+}
 body:has(#modify-search-dialog[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   .flight-result-page .workspace { --result-sidebar-width: 0px; }
