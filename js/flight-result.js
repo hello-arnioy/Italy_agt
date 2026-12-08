@@ -390,8 +390,10 @@
       flightIcon("route-progress"),
       flightElement("strong", stopLabel(flight)),
     );
-    leg.append(carrier, flightEndpoint(flight.date, departureTime, flight.from), progress,
+    const itinerary = flightElement("div", "", "result-leg-itinerary");
+    itinerary.append(flightEndpoint(flight.date, departureTime, flight.from), progress,
       flightEndpoint(arrival.date, arrival.time, flight.to, arrivalOffset));
+    leg.append(carrier, itinerary);
     return leg;
   }
 

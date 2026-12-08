@@ -59,30 +59,32 @@
       </section>
     </aside>
     <div class="work-area">
-      <header class="topbar">
-        <div class="breadcrumb">
-          <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
-          <span data-i18n>Workspace</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
-          <a href="flight-search.html" data-i18n>Flight Search</a><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
-          <strong data-i18n>Flight Result</strong>
+      <header class="results-header">
+        <div class="topbar">
+          <div class="breadcrumb">
+            <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
+            <span data-i18n>Workspace</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+            <a href="flight-search.html" data-i18n>Flight Search</a><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+            <strong data-i18n>Flight Result</strong>
+          </div>
+          <div class="toolbar">
+            <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+            <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+            <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/icons/support.svg" alt=""><span data-i18n>Support</span></button>
+            <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+            <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+            <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+          </div>
         </div>
-        <div class="toolbar">
-          <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
-          <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
-          <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/icons/support.svg" alt=""><span data-i18n>Support</span></button>
-          <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
-          <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
-          <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
-        </div>
-      </header>
-      <main id="main">
-        <header class="result-heading">
+        <div class="result-heading">
           <div>
             <h1 id="route-title"></h1>
             <p id="trip-summary"></p>
           </div>
           <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
-        </header>
+        </div>
+      </header>
+      <main id="main">
         <div class="result-body">
           <section class="date-strip" aria-label="Compare dates" data-i18n-aria>
             <button id="earlier-dates" type="button" aria-label="Earlier dates" data-i18n-aria><img class="ink-icon" src="assets/icons/chevron.svg" alt=""></button>
