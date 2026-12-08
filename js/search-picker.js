@@ -435,6 +435,7 @@ class FlightSearchPicker {
       content.append(row);
 
       const changeCount = (delta, control) => {
+        if (control.disabled) return;
         draft[key] += delta;
         refreshRows.forEach(refresh => refresh());
         if (control.disabled) (delta > 0 ? minus : plus).focus({ preventScroll: true });
@@ -451,7 +452,6 @@ class FlightSearchPicker {
     const fieldset = make("fieldset", "", "cabin-options");
     const choices = make("div", "", "cabin-choices");
     fieldset.append(make("legend", flightText("Cabin class")), choices);
-    const cabinLabels = { "Economy Standard": "Economy", Business: "Business Class", First: "First Class" };
     for (const cabin of cabins) {
       const label = make("label", "");
       const radio = document.createElement("input");
@@ -460,7 +460,7 @@ class FlightSearchPicker {
       radio.name = "cabin";
       radio.value = cabin;
       radio.checked = cabin === draft.cabin;
-      label.append(radio, make("span", flightText(cabinLabels[cabin] ?? cabin)));
+      label.append(radio, make("span", flightText(cabin)));
       choices.append(label);
     }
     const footer = make("div", "", "traveler-footer");

@@ -98,7 +98,9 @@ const SAMPLE_SERVICES = [
   { from: "LHR", to: "JFK", airline: "BA", dates: ["2027-01-01"], minutes: 470, fare: 371 },
 ];
 
-const CABIN_MULTIPLIERS = { "Economy Standard": 1, "Premium Economy": 1.45, Business: 2.2, First: 3.4 };
+const CABIN_MULTIPLIERS = { Economy: 0.9, "Economy Standard": 1, "Economy Premium": 1.45, Business: 2.2, "First Class": 3.4 };
+const FLIGHT_CABINS = ["All", ...Object.keys(CABIN_MULTIPLIERS)];
+const LEGACY_CABINS = new Map([["Premium Economy", "Economy Premium"], ["First", "First Class"]]);
 const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
 
 function travelerCount({ adults, children, infants }) {
@@ -108,8 +110,8 @@ function travelerCount({ adults, children, infants }) {
 function normalizeFlightTravelers(travelers) {
   const { adults, children, kids = 0, infants, cabin } = { ...DEFAULT_SEARCH.travelers, ...travelers };
   if (![adults, children, kids, infants].every(count => Number.isInteger(count) && count >= 0)) return null;
-  const party = { adults, children: children + kids, infants, cabin };
-  return adults >= 1 && infants <= adults && travelerCount(party) <= 9 && Object.hasOwn(CABIN_MULTIPLIERS, cabin)
+  const party = { adults, children: children + kids, infants, cabin: LEGACY_CABINS.get(cabin) ?? cabin };
+  return adults >= 1 && infants <= adults && travelerCount(party) <= 9 && FLIGHT_CABINS.includes(party.cabin)
     ? party : null;
 }
 

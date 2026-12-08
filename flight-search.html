@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#ffffff">
   <title>Flight Search | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
-  <link rel="stylesheet" href="css/flight-search.css?v=airline-summary">
+  <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=traveler-defaults" defer></script>
-  <script src="js/flight-language.js?v=traveler-defaults" defer></script>
-  <script src="js/search-picker.js?v=traveler-defaults" defer></script>
+  <script src="js/flight-data.js?v=cabin-choices" defer></script>
+  <script src="js/flight-language.js?v=trip-design" defer></script>
+  <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js" defer></script>
-  <script src="js/flight-search.js?v=traveler-defaults" defer></script>
+  <script src="js/flight-search.js?v=return-default" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to flight search</a>
@@ -101,18 +101,21 @@
               </button>
             </div>
             <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-              <span class="field-label" data-i18n>Traveler, class</span><strong>4 Travelers</strong><small>Economy Standard</small>
+              <span class="field-label" data-i18n>Traveler, class</span><strong>1 Traveler</strong><small>Economy Standard</small>
             </button>
           </div>
           <div id="multi-city" hidden>
             <div id="additional-flights"></div>
-            <button id="add-flight" class="plain-link" type="button" data-i18n>+ Add another flight</button>
+            <div id="multi-city-actions" class="leg-actions">
+              <button id="add-flight" class="plain-link" type="button" data-i18n>Add another city</button>
+              <button id="remove-flight" class="remove-leg" type="button" data-i18n-aria aria-label="Remove last flight"><span aria-hidden="true"></span></button>
+            </div>
           </div>
           <div class="search-actions">
             <div class="search-options" role="group" data-i18n-aria aria-label="Flight search options">
               <div class="search-option-row">
                 <label class="search-option flexible">
-                  <input class="selection-box" name="flexible" type="checkbox" checked>
+                  <input class="selection-box" name="flexible" type="checkbox">
                   <span data-i18n>Flexible dates ±3 days</span>
                 </label>
                 <label class="search-option direct-only">

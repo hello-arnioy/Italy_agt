@@ -26,7 +26,8 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .text-link { text-decoration: underline; text-underline-offset: .17em; }
 .text-link:hover, .plain-link:hover { color: var(--accent-text); }
 
-.search-fields {
+.search-fields, .leg-row {
+  --field-inset: 1.95rem;
   display: grid;
   grid-template-columns: minmax(0, 48.2fr) minmax(0, 34.3fr) minmax(0, 17.5fr);
   align-items: center;
@@ -44,9 +45,12 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   justify-items: start;
   column-gap: clamp(.45rem, 1.35vw, 1.4rem);
-  padding-inline: 1.95rem 1.25rem;
+  padding-inline: var(--field-inset) 1.25rem;
 }
-.search-fields:not([data-trip="round"]) .date-pair { grid-template-columns: minmax(0, 1fr); }
+.search-fields[data-trip="multi"], .leg-row {
+  grid-template-columns: minmax(0, 48.2fr) minmax(0, 27.8fr) minmax(0, 24fr);
+}
+:is(.search-fields[data-trip="multi"], .leg-row) .date-pair { grid-template-columns: minmax(0, 1fr); }
 .search-field {
   display: grid;
   gap: .55rem;
@@ -59,12 +63,27 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .field-label { color: var(--muted); font-size: .8rem; font-weight: 500; letter-spacing: .17em; text-transform: uppercase; }
 .search-field strong { margin-top: .1rem; font-size: 1.28rem; font-weight: 600; line-height: 1.25; }
 .search-field small { margin-top: .1rem; color: var(--muted); font-size: .8rem; }
+.search-fields[data-trip="round"] .date-field small { min-block-size: 1lh; }
+.search-field.empty-field .field-label { color: var(--ink); }
+.search-field.empty-field strong { color: var(--muted); }
+.search-field:is(.optional-return, .empty-leg-date) {
+  min-height: 4.65rem;
+  align-content: start;
+}
+.search-field:is(.optional-return, .empty-leg-date) strong {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: normal;
+}
+.optional-return strong { max-width: 8rem; }
 .search-field[aria-expanded="true"] :is(.field-label, strong) { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
-.travelers { position: relative; padding-left: 1.95rem; }
+.travelers { position: relative; padding-inline-start: var(--field-inset); }
 .travelers .field-label { white-space: nowrap; }
 :lang(it) .travelers .field-label { white-space: normal; letter-spacing: .1em; }
-.travelers::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
+.travelers::before { content: ""; position: absolute; inset-inline-start: 0; top: 12%; bottom: 12%; border-inline-start: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
 .swap { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
@@ -138,11 +157,50 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .history-card small { margin-top: .78rem; color: var(--muted); font-size: .78rem; }
 #history-empty { color: var(--muted); }
 
-#multi-city { padding-block: .9rem; border-bottom: 1px solid var(--line); }
-.leg-row { display: grid; grid-template-columns: 4rem repeat(3, minmax(0, 1fr)) auto; gap: .8rem; align-items: center; margin-bottom: .8rem; }
-.leg-row > strong, .leg-row > button { align-self: center; }
-.leg-field { padding: .35rem .4rem; }
-.leg-field strong { font-size: .85rem; }
+.leg-field small { min-height: 1em; }
+.leg-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(2.75rem, 6.25vw, 5.4rem);
+  align-items: center;
+  min-height: 3.75rem;
+  border-inline-start: 1px solid var(--line);
+}
+.leg-actions .plain-link {
+  padding-inline: var(--field-inset) .5rem;
+  font-size: .9rem;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.leg-actions button:disabled { opacity: .55; cursor: default; }
+.remove-leg {
+  display: grid;
+  place-items: center;
+  min-height: 3.75rem;
+  border-inline-start: 1px solid var(--line);
+}
+.remove-leg span {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--paper);
+}
+.remove-leg span::before,
+.remove-leg span::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: .6rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.remove-leg span::after { transform: rotate(-45deg); }
+.remove-leg:not(:disabled):hover span { background: var(--accent-text); }
 .plain-link { color: var(--accent-text); font-weight: 600; }
 .error { margin-top: .6rem; color: var(--accent-text); }
 dialog { width: min(30rem, calc(100vw - 2rem)); max-height: 85dvh; padding: 1.3rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
@@ -155,13 +213,13 @@ dialog::backdrop { background: #0007; }
 
 @media (max-width: 1190px) {
   .airport-pair { gap: .8rem; padding-right: .9rem; }
-  .date-pair { gap: .65rem; padding-inline: .9rem; }
-  .travelers { padding-left: .9rem; }
+  .search-fields, .leg-row { --field-inset: .9rem; }
+  .date-pair { gap: .65rem; padding-inline: var(--field-inset); }
   .search-field strong { font-size: 1.11rem; }
   .field-label { letter-spacing: .1em; }
 }
 @media (max-width: 1040px) {
-  .search-fields {
+  .search-fields, .search-fields[data-trip="multi"], .leg-row {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     padding-block: .65rem;
     row-gap: 1rem;
@@ -186,16 +244,18 @@ dialog::backdrop { background: #0007; }
   .trip-types span, .text-link { font-size: .66rem; letter-spacing: .01em; }
   .trip-types :checked + span::before { margin-left: -.52rem; }
   .trip-types :checked + span::after { margin-left: .2rem; }
-  .search-fields { grid-template-columns: minmax(0, 1fr); }
+  .search-fields, .search-fields[data-trip="multi"], .leg-row {
+    --field-inset: 0rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .date-pair { padding: 0; }
-  .travelers { padding-left: 0; }
   .travelers::before { display: none; }
+  .leg-actions { border-inline-start: 0; }
+  .remove-leg { min-height: 2.75rem; }
   .search-actions { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
   .search-options { grid-column: 1 / -1; }
   .airline-select { grid-column: 2; }
   .search-submit { grid-column: 1 / -1; }
-  .leg-row { grid-template-columns: 1fr 1fr; }
-  .leg-row > strong { grid-column: 1 / -1; }
   .history { gap: .65rem; }
   .history-card { padding: .85rem; }
   .history-card .open-icon { right: .7rem; top: .78rem; width: 1.3rem; height: 1.3rem; }

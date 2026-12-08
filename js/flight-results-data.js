@@ -19,17 +19,24 @@ function flightTransit(flight) {
 }
 
 function resultFarePlans(match, cabin) {
+  if (cabin === "All") {
+    return Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
+      cabinFarePlans(match.code, category, match.basePrice * multiplier));
+  }
+  return cabinFarePlans(match.code, cabin === "Economy Standard" ? "Economy" : cabin, match.price);
+}
+
+function cabinFarePlans(code, category, price) {
   const smartBaggage = { EK: 35, QR: 40, TK: 50 };
-  const category = cabin === "Economy Standard" ? "Economy" : cabin;
-  const baggage = smartBaggage[match.code] ?? 35;
+  const baggage = smartBaggage[code] ?? 35;
   return [
-    { id: "light", category, detail: "light", price: match.price, baggage: 25, cabinBaggage: match.code === "AZ" ? null : 7, cabinPieces: match.code === "AZ" ? null : 1,
+    { detail: "light", price, baggage: 25, cabinBaggage: code === "AZ" ? null : 7, cabinPieces: code === "AZ" ? null : 1,
       changes: 169, cancellation: 267, refundable: false },
-    { id: "smart", category, detail: "smart", price: Math.round(match.price * 1.017 * 100) / 100,
+    { detail: "smart", price: Math.round(price * 1.017 * 100) / 100,
       baggage, cabinBaggage: 7, cabinPieces: 2, changes: 169, cancellation: 92, refundable: true },
-    { id: "flex", category, detail: "flex", price: Math.round(match.price * 1.06 * 100) / 100,
+    { detail: "flex", price: Math.round(price * 1.06 * 100) / 100,
       baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 45, refundable: true },
-  ];
+  ].map(plan => ({ ...plan, category, id: `${category}-${plan.detail}` }));
 }
 
 const SAMPLE_FLIGHT_TIMES = {
@@ -84,7 +91,7 @@ function matchingItineraries(request) {
   const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
   const { adults, children, infants, cabin } = request.travelers;
   const equivalentAdults = adults + children * 0.75 + infants * 0.1;
-  const priceMultiplier = equivalentAdults * CABIN_MULTIPLIERS[cabin];
+  const cabinMultiplier = CABIN_MULTIPLIERS[cabin] ?? CABIN_MULTIPLIERS.Economy;
   const eligible = SAMPLE_SERVICES.flatMap((service, index) => {
     if (!airlines.includes(service.airline) || (request.directOnly && flightStops(service))) return [];
     return service.dates.map(date => ({ ...service, date, serviceId: index }));
@@ -109,7 +116,8 @@ function matchingItineraries(request) {
     function combine(index, itinerary, fare, duration) {
       if (index === candidates.length) {
         const id = itinerary.map(flight => `${flight.serviceId}-${flight.date}`).join("_");
-        return [{ id, code, itinerary, duration, price: fare * priceMultiplier }];
+        const basePrice = fare * equivalentAdults;
+        return [{ id, code, itinerary, duration, basePrice, price: basePrice * cabinMultiplier }];
       }
       const previous = itinerary.at(-1);
       return candidates[index].flatMap(flight => {
