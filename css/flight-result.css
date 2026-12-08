@@ -207,7 +207,11 @@
   font-weight: 600;
   font-size: .9rem;
 }
-.result-sort button img { width: var(--result-icon-size); height: var(--result-icon-size); flex: none; }
+.result-sort :is(img, .sort-duration-icon) { width: var(--result-icon-size); height: var(--result-icon-size); flex: none; }
+.sort-duration-icon {
+  background: currentColor;
+  mask: url("../assets/icons/sort-fast.svg") center / contain no-repeat;
+}
 .result-sort button[aria-pressed="true"] { border-color: var(--red); background: var(--selected); color: var(--accent-text); }
 
 .flight-list { display: grid; gap: var(--space-xl); }

@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=airline-summary">
-  <link rel="stylesheet" href="css/flight-result.css?v=modify-toolbar">
+  <link rel="stylesheet" href="css/flight-result.css?v=sort-icon">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js" defer></script>
   <script src="js/flight-language.js?v=modify-topbar" defer></script>
@@ -181,7 +181,7 @@
                 </div>
                 <div class="result-sort" role="group" aria-label="Sort flights" data-i18n-aria>
                   <button type="button" data-sort="price" aria-pressed="true"><img src="assets/icons/sort-price.svg" alt=""><span data-i18n>Cheapest</span></button>
-                  <button type="button" data-sort="duration" aria-pressed="false"><img class="ink-icon" src="assets/icons/sort-fast.svg" alt=""><span data-i18n>Fastest</span></button>
+                  <button type="button" data-sort="duration" aria-pressed="false"><span class="sort-duration-icon" aria-hidden="true"></span><span data-i18n>Fastest</span></button>
                 </div>
               </header>
               <div id="flight-list" class="flight-list"></div>
