@@ -381,22 +381,42 @@
   .fare-option { padding: .75rem; }
 }
 
+.flight-result-page .work-area {
+  --result-header-height: 4.5rem;
+  --result-sidebar-width: var(--sidebar-width);
+}
+.flight-result-page .topbar { height: var(--result-header-height); }
+.work-area:has(#modify-search-dialog[open]) .topbar {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.work-area:has(#modify-search-dialog[open])::after {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  inset: var(--result-header-height) 0 0 var(--result-sidebar-width);
+  background: rgb(0 0 0 / 40%);
+  pointer-events: none;
+}
 #modify-search-dialog {
   position: fixed;
-  inset: 0 0 auto;
-  box-sizing: border-box;
-  width: 100%;
+  inset: var(--result-header-height) 0 auto var(--result-sidebar-width);
+  width: auto;
   max-width: none;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--result-header-height));
   margin: 0;
-  padding: 1.6rem max(var(--gutter), calc((100% - 68.5rem) / 2)) 2.5rem;
+  padding: 1.6rem var(--gutter) 2.5rem;
   border: 0;
-  background: var(--paper);
+  background: var(--soft);
   color: var(--ink);
 }
-#modify-search-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+#modify-search-dialog::backdrop { background: transparent; }
 #modify-search-dialog #flight-search { margin: 0; }
 body:has(#modify-search-dialog[open]) { overflow: hidden; }
+@media (max-width: 800px) {
+  .flight-result-page .work-area { --result-sidebar-width: 0px; }
+}
 @media (max-width: 520px) {
   #modify-search-dialog { padding-block: .85rem 1.25rem; }
 }
