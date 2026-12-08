@@ -23,12 +23,12 @@ function resultFarePlans(match, cabin) {
   const category = cabin === "Economy Standard" ? "Economy" : cabin;
   const baggage = smartBaggage[match.code] ?? 35;
   return [
-    { id: "light", category, detail: "light", price: match.price, baggage: 25, cabinBaggage: match.code === "AZ" ? null : 7,
+    { id: "light", category, detail: "light", price: match.price, baggage: 25, cabinBaggage: match.code === "AZ" ? null : 7, cabinPieces: match.code === "AZ" ? null : 1,
       changes: 169, cancellation: 267, refundable: false },
     { id: "smart", category, detail: "smart", price: Math.round(match.price * 1.017 * 100) / 100,
-      baggage, cabinBaggage: 7, changes: 169, cancellation: 92, refundable: true },
+      baggage, cabinBaggage: 7, cabinPieces: 2, changes: 169, cancellation: 92, refundable: true },
     { id: "flex", category, detail: "flex", price: Math.round(match.price * 1.06 * 100) / 100,
-      baggage: Math.max(40, baggage), cabinBaggage: 7, changes: 0, cancellation: 45, refundable: true },
+      baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 45, refundable: true },
   ];
 }
 

@@ -118,7 +118,7 @@
   font-size: .89rem;
   cursor: pointer;
 }
-.result-airline-option .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
+:is(.result-airline-option, .connection-option) .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
 
 .result-toolbar {
   display: flex;
@@ -270,7 +270,7 @@
 }
 .connection-option { min-height: 3.35rem; }
 .filter-toggle { padding: 1.05rem 1rem; background: var(--paper); }
-.connection-option:has(input:disabled) { opacity: .38; cursor: default; }
+.connection-option:has(input:disabled) { opacity: .24; cursor: default; }
 .connection-option strong, .filter-toggle strong { display: block; font-weight: 600; }
 .connection-option small, .filter-toggle small { display: block; margin-top: .22rem; line-height: 1.4; font-size: .71rem; }
 .filter-toggle small, .filter-footnote { color: var(--muted); }
@@ -317,6 +317,7 @@
   background: var(--paper);
   font-size: .82rem;
 }
+#cabin-piece-options { padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
 .filter-chip-grid button:hover { background: var(--selected); }
 .filter-chip-grid button[aria-pressed="true"] { border-color: var(--red); background: var(--selected); color: var(--accent-text); }
 .direction-options { background: var(--paper); padding: .35rem; gap: 0; }
@@ -342,7 +343,8 @@
   gap: 1rem;
   min-width: 0;
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
   scroll-snap-type: x mandatory;
 }
 .fare-carousel-track:has(> :only-child) { grid-auto-columns: min(100%, 21rem); }

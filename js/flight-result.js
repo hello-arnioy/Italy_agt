@@ -11,10 +11,9 @@
   let browsing = false;
   let direction = "outbound";
   let filters = emptyFilters();
-  if (request.directOnly) filters.stops.add(0);
+  if (request.directOnly) filters.stops = new Set([0]);
   let selectedFare = "";
   let money;
-  let firstRender = true;
   const expanded = new Set();
   const supportedAirlines = Object.keys(AIRLINES);
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
@@ -55,7 +54,7 @@
 
   function emptyFilters() {
     return {
-      stops: new Set(), budget: null, baggage: null, confirmed: false, refundable: false,
+      stops: null, budget: null, baggage: null, cabinPieces: null, confirmed: false, refundable: false,
       outbound: { transit: null, departure: null }, return: { transit: null, departure: null },
     };
   }
@@ -63,13 +62,13 @@
   function filterCount() {
     const directional = [filters.outbound, filters.return].reduce(
       (count, rule) => count + Number(rule.transit !== null) + Number(rule.departure !== null), 0);
-    return request.airlines.length + filters.stops.size + directional + Number(filters.budget !== null)
-      + Number(filters.baggage !== null) + Number(filters.confirmed) + Number(filters.refundable);
+    return request.airlines.length + (filters.stops ? Math.max(1, filters.stops.size) : 0) + directional + Number(filters.budget !== null)
+      + Number(filters.baggage !== null) + Number(filters.cabinPieces !== null) + Number(filters.confirmed) + Number(filters.refundable);
   }
 
   function visibleMatches(search) {
     return matchingItineraries(search).flatMap(match => {
-      if (filters.stops.size && !match.itinerary.every(leg => filters.stops.has(Math.min(flightStops(leg), 2)))) return [];
+      if (filters.stops && !match.itinerary.every(leg => filters.stops.has(Math.min(flightStops(leg), 2)))) return [];
       for (const key of search.trip === "round" ? ["outbound", "return"] : ["outbound"]) {
         const flight = key === "return" ? match.itinerary.at(-1) : match.itinerary[0];
         const rule = filters[key];
@@ -80,14 +79,14 @@
       const plans = resultFarePlans(match, search.travelers.cabin).filter(fare =>
         (filters.budget === null || fare.price <= filters.budget)
         && (filters.baggage === null || fare.baggage >= filters.baggage)
-        && (!filters.confirmed || fare.cabinBaggage !== null)
+        && (!filters.confirmed || fare.cabinPieces >= (filters.cabinPieces ?? 1))
         && (!filters.refundable || fare.refundable));
       return plans.length ? [{ ...match, price: Math.min(...plans.map(fare => fare.price)), plans }] : [];
     });
   }
 
   function updateResultFilters() {
-    request.directOnly = filters.stops.size === 1 && filters.stops.has(0);
+    request.directOnly = filters.stops?.size === 1 && filters.stops.has(0);
     setSearchUrl();
     renderHeading();
     renderDateStrip();
@@ -229,6 +228,12 @@
     setRange("budget", Math.min(low, filters.budget ?? low), Math.max(high, filters.budget ?? high, low + 1), filters.budget, money);
 
     $("#confirmed-baggage").checked = filters.confirmed;
+    $("#cabin-piece-options").hidden = !filters.confirmed;
+    for (const button of $$("[data-cabin-pieces]")) {
+      const count = Number(button.dataset.cabinPieces);
+      button.textContent = flightText(count === 1 ? "{count} piece" : "{count} pieces", { count });
+      button.setAttribute("aria-pressed", String(count === filters.cabinPieces));
+    }
     $("#refundable-fares").checked = filters.refundable;
     $("#direction-options").hidden = request.trip !== "round";
     for (const button of $$("[data-direction]")) button.setAttribute("aria-pressed", String(button.dataset.direction === direction));
@@ -248,8 +253,8 @@
     for (const input of $$("[data-stops]", connections)) {
       const stops = Number(input.dataset.stops);
       const fares = all.filter(match => match.itinerary.every(leg => Math.min(flightStops(leg), 2) === stops)).map(match => match.price);
-      input.checked = filters.stops.has(stops);
-      input.disabled = fares.length === 0 && !input.checked;
+      input.disabled = fares.length === 0 && !(request.directOnly && stops === 0);
+      input.checked = input.disabled || (filters.stops?.has(stops) ?? true);
       input.closest("label").querySelector("strong").textContent = flightText(["Direct flights", "1 stop", "2+ stops"][stops]);
       input.closest("label").querySelector("small").textContent = fares.length
         ? flightText("from {amount}", { amount: money(Math.min(...fares)) })
@@ -267,8 +272,11 @@
       input.className = "selection-box";
       input.dataset.stops = stops;
       input.addEventListener("change", () => {
-        if (input.checked) filters.stops.add(stops);
-        else filters.stops.delete(stops);
+        const available = $$("[data-stops]:enabled").map(option => Number(option.dataset.stops));
+        const selected = filters.stops ?? new Set(available);
+        if (input.checked) selected.add(stops);
+        else selected.delete(stops);
+        filters.stops = available.every(stop => selected.has(stop)) ? null : selected;
         updateResultFilters();
       });
       row.append(text, input);
@@ -276,6 +284,8 @@
     }
 
     for (const [id, values, attribute, change] of [
+      ["cabin-piece-options", [1, 2, 3].map(count => [count, ""]), "cabinPieces",
+        value => { filters.cabinPieces = filters.cabinPieces === value ? null : value; }],
       ["baggage-options", BAGGAGE_FILTERS.map(weight => [weight, `${weight} kg`]), "baggage",
         value => { filters.baggage = filters.baggage === value ? null : value; }],
       ["time-options", FLIGHT_TIME_RANGES.map((label, index) => [index, label]), "timeRange",
@@ -293,6 +303,7 @@
     for (const [id, key] of [["confirmed-baggage", "confirmed"], ["refundable-fares", "refundable"]]) {
       $(`#${id}`).addEventListener("change", event => {
         filters[key] = event.currentTarget.checked;
+        if (!filters.confirmed) filters.cabinPieces = null;
         updateResultFilters();
       });
     }
@@ -353,7 +364,10 @@
   function fareTerms(fare) {
     return [
       ["Seat selection", flightText("With charges")],
-      ["Carry-on baggage", fare.cabinBaggage === null ? flightText("Unconfirmed") : flightText("{weight} kg / piece", { weight: fare.cabinBaggage })],
+      ["Carry-on baggage", fare.cabinBaggage === null ? flightText("Unconfirmed") : flightText("{pieces} · {weight} kg / piece", {
+        pieces: flightText(fare.cabinPieces === 1 ? "{count} piece" : "{count} pieces", { count: fare.cabinPieces }),
+        weight: fare.cabinBaggage,
+      })],
       ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
       ["Refund", flightText(fare.refundable ? "Partially refundable" : "Non-refundable")],
       ["Cancellation", flightText("From {amount}", { amount: money(fare.cancellation) })],
@@ -524,8 +538,6 @@
   function renderList() {
     const matches = visibleMatches(request).sort((first, second) =>
       sort === "price" ? first.price - second.price : first.duration - second.duration);
-    if (firstRender && matches.length > 1) expanded.add(matches[1].code);
-    firstRender = false;
     $("#result-count").textContent = flightText(matches.length === 1 ? "{count} Available Flight" : "{count} Available Flights", { count: matches.length });
     const list = $("#flight-list");
     list.replaceChildren(...matches.map(buildCard));
@@ -587,11 +599,10 @@
       original = structuredClone(search);
       dateWindow = 0;
       filters = emptyFilters();
-      if (search.directOnly) filters.stops.add(0);
+      if (search.directOnly) filters.stops = new Set([0]);
       direction = "outbound";
       $("#find-airline").value = "";
       expanded.clear();
-      firstRender = true;
       selectedFare = "";
       expiry = Date.now() + DEMO_OFFER_DURATION;
       saveFlightHistory(search);
