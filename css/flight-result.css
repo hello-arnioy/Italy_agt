@@ -306,6 +306,11 @@
 .result-footer-links { font-size: var(--result-text); }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }
 #flight-details-dialog {
+  --detail-card: #fef6f7;
+  --detail-highlight: #fde9ea;
+  --detail-timeline-line: #f8bcbc;
+  --detail-timeline-dot: #f59b9c;
+  --detail-divider: #e5e5e5;
   position: fixed;
   inset: 0 0 0 auto;
   width: clamp(22rem, calc(100vw / 3), 42rem);
@@ -319,6 +324,13 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+[data-theme="dark"] #flight-details-dialog {
+  --detail-card: var(--selected);
+  --detail-highlight: color-mix(in srgb, var(--accent-text) 22%, var(--paper));
+  --detail-timeline-line: color-mix(in srgb, var(--accent-text) 55%, var(--paper));
+  --detail-timeline-dot: var(--accent-text);
+  --detail-divider: var(--line);
+}
 #flight-details-dialog::backdrop { background: rgb(0 0 0 / 40%); }
 body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .flight-details-heading {
@@ -330,7 +342,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   justify-content: space-between;
   gap: var(--space-lg);
   padding: var(--space-2xl) 0 var(--space-lg);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--detail-divider);
   background: var(--paper);
 }
 .flight-details-heading h2, .detail-route { font-size: 1.3rem; font-weight: 700; }
@@ -345,12 +357,12 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 }
 .flight-details-close::after { transform: rotate(-45deg); }
 .detail-journey { padding-top: var(--space-2xl); }
-.detail-journey + .detail-journey { border-top: 1px solid var(--line); margin-top: var(--space-2xl); }
+.detail-journey + .detail-journey { border-top: 1px solid var(--detail-divider); margin-top: var(--space-2xl); }
 .detail-carrier, .detail-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 .detail-carrier { margin-bottom: var(--space-lg); font-size: var(--result-text); }
 .detail-route { gap: var(--space-sm); }
 .detail-journey-meta { margin: var(--space-md) 0 var(--space-xl); color: var(--muted); font-size: var(--result-text); line-height: 1.45; }
-.detail-segment { padding: var(--space-lg) var(--space-lg) 0; background: var(--selected); }
+.detail-segment { padding: var(--space-lg) var(--space-lg) 0; background: var(--detail-card); }
 .detail-segment-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-lg); }
 .detail-segment-header .result-logo { width: 2.75rem; height: 2.75rem; }
 .detail-segment-header h4 { margin: 0; font-size: 1rem; font-weight: 700; }
@@ -359,24 +371,24 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   position: relative;
   margin: 0;
   padding: 0 0 0 1.75rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--detail-timeline-line);
   list-style: none;
 }
 .detail-timeline::before, .detail-layover::before {
   position: absolute;
   inset: 1.5rem auto 1.5rem .25rem;
-  border-inline-start: 2px dashed color-mix(in srgb, var(--red) 22%, transparent);
+  border-inline-start: 2px dashed var(--detail-timeline-line);
   content: "";
 }
 .detail-timeline > li { display: flex; align-items: center; gap: var(--space-lg); min-height: 2.8rem; padding: var(--space-sm) 0; font-size: var(--result-text); }
-.detail-timeline > li + li { border-top: 1px solid var(--line); }
+.detail-timeline > li + li { border-top: 1px solid var(--detail-timeline-line); }
 .detail-endpoint::before {
   position: absolute;
   left: 0;
   width: .5rem;
   height: .5rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--red) 53%, var(--paper));
+  background: var(--detail-timeline-dot);
   content: "";
 }
 .detail-endpoint time { font-weight: 700; flex: 0 0 2.75rem; }
@@ -406,7 +418,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   height: 1.1rem;
   color: var(--accent-text);
 }
-.detail-layover strong { display: inline-block; padding: var(--space-xs) var(--space-md); background: var(--selected); font-size: var(--result-text-small); }
+.detail-layover strong { display: inline-block; padding: var(--space-xs) var(--space-md); background: var(--detail-highlight); font-size: var(--result-text-small); }
 .detail-layover p { margin-top: var(--space-sm); font-size: var(--result-text-small); line-height: 1.45; }
 @media (max-width: 600px) {
   #flight-details-dialog { width: 100%; padding-inline: var(--space-lg); }
