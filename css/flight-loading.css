@@ -26,8 +26,6 @@
   box-shadow: 0 0 0 .25rem #9a1b2020;
   transform: translate(-50%, -50%);
 }
-.airport-marker.is-layover::after { background: #fff; border-color: var(--map-accent); }
-.is-layover .airport-tag { border: 1px solid var(--map-accent); max-width: 11rem; }
 .airport-tag {
   position: absolute;
   bottom: 1.55rem;
@@ -46,6 +44,5 @@
 .tag-below .airport-tag { top: 1.1rem; bottom: auto; }
 .airport-tag strong { font-size: 1.05rem; color: var(--accent-text); }
 .airport-tag small { color: var(--muted); font-size: .69rem; }
-.layover-time { margin-top: .3rem; padding: .16rem .4rem; background: var(--selected); color: var(--accent-text); font-size: .67rem; font-weight: 700; white-space: nowrap; }
 .flight-loading-page noscript { position: fixed; bottom: 1rem; left: 1rem; }
 .flight-loading-page noscript a { display: block; padding: .75rem; background: var(--paper); }
