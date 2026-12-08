@@ -64,7 +64,7 @@ const DEFAULT_SEARCH = {
   trip: "round",
   legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
   returnDate: "2027-02-10",
-  travelers: { adults: 4, children: 0, kids: 0, infants: 0, cabin: "Economy Standard" },
+  travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy Standard" },
   airlines: [],
   flexible: true,
   directOnly: false,
@@ -101,8 +101,16 @@ const SAMPLE_SERVICES = [
 const CABIN_MULTIPLIERS = { "Economy Standard": 1, "Premium Economy": 1.45, Business: 2.2, First: 3.4 };
 const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
 
-function travelerCount({ adults, children, kids, infants }) {
-  return adults + children + kids + infants;
+function travelerCount({ adults, children, infants }) {
+  return adults + children + infants;
+}
+
+function normalizeFlightTravelers(travelers) {
+  const { adults, children, kids = 0, infants, cabin } = { ...DEFAULT_SEARCH.travelers, ...travelers };
+  if (![adults, children, kids, infants].every(count => Number.isInteger(count) && count >= 0)) return null;
+  const party = { adults, children: children + kids, infants, cabin };
+  return adults >= 1 && infants <= adults && travelerCount(party) <= 9 && Object.hasOwn(CABIN_MULTIPLIERS, cabin)
+    ? party : null;
 }
 
 function isFlightDate(value) {
@@ -111,8 +119,7 @@ function isFlightDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-function readFlightSearch() {
-  const fallback = structuredClone(DEFAULT_SEARCH);
+function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
   const encoded = new URLSearchParams(location.search).get("search");
   if (!encoded) return fallback;
   try {
@@ -123,10 +130,8 @@ function readFlightSearch() {
     if (!legs.every((leg, index) => leg && Object.hasOwn(AIRPORTS, leg.from) && Object.hasOwn(AIRPORTS, leg.to)
       && leg.from !== leg.to && isFlightDate(leg.date) && (!index || leg.date >= legs[index - 1].date))) return fallback;
     if (trip === "round" && (!isFlightDate(returnDate) || returnDate < legs[0].date)) return fallback;
-    const { adults, children, kids, infants, cabin } = { ...fallback.travelers, ...travelers };
-    const party = { adults, children, kids, infants, cabin };
-    if (![adults, children, kids, infants].every(count => Number.isInteger(count) && count >= 0)
-      || adults < 1 || infants > adults || travelerCount(party) > 9 || !Object.hasOwn(CABIN_MULTIPLIERS, cabin)) return fallback;
+    const party = normalizeFlightTravelers(travelers);
+    if (!party) return fallback;
     return {
       trip,
       legs: legs.map(({ from, to, date }) => ({ from, to, date })),

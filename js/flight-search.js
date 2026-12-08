@@ -5,7 +5,7 @@ const FLIGHT_HISTORY_KEY = "popular.flight-search.history.v1";
 function readFlightHistory() {
   return readPreference(FLIGHT_HISTORY_KEY, INITIAL_HISTORY).map(({ airline, ...item }) => ({
     ...item,
-    travelers: { ...DEFAULT_SEARCH.travelers, ...item.travelers },
+    travelers: normalizeFlightTravelers(item.travelers) ?? { ...DEFAULT_SEARCH.travelers },
     airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),
     directOnly: item.directOnly ?? DEFAULT_SEARCH.directOnly,
   }));
@@ -14,6 +14,13 @@ function saveFlightHistory(request) {
   const key = JSON.stringify(request);
   const previous = readFlightHistory().filter(item => JSON.stringify(item) !== key);
   savePreference(FLIGHT_HISTORY_KEY, [request, ...previous].slice(0, 4));
+}
+
+function newFlightSearchDraft() {
+  const draft = structuredClone(DEFAULT_SEARCH);
+  draft.legs = [{ from: "FCO", to: "DAC", date: FlightSearchPicker.dateKey(new Date()) }];
+  draft.returnDate = "";
+  return draft;
 }
 
 function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
@@ -299,7 +306,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   form.addEventListener("reset", event => {
     event.preventDefault();
     picker.close();
-    search = structuredClone(DEFAULT_SEARCH);
+    search = newFlightSearchDraft();
     renderForm();
     showError();
   });
@@ -352,7 +359,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
 
   const $ = selector => document.querySelector(selector);
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  const initialSearch = readFlightSearch();
+  const initialSearch = readFlightSearch(newFlightSearchDraft());
   const previewAirlines = new URLSearchParams(location.search).get("preview") === "airlines";
   const searchForm = mountFlightSearchForm($("#flight-search"), picker, {
     initialSearch,

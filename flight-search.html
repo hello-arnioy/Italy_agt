@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=airline-summary">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=airline-logos" defer></script>
-  <script src="js/flight-language.js?v=airline-summary" defer></script>
-  <script src="js/search-picker.js?v=airline-logos" defer></script>
+  <script src="js/flight-data.js?v=traveler-defaults" defer></script>
+  <script src="js/flight-language.js?v=traveler-defaults" defer></script>
+  <script src="js/search-picker.js?v=traveler-defaults" defer></script>
   <script src="js/flight-workspace.js" defer></script>
-  <script src="js/flight-search.js?v=all-airlines-default" defer></script>
+  <script src="js/flight-search.js?v=traveler-defaults" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to flight search</a>
@@ -84,20 +84,20 @@
           <div id="search-fields" class="search-fields" data-trip="round">
             <div class="airport-pair">
               <button class="search-field airport" type="button" data-airport="from" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                <span class="field-label" data-i18n>From</span><strong>DAC · Hazrat Shahjalal International Airport</strong><small>Dhaka, Bangladesh</small>
+                <span class="field-label" data-i18n>From</span><strong>FCO · Leonardo da Vinci–Fiumicino Airport</strong><small>Rome, Italy</small>
               </button>
               <button id="swap-airports" class="swap" type="button" data-i18n-aria aria-label="Swap airports"><img src="assets/icons/swap.svg" alt=""></button>
               <button class="search-field airport" type="button" data-airport="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                <span class="field-label" data-i18n>To</span><strong>FCO · Leonardo da Vinci–Fiumicino Airport</strong><small>Rome, Italy</small>
+                <span class="field-label" data-i18n>To</span><strong>DAC · Hazrat Shahjalal International Airport</strong><small>Dhaka, Bangladesh</small>
               </button>
             </div>
             <div class="date-pair">
               <button class="search-field date-field" type="button" data-date="departure" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                <span class="field-label" data-i18n>Departure</span><strong>20 Dec ‘26</strong><small>Sunday</small>
+                <span class="field-label" data-i18n>Departure</span><strong>Select date</strong><small></small>
               </button>
               <span id="date-separator" class="date-separator" aria-hidden="true">—</span>
               <button id="return-field" class="search-field date-field" type="button" data-date="return" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                <span class="field-label" data-i18n>Return</span><strong>10 Feb ‘27</strong><small>Wednesday</small>
+                <span class="field-label" data-i18n>Return</span><strong>Select date</strong><small></small>
               </button>
             </div>
             <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
@@ -117,7 +117,7 @@
                 </label>
                 <label class="search-option direct-only">
                   <input class="selection-box" name="directOnly" type="checkbox">
-                  <span data-i18n>Direct flights only</span>
+                  <span data-i18n>Direct flights</span>
                 </label>
               </div>
             </div>

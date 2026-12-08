@@ -412,8 +412,7 @@ class FlightSearchPicker {
     const content = make("form", "", "traveler-picker");
     const rows = [
       ["adults", "Adult", "12 years and above"],
-      ["children", "Child", "5–11 years"],
-      ["kids", "Kid", "2–4 years"],
+      ["children", "Child", "2–11 years"],
       ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];

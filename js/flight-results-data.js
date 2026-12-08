@@ -82,8 +82,8 @@ function matchingItineraries(request) {
 
   const tolerance = request.flexible ? 3 : 0;
   const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
-  const { adults, children, kids, infants, cabin } = request.travelers;
-  const equivalentAdults = adults + (children + kids) * 0.75 + infants * 0.1;
+  const { adults, children, infants, cabin } = request.travelers;
+  const equivalentAdults = adults + children * 0.75 + infants * 0.1;
   const priceMultiplier = equivalentAdults * CABIN_MULTIPLIERS[cabin];
   const eligible = SAMPLE_SERVICES.flatMap((service, index) => {
     if (!airlines.includes(service.airline) || (request.directOnly && flightStops(service))) return [];
