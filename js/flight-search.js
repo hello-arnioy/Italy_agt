@@ -354,7 +354,6 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
   const initialSearch = readFlightSearch();
   const previewAirlines = new URLSearchParams(location.search).get("preview") === "airlines";
-  if (previewAirlines) initialSearch.airlines = ["EK", "QR"];
   const searchForm = mountFlightSearchForm($("#flight-search"), picker, {
     initialSearch,
     onSubmit(request) {

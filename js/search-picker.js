@@ -220,7 +220,8 @@ class FlightSearchPicker {
 
     function updateSummary() {
       const value = draft.size;
-      count.textContent = flightText(value === 1 ? "{count} airline selected" : "{count} airlines selected", { count: value });
+      const label = ["All Airlines", "{count} airline selected"][value] ?? "{count} airlines selected";
+      count.textContent = flightText(label, { count: value });
       clear.disabled = value === 0;
     }
     updateSummary();
