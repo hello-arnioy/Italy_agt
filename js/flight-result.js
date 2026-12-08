@@ -401,6 +401,86 @@
     $("#info-dialog").showModal();
   }
 
+  const detailsDialog = $("#flight-details-dialog");
+  const detailsBody = $("#flight-details-body");
+  let detailsTrigger;
+  detailsDialog.addEventListener("close", () => detailsTrigger?.focus({ preventScroll: true }));
+  detailsDialog.addEventListener("click", event => {
+    if (event.target === detailsDialog && event.clientX < detailsDialog.getBoundingClientRect().left) {
+      detailsDialog.close();
+    }
+  });
+
+  function detailIcon(name) {
+    const icon = flightElement("span", "", `detail-icon detail-icon-${name}`);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  }
+
+  function detailEndpoint(airport, localTime, showAirportName) {
+    const row = flightElement("li", "", "detail-endpoint");
+    const time = flightElement("time", localTime.time);
+    time.dateTime = `${localTime.date}T${localTime.time}`;
+    const name = showAirportName ? detailAirportLabel(airport) : routeLabel(airport);
+    row.append(time, flightElement("span", name));
+    return row;
+  }
+
+  function detailAirportLabel(code) {
+    return `${AIRPORTS[code][2]} (${code})`;
+  }
+
+  function detailSegment(flight, segment, index, count) {
+    const card = flightElement("article", "", "detail-segment");
+    const header = flightElement("header", "", "detail-segment-header");
+    const summary = flightElement("div", "");
+    const meta = [segment.number, segment.aircraft, dateLabel(segment.departure.date, true)].filter(Boolean);
+    summary.append(flightElement("h4", AIRLINES[flight.airline]), flightElement("p", meta.join(" · ")));
+    header.append(summary, logo(flight.airline));
+    const timeline = flightElement("ol", "", "detail-timeline");
+    const duration = flightElement("li", "", "detail-duration");
+    duration.append(detailIcon("clock"), document.createTextNode(durationLabel(segment.duration)));
+    timeline.append(detailEndpoint(segment.from, segment.departure, index > 0), duration,
+      detailEndpoint(segment.to, segment.arrival, index < count - 1));
+    card.append(header, timeline);
+    return card;
+  }
+
+  function detailLayover(segment) {
+    const row = flightElement("div", "", "detail-layover");
+    const airport = segment.to;
+    const label = flightText(segment.connection >= 360 ? "Long layover at {airport}" : "Layover at {airport}", { airport });
+    const description = flightText("{time} layover at {airport}", {
+      time: durationLabel(segment.connection), airport: detailAirportLabel(airport),
+    });
+    row.append(detailIcon("clock"), flightElement("strong", label), flightElement("p", description));
+    return row;
+  }
+
+  function detailJourney(flight) {
+    const section = flightElement("section", "", "detail-journey");
+    const carrier = flightElement("p", "", "detail-carrier");
+    carrier.append(logo(flight.airline), flightElement("strong", AIRLINES[flight.airline]));
+    const route = flightElement("h3", "", "detail-route");
+    route.append(flightElement("span", routeLabel(flight.from)), detailIcon("takeoff"),
+      flightElement("span", routeLabel(flight.to)));
+    const summary = [dateLabel(flight.date, true), durationLabel(flight.minutes), stopLabel(flight)].join(" · ");
+    section.append(carrier, route, flightElement("p", summary, "detail-journey-meta"));
+    const segments = flightDetailTimeline(flight);
+    segments.forEach((segment, index) => {
+      section.append(detailSegment(flight, segment, index, segments.length));
+      if (segment.connection !== null) section.append(detailLayover(segment));
+    });
+    return section;
+  }
+
+  function showFlightDetails(match, trigger) {
+    detailsTrigger = trigger;
+    detailsBody.replaceChildren(...match.itinerary.map(detailJourney));
+    detailsDialog.showModal();
+    detailsDialog.scrollTop = 0;
+  }
+
   function fareName(fare) {
     return flightText(`{cabin} ${fare.detail}`, { cabin: flightText(fare.category) });
   }
@@ -559,11 +639,9 @@
     const details = flightElement("button", flightText("View flight details"), "result-link accent");
     rules.type = details.type = "button";
     rules.addEventListener("click", () => showRules(match));
-    details.addEventListener("click", () => resultDialog("Flight details", () => {
-      const container = flightElement("div", "", "result-detail-legs");
-      container.append(...match.itinerary.map(buildLeg));
-      return container;
-    }));
+    details.setAttribute("aria-haspopup", "dialog");
+    details.setAttribute("aria-controls", "flight-details-dialog");
+    details.addEventListener("click", () => showFlightDetails(match, details));
     links.append(rules, details);
     footer.append(notes, links);
     card.append(body, footer, options);

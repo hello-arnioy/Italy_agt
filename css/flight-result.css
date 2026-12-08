@@ -279,8 +279,113 @@
 .result-ndc { color: #15843e; }
 .result-footer-links { font-size: var(--result-text); }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }
-.result-detail-legs { display: grid; gap: 1.3rem; }
-.flight-result-page #info-dialog:has(.result-detail-legs) { width: min(48rem, calc(100vw - 2rem)); }
+#flight-details-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: clamp(22rem, calc(100vw / 3), 42rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--space-2xl) var(--space-2xl);
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#flight-details-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+body:has(#flight-details-dialog[open]) { overflow: hidden; }
+.flight-details-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-2xl) 0 var(--space-lg);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.flight-details-heading h2, .detail-route { font-size: 1.3rem; font-weight: 700; }
+.flight-details-close { position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.flight-details-close::before, .flight-details-close::after {
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+  content: "";
+}
+.flight-details-close::after { transform: rotate(-45deg); }
+.detail-journey { padding-top: var(--space-2xl); }
+.detail-journey + .detail-journey { border-top: 1px solid var(--line); margin-top: var(--space-2xl); }
+.detail-carrier, .detail-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.detail-carrier { margin-bottom: var(--space-lg); font-size: var(--result-text); }
+.detail-route { gap: var(--space-sm); }
+.detail-journey-meta { margin: var(--space-md) 0 var(--space-xl); color: var(--muted); font-size: var(--result-text); line-height: 1.45; }
+.detail-segment { padding: var(--space-lg) var(--space-lg) 0; background: var(--selected); }
+.detail-segment-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-lg); }
+.detail-segment-header .result-logo { width: 2.75rem; height: 2.75rem; }
+.detail-segment-header h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+.detail-segment-header p { margin-top: var(--space-sm); color: var(--muted); font-size: var(--result-text-small); line-height: 1.4; }
+.detail-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 1.75rem;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.detail-timeline::before, .detail-layover::before {
+  position: absolute;
+  inset: 1.5rem auto 1.5rem .25rem;
+  border-inline-start: 2px dashed color-mix(in srgb, var(--red) 22%, transparent);
+  content: "";
+}
+.detail-timeline > li { display: flex; align-items: center; gap: var(--space-lg); min-height: 2.8rem; padding: var(--space-sm) 0; font-size: var(--result-text); }
+.detail-timeline > li + li { border-top: 1px solid var(--line); }
+.detail-endpoint::before {
+  position: absolute;
+  left: 0;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--red) 53%, var(--paper));
+  content: "";
+}
+.detail-endpoint time { font-weight: 700; flex: 0 0 2.75rem; }
+.detail-timeline .detail-duration { gap: var(--space-sm); }
+.detail-icon {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--detail-icon) center / contain no-repeat;
+}
+.detail-icon-clock {
+  --detail-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l4 3'/%3E%3C/svg%3E");
+}
+.detail-icon-takeoff {
+  width: var(--result-icon-size);
+  height: var(--result-icon-size);
+  --detail-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20h20v2H2zM22 10.5a1.5 1.5 0 0 0-1.84-1.06l-5.3 1.42-6.9-6.44-1.92.52 4.13 7.11-4.96 1.34-1.97-1.53-1.44.39 2.58 4.46 16.56-4.43a1.5 1.5 0 0 0 1.06-1.78Z'/%3E%3C/svg%3E");
+}
+.detail-layover { position: relative; padding: var(--space-xl) var(--space-lg) var(--space-xl) 2.75rem; }
+.detail-layover::before { inset-block: var(--space-xs); inset-inline-start: 1.25rem; }
+.detail-layover .detail-icon {
+  position: absolute;
+  inset: 1.75rem auto auto .75rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent-text);
+}
+.detail-layover strong { display: inline-block; padding: var(--space-xs) var(--space-md); background: var(--selected); font-size: var(--result-text-small); }
+.detail-layover p { margin-top: var(--space-sm); font-size: var(--result-text-small); line-height: 1.45; }
+@media (max-width: 600px) {
+  #flight-details-dialog { width: 100%; padding-inline: var(--space-lg); }
+  .flight-details-heading { padding-top: var(--space-lg); }
+}
 
 @media (min-width: 801px) {
   .flight-result-page .sidebar {

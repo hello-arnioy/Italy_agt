@@ -54,6 +54,11 @@ const SAMPLE_TIME_ZONES = {
   LHR: "Europe/London",
   CDG: "Europe/Paris",
   JFK: "America/New_York",
+  DXB: "Asia/Dubai",
+  DOH: "Asia/Qatar",
+  IST: "Europe/Istanbul",
+  JED: "Asia/Riyadh",
+  RUH: "Asia/Riyadh",
 };
 
 function shiftFlightDate(value, days) {
@@ -137,4 +142,44 @@ function flightSchedule(flight) {
   const arrival = localClockReading(arrivalTimestamp, SAMPLE_TIME_ZONES[flight.to]);
   const arrivalOffset = (Date.parse(arrival.date) - Date.parse(flight.date)) / DAY_MS;
   return { departureTime, arrival, number, arrivalOffset, departureTimestamp: departure, arrivalTimestamp };
+}
+
+// The sample inventory stores total durations. These proportions split the
+// airborne time while preserving each itinerary's published demo endpoints.
+const SAMPLE_SEGMENT_WEIGHTS = {
+  "EK:DAC": [325, 400], "EK:FCO": [365, 260],
+  "QR:DAC": [310, 360], "QR:FCO": [345, 285],
+  "TK:DAC": [500, 155], "TK:FCO": [155, 455],
+  "SV:DAC": [420, 110, 330], "SV:FCO": [325, 100, 350],
+};
+const SAMPLE_AIRCRAFT = { "EK-583": "Boeing 77W", "EK-95": "Boeing 77W" };
+
+function flightDetailTimeline(flight) {
+  const schedule = flightSchedule(flight);
+  const stops = flight.via?.split(",").map(code => code.trim()) ?? [];
+  const airports = [flight.from, ...stops, flight.to];
+  const numbers = schedule.number.split(",").map(number => number.trim());
+  const transit = stops.length ? flightTransit(flight) : 0;
+  const weights = SAMPLE_SEGMENT_WEIGHTS[`${flight.airline}:${flight.from}`] ?? airports.slice(1).map(() => 1);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  let completedWeight = 0;
+  let departureTime = schedule.departureTimestamp;
+  return airports.slice(1).map((to, index) => {
+    const from = airports[index];
+    const airTime = flight.minutes - transit;
+    const elapsedBefore = Math.round(airTime * completedWeight / totalWeight);
+    completedWeight += weights[index];
+    const duration = Math.round(airTime * completedWeight / totalWeight) - elapsedBefore;
+    const arrivalTime = departureTime + duration * 60_000;
+    const connection = index < stops.length
+      ? Math.round(transit * (index + 1) / stops.length) - Math.round(transit * index / stops.length) : null;
+    const number = numbers[index];
+    const segment = {
+      from, to, number, aircraft: SAMPLE_AIRCRAFT[number], duration, connection,
+      departure: localClockReading(departureTime, SAMPLE_TIME_ZONES[from]),
+      arrival: localClockReading(arrivalTime, SAMPLE_TIME_ZONES[to]),
+    };
+    departureTime = arrivalTime + (connection ?? 0) * 60_000;
+    return segment;
+  });
 }
