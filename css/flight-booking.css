@@ -1,16 +1,87 @@
-body { background: var(--soft); min-height: 100vh; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem var(--gutter); background: var(--paper); border-bottom: 1px solid var(--line); }
-header img { width: 6rem; }
-header a { color: var(--accent-text); }
-main { max-width: 50rem; margin: 2rem auto; padding-inline: var(--gutter); }
-h1 { font-size: 1.75rem; margin-bottom: 1.5rem; }
-section, form { background: var(--paper); padding: 1.5rem; margin-bottom: 1rem; }
-#offer p { margin-block: .5rem; }
-#offer strong { display: block; font: 600 1.2rem var(--mono); color: var(--accent-text); }
-fieldset { margin: 0 0 1rem; padding: 1rem 0; border: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
-legend { font-weight: 600; padding-inline-end: .6rem; }
-label { display: grid; gap: .45rem; }
-input { min-width: 0; padding: .7rem; background: var(--paper); border: 1px solid var(--muted); }
-button { padding: .7rem 1.4rem; background: var(--red); color: white; font-weight: 600; }
-#review p { margin-bottom: 1rem; }
-@media (max-width: 520px) { fieldset { grid-template-columns: 1fr; } }
+.booking-page .work-area { background: var(--soft); min-width: 0; }
+.booking-page .sidebar, .booking-page .topbar { background: var(--paper); }
+.booking-page .breadcrumb a { color: var(--muted); text-decoration: none; }
+.booking-page .breadcrumb a:hover { text-decoration: underline; }
+.booking-page .balance { margin-top: auto; }
+.booking-timer { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem var(--gutter); color: white; background: linear-gradient(105deg,#e76736,#e74328); font-size: .9rem; }
+.booking-timer b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.booking-card { background: var(--paper); padding: 1.5rem; min-width: 0; }
+.booking-page main h2 { font-size: 1.15rem; font-weight: 650; }
+.booking-page .hint { color: var(--muted); font-size: .87rem; line-height: 1.55; margin-top: .45rem; }
+.booking-page small.hint { display: block; font-size: .76rem; }
+.section-heading,.passengers-heading,.total-heading,.review-actions { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.outline-action { display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1rem; font-size: .85rem; font-weight: 600; border: 1px solid color-mix(in srgb,var(--red) 45%,transparent); color: var(--accent-text); background: var(--paper); text-decoration: none; cursor: pointer; }
+.segment-card { padding: 1rem 1rem 1.5rem; }
+.segment-scroll { overflow-x: auto; margin-top: 1rem; }
+.segment-scroll table { width: 100%; border-collapse: collapse; font-size: .77rem; }
+.segment-scroll :is(td,th) { padding: .55rem .65rem; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.segment-scroll th { background: var(--soft); font: 600 .76rem var(--mono); }
+.segment-scroll tr > :first-child { border-left: 0; }
+.segment-scroll tr > :last-child { border-right: 0; }
+.segment-scroll tr:last-child td { border-bottom: 0; }
+#booking-form { display: grid; grid-template-columns: minmax(0,2.13fr) minmax(16rem,1fr); align-items: start; gap: var(--gutter); margin-top: var(--gutter); }
+.passengers-heading { padding: 2rem 0 1.25rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); text-transform: uppercase; }
+#progress,.passenger-status { font-size: .72rem; letter-spacing: .075em; text-transform: uppercase; }
+#passengers,.fare-sidebar { display: grid; gap: .65rem; }
+.passenger summary { display: flex; align-items: center; gap: 1rem; cursor: pointer; list-style: none; }
+.passenger summary::-webkit-details-marker { display: none; }
+.passenger summary::after { content: ''; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.passenger[open] summary::after { transform: rotate(225deg); }
+.passenger summary small { display: block; color: var(--muted); margin-top: .25rem; }
+.person-icon { background: var(--selected); padding: .7rem; width: 3rem; height: 3rem; }
+.passenger-status { margin-left: auto; }
+.passenger-content { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1.5rem; }
+.document-tools { display: flex; align-items: center; gap: .55rem; background: var(--selected); padding: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.document-tools > div { flex: 1 1 10rem; }
+.document-tools .hint { font-size: .75rem; }
+.booking-page h3 { font-size: 1rem; }
+.booking-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 1.5rem; margin: 1.5rem 0 .6rem; }
+.booking-fields.names { grid-template-columns: .65fr 1.15fr 1.15fr; }
+.booking-fields label { display: grid; gap: .45rem; min-width: 0; color: var(--muted); font-size: .85rem; }
+.booking-fields :is(input,select) { width: 100%; min-width: 0; min-height: 2.75rem; padding: .4rem .5rem; background: var(--paper); color: var(--ink); border: 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
+.booking-fields .wide { grid-column: 1/-1; }
+.single-name,.fare-agreement label { display: inline-flex; align-items: center; gap: .5rem; font-size: .87rem; }
+.single-name { margin: 1rem 0; }
+.passport-fields { margin-top: .75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
+.fare-sidebar h2 { text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+.fare-group { padding: 1.2rem 0 .35rem; font-size: .85rem; }
+.fare-group > div { display: flex; justify-content: space-between; gap: .4rem; margin-bottom: .6rem; }
+.fare-group strong:last-child,#total { font-family: var(--mono); }
+.fare-group small { color: var(--muted); }
+.fare-group .unit { border-top: 1px dashed var(--line); padding-top: .5rem; }
+.total-heading { justify-content: start; font-size: .9rem; }
+.total-heading span { color: var(--muted); font-size: .79rem; }
+.total-heading small { margin-left: auto; }
+#total { display: block; font-size: clamp(1.6rem,2.2vw,2.3rem); margin: 1rem 0 1.5rem; }
+.fare-agreement { font-size: .88rem; margin-bottom: 1.35rem; }
+.inline-link { text-decoration: underline; color: var(--accent-text); }
+.booking-page .primary { padding: .8rem 1rem; font-size: .9rem; }
+.book-submit { width: 100%; }
+.review-actions { justify-content: flex-end; margin-top: 1.25rem; flex-wrap: wrap; }
+#review-details p,#info-body p,#outcome p { margin-block: .65rem; }
+@media(min-width:801px) { .booking-page .sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; } }
+@media(max-width:960px) { #booking-form { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:600px) {
+  .booking-card { padding: 1rem; }
+  .booking-fields,.booking-fields.names { grid-template-columns: minmax(0,1fr); }
+  .booking-page .breadcrumb a { display: none; }
+  .passenger summary { gap: .6rem; }
+  .person-icon { width: 2.4rem; height: 2.4rem; }
+  .passenger-status { font-size: .62rem; }
+}
+#change-flight::before { content: "✎"; margin-inline-end: .5rem; font-size: 1.1rem; }
+.document-tools::before {
+  content: "";
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+  background:
+    linear-gradient(currentColor,currentColor) center / 56% 2px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d42324' stroke-width='2'%3E%3Cpath d='M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'/%3E%3C/svg%3E") center / 60% no-repeat;
+  background-color: color-mix(in srgb,var(--red) 8%,var(--paper));
+  color: var(--accent-text);
+}
+.fare-group > small { display: block; margin-bottom: .55rem; }
+.phone-field { display: grid; gap: .45rem; }
+.phone-entry { display: flex; align-items: end; }
+.phone-entry select { width: 6.6rem; flex: none; font-size: .86rem; }

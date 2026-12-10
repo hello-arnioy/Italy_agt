@@ -27,8 +27,11 @@ Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTM
 | [flight-search.html](flight-search.html) | Search form and recent searches |
 | [flight-loading.html](flight-loading.html) | Full-page route animation before results |
 | [flight-result.html](flight-result.html) | Flight results, filters, fare cards, and flight details |
+| [flight-booking.html](flight-booking.html) | Selected flight segments, passenger and passport details, fare review and demo confirmation |
 | [index.html](index.html) | Entry point that opens Flight Search |
 
 The flight schedules, fares, availability, balances, and currency rates are demo data. Live inventory and booking require a flight provider integration.
+
+Passport import reads the first photo page locally using PDF.js and Tesseract.js, loaded on demand. Manual entry works without those downloads. Only a demo confirmation reference is saved for the browser session.
 
 Airport data comes from [OurAirports](https://ourairports.com/data/). Map boundaries come from [Natural Earth](https://www.naturalearthdata.com/).

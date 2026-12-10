@@ -3,25 +3,174 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Traveler details | Popular Travels &amp; Tours</title>
-  <link rel="icon" href="assets/icons/favicon.png">
+  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
+  <meta name="theme-color" content="#ffffff">
+  <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
-  <link rel="stylesheet" href="css/flight-booking.css">
+  <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
+  <link rel="stylesheet" href="css/flight-booking.css?v=booking-form">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=book-now" defer></script>
+  <script src="js/flight-language.js?v=booking-form" defer></script>
+  <script src="js/search-picker.js?v=cabin-choices" defer></script>
+  <script src="js/flight-workspace.js?v=book-now" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=fare-inventory" defer></script>
-  <script src="js/flight-workspace.js?v=book-now" defer></script>
-  <script src="js/flight-booking.js" defer></script>
+  <script src="js/passport-reader.js" defer></script>
+  <script src="js/flight-booking.js?v=booking-form" defer></script>
 </head>
-<body>
-  <header><img src="assets/icons/brand.svg" alt="Popular Travels &amp; Tours"><a id="back" href="flight-search.html">Flight Search</a></header>
-  <main>
-    <h1 id="heading" tabindex="-1">Traveler details</h1>
-    <section id="offer" hidden></section>
-    <form id="travelers" hidden></form>
-    <section id="review" hidden></section>
-  </main>
+<body class="booking-page">
+  <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar" data-i18n-aria aria-label="Workspace navigation">
+      <div class="brand-row">
+        <a class="brand" href="flight-search.html" aria-label="Popular Travels & Tours">
+          <img src="assets/icons/brand.svg" alt="">
+          <img src="assets/icons/tagline.svg" alt="">
+        </a>
+        <button id="collapse-sidebar" class="icon-button collapse" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">
+          <img class="ink-icon" src="assets/icons/sidebar.svg" alt="">
+        </button>
+      </div>
+      <button class="agency" type="button" data-info="profile">
+        <img src="assets/images/agency.png" alt="">
+        <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
+      </button>
+      <nav data-i18n-aria aria-label="Workspace" class="navigation">
+        <h2 data-i18n>Workspace</h2>
+        <button type="button" data-section="Dashboard"><img class="reference-icon" src="assets/icons/dashboard.png" alt=""><span data-i18n>Dashboard</span></button>
+        <a href="flight-search.html"><img class="inactive-flight-icon" src="assets/icons/flight.svg" alt=""><span data-i18n>Flight Search</span></a>
+        <button type="button" data-section="Booking"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></button>
+      </nav>
+      <nav data-i18n-aria aria-label="Business" class="navigation">
+        <h2 data-i18n>Business</h2>
+        <button type="button" data-section="Payments"><img src="assets/icons/payments.svg" alt=""><span data-i18n>Payments</span></button>
+        <button type="button" data-section="Reports &amp; Analysis"><img class="reference-icon" src="assets/icons/reports.png" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
+        <button type="button" data-section="Agreement"><img src="assets/icons/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
+        <button type="button" data-section="Configuration"><img src="assets/icons/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
+      </nav>
+      <section class="balance" data-i18n-aria aria-label="Available balance">
+        <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
+        <p data-balance-amount="12450">€12,450.00</p>
+        <dl>
+          <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="2980">€2,980.00</dd></div>
+          <div><dt data-i18n>Due balance</dt><dd data-balance-amount="0">€0.00</dd></div>
+        </dl>
+      </section>
+    </aside>
+    <div class="work-area">
+      <header class="results-header">
+        <div class="topbar">
+          <div class="breadcrumb">
+            <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
+            <a id="back" href="flight-search.html" data-i18n>Flight Result</a><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+            <strong data-i18n>Book Flight</strong>
+          </div>
+          <div class="toolbar">
+            <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+            <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+            <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/icons/support.svg" alt=""><span data-i18n>Support</span></button>
+            <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+            <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+            <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+          </div>
+        </div>
+      </header>
+      <section class="booking-timer" id="timer" hidden>
+        <span data-i18n>Hurry up! Time remaining</span>
+        <span role="timer"><b id="mins"></b> <span data-i18n>Mins</span> : <b id="secs"></b> <span data-i18n>Sec</span></span>
+      </section>
+      <main id="main">
+        <h1 class="visually-hidden" data-i18n>Book Flight</h1>
+        <section id="outcome" class="booking-card" tabindex="-1" hidden></section>
+        <div id="booking-content" hidden>
+          <section class="booking-card segment-card">
+            <div class="section-heading"><h2 data-i18n>Flight Segment</h2><a class="outline-action" id="change-flight" data-i18n>Change flight</a></div>
+            <div class="segment-scroll" tabindex="0" role="region" aria-label="Flight Segment" data-i18n-aria>
+              <table><thead><tr><th scope="col" data-i18n>Airline</th><th scope="col" data-i18n>Flight</th><th scope="col" data-i18n>Class</th><th scope="col" data-i18n>Baggage</th><th scope="col" data-i18n>F. Type</th><th scope="col" data-i18n>DEP</th><th scope="col" data-i18n>DEP Date</th><th scope="col" data-i18n>DEP Time</th><th scope="col" data-i18n>ARR</th><th scope="col" data-i18n>ARR Time</th><th scope="col" data-i18n>Duration</th></tr></thead><tbody id="segments"></tbody></table>
+            </div>
+          </section>
+          <form id="booking-form" novalidate>
+            <div class="booking-left">
+              <section class="booking-card">
+                <h2 data-i18n>Passenger contact details</h2>
+                <p class="hint" data-i18n>Contact for confirmations and flight updates.</p>
+                <div class="booking-fields contact-fields">
+                  <label><span data-i18n>Email</span><input type="email" autocomplete="email" required id="contact-email"></label>
+                  <div class="phone-field"><label for="contact-phone" data-i18n>Phone number</label>
+                    <div class="phone-entry"><select aria-label="Calling code" data-i18n-aria id="calling-code">
+                      <option value="+39">🇮🇹 +39</option><option value="+880">🇧🇩 +880</option>
+                      <option value="+44">🇬🇧 +44</option><option value="+33">🇫🇷 +33</option>
+                      <option value="+49">🇩🇪 +49</option><option value="+971">🇦🇪 +971</option>
+                      <option value="+1">+1</option><option value="" data-i18n>Other</option>
+                    </select><input type="tel" autocomplete="tel" required id="contact-phone"></div>
+                  </div>
+                </div>
+                <small class="hint" data-i18n>The contact person can be different from the passengers.</small>
+              </section>
+              <div class="passengers-heading"><h2 data-i18n>Passenger details</h2><strong id="progress" aria-live="polite"></strong></div>
+              <div id="passengers"></div>
+            </div>
+            <aside class="fare-sidebar">
+              <section class="booking-card"><h2 data-i18n>Fare summary</h2><div id="breakdown"></div></section>
+              <section class="booking-card">
+                <div class="total-heading"><strong data-i18n>Total</strong> <span id="party"></span><small id="currency-code"></small></div>
+                <strong id="total"></strong>
+                <div class="fare-agreement"><label><input class="selection-box" type="checkbox" id="agree" required><span data-i18n>I understand and agree to the</span></label> <button class="inline-link" type="button" id="rules" data-i18n>Fare rules</button></div>
+                <button type="submit" class="primary book-submit" data-i18n>Book flight</button>
+              </section>
+            </aside>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <template id="passenger-template">
+    <details class="booking-card passenger" name="passenger">
+      <summary><img class="person-icon" alt=""><span><strong class="passenger-name"></strong><small class="passenger-note"></small></span><strong class="passenger-status"></strong></summary>
+      <div class="passenger-content">
+        <div class="document-tools">
+          <div><strong data-i18n>Fill details from passport</strong><p class="hint scan-status" role="status" data-i18n>Choose a clear photo or PDF of the photo page.</p></div>
+          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
+          <button class="outline-action choose" type="button" data-i18n>Choose file</button>
+          <button class="outline-action manual" type="button" data-i18n>Add manually</button>
+        </div>
+        <h3 data-i18n>Personal details</h3><p class="hint" data-i18n>Enter names as they appear on the travel document.</p>
+        <div class="booking-fields names">
+          <label><span data-i18n>Title</span><select data-key="title" required><option value=""></option><option>Mr</option><option>Ms</option><option>Mrs</option><option>Mx</option><option>Miss</option><option>Master</option></select></label>
+          <label><span data-i18n>Given names</span><input data-key="given" required maxlength="100"></label>
+          <label><span data-i18n>Surname</span><input data-key="surname" required maxlength="100"></label>
+        </div>
+        <label class="single-name"><input type="checkbox" class="selection-box"><span data-i18n>My passport has only one name</span></label>
+        <div class="passport-fields">
+          <h3 data-i18n>Passport details</h3><p class="hint" data-i18n>Check passport validity for your destination.</p>
+          <div class="booking-fields">
+            <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
+            <label><span data-i18n>Passport number</span><input data-key="number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
+            <label><span data-i18n>Passport expiry date</span><input type="date" data-key="expiry" required></label>
+            <label><span data-i18n>Nationality</span><select data-key="nationality" required></select></label>
+            <label><span data-i18n>Gender</span><select data-key="gender" required><option value=""></option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
+            <label class="wide"><span data-i18n>Date of birth</span><input type="date" data-key="birth" required></label>
+          </div>
+        </div>
+      </div>
+    </details>
+  </template>
+  <dialog id="review" aria-labelledby="review-title">
+    <div class="dialog-heading"><h2 id="review-title" data-i18n>Review booking</h2><button data-close type="button" aria-label="Close" data-i18n-aria>×</button></div>
+    <div id="review-details"></div><p class="hint" data-i18n>This demo does not issue a ticket or take payment.</p>
+    <div class="review-actions"><button class="outline-action" data-close type="button" data-i18n>Edit travelers</button><button id="confirm" class="primary" type="button" data-i18n>Confirm demo booking</button></div>
+  </dialog>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker">×</button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close">×</button></div>
+    <div id="info-body"></div>
+  </dialog>
 </body>
 </html>

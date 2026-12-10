@@ -1,84 +1,260 @@
 "use strict";
 
 (() => {
+  const $ = (selector, root = document) => root.querySelector(selector);
   const params = new URLSearchParams(location.search);
   const request = readFlightSearch(null);
   const match = request && matchingItineraries(request).find(item => item.id === params.get("offer"));
-  const fare = match && resultFarePlans(match, request.travelers.cabin).find(plan => plan.id === params.get("fare"));
-  const expiry = Number(params.get("expires"));
-  const language = readPreference("popular.language", "en");
-  document.documentElement.lang = Object.hasOwn(FLIGHT_LANGUAGES, language) ? language : "en";
-  document.documentElement.dataset.theme = readPreference("popular.theme", "light");
-  const back = document.querySelector("#back");
-  const heading = document.querySelector("#heading");
-  const offer = document.querySelector("#offer");
-  const form = document.querySelector("#travelers");
-  const review = document.querySelector("#review");
-  function setHeading(label) {
-    heading.textContent = flightText(label);
-    document.title = heading.textContent + " | Popular Travels & Tours";
+  const fare = match && resultFarePlans(match, request.travelers.cabin).find(item => item.id === params.get("fare"));
+  const expires = Number(params.get("expires"));
+  const form = $("#booking-form");
+  const outcome = $("#outcome");
+  const review = $("#review");
+  const groups = [["adults", "Adult", 1], ["children", "Child", .75], ["infants", "Infant", .1]];
+  const cards = [];
+  const segments = match?.itinerary.flatMap(leg => flightDetailTimeline(leg).map(segment => ({ ...segment, code: leg.airline }))) ?? [];
+  const travelDay = segments[0]?.departure.date;
+  const lastDay = segments.at(-1)?.arrival.date;
+  const partyCount = request ? travelerCount(request.travelers) : 0;
+  const resultsUrl = request ? flightSearchUrl("flight-result.html", request, expires) : "flight-search.html";
+  let money, timerId, reference;
+  const receiptKey = "popular.demoBooking." + location.search;
+  if (fare) {
+    try { reference = sessionStorage.getItem(receiptKey); } catch { /* Storage is optional. */ }
   }
-  function available() {
-    if (fare && expiry > Date.now()) return true;
-    setHeading(fare ? "Offer expired" : "This offer is unavailable.");
-    form.hidden = review.hidden = offer.hidden = true;
-    return false;
+  $("#back").href = $("#change-flight").href = resultsUrl;
+  function offerActive() { return Boolean(fare && expires > Date.now() && !reference); }
+  function tick() {
+    const seconds = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
+    $("#mins").textContent = String(Math.floor(seconds / 60)).padStart(2, "0");
+    $("#secs").textContent = String(seconds % 60).padStart(2, "0");
+    if (!offerActive()) showOutcome();
+  }
+  function showOutcome() {
+    clearInterval(timerId);
+    if (review.open) review.close();
+    if ($("#info-dialog").open) $("#info-dialog").close();
+    $("#booking-content").hidden = $("#timer").hidden = true;
+    outcome.hidden = false;
+    const message = reference ? "Demo booking confirmed" : fare ? "Offer expired" : "This offer is unavailable.";
+    const link = flightElement("a", flightText("Flight Search"), "outline-action");
+    link.href = "flight-search.html";
+    outcome.replaceChildren(flightElement("h2", flightText(message)));
+    if (reference) outcome.append(flightElement("p", flightText("Booking reference {reference}", { reference })),
+      flightElement("p", flightText("This demo does not issue a ticket or take payment.")));
+    outcome.append(link);
   }
 
-  back.textContent = flightText(request ? "Back to results" : "Flight Search");
-  if (request) back.href = flightSearchUrl("flight-result.html", request, expiry);
-  if (!available()) return;
-
-  setHeading("Traveler details");
-  const currency = readPreference("popular.currency", "EUR");
-  const money = sampleCurrencyFormatter(Object.hasOwn(SAMPLE_CURRENCY_RATES, currency) ? currency : "EUR");
-  offer.append(flightElement("h2", AIRLINES[match.code]));
-  for (const leg of match.itinerary) {
-    const date = new Date(leg.date + "T12:00:00").toLocaleDateString(flightLocale(), { dateStyle: "medium" });
-    offer.append(flightElement("p", `${leg.from} → ${leg.to} · ${date} · ${flightSchedule(leg).number}`));
-  }
-  const count = travelerCount(request.travelers);
-  const party = flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count });
-  const fareLabel = flightText(`{cabin} ${fare.detail}`, { cabin: flightText(fare.category) });
-  offer.append(flightElement("p", `${fareLabel} · ${party}`), flightElement("strong", money(fare.price)));
-  offer.hidden = form.hidden = false;
-
-  for (const [key, label] of [["adults", "Adult"], ["children", "Child"], ["infants", "Infant"]]) {
-    for (let index = 1; index <= request.travelers[key]; index++) {
-      const group = document.createElement("fieldset");
-      group.append(flightElement("legend", `${flightText(label)} ${index}`));
-      for (const name of ["Given names", "Surname"]) {
-        const field = flightElement("label", flightText(name));
-        const input = document.createElement("input");
-        input.required = true;
-        input.pattern = ".*\\S.*";
-        field.append(input);
-        group.append(field);
+  function addPassenger(type) {
+    const card = $("#passenger-template").content.firstElementChild.cloneNode(true);
+    const index = cards.length + 1;
+    const fields = Object.fromEntries([...card.querySelectorAll("[data-key]")].map(input => [input.dataset.key, input]));
+    const single = $(".single-name input", card);
+    const fileInput = $('input[type="file"]', card);
+    const note = $(".scan-status", card);
+    const scanButton = $(".choose", card);
+    const entry = { card, fields, type, index };
+    card.open = index === 1;
+    $(".person-icon", card).src = "assets/icons/traveler-" + (type === "Infant" ? "infant" : "person") + ".svg";
+    fields.expiry.min = lastDay;
+    const today = new Date().toLocaleDateString("sv-SE");
+    fields.birth.max = travelDay < today ? travelDay : today;
+    function singleName() {
+      fields.given.required = !single.checked;
+      fields.given.disabled = single.checked;
+      fields.given.closest("label").hidden = single.checked;
+    }
+    single.addEventListener("change", singleName);
+    $(".manual", card).addEventListener("click", () => fields.title.focus());
+    scanButton.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      fileInput.value = "";
+      scanButton.disabled = true;
+      note.textContent = flightText("Reading the photo page…");
+      try {
+        if (file.size > 20 * 1024 * 1024) throw new Error();
+        const scanned = await readPassportFile(file, travelDay);
+        if (!scanned) throw new Error();
+        if (!offerActive()) return;
+        for (const [key, value] of Object.entries(scanned)) {
+          if (value && !fields[key].value) fields[key].value = value;
+        }
+        if (!scanned.given && !fields.given.value) { single.checked = true; singleName(); }
+        note.textContent = flightText("Review the imported details and complete any missing fields.");
+        updateProgress();
+      } catch {
+        note.textContent = flightText("Could not read the passport. Enter the details manually or choose another file.");
+      } finally {
+        scanButton.disabled = false;
       }
-      form.append(group);
+    });
+    card.addEventListener("toggle", updateProgress);
+    $("#passengers").append(card);
+    cards.push(entry);
+  }
+
+  function validatePassenger({ fields, type }) {
+    for (const input of [fields.given, fields.surname]) {
+      input.setCustomValidity(input.required && !input.value.trim() ? flightText("Enter the name shown on the passport.") : "");
+    }
+    let ageMessage = "";
+    if (fields.birth.value) {
+      const birth = fields.birth.value;
+      const age = Number(travelDay.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(travelDay.slice(5) < birth.slice(5));
+      if ((type === "Adult" && age < 12) || (type === "Child" && (age < 2 || age > 11)) || (type === "Infant" && (age < 0 || age > 1))) {
+        ageMessage = flightText("Check the date of birth for this passenger type.");
+      }
+    }
+    fields.birth.setCustomValidity(ageMessage);
+    return Object.values(fields).every(input => !input.willValidate || input.validity.valid);
+  }
+  function updateProgress() {
+    let count = 0;
+    for (const entry of cards) {
+      const { card, fields, index, type } = entry;
+      const complete = validatePassenger(entry);
+      if (complete) count++;
+      const started = card.open || Object.values(fields).some(input => input.value);
+      $(".passenger-name", card).textContent = flightText("Passenger {n} · {type}", { n: index, type: flightText(type).toUpperCase() });
+      $(".passenger-status", card).textContent = flightText(complete ? "Completed" : started ? "In progress" : "Not started");
+      $(".passenger-note", card).textContent = complete ? passengerName(fields) : flightText(started ? "Enter details below" : "Details needed");
+    }
+    $("#progress").textContent = flightText("{count} of {total} completed", { count, total: partyCount });
+  }
+  function passengerName(fields) {
+    return [fields.title.value, fields.given.disabled ? "" : fields.given.value.trim(), fields.surname.value.trim()].filter(Boolean).join(" ");
+  }
+  function renderRegions() {
+    const names = new Intl.DisplayNames([flightLocale()], { type: "region" });
+    const regions = [...new Set(passportRegions.values())].map(code => [code, names.of(code)])
+      .sort((a, b) => a[1].localeCompare(b[1], flightLocale()));
+    const options = document.createDocumentFragment();
+    options.append(new Option(flightText("Select country"), ""));
+    for (const [code, name] of regions) options.append(new Option(name, code));
+    for (const { fields } of cards) {
+      for (const field of [fields.issuing, fields.nationality]) {
+        const value = field.value;
+        field.replaceChildren(options.cloneNode(true));
+        field.value = value;
+      }
     }
   }
-  form.append(flightElement("button", flightText("Review travelers")));
+
+  const airport = code => flightText(AIRPORTS[code][0]) + " (" + code + ")";
+  function renderSegments() {
+    const dateFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
+    $("#segments").replaceChildren(...segments.map(segment => {
+      const row = document.createElement("tr");
+      for (const value of [AIRLINES[segment.code], segment.number || "—", flightText(fare.category), fare.baggage + " kg",
+        segment.aircraft || "—", airport(segment.from), dateFormat.format(new Date(segment.departure.date)),
+        segment.departure.time, airport(segment.to), segment.arrival.time, Math.floor(segment.duration / 60) + "h " + segment.duration % 60 + "m"]) {
+        row.append(flightElement("td", value));
+      }
+      return row;
+    }));
+  }
+
+  function fareName() { return flightText("{cabin} " + fare.detail, { cabin: flightText(fare.category) }); }
+  function renderPrice(format) {
+    money = format;
+    if (!offerActive()) return;
+    const currency = $("#currency-button").textContent;
+    const rate = SAMPLE_CURRENCY_RATES[currency];
+    const totalCents = Math.round(fare.price * rate * 100);
+    const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
+    const active = groups.filter(([key]) => request.travelers[key]);
+    const weights = active.reduce((sum, [key,, weight]) => sum + weight * request.travelers[key], 0);
+    let remaining = totalCents;
+    const breakdown = $("#breakdown");
+    breakdown.replaceChildren();
+    for (const [i, [key, label, weight]] of active.entries()) {
+      const count = request.travelers[key];
+      const cents = i === active.length - 1 ? remaining : Math.round(totalCents * weight * count / weights);
+      remaining -= cents;
+      const section = flightElement("section", "", "fare-group");
+      const header = flightElement("div", "");
+      header.append(flightElement("strong", flightText(label).toUpperCase() + " × " + count), flightElement("strong", amount.format(cents / 100)));
+      const unit = flightElement("div", "", "unit");
+      unit.append(flightElement("small", flightText("Fare per person")), flightElement("small", amount.format(cents / 100 / count)));
+      const taxes = flightElement("div", "");
+      taxes.append(flightElement("small", flightText("Taxes")), flightElement("small", flightText("Not itemized")));
+      section.append(header, flightElement("small", fareName()), taxes, unit);
+      breakdown.append(section);
+    }
+    $("#currency-code").textContent = currency;
+    $("#party").textContent = flightText(partyCount === 1 ? "For {count} traveler" : "For {count} travelers", { count: partyCount });
+    $("#total").textContent = money(fare.price);
+  }
+
+  $("#rules").addEventListener("click", () => {
+    $("#info-title").textContent = flightText("Fare rules");
+    const rows = [["Baggage", fare.baggage + " kg"], ["Refund", flightText(fare.refundable ? "Partially refundable" : "Non-refundable")],
+      ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
+      ["Cancellation", flightText("From {amount}", { amount: money(fare.cancellation) })]];
+    $("#info-body").replaceChildren(flightElement("h3", fareName()), ...rows.map(([label,value]) => flightElement("p", flightText(label) + " · " + value)));
+    $("#info-dialog").showModal();
+  });
+  function contactNumber() {
+    const value = $("#contact-phone").value.trim();
+    return value.startsWith("+") ? value : ($("#calling-code").value + " " + value).trim();
+  }
+  $("#contact-phone").addEventListener("change", event => {
+    const value = event.target.value.trim();
+    if (!value.startsWith("+")) return;
+    const selector = $("#calling-code");
+    const prefix = [...selector.options].find(option => option.value && value.startsWith(option.value));
+    selector.value = prefix?.value ?? "";
+    if (prefix) event.target.value = value.slice(prefix.value.length).trim();
+  });
+  form.addEventListener("input", updateProgress);
+  form.addEventListener("change", updateProgress);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (!available()) return;
-    review.replaceChildren();
-    for (const group of form.querySelectorAll("fieldset")) {
-      const names = [...group.querySelectorAll("input")].map(input => input.value.trim());
-      review.append(flightElement("p", group.querySelector("legend").textContent + " · " + names.join(" ")));
+    if (!offerActive()) { showOutcome(); return; }
+    updateProgress();
+    const phone = $("#contact-phone");
+    const number = contactNumber();
+    const validPhone = /^\+[\d\s().-]+$/.test(number) && /^\d{6,15}$/.test(number.replace(/\D/g, ""));
+    phone.setCustomValidity(validPhone ? "" : flightText("Enter a valid phone number including the country code."));
+    const invalid = [...form.elements].find(input => input.willValidate && !input.validity.valid);
+    if (invalid) {
+      const card = invalid.closest("details");
+      if (card) card.open = true;
+      invalid.focus();
+      invalid.reportValidity();
+      return;
     }
-    const edit = flightElement("button", flightText("Edit travelers"));
-    edit.addEventListener("click", () => {
-      if (!available()) return;
-      review.hidden = true;
-      form.hidden = false;
-      setHeading("Traveler details");
-      form.querySelector("input").focus();
-    });
-    review.append(edit);
-    form.hidden = true;
-    review.hidden = false;
-    setHeading("Traveler review");
-    heading.focus();
+    $("#review-details").replaceChildren(flightElement("strong", fareName() + " · " + money(fare.price)),
+      ...cards.map(({ fields }) => flightElement("p", passengerName(fields))),
+      flightElement("p", $("#contact-email").value + " · " + number));
+    review.showModal();
+  });
+  $("#confirm").addEventListener("click", () => {
+    if (!offerActive()) { showOutcome(); return; }
+    reference = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    try { sessionStorage.setItem(receiptKey, reference); } catch { /* The confirmation still works in memory. */ }
+    form.reset();
+    $("#review-details").replaceChildren();
+    showOutcome();
+    outcome.focus();
+  });
+  if (offerActive()) {
+    for (const [key, label] of groups) for (let n = 0; n < request.travelers[key]; n++) addPassenger(label);
+    $("#booking-content").hidden = $("#timer").hidden = false;
+    timerId = setInterval(tick, 1000);
+  }
+  setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+    title: "Book Flight | Popular Travels & Tours",
+    onLanguageChange(format) {
+      tick();
+      if (!offerActive()) return;
+      renderRegions();
+      renderSegments();
+      renderPrice(format);
+      updateProgress();
+    },
+    onCurrencyChange: renderPrice,
   });
 })();
