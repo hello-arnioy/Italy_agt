@@ -268,9 +268,11 @@
 .result-progress strong { font-size: .72rem; font-weight: 600; letter-spacing: .05em; }
 .result-fare { display: grid; justify-items: end; gap: 1.15rem; text-align: right; }
 .fare-amount { display: grid; gap: .34rem; }
+.fare-amount > .result-muted { font-size: 12px; }
 .fare-amount.is-open { visibility: hidden; }
 .price-accent { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-text); white-space: nowrap; }
 .result-fare-button {
+  inline-size: 152px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,7 +286,7 @@
 .fare-toggle-label > span { grid-area: 1 / 1; }
 .result-fare-button[aria-expanded="false"] .fare-hide-label,
 .result-fare-button[aria-expanded="true"] .fare-view-label { visibility: hidden; }
-.result-fare-button::after {
+.result-fare-button[aria-expanded]::after {
   content: "";
   flex: 0 0 24px;
   width: 24px;
@@ -577,7 +579,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 }
 .fare-carousel-track:has(> :only-child) { grid-auto-columns: min(100%, 21rem); }
 .fare-option { display: grid; min-width: 0; gap: var(--space-lg); padding: var(--space-lg); border: 1px solid var(--line); scroll-snap-align: start; }
-.fare-option:has(.fare-select[aria-pressed="true"]) { border-color: var(--red); }
 .fare-option-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem; }
 .fare-option-amount { display: grid; gap: .38rem; }
 .fare-option-amount h3 { font-size: var(--result-text); font-weight: 500; }

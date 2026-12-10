@@ -84,7 +84,7 @@ const INITIAL_HISTORY = [
 const SAMPLE_SERVICES = [
   { from: "DAC", to: "FCO", airline: "QR", via: "DOH", dates: ["2026-12-20", "2026-12-22"], minutes: 795, fare: 410 },
   { from: "FCO", to: "DAC", airline: "QR", via: "DOH", dates: ["2026-12-20", "2027-02-10"], minutes: 765, fare: 390 },
-  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 1375, fare: 340 },
+  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 1375, fare: 340, lightOnlyDates: ["2026-12-20"] },
   { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 675, fare: 365 },
   { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: ["2026-12-21", "2027-02-18"], minutes: 780, fare: 365 },
   { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: ["2026-12-20", "2027-02-11"], minutes: 750, fare: 385 },

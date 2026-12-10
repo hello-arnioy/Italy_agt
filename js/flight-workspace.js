@@ -31,6 +31,16 @@ function flightIcon(name, className = "") {
   return img;
 }
 
+function sampleCurrencyFormatter(currency) {
+  const format = new Intl.NumberFormat(flightLocale(), {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+  });
+  const rate = SAMPLE_CURRENCY_RATES[currency];
+  return euros => format.format(euros * rate);
+}
+
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {} }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -44,18 +54,8 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const savedCurrency = readPreference("popular.currency", "EUR");
   let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : "EUR";
 
-  function sampleCurrencyFormatter() {
-    const format = new Intl.NumberFormat(flightLocale(), {
-      style: "currency",
-      currency,
-      currencyDisplay: "narrowSymbol",
-    });
-    const rate = SAMPLE_CURRENCY_RATES[currency];
-    return euros => format.format(euros * rate);
-  }
-
   function renderCurrency() {
-    const format = sampleCurrencyFormatter();
+    const format = sampleCurrencyFormatter(currency);
     $("[data-balance-currency]").textContent = currency;
     for (const amount of $$("[data-balance-amount]")) {
       amount.textContent = format(Number(amount.dataset.balanceAmount));
@@ -151,7 +151,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     setSidebar(collapse.getAttribute("aria-expanded") === "true");
     updatePreferences();
     renderCurrency();
-    onLanguageChange(sampleCurrencyFormatter());
+    onLanguageChange(sampleCurrencyFormatter(currency));
   }
 
   currencyButton.addEventListener("click", () => {
@@ -165,7 +165,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       savePreference("popular.currency", currency);
       updatePreferences();
       renderCurrency();
-      onCurrencyChange(sampleCurrencyFormatter());
+      onCurrencyChange(sampleCurrencyFormatter(currency));
       picker.close(true);
     });
   });

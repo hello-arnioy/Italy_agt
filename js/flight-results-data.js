@@ -15,15 +15,17 @@ function flightStops(flight) {
 }
 
 function flightTransit(flight) {
+  if (flight.transitMinutes !== undefined) return flight.transitMinutes;
   return SAMPLE_TRANSIT_TIMES[`${flight.airline}:${flight.from}`] ?? 0;
 }
 
 function resultFarePlans(match, cabin) {
-  if (cabin === "All") {
-    return Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
-      cabinFarePlans(match.code, category, match.basePrice * multiplier));
-  }
-  return cabinFarePlans(match.code, cabin === "Economy Standard" ? "Economy" : cabin, match.price);
+  const lightOnly = match.singleFare || match.itinerary.some(leg => leg.lightOnlyDates?.includes(leg.date));
+  const plans = cabin === "All"
+    ? Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
+      cabinFarePlans(match.code, category, match.basePrice * multiplier))
+    : cabinFarePlans(match.code, cabin === "Economy Standard" ? "Economy" : cabin, match.price);
+  return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
 }
 
 function cabinFarePlans(code, category, price) {
@@ -80,6 +82,55 @@ function shiftFlightSearch(request, days) {
   };
 }
 
+// Fill out the dated examples with repeatable demo schedules for the requested route.
+const DEMO_RESULT_TARGET = 40;
+const DEMO_HUBS = { G9: "SHJ", BG: "DAC", EK: "DXB", EY: "AUH", QR: "DOH", SV: "JED",
+  TK: "IST", FZ: "DXB", AZ: "FCO", BA: "LHR", AF: "CDG" };
+
+function demoFlightMinutes(from, to) {
+  const origin = FLIGHT_MAP_LOCATIONS[from];
+  const destination = FLIGHT_MAP_LOCATIONS[to];
+  if (!origin || !destination) return 150;
+  const rad = Math.PI / 180;
+  const [lon1, lat1] = origin;
+  const [lon2, lat2] = destination;
+  const arc = Math.sin((lat2 - lat1) * rad / 2) ** 2
+    + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lon2 - lon1) * rad / 2) ** 2;
+  const km = 12742 * Math.asin(Math.sqrt(Math.min(1, arc)));
+  return 30 + 5 * Math.ceil(km / 65);
+}
+
+function demoItinerary(legs, code, carrierIndex, service) {
+  const seed = carrierIndex + service * 11;
+  const itinerary = legs.map(({ from, to, date }, index) => {
+    const hub = DEMO_HUBS[code];
+    const via = (seed % 3 !== 0 && hub !== from && hub !== to) ? hub : null;
+    const transitMinutes = via ? 60 + seed % 8 * 15 : 0;
+    const airborne = via ? demoFlightMinutes(from, via) + demoFlightMinutes(via, to) : demoFlightMinutes(from, to);
+    const minutes = airborne + transitMinutes + seed % 5 * 5;
+    const fare = Math.round(45 + airborne * 0.64 + (seed * 19 + index * 7) % 100);
+    const flightNo = 100 + service * 12 + index * 2;
+    const number = via ? `${code}-${flightNo}, ${code}-${flightNo + 1}` : `${code}-${flightNo}`;
+    return { from, to, date, airline: code, via, minutes, transitMinutes, fare, number };
+  });
+
+  // Reserve enough time for later legs before choosing each departure slot.
+  const latest = [];
+  for (let i = legs.length - 1; i >= 0; i--) {
+    const nextLegLimit = i + 1 < legs.length ? latest[i + 1] - (itinerary[i].minutes + 45) * 60000 : Infinity;
+    latest[i] = Math.min(legs[i].end, nextLegLimit);
+    if (latest[i] < legs[i].start) return null;
+  }
+  let earliest = 0;
+  for (const [i, flight] of itinerary.entries()) {
+    const start = Math.max(earliest, legs[i].start);
+    const slots = 1 + Math.floor((latest[i] - start) / 60000);
+    flight.departureTimestamp = start + ((seed * 37 + i * 73 + 330) % slots) * 60000;
+    earliest = flight.departureTimestamp + (flight.minutes + 45) * 60000;
+  }
+  return itinerary;
+}
+
 function matchingItineraries(request) {
   const requestedLegs = [...request.legs];
   if (request.trip === "round") {
@@ -105,7 +156,7 @@ function matchingItineraries(request) {
   }
 
   // Include every eligible service/date combination for each carrier.
-  return airlines.flatMap(code => {
+  const matches = airlines.flatMap(code => {
     const services = eligible.filter(service => service.airline === code);
     const candidates = requestedLegs.map(leg => services.flatMap(service => {
       if (service.from !== leg.from || service.to !== leg.to) return [];
@@ -128,24 +179,53 @@ function matchingItineraries(request) {
 
     return combine(0, [], 0, 0);
   });
+
+  const windows = requestedLegs.map(leg => ({
+    ...leg,
+    start: wallTimeTimestamp(leg.date, "00:00", SAMPLE_TIME_ZONES[leg.from]),
+    end: wallTimeTimestamp(leg.date, "23:59", SAMPLE_TIME_ZONES[leg.from]),
+  }));
+  const carriers = Object.keys(AIRLINES);
+  // Each carrier has at least 40 nonstop variants, even for a single-airline search.
+  for (let service = 0; service < DEMO_RESULT_TARGET * 3 && matches.length < DEMO_RESULT_TARGET; service++) {
+    for (const [carrierIndex, code] of carriers.entries()) {
+      if (!airlines.includes(code)) continue;
+      const itinerary = demoItinerary(windows, code, carrierIndex, service);
+      if (!itinerary || (request.directOnly && itinerary.some(flightStops))) continue;
+      const basePrice = itinerary.reduce((sum, leg) => sum + leg.fare, 0) * equivalentAdults;
+      const duration = itinerary.reduce((sum, leg) => sum + leg.minutes, 0);
+      matches.push({ id: `demo-${code}-${service}`, code, itinerary, duration, basePrice,
+        price: basePrice * cabinMultiplier, singleFare: (carrierIndex + service) % 4 === 0 });
+      if (matches.length >= DEMO_RESULT_TARGET) break;
+    }
+  }
+  return matches;
 }
 
-function localClockReading(time, zone) {
-  const formatter = new Intl.DateTimeFormat("en-GB", {
+const clockFormatters = new Map();
+function localClockReading(time, zone = "UTC") {
+  if (!clockFormatters.has(zone)) clockFormatters.set(zone, new Intl.DateTimeFormat("en-GB", {
     timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-  });
-  const parts = Object.fromEntries(formatter.formatToParts(time).map(part => [part.type, part.value]));
+  }));
+  const parts = Object.fromEntries(clockFormatters.get(zone).formatToParts(time).map(part => [part.type, part.value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }
 
-function flightSchedule(flight) {
-  const [departureTime, number] = SAMPLE_FLIGHT_TIMES[`${flight.airline}:${flight.from}`] ?? ["09:30", ""];
-  const wallTime = Date.parse(`${flight.date}T${departureTime}:00Z`);
-  let departure = wallTime;
+function wallTimeTimestamp(date, time, zone) {
+  const wallTime = Date.parse(`${date}T${time}:00Z`);
+  let timestamp = wallTime;
   for (let pass = 0; pass < 2; pass++) {
-    const local = localClockReading(departure, SAMPLE_TIME_ZONES[flight.from]);
-    departure += wallTime - Date.parse(`${local.date}T${local.time}:00Z`);
+    const local = localClockReading(timestamp, zone);
+    timestamp += wallTime - Date.parse(`${local.date}T${local.time}:00Z`);
   }
+  return timestamp;
+}
+
+function flightSchedule(flight) {
+  const [sampleTime, sampleNumber] = SAMPLE_FLIGHT_TIMES[`${flight.airline}:${flight.from}`] ?? ["09:30", ""];
+  const departure = flight.departureTimestamp ?? wallTimeTimestamp(flight.date, sampleTime, SAMPLE_TIME_ZONES[flight.from]);
+  const departureTime = localClockReading(departure, SAMPLE_TIME_ZONES[flight.from]).time;
+  const number = flight.number ?? sampleNumber;
   const arrivalTimestamp = departure + flight.minutes * 60_000;
   const arrival = localClockReading(arrivalTimestamp, SAMPLE_TIME_ZONES[flight.to]);
   const arrivalOffset = (Date.parse(arrival.date) - Date.parse(flight.date)) / DAY_MS;
@@ -168,7 +248,8 @@ function flightDetailTimeline(flight) {
   const airports = [flight.from, ...stops, flight.to];
   const numbers = schedule.number.split(",").map(number => number.trim());
   const transit = stops.length ? flightTransit(flight) : 0;
-  const weights = SAMPLE_SEGMENT_WEIGHTS[`${flight.airline}:${flight.from}`] ?? airports.slice(1).map(() => 1);
+  const weights = (flight.number ? null : SAMPLE_SEGMENT_WEIGHTS[`${flight.airline}:${flight.from}`])
+    ?? airports.slice(1).map((to, index) => demoFlightMinutes(airports[index], to));
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
   let completedWeight = 0;
   let departureTime = schedule.departureTimestamp;
