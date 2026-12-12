@@ -69,13 +69,27 @@
 .single-name { margin: 1rem 0; }
 .booking-page .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
 .passport-fields { margin-top: .75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
-.fare-sidebar h2 { text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
-.fare-group { padding: 1.2rem 0 .35rem; font-size: .85rem; }
-.fare-group > div { display: flex; justify-content: space-between; gap: .4rem; margin-bottom: .6rem; }
-.fare-group strong:last-child,#total { font-family: var(--mono); }
-.fare-component { color: var(--muted); }
-.fare-component span:last-child { text-align: right; font-family: var(--mono); }
-.fare-group .unit { border-top: 1px dashed var(--line); padding-top: .6rem; font-weight: 600; }
+.fare-summary h2 { text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+#breakdown { display: grid; gap: 2.5rem; padding: 1.75rem 0 .75rem; }
+.fare-group-heading, .fare-component {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+  flex-wrap: wrap;
+}
+.booking-page .fare-group-heading { margin-bottom: 1.25rem; font-size: 1.075rem; font-weight: 700; text-transform: uppercase; }
+.fare-group-amount { margin-inline-start: auto; text-align: right; font-family: var(--mono); }
+.fare-component { margin-bottom: .55rem; color: var(--muted); font-size: .94rem; }
+.fare-group .unit {
+  border-top: 1px dashed var(--line);
+  padding-top: .7rem;
+  color: var(--body-ink);
+  font-size: .94rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+#total { font-family: var(--mono); }
 .total-heading { justify-content: start; font-size: .9rem; }
 .total-heading span { color: var(--muted); font-size: .79rem; }
 .total-heading small { margin-left: auto; }

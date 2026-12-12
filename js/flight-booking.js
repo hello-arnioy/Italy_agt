@@ -176,14 +176,16 @@
       const cents = i === active.length - 1 ? remaining : Math.round(totalCents * weight * count / weights);
       remaining -= cents;
       const section = flightElement("section", "", "fare-group");
-      const header = flightElement("div", "");
-      header.append(flightElement("strong", flightText(label).toUpperCase() + " × " + count), flightElement("strong", amount.format(cents / 100)));
+      const header = flightElement("h3", "", "fare-group-heading");
+      const groupLabel = flightText(label) + (count > 1 ? " × " + count : "");
+      header.append(flightElement("span", groupLabel), flightElement("span", amount.format(cents / 100), "fare-group-amount"));
+      section.append(header);
       const farePerPerson = Math.round(cents / count);
       // Demo fares are tax-inclusive. Allocate 20% of each fare to sample taxes.
       const taxPerPerson = Math.round(farePerPerson * .20);
       for (const [caption, value] of [["Base / person", farePerPerson - taxPerPerson], ["Tax / person", taxPerPerson]]) {
         const row = flightElement("div", "", "fare-component");
-        row.append(flightElement("span", flightText(caption)), flightElement("span", amount.format(value / 100)));
+        row.append(flightElement("span", flightText(caption)), flightElement("span", amount.format(value / 100), "fare-group-amount"));
         section.append(row);
       }
       const unit = flightText("{group} · {amount} each", {

@@ -8,7 +8,7 @@
   <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/flight-booking.css?v=booking-fields">
+  <link rel="stylesheet" href="css/flight-booking.css?v=fare-summary">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=booking-polish" defer></script>
@@ -17,7 +17,7 @@
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=offer-15min" defer></script>
   <script src="js/passport-reader.js" defer></script>
-  <script src="js/flight-booking.js?v=booking-fields" defer></script>
+  <script src="js/flight-booking.js?v=fare-summary" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -112,7 +112,7 @@
               <div id="passengers"></div>
             </div>
             <aside class="fare-sidebar">
-              <section class="booking-card"><h2 data-i18n>Fare summary</h2><div id="breakdown"></div></section>
+              <section class="booking-card fare-summary"><h2 data-i18n>Fare summary</h2><div id="breakdown"></div></section>
               <section class="booking-card">
                 <div class="total-heading"><strong data-i18n>Total</strong> <span id="party"></span><small id="currency-code"></small></div>
                 <strong id="total"></strong>
