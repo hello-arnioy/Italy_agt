@@ -8,8 +8,8 @@
   <title>Retrieve | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/flight-booking.css?v=fare-summary">
-  <link rel="stylesheet" href="css/booking-retrieve.css">
+  <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
+  <link rel="stylesheet" href="css/booking-retrieve.css?v=reference">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=retrieve" defer></script>
@@ -84,14 +84,14 @@
         <div class="retrieve-layout" id="reservation" hidden>
           <nav class="retrieve-toolbar" aria-label="Reservation actions" data-i18n-aria>
             <div>
-              <button type="button" data-action="ledger"><span aria-hidden="true">▤</span><span data-i18n>Booking Ledger</span></button>
-              <button type="button" data-action="history"><span aria-hidden="true">↶</span><span data-i18n>Booking History</span></button>
-              <button type="button" data-action="lifecycle"><span aria-hidden="true">◷</span><span data-i18n>PNR Lifecycle</span></button>
-              <button type="button" data-action="rules"><span aria-hidden="true">§</span><span data-i18n>Fare Rules</span></button>
+              <button type="button" data-action="ledger"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#ledger"></use></svg><span data-i18n>Booking Ledger</span></button>
+              <button type="button" data-action="history"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#history"></use></svg><span data-i18n>Booking History</span></button>
+              <button type="button" data-action="lifecycle"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#lifecycle"></use></svg><span data-i18n>PNR Lifecycle</span></button>
+              <button type="button" data-action="rules"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#rules"></use></svg><span data-i18n>Fare Rules</span></button>
             </div>
             <div class="retrieve-downloads">
-              <button type="button" data-action="pnr" data-i18n>Download Booking PNR</button>
-              <button type="button" data-action="ticket" data-i18n>Download Ticket</button>
+              <button type="button" data-action="pnr"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#pnr"></use></svg><span data-i18n>Download Booking PNR</span></button>
+              <button type="button" data-action="ticket"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#ticket"></use></svg><span data-i18n>Download Ticket</span></button>
             </div>
           </nav>
           <section class="booking-card">
