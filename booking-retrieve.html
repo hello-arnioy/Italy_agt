@@ -9,14 +9,14 @@
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
-  <link rel="stylesheet" href="css/booking-retrieve.css?v=reference">
+  <link rel="stylesheet" href="css/booking-retrieve.css?v=figma">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=retrieve" defer></script>
+  <script src="js/flight-language.js?v=retrieve-figma" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/flight-workspace.js?v=book-now" defer></script>
+  <script src="js/flight-workspace.js?v=retrieve-flag" defer></script>
   <script src="js/booking-records.js" defer></script>
-  <script src="js/booking-retrieve.js" defer></script>
+  <script src="js/booking-retrieve.js?v=figma" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -24,29 +24,29 @@
     <aside id="sidebar" class="sidebar" data-i18n-aria aria-label="Workspace navigation">
       <div class="brand-row">
         <a class="brand" href="flight-search.html" aria-label="Popular Travels & Tours">
-          <img src="assets/icons/brand.svg" alt="">
-          <img src="assets/icons/tagline.svg" alt="">
+          <img src="assets/retrieve/brand.svg" alt="">
+          <img src="assets/retrieve/tagline.svg" alt="">
         </a>
         <button id="collapse-sidebar" class="icon-button collapse" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">
-          <img class="ink-icon" src="assets/icons/sidebar.svg" alt="">
+          <img class="ink-icon" src="assets/retrieve/sidebar-close.svg" alt="">
         </button>
       </div>
       <button class="agency" type="button" data-info="profile">
-        <img src="assets/images/agency.png" alt="">
+        <img src="assets/retrieve/agency.png" alt="">
         <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
       </button>
       <nav data-i18n-aria aria-label="Workspace" class="navigation">
         <h2 data-i18n>Workspace</h2>
-        <button type="button" data-section="Dashboard"><img class="reference-icon" src="assets/icons/dashboard.png" alt=""><span data-i18n>Dashboard</span></button>
-        <a href="flight-search.html"><img class="inactive-flight-icon" src="assets/icons/flight.svg" alt=""><span data-i18n>Flight Search</span></a>
-        <a href="booking-retrieve.html"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></a>
+        <button type="button" data-section="Dashboard"><img class="retrieve-nav-icon" src="assets/retrieve/dashboard.svg" alt=""><span data-i18n>Dashboard</span></button>
+        <a href="flight-search.html"><img class="retrieve-nav-icon" src="assets/retrieve/flight-search.svg" alt=""><span data-i18n>Flight Search</span></a>
+        <a href="booking-retrieve.html"><img src="assets/retrieve/booking.svg?v=figma" alt=""><span data-i18n>Booking</span></a>
       </nav>
       <nav data-i18n-aria aria-label="Business" class="navigation">
         <h2 data-i18n>Business</h2>
-        <button type="button" data-section="Payments"><img src="assets/icons/payments.svg" alt=""><span data-i18n>Payments</span></button>
-        <button type="button" data-section="Reports &amp; Analysis"><img class="reference-icon" src="assets/icons/reports.png" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
-        <button type="button" data-section="Agreement"><img src="assets/icons/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
-        <button type="button" data-section="Configuration"><img src="assets/icons/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
+        <button type="button" data-section="Payments"><img src="assets/retrieve/payments.svg" alt=""><span data-i18n>Payments</span></button>
+        <button type="button" data-section="Reports &amp; Analysis"><img class="retrieve-nav-icon" src="assets/retrieve/reports.svg" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
+        <button type="button" data-section="Agreement"><img src="assets/retrieve/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
+        <button type="button" data-section="Configuration"><img src="assets/retrieve/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
       </nav>
       <section class="balance" data-i18n-aria aria-label="Available balance">
         <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
@@ -61,18 +61,18 @@
       <header class="booking-header">
         <div class="topbar">
           <div class="breadcrumb">
-            <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
-            <span class="booking-crumb" data-i18n>Booking</span><img class="ink-icon booking-crumb" src="assets/icons/chevron.svg" alt="">
-            <a href="booking-retrieve.html" data-i18n>Booking List</a><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+            <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/retrieve/sidebar-close.svg" alt=""></button>
+            <span class="booking-crumb" data-i18n>Booking</span><img class="ink-icon booking-crumb" src="assets/retrieve/breadcrumb.svg" alt="">
+            <a href="booking-retrieve.html" data-i18n>Booking List</a><img class="ink-icon" src="assets/retrieve/breadcrumb-end.svg" alt="">
             <strong id="current-page" data-i18n>Retrieve</strong>
           </div>
           <div class="toolbar">
             <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
-            <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
-            <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/icons/support.svg" alt=""><span data-i18n>Support</span></button>
-            <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
-            <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
-            <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+            <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/retrieve/flag-uk.svg" data-english-src="assets/retrieve/flag-uk.svg" alt=""></button>
+            <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/retrieve/support.svg" alt=""><span data-i18n>Support</span></button>
+            <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/retrieve/theme.svg" alt=""></button>
+            <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/retrieve/notifications.svg" alt=""></button>
+            <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/retrieve/profile.png" alt=""></button>
           </div>
         </div>
       </header>
@@ -84,14 +84,14 @@
         <div class="retrieve-layout" id="reservation" hidden>
           <nav class="retrieve-toolbar" aria-label="Reservation actions" data-i18n-aria>
             <div>
-              <button type="button" data-action="ledger"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#ledger"></use></svg><span data-i18n>Booking Ledger</span></button>
-              <button type="button" data-action="history"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#history"></use></svg><span data-i18n>Booking History</span></button>
-              <button type="button" data-action="lifecycle"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#lifecycle"></use></svg><span data-i18n>PNR Lifecycle</span></button>
-              <button type="button" data-action="rules"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#rules"></use></svg><span data-i18n>Fare Rules</span></button>
+              <button type="button" data-action="ledger"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/ledger.svg" alt=""><span data-i18n>Booking Ledger</span></button>
+              <button type="button" data-action="history"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/history.svg" alt=""><span data-i18n>Booking History</span></button>
+              <button type="button" data-action="lifecycle"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/lifecycle.svg" alt=""><span data-i18n>PNR Lifecycle</span></button>
+              <button type="button" data-action="rules"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/rules.svg" alt=""><span data-i18n>Fare Rules</span></button>
             </div>
             <div class="retrieve-downloads">
-              <button type="button" data-action="pnr"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#pnr"></use></svg><span data-i18n>Download Booking PNR</span></button>
-              <button type="button" data-action="ticket"><svg class="retrieve-action-icon" aria-hidden="true" focusable="false"><use href="assets/icons/reservation-actions.svg#ticket"></use></svg><span data-i18n>Download Ticket</span></button>
+              <button type="button" data-action="pnr"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/pnr.svg" alt=""><span data-i18n>Download Booking PNR</span></button>
+              <button type="button" data-action="ticket"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/ticket.svg" alt=""><span data-i18n>Download Ticket</span></button>
             </div>
           </nav>
           <section class="booking-card">
@@ -116,6 +116,7 @@
           </section>
           <section class="booking-card"><h2 data-i18n>Additional Preferences</h2><div id="preferences"></div></section>
           <section class="booking-card"><h2 data-i18n>Reservation Recap</h2><div id="recap"></div></section>
+          <p class="retrieve-thanks" data-i18n>Thank you for placing your trust in us!</p>
           <div class="retrieve-footer">
             <button type="button" class="primary" data-action="cancel" data-i18n>Cancel PNR</button>
             <button type="button" class="yellow-action" data-action="requote" data-i18n>Requote PNR</button>

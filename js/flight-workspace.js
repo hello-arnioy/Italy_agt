@@ -140,7 +140,8 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     currencyButton.textContent = currency;
     currencyButton.setAttribute("aria-label", flightText("Search currency, {currency}", { currency }));
     languageButton.setAttribute("aria-label", flightText("Language, {language}", { language: language.name }));
-    $("img", languageButton).src = `assets/icons/${language.flag}.svg`;
+    const flag = $("img", languageButton);
+    flag.src = language.flag === "flag-uk" && flag.dataset.englishSrc ? flag.dataset.englishSrc : `assets/icons/${language.flag}.svg`;
   }
 
   function applyLanguage(value) {

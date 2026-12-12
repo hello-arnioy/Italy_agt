@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="DonutSmall">
+<mask id="mask0_0_192" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+<rect id="Bounding box" width="20" height="20" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_192)">
+<path id="bar_chart_4_bars" d="M1.66667 17.5V15.8333H18.3333V17.5H1.66667ZM2.5 15V9.16667H5V15H2.5ZM6.66667 15V5H9.16667V15H6.66667ZM10.8333 15V7.5H13.3333V15H10.8333ZM15 15V2.5H17.5V15H15Z" fill="#737373"/>
+</g>
+</g>
+</svg>

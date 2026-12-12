@@ -6,6 +6,14 @@ const FLIGHT_LANGUAGES = {
 };
 
 const ITALIAN_FLIGHT_TEXT = {
+  "Thank you for placing your trust in us!": "Grazie per la fiducia!",
+  "Given Name": "Nome",
+  "Date Of Birth": "Data di nascita",
+  "Passport Number": "Numero del passaporto",
+  "P. Expiry Date": "Scadenza passaporto",
+  "No baggage selected": "Nessun bagaglio selezionato",
+  "No meal selected": "Nessun pasto selezionato",
+  "No seat selected": "Nessun posto selezionato",
   "Retrieve": "Dettagli prenotazione",
   "Retrieve | Popular Travels & Tours": "Dettagli prenotazione | Popular Travels & Tours",
   "Booking List": "Elenco prenotazioni",
