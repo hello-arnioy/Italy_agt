@@ -31,14 +31,19 @@ function resultFarePlans(match, cabin) {
 function cabinFarePlans(code, category, price) {
   const smartBaggage = { EK: 35, QR: 40, TK: 50 };
   const baggage = smartBaggage[code] ?? 35;
-  return [
+  const plans = [
     { detail: "light", price, baggage: 25, cabinBaggage: code === "AZ" ? null : 7, cabinPieces: code === "AZ" ? null : 1,
       changes: 169, cancellation: 267, refundable: false },
     { detail: "smart", price: Math.round(price * 1.017 * 100) / 100,
       baggage, cabinBaggage: 7, cabinPieces: 2, changes: 169, cancellation: 92, refundable: true },
     { detail: "flex", price: Math.round(price * 1.06 * 100) / 100,
       baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 45, refundable: true },
-  ].map(plan => ({ ...plan, category, id: `${category}-${plan.detail}` }));
+  ];
+  if (code === "BG" || code === "QR") {
+    plans.push({ detail: "flex plus", price: Math.round(price * 1.12 * 100) / 100,
+      baggage: 50, cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 20, refundable: true });
+  }
+  return plans.map(plan => ({ ...plan, category, id: `${category}-${plan.detail.replaceAll(" ", "-")}` }));
 }
 
 const SAMPLE_FLIGHT_TIMES = {

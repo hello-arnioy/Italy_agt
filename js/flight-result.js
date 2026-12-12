@@ -14,6 +14,50 @@
   if (request.directOnly) filters.stops = new Set([0]);
   let money;
   let expandedFareId = null;
+  const baggagePopup = flightElement("div", "", "carry-on-popup");
+  baggagePopup.popover = "manual";
+  baggagePopup.setAttribute("aria-hidden", "true");
+  document.body.append(baggagePopup);
+  let baggageAnchor = null;
+  let baggageCloseTimer;
+
+  function hideBaggagePopup() {
+    clearTimeout(baggageCloseTimer);
+    if (!baggageAnchor) return;
+    baggagePopup.hidePopover();
+    baggageAnchor = null;
+  }
+
+  function showBaggagePopup(anchor, message) {
+    clearTimeout(baggageCloseTimer);
+    if (!baggageAnchor) baggagePopup.showPopover();
+    baggageAnchor = anchor;
+    baggagePopup.textContent = message;
+    const rect = anchor.getBoundingClientRect();
+    const { width, height } = baggagePopup.getBoundingClientRect();
+    const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + (rect.width - width) / 2));
+    const top = rect.bottom + height + 8 < innerHeight ? rect.bottom + 6 : rect.top - height - 6;
+    baggagePopup.style.left = `${left}px`;
+    baggagePopup.style.top = `${Math.max(8, top)}px`;
+  }
+
+  function scheduleBaggageClose() {
+    clearTimeout(baggageCloseTimer);
+    baggageCloseTimer = setTimeout(() => {
+      if (!baggageAnchor?.matches(":focus-visible")) hideBaggagePopup();
+    }, 150);
+  }
+
+  baggagePopup.addEventListener("pointerenter", () => clearTimeout(baggageCloseTimer));
+  baggagePopup.addEventListener("pointerleave", scheduleBaggageClose);
+  document.addEventListener("pointerdown", event => {
+    if (baggageAnchor && !baggageAnchor.contains(event.target) && !baggagePopup.contains(event.target)) hideBaggagePopup();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") hideBaggagePopup();
+  });
+  window.addEventListener("scroll", hideBaggagePopup, true);
+  window.addEventListener("resize", hideBaggagePopup);
   const supportedAirlines = Object.keys(AIRLINES);
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
   const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
@@ -532,9 +576,23 @@
       ? match.itinerary.map((_, index) => flightText("Flight {number}", { number: index + 1 })) : ["Outbound"];
     for (const directionLabel of directions) {
       const box = flightElement("div", "", "fare-allowance");
-      const graphic = flightElement("span", "", "luggage-mark");
-      graphic.setAttribute("aria-hidden", "true");
-      graphic.append(flightElement("i", ""), flightElement("i", ""));
+      const pieces = fare.cabinPieces;
+      const message = pieces == null ? flightText("Carry-on baggage allowance unconfirmed")
+        : flightText(pieces === 1 ? "{count} carry-on bag available" : "{count} carry-on bags available", { count: pieces });
+      const graphic = flightElement("button", "", "luggage-mark");
+      graphic.type = "button";
+      graphic.setAttribute("aria-label", `${flightText(directionLabel)} · ${message}`);
+      for (let index = 0; index < Math.max(2, pieces ?? 0); index++) {
+        const mark = flightElement("i", "", index < pieces ? "included" : "");
+        mark.setAttribute("aria-hidden", "true");
+        graphic.append(mark);
+      }
+      const show = () => showBaggagePopup(graphic, message);
+      graphic.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") show(); });
+      graphic.addEventListener("pointerleave", scheduleBaggageClose);
+      graphic.addEventListener("focus", show);
+      graphic.addEventListener("blur", () => { if (baggageAnchor === graphic) hideBaggagePopup(); });
+      graphic.addEventListener("click", show);
       const label = flightElement("div", "", "fare-allowance-label");
       label.append(flightElement("small", flightText(directionLabel)),
         flightElement("strong", flightText("{weight}kg/adult", { weight: fare.baggage })));
@@ -676,6 +734,7 @@
 
   function setFareCardOpen(card, open) {
     const options = $(".fare-options", card);
+    if (!open && baggageAnchor && card.contains(baggageAnchor)) hideBaggagePopup();
     $(".result-fare-button", card).setAttribute("aria-expanded", String(open));
     $(".fare-amount", card).classList.toggle("is-open", open);
     options.hidden = !open;
@@ -693,6 +752,7 @@
   }
 
   function renderList() {
+    hideBaggagePopup();
     const matches = visibleMatches(request).sort((first, second) =>
       sort === "price" ? first.price - second.price : first.duration - second.duration);
     $("#result-count").textContent = flightText(matches.length === 1 ? "{count} Available Flight" : "{count} Available Flights", { count: matches.length });
