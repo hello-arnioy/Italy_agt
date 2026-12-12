@@ -65,7 +65,6 @@
       fields.given.closest("label").hidden = single.checked;
     }
     single.addEventListener("change", singleName);
-    $(".manual", card).addEventListener("click", () => fields.title.focus());
     scanButton.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files[0];
@@ -96,6 +95,9 @@
   }
 
   function validatePassenger({ fields, type }) {
+    for (const input of [fields.expiry, fields.birth]) {
+      input.toggleAttribute("data-empty", !input.value);
+    }
     for (const input of [fields.given, fields.surname]) {
       input.setCustomValidity(input.required && !input.value.trim() ? flightText("Enter the name shown on the passport.") : "");
     }

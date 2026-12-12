@@ -1,4 +1,5 @@
-.booking-page { --booking-header-height: 7.75rem; }
+.booking-page { --booking-header-height: 7.75rem; --booking-placeholder: #767676; }
+[data-theme="dark"] .booking-page { --booking-placeholder: #969696; }
 .booking-page .work-area { background: var(--soft); min-width: 0; }
 .booking-header { position: sticky; top: 0; z-index: 3; }
 .booking-page :is(main, input, select, summary, #outcome) { scroll-margin-top: calc(var(--booking-header-height) + 1rem); }
@@ -51,13 +52,22 @@
 .booking-page h3 { font-size: 1rem; }
 .booking-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 1.5rem; margin: 1.5rem 0 .6rem; }
 .booking-fields.names { grid-template-columns: .65fr 1.15fr 1.15fr; }
-.booking-fields label { display: grid; gap: .45rem; min-width: 0; color: var(--muted); font-size: .85rem; }
+.booking-fields label { display: grid; gap: .45rem; min-width: 0; color: var(--ink); font-size: .85rem; }
 .booking-fields :is(input,select) { width: 100%; min-width: 0; min-height: 2.75rem; padding: .4rem .5rem; background: var(--paper); color: var(--ink); border: 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
-.booking-fields input::placeholder, .booking-fields select:required:invalid { color: var(--muted); opacity: 1; }
+.booking-fields input::placeholder,
+.booking-fields select:required:invalid,
+.booking-fields input[type="date"][data-empty]:not(:focus) { color: var(--booking-placeholder); opacity: 1; }
+.booking-fields input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  cursor: pointer;
+}
 .booking-fields select option { color: var(--ink); }
 .booking-fields .wide { grid-column: 1/-1; }
 .single-name { display: inline-flex; align-items: center; gap: .5rem; font-size: .87rem; }
 .single-name { margin: 1rem 0; }
+.booking-page .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
 .passport-fields { margin-top: .75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
 .fare-sidebar h2 { text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
 .fare-group { padding: 1.2rem 0 .35rem; font-size: .85rem; }
