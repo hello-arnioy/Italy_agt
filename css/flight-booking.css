@@ -142,3 +142,6 @@
 @media(max-width:800px) {
   .booking-page:has(#timer:not([hidden])) .sidebar { top: var(--booking-header-height); }
 }
+
+#booking-error:empty { display: none; }
+.booking-page #booking-error { margin-top: .65rem; color: var(--accent-text); }

@@ -1,0 +1,281 @@
+"use strict";
+
+(() => {
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const t = (label, values) => flightText(label, values);
+  const reference = new URLSearchParams(location.search).get("ref");
+  const record = readBooking(reference);
+  const dialog = $("#info-dialog");
+  let formatDate, formatTime, money;
+  const na = "—";
+  const name = passenger => [passenger.given, passenger.surname].filter(Boolean).join(" ");
+  const date = value => value ? formatDate.format(new Date(value)) : na;
+  const time = value => value ? formatTime.format(new Date(value)) : na;
+  const itinerary = ({ request }) => request.legs.map(({ from, to }) =>
+    from + (request.trip === "round" ? " ↔ " : " → ") + to).join(" · ");
+
+  function details(target, fields) {
+    target.replaceChildren(...fields.map(([label, value]) => {
+      const row = document.createElement("div");
+      row.append(flightElement("dt", t(label)), flightElement("dd", value || na));
+      return row;
+    }));
+  }
+
+  function table(target, label, headers, rows) {
+    const area = flightElement("div", "", "segment-scroll");
+    area.tabIndex = 0;
+    area.setAttribute("role", "region");
+    area.setAttribute("aria-label", t(label));
+    const grid = document.createElement("table");
+    const heading = grid.createTHead().insertRow();
+    for (const value of headers) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.append(value);
+      heading.append(cell);
+    }
+    const body = grid.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().append(value);
+    }
+    area.append(grid);
+    target.replaceChildren(area);
+    return body;
+  }
+
+  function linkTo(reservation) {
+    const link = flightElement("a", reservation.reference);
+    link.href = bookingUrl(reservation.reference);
+    return link;
+  }
+
+  function renderList() {
+    $("#booking-list").hidden = false;
+    $("#current-page").textContent = t("Booking List");
+    document.title = t("Booking List") + " | Popular Travels & Tours";
+    const bookings = listBookings();
+    const target = $("#list-content");
+    const message = reference ? "Reservation unavailable in this tab." : "No reservations in this tab yet.";
+    if (!bookings.length) {
+      target.replaceChildren(flightElement("p", t(message), "retrieve-feedback"));
+      return;
+    }
+    table(target, "Booking List", ["GDS PNR", "Creation Date", "Flight Segment", "Status"].map(label => t(label)),
+      bookings.map(item => [linkTo(item), time(item.created), itinerary(item), t(item.status)]));
+    if (reference) target.prepend(flightElement("p", t(message), "retrieve-feedback"));
+  }
+
+  function renderPassengers() {
+    const rows = record.passengers.map((person, index) => {
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "selection-box";
+      check.value = String(index);
+      check.disabled = record.status !== "Booked" || person.type === "Infant";
+      check.setAttribute("aria-label", t("Select {name}", { name: name(person) }));
+      return [check, person.given || na, person.surname, t(person.type), date(person.birth),
+        person.ticket || na, time(record.ticketed)];
+    });
+    table($("#passenger-table"), "Passenger Details", ["", "Given names", "Surname", "Type", "Date of birth", "Ticket Number", "Ticketing Date"].map(label => t(label)), rows);
+
+    const regions = new Intl.DisplayNames([flightLocale()], { type: "region" });
+    table($("#documents"), "Document Information",
+      ["Passenger Name", "Passport number", "Passport expiry date", "Issue country", "Nationality", "Gender", "Date of birth"].map(label => t(label)),
+      record.passengers.map(person => [name(person), person.number, date(person.expiry), regions.of(person.issuing),
+        regions.of(person.nationality), t(person.gender === "X" ? "Unspecified" : person.gender), date(person.birth)]));
+  }
+
+  function renderSegments() {
+    table($("#segments"), "Flight Segment",
+      ["Airline", "Flight", "Class", "Baggage", "F. Type", "DEP", "DEP Date", "DEP Time", "ARR", "ARR Time", "Duration", "A. PNR", "Status"].map(label => t(label)),
+      record.segments.map(segment => [
+        AIRLINES[segment.code], segment.number || na, t(record.fare.category), record.fare.baggage + " kg", segment.aircraft || na,
+        segment.from, date(segment.departure.date), segment.departure.time, segment.to, segment.arrival.time,
+        Math.floor(segment.duration / 60) + "h " + segment.duration % 60 + "m", na, t(record.status),
+      ]));
+  }
+
+  function renderPreferences() {
+    const types = [
+      ["baggage", "Baggage", ["Included allowance", "Request extra baggage"]],
+      ["meal", "Meal Preferences", ["Standard", "Vegetarian", "Vegan"]],
+      ["seat", "Seat Preferences", ["Window", "Aisle", "Middle"]],
+    ];
+    const rows = types.map(([key, label, options]) => [t(label), ...record.passengers.map(person => {
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", t(label) + " · " + name(person));
+      select.disabled = record.status === "Cancelled";
+      select.append(new Option(t("No preference"), ""), ...options.map(option => new Option(t(option), option)));
+      select.value = person.preferences[key] ?? "";
+      select.addEventListener("change", () => {
+        const previous = person.preferences[key] ?? "";
+        person.preferences[key] = select.value;
+        if (!persist()) {
+          select.value = previous;
+          person.preferences[key] = previous;
+        }
+      });
+      return select;
+    })]);
+    table($("#preferences"), "Additional Preferences", [t("Items | Name"), ...record.passengers.map(name)], rows);
+  }
+
+  function renderRecap() {
+    const rows = record.pricing.groups.map(group => [t(group.label), money(group.base), money(group.tax), money(group.each),
+      String(group.count), money(group.subtotal)]);
+    const body = table($("#recap"), "Reservation Recap",
+      ["PAX", "Base Fare", "Tax", "Subtotal", "Count", "Total", "Grand Total"].map(label => t(label)), rows);
+    const grandTotal = body.rows[0].insertCell();
+    grandTotal.rowSpan = rows.length;
+    grandTotal.className = "grand-total";
+    grandTotal.textContent = money(record.pricing.total);
+  }
+
+  function render() {
+    formatDate = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
+    formatTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
+    if (!record) { renderList(); return; }
+
+    const prices = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
+    money = cents => prices.format(cents / 100);
+    $("#reservation").hidden = false;
+    $("#pnr").textContent = record.reference;
+    $("#status").textContent = t(record.status);
+    $("#rebook").href = flightSearchUrl("flight-loading.html", record.request);
+    details($("#metadata"), [["Creation Date", time(record.created)], ["Booking Time Limit", na], ["Fare Time Limit", time(record.expires)],
+      ["Username", "Sky Air Travels"], ["Contact No.", na], ["Email", na]]);
+    details($("#contact"), [["Email", record.contact.email], ["Contact No.", record.contact.phone]]);
+    renderPassengers();
+    renderSegments();
+    renderPreferences();
+    renderRecap();
+
+    const booked = record.status === "Booked";
+    $('[data-action="split"]').disabled = !booked || record.passengers.length < 2;
+    for (const action of ["cancel", "requote", "issue"]) $("[data-action=" + action + "]").disabled = !booked;
+    $('[data-action="ticket"]').disabled = record.status !== "Ticketed";
+    $('[data-action="invoice"]').disabled = record.status === "Cancelled";
+  }
+
+  function show(title, ...content) {
+    $("#info-title").textContent = t(title);
+    $("#info-body").replaceChildren(...content);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function confirm(title, caption, action) {
+    const button = flightElement("button", t("Confirm"), "primary");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      dialog.close();
+      action();
+    });
+    show(title, flightElement("p", t(caption)), button);
+  }
+
+  function persist() {
+    try { saveBooking(record); return true; } catch {
+      show("Reservation Information", flightElement("p", t("Could not save the reservation in this tab. Your form is still available.")));
+      return false;
+    }
+  }
+
+  function update(changes, action) {
+    const event = { action, at: Date.now() };
+    const next = { ...record, ...changes, events: [...(record.events ?? []), event] };
+    try { saveBooking(next); } catch {
+      show("Reservation Information", flightElement("p", t("Could not save changes in this tab.")));
+      return;
+    }
+    Object.assign(record, next);
+    render();
+  }
+
+  function download(title, extra = []) {
+    const text = [
+      title + " (DEMO)", record.reference, itinerary(record), "Total: " + money(record.pricing.total),
+      ...record.passengers.map(person => name(person) + (person.ticket && title === "Ticket" ? " · " + person.ticket : "")),
+      ...extra,
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = record.reference + "-" + title.toLowerCase().replaceAll(" ", "-") + ".txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function split() {
+    const indexes = new Set([...$("#passenger-table").querySelectorAll("input:checked")].map(input => Number(input.value)));
+    const keep = record.passengers.filter((_, index) => !indexes.has(index));
+    const move = record.passengers.filter((_, index) => indexes.has(index));
+    const adultCount = passengers => passengers.filter(person => person.type === "Adult").length;
+    if (!move.length || !adultCount(move) || adultCount(keep) < keep.filter(person => person.type === "Infant").length || !adultCount(keep)) {
+      show("Split", flightElement("p", t("Select passengers so each reservation has an adult and infants can stay with an adult.")));
+      return;
+    }
+
+    function subset(passengers, selected) {
+      const travelers = { ...record.request.travelers };
+      const groups = record.pricing.groups.flatMap(group => {
+        const count = passengers.filter(person => person.type === group.label).length;
+        const moved = Math.round(group.subtotal * (selected ? count : group.count - count) / group.count);
+        return count ? [{ ...group, count, subtotal: selected ? moved : group.subtotal - moved }] : [];
+      });
+      for (const [key, label] of BOOKING_TRAVELER_GROUPS) travelers[key] = passengers.filter(person => person.type === label).length;
+      return { ...record, passengers, request: { ...record.request, travelers }, pricing: {
+        ...record.pricing, groups, total: groups.reduce((sum, group) => sum + group.subtotal, 0),
+      } };
+    }
+
+    confirm("Split", "Create a separate demo reservation for the selected passengers?", () => {
+      const child = { ...subset(move, true), reference: "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase(), created: Date.now(), events: [] };
+      const original = subset(keep, false);
+      original.events = [...(record.events ?? []), { action: "Split", at: Date.now() }];
+      try {
+        saveBooking(child);
+        saveBooking(original);
+      } catch {
+        try { sessionStorage.removeItem(BOOKING_RECORD_PREFIX + child.reference); } catch { /* Storage may be unavailable. */ }
+        show("Split", flightElement("p", t("Could not save changes in this tab.")));
+        return;
+      }
+      Object.assign(record, original);
+      render();
+      show("Split", linkTo(child));
+    });
+  }
+
+  const actions = {
+    ledger: () => show("Booking Ledger", flightElement("p", t("Reservation total") + " · " + money(record.pricing.total)),
+      flightElement("p", t("Demo booking. No payment was collected."))),
+    history: () => show("Booking History", ...[{ action: "Booked", at: record.created }, ...(record.events ?? [])]
+      .map(event => flightElement("p", time(event.at) + " · " + t(event.action)))),
+    lifecycle: () => show("PNR Lifecycle", flightElement("p", t(record.status)), flightElement("p", t("Fare Time Limit") + " · " + time(record.expires))),
+    rules: () => show("Fare Rules", ...bookingFareRules(record.fare, value => money(Math.round(value * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100)))
+      .map(([label, value]) => flightElement("p", t(label) + " · " + value))),
+    pnr: () => download("Booking PNR"),
+    ticket: () => download("Ticket"),
+    invoice: () => download("Invoice", ["Demo booking. No payment was collected."]),
+    cancel: () => confirm("Cancel PNR", "Cancel this demo reservation?", () => update({ status: "Cancelled" }, "Cancelled")),
+    issue: () => confirm("Issue Ticket", "Generate sample ticket numbers for this demo reservation?", () => update({
+      status: "Ticketed", ticketed: Date.now(),
+      passengers: record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) })),
+    }, "Ticketed")),
+    requote: () => show("Requote PNR", flightElement("p", t("Current demo fare") + " · " + money(record.pricing.total))),
+    split,
+  };
+
+  if (record) {
+    $("#reservation").addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (button && !button.disabled) actions[button.dataset.action]();
+    });
+  }
+  setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+    title: "Retrieve | Popular Travels & Tours",
+    onLanguageChange: render,
+  });
+})();

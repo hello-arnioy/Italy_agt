@@ -8,16 +8,17 @@
   <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/flight-booking.css?v=fare-summary">
+  <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=booking-polish" defer></script>
+  <script src="js/flight-language.js?v=retrieve" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=book-now" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=offer-15min" defer></script>
   <script src="js/passport-reader.js" defer></script>
-  <script src="js/flight-booking.js?v=fare-summary" defer></script>
+  <script src="js/booking-records.js" defer></script>
+  <script src="js/flight-booking.js?v=retrieve" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -40,7 +41,7 @@
         <h2 data-i18n>Workspace</h2>
         <button type="button" data-section="Dashboard"><img class="reference-icon" src="assets/icons/dashboard.png" alt=""><span data-i18n>Dashboard</span></button>
         <a href="flight-search.html"><img class="inactive-flight-icon" src="assets/icons/flight.svg" alt=""><span data-i18n>Flight Search</span></a>
-        <button type="button" data-section="Booking"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></button>
+        <a href="booking-retrieve.html"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></a>
       </nav>
       <nav data-i18n-aria aria-label="Business" class="navigation">
         <h2 data-i18n>Business</h2>
@@ -118,6 +119,7 @@
                 <strong id="total"></strong>
                 <div class="fare-agreement"><input class="selection-box" type="checkbox" id="agree" required aria-describedby="rules"><div><label for="agree" data-i18n>I understand and agree to the</label> <button class="inline-link" type="button" id="rules" data-i18n>Fare rules</button></div></div>
                 <button type="submit" class="primary book-submit" data-i18n>Book flight</button>
+                <p id="booking-error" class="hint" role="alert"></p>
               </section>
             </aside>
           </form>
@@ -155,11 +157,6 @@
       </div>
     </details>
   </template>
-  <dialog id="review" aria-labelledby="review-title">
-    <div class="dialog-heading"><h2 id="review-title" data-i18n>Review booking</h2><button data-close type="button" aria-label="Close" data-i18n-aria>×</button></div>
-    <div id="review-details"></div><p class="hint" data-i18n>This demo does not issue a ticket or take payment.</p>
-    <div class="review-actions"><button class="outline-action" data-close type="button" data-i18n>Edit travelers</button><button id="confirm" class="primary" type="button" data-i18n>Confirm demo booking</button></div>
-  </dialog>
   <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
     <div class="picker-header">
       <h2 id="picker-heading"></h2>

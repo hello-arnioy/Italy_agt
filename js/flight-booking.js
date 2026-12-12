@@ -9,8 +9,6 @@
   const expires = Number(params.get("expires"));
   const form = $("#booking-form");
   const outcome = $("#outcome");
-  const review = $("#review");
-  const groups = [["adults", "Adult", 1], ["children", "Child", .75], ["infants", "Infant", .1]];
   const cards = [];
   const segments = match?.itinerary.flatMap(leg => flightDetailTimeline(leg).map(segment => ({ ...segment, code: leg.airline }))) ?? [];
   const travelDay = segments[0]?.departure.date;
@@ -32,7 +30,6 @@
   }
   function showOutcome() {
     clearInterval(timerId);
-    if (review.open) review.close();
     if ($("#info-dialog").open) $("#info-dialog").close();
     $("#booking-content").hidden = $("#timer").hidden = true;
     outcome.hidden = false;
@@ -40,8 +37,14 @@
     const link = flightElement("a", flightText("Flight Search"), "outline-action");
     link.href = "flight-search.html";
     outcome.replaceChildren(flightElement("h2", flightText(message)));
-    if (reference) outcome.append(flightElement("p", flightText("Booking reference {reference}", { reference })),
-      flightElement("p", flightText("This demo does not issue a ticket or take payment.")));
+    if (reference) {
+      outcome.append(flightElement("p", flightText("Booking reference {reference}", { reference })));
+      if (readBooking(reference)) {
+        const retrieve = flightElement("a", flightText("Retrieve"), "outline-action");
+        retrieve.href = bookingUrl(reference);
+        outcome.append(retrieve);
+      }
+    }
     outcome.append(link);
   }
 
@@ -163,34 +166,23 @@
     money = format;
     if (!offerActive()) return;
     const currency = $("#currency-button").textContent;
-    const rate = SAMPLE_CURRENCY_RATES[currency];
-    const totalCents = Math.round(fare.price * rate * 100);
     const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency, currencyDisplay: "code" });
-    const active = groups.filter(([key]) => request.travelers[key]);
-    const weights = active.reduce((sum, [key,, weight]) => sum + weight * request.travelers[key], 0);
-    let remaining = totalCents;
     const breakdown = $("#breakdown");
     breakdown.replaceChildren();
-    for (const [i, [key, label, weight]] of active.entries()) {
-      const count = request.travelers[key];
-      const cents = i === active.length - 1 ? remaining : Math.round(totalCents * weight * count / weights);
-      remaining -= cents;
+    for (const { label, count, subtotal, each, base, tax } of bookingPricing(request.travelers, fare.price, currency).groups) {
       const section = flightElement("section", "", "fare-group");
       const header = flightElement("h3", "", "fare-group-heading");
       const groupLabel = flightText(label) + (count > 1 ? " × " + count : "");
-      header.append(flightElement("span", groupLabel), flightElement("span", amount.format(cents / 100), "fare-group-amount"));
+      header.append(flightElement("span", groupLabel), flightElement("span", amount.format(subtotal / 100), "fare-group-amount"));
       section.append(header);
-      const farePerPerson = Math.round(cents / count);
-      // Demo fares are tax-inclusive. Allocate 20% of each fare to sample taxes.
-      const taxPerPerson = Math.round(farePerPerson * .20);
-      for (const [caption, value] of [["Base / person", farePerPerson - taxPerPerson], ["Tax / person", taxPerPerson]]) {
+      for (const [caption, value] of [["Base / person", base], ["Tax / person", tax]]) {
         const row = flightElement("div", "", "fare-component");
         row.append(flightElement("span", flightText(caption)), flightElement("span", amount.format(value / 100), "fare-group-amount"));
         section.append(row);
       }
       const unit = flightText("{group} · {amount} each", {
         group: flightText(count === 1 ? label : { Adult: "Adults", Child: "Children", Infant: "Infants" }[label]),
-        amount: amount.format(farePerPerson / 100),
+        amount: amount.format(each / 100),
       });
       section.append(flightElement("p", unit, "unit"));
       breakdown.append(section);
@@ -202,9 +194,7 @@
 
   $("#rules").addEventListener("click", () => {
     $("#info-title").textContent = flightText("Fare rules");
-    const rows = [["Baggage", fare.baggage + " kg"], ["Refund", flightText(fare.refundable ? "Partially refundable" : "Non-refundable")],
-      ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
-      ["Cancellation", flightText("From {amount}", { amount: money(fare.cancellation) })]];
+    const rows = bookingFareRules(fare, money);
     $("#info-body").replaceChildren(flightElement("h3", fareName()), ...rows.map(([label,value]) => flightElement("p", flightText(label) + " · " + value)));
     $("#info-dialog").showModal();
   });
@@ -243,22 +233,29 @@
       invalid.reportValidity();
       return;
     }
-    $("#review-details").replaceChildren(flightElement("strong", fareName() + " · " + money(fare.price)),
-      ...cards.map(({ fields }) => flightElement("p", passengerName(fields))),
-      flightElement("p", $("#contact-email").value + " · " + number));
-    review.showModal();
-  });
-  $("#confirm").addEventListener("click", () => {
-    if (!offerActive()) { showOutcome(); return; }
-    reference = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-    try { sessionStorage.setItem(receiptKey, reference); } catch { /* The confirmation still works in memory. */ }
+    const id = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const record = {
+      reference: id, created: Date.now(), expires, status: "Booked", request, fare, segments,
+      pricing: bookingPricing(request.travelers, fare.price, $("#currency-button").textContent),
+      contact: { email: $("#contact-email").value.trim(), phone: number },
+      passengers: cards.map(({ fields, type }) => {
+        const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.disabled ? "" : input.value.trim()]));
+        return { ...values, type, preferences: {} };
+      }),
+    };
+    try {
+      saveBooking(record);
+    } catch {
+      $("#booking-error").textContent = flightText("Could not save the reservation in this tab. Your form is still available.");
+      return;
+    }
+    reference = id;
+    try { sessionStorage.setItem(receiptKey, id); } catch { /* The reservation was saved. */ }
     form.reset();
-    $("#review-details").replaceChildren();
-    showOutcome();
-    outcome.focus();
+    location.assign(bookingUrl(id));
   });
   if (offerActive()) {
-    for (const [key, label] of groups) for (let n = 0; n < request.travelers[key]; n++) addPassenger(label);
+    for (const [key, label] of BOOKING_TRAVELER_GROUPS) for (let n = 0; n < request.travelers[key]; n++) addPassenger(label);
     $("#booking-content").hidden = $("#timer").hidden = false;
     timerId = setInterval(tick, 1000);
   }

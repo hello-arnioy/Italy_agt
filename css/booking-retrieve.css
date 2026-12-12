@@ -1,0 +1,61 @@
+.retrieve-page { --booking-header-height: 4.5rem; }
+.retrieve-layout { display: grid; gap: 1rem; }
+.retrieve-layout h1, .retrieve-layout h2, .retrieve-page #booking-list h1 { font-weight: 650; font-size: 1.35rem; }
+.retrieve-toolbar, .retrieve-toolbar > div, .retrieve-badges {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  flex-wrap: wrap;
+}
+.retrieve-toolbar { justify-content: space-between; margin-bottom: .75rem; }
+.retrieve-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.8rem;
+  border: 1px solid var(--line);
+  padding: .55rem .8rem;
+  font-size: .875rem;
+  font-weight: 550;
+}
+.retrieve-toolbar button span[aria-hidden] { font: 700 1.18rem var(--mono); }
+.retrieve-toolbar .retrieve-downloads button { border-color: var(--ink); }
+.retrieve-toolbar button:hover:not(:disabled) { background: var(--paper); }
+.retrieve-layout button:disabled { opacity: .45; cursor: default; }
+.retrieve-badges > * {
+  min-width: 5.5rem;
+  padding: .55rem .6rem;
+  background: #e9f8ef;
+  color: #116934;
+  text-align: center;
+  font: 700 .77rem var(--mono);
+  text-transform: uppercase;
+}
+.retrieve-badges strong { background: #edf4ff; color: #1848ba; }
+.reservation-meta { display: grid; grid-template-columns: minmax(10rem, 1fr) 3.25fr; gap: 2.4rem; margin-top: 1.5rem; }
+.pnr-tile { display: grid; align-content: center; gap: .65rem; padding: 1.25rem; background: var(--selected); min-width: 0; }
+.pnr-tile strong { color: var(--accent-text); font-size: 1.65rem; overflow-wrap: anywhere; }
+.retrieve-details { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; }
+.contact-details { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 1.5rem; }
+.retrieve-details dt { font: 700 .8rem var(--mono); margin: .2rem 0 .65rem; }
+.retrieve-details dd { color: var(--body-ink); font-size: .91rem; overflow-wrap: anywhere; }
+.retrieve-page .segment-scroll { margin-top: 1.15rem; }
+.retrieve-page .segment-scroll :is(td,th) { padding: .65rem .8rem; }
+.retrieve-page .segment-scroll td { white-space: normal; min-width: 4rem; }
+.retrieve-page .segment-scroll :is(select, .selection-box) { vertical-align: middle; }
+.retrieve-page .selection-box { display: inline-grid; }
+.retrieve-page select { max-width: 100%; padding: .45rem; border: 1px solid var(--line); background: var(--paper); }
+.grand-total { color: var(--accent-text); font: 700 1.2rem var(--mono); text-align: center; }
+.retrieve-footer { display: grid; grid-template-columns: repeat(4,1fr); gap: .55rem; padding-top: 1.5rem; border-top: 1px dashed var(--line); }
+.retrieve-footer button, .compact-action { min-height: 2.65rem; font-size: .85rem; font-weight: 600; }
+.compact-action { display: inline-grid; place-items: center; padding: .55rem .85rem; line-height: 1.2; text-decoration: none; text-transform: uppercase; }
+.rebook { background: #127638; color: white; }
+.invoice { background: #1b4ad0; color: white; }
+.retrieve-feedback { margin-top: .75rem; }
+@media (max-width: 1050px) { .retrieve-toolbar button { min-height: 2.45rem; } }
+@media (max-width: 700px) {
+  .reservation-meta { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  .retrieve-details { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .retrieve-footer { grid-template-columns: repeat(2,1fr); }
+  .booking-crumb { display: none; }
+}
