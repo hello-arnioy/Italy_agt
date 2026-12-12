@@ -195,7 +195,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Flight filters": "Filtri voli",
   "Show filters": "Mostra filtri",
   "Hide filters": "Nascondi filtri",
-  "Offer expires in": "L’offerta scade tra",
+  "Time Remaining": "Tempo rimanente",
   "Offer expired": "Offerta scaduta",
   Mins: "min",
   Sec: "sec",

@@ -89,16 +89,17 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  min-height: 3.75rem;
+  min-height: 3.5rem;
   gap: .3rem .6rem;
-  padding: .6rem 1.3rem;
-  background: #631313;
+  padding: .6rem 1rem;
+  background: linear-gradient(168deg, #fa8c5e 0%, #ff5b3b 55%, #ff3923 100%);
   color: #fff;
   font-size: .9rem;
 }
 #offer-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #offer-countdown strong { font-size: 1.16rem; }
 #offer-countdown small { font-size: .75rem; }
+.offer-countdown-separator { margin-inline: .3rem; font-weight: 700; }
 .filter-summary {
   display: flex;
   justify-content: space-between;

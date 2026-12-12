@@ -8,17 +8,17 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/flight-result.css?v=carry-on">
+  <link rel="stylesheet" href="css/flight-result.css?v=filter-timer">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=carry-on" defer></script>
+  <script src="js/flight-language.js?v=filter-timer" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=book-now" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=carry-on" defer></script>
   <script src="js/flight-search.js?v=return-default" defer></script>
   <script src="js/smart-flight-filters.js" defer></script>
-  <script src="js/flight-result.js?v=carry-on" defer></script>
+  <script src="js/flight-result.js?v=filter-timer" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -95,10 +95,10 @@
           <div class="result-layout">
             <aside class="result-filters" data-i18n-aria aria-label="Flight filters">
               <div class="offer-timer">
-                <span id="offer-label" data-i18n>Offer expires in</span>
-                <div id="offer-countdown">
+                <span id="offer-label" data-i18n>Time Remaining</span>
+                <div id="offer-countdown" role="timer" aria-labelledby="offer-label">
                   <strong id="offer-minutes">13</strong> <small data-i18n>Mins</small>
-                  <strong aria-hidden="true">:</strong>
+                  <span class="offer-countdown-separator" aria-hidden="true">:</span>
                   <strong id="offer-seconds">09</strong> <small data-i18n>Sec</small>
                 </div>
               </div>

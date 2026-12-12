@@ -166,7 +166,7 @@
 
   function renderTimer() {
     const seconds = Math.max(0, Math.ceil((expiry - Date.now()) / 1000));
-    $("#offer-label").textContent = flightText(seconds ? "Offer expires in" : "Offer expired");
+    $("#offer-label").textContent = flightText(seconds ? "Time Remaining" : "Offer expired");
     $("#offer-countdown").hidden = seconds === 0;
     $("#offer-minutes").textContent = String(Math.floor(seconds / 60)).padStart(2, "0");
     $("#offer-seconds").textContent = String(seconds % 60).padStart(2, "0");
