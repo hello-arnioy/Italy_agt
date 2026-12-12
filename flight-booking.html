@@ -8,16 +8,16 @@
   <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/flight-booking.css?v=booking-form">
+  <link rel="stylesheet" href="css/flight-booking.css?v=booking-polish">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=booking-form" defer></script>
+  <script src="js/flight-language.js?v=booking-polish" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=book-now" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
-  <script src="js/flight-results-data.js?v=fare-inventory" defer></script>
+  <script src="js/flight-results-data.js?v=offer-15min" defer></script>
   <script src="js/passport-reader.js" defer></script>
-  <script src="js/flight-booking.js?v=booking-form" defer></script>
+  <script src="js/flight-booking.js?v=booking-polish" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -59,7 +59,7 @@
       </section>
     </aside>
     <div class="work-area">
-      <header class="results-header">
+      <header class="booking-header">
         <div class="topbar">
           <div class="breadcrumb">
             <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
@@ -75,17 +75,17 @@
             <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
           </div>
         </div>
+        <div class="booking-timer" id="timer" hidden>
+          <span data-i18n>Hurry up! Time remaining</span>
+          <span role="timer"><b id="mins"></b> <span data-i18n>Mins</span> : <b id="secs"></b> <span data-i18n>Sec</span></span>
+        </div>
       </header>
-      <section class="booking-timer" id="timer" hidden>
-        <span data-i18n>Hurry up! Time remaining</span>
-        <span role="timer"><b id="mins"></b> <span data-i18n>Mins</span> : <b id="secs"></b> <span data-i18n>Sec</span></span>
-      </section>
       <main id="main">
         <h1 class="visually-hidden" data-i18n>Book Flight</h1>
         <section id="outcome" class="booking-card" tabindex="-1" hidden></section>
         <div id="booking-content" hidden>
           <section class="booking-card segment-card">
-            <div class="section-heading"><h2 data-i18n>Flight Segment</h2><a class="outline-action" id="change-flight" data-i18n>Change flight</a></div>
+            <div class="section-heading"><h2 data-i18n>Flight Segment</h2><a class="outline-action" id="change-flight"><span class="change-flight-icon" aria-hidden="true"></span><span data-i18n>Change flight</span></a></div>
             <div class="segment-scroll" tabindex="0" role="region" aria-label="Flight Segment" data-i18n-aria>
               <table><thead><tr><th scope="col" data-i18n>Airline</th><th scope="col" data-i18n>Flight</th><th scope="col" data-i18n>Class</th><th scope="col" data-i18n>Baggage</th><th scope="col" data-i18n>F. Type</th><th scope="col" data-i18n>DEP</th><th scope="col" data-i18n>DEP Date</th><th scope="col" data-i18n>DEP Time</th><th scope="col" data-i18n>ARR</th><th scope="col" data-i18n>ARR Time</th><th scope="col" data-i18n>Duration</th></tr></thead><tbody id="segments"></tbody></table>
             </div>
@@ -96,14 +96,14 @@
                 <h2 data-i18n>Passenger contact details</h2>
                 <p class="hint" data-i18n>Contact for confirmations and flight updates.</p>
                 <div class="booking-fields contact-fields">
-                  <label><span data-i18n>Email</span><input type="email" autocomplete="email" required id="contact-email"></label>
+                  <label><span data-i18n>Email</span><input type="email" autocomplete="email" required id="contact-email" data-placeholder="Enter email address"></label>
                   <div class="phone-field"><label for="contact-phone" data-i18n>Phone number</label>
-                    <div class="phone-entry"><select aria-label="Calling code" data-i18n-aria id="calling-code">
-                      <option value="+39">🇮🇹 +39</option><option value="+880">🇧🇩 +880</option>
-                      <option value="+44">🇬🇧 +44</option><option value="+33">🇫🇷 +33</option>
-                      <option value="+49">🇩🇪 +49</option><option value="+971">🇦🇪 +971</option>
-                      <option value="+1">+1</option><option value="" data-i18n>Other</option>
-                    </select><input type="tel" autocomplete="tel" required id="contact-phone"></div>
+                    <div class="phone-entry"><div class="phone-prefix"><span id="calling-flag" aria-hidden="true">🇮🇹</span><select aria-label="Calling code" data-i18n-aria id="calling-code">
+                      <option value="+39" data-flag="🇮🇹">+39</option><option value="+880" data-flag="🇧🇩">+880</option>
+                      <option value="+44" data-flag="🇬🇧">+44</option><option value="+33" data-flag="🇫🇷">+33</option>
+                      <option value="+49" data-flag="🇩🇪">+49</option><option value="+971" data-flag="🇦🇪">+971</option>
+                      <option value="+1" data-flag="🇺🇸">+1</option><option value="" data-i18n>Other</option>
+                    </select></div><input type="tel" autocomplete="tel" required id="contact-phone" data-placeholder="Enter phone number"></div>
                   </div>
                 </div>
                 <small class="hint" data-i18n>The contact person can be different from the passengers.</small>
@@ -116,7 +116,7 @@
               <section class="booking-card">
                 <div class="total-heading"><strong data-i18n>Total</strong> <span id="party"></span><small id="currency-code"></small></div>
                 <strong id="total"></strong>
-                <div class="fare-agreement"><label><input class="selection-box" type="checkbox" id="agree" required><span data-i18n>I understand and agree to the</span></label> <button class="inline-link" type="button" id="rules" data-i18n>Fare rules</button></div>
+                <div class="fare-agreement"><input class="selection-box" type="checkbox" id="agree" required aria-describedby="rules"><div><label for="agree" data-i18n>I understand and agree to the</label> <button class="inline-link" type="button" id="rules" data-i18n>Fare rules</button></div></div>
                 <button type="submit" class="primary book-submit" data-i18n>Book flight</button>
               </section>
             </aside>
@@ -127,7 +127,7 @@
   </div>
   <template id="passenger-template">
     <details class="booking-card passenger" name="passenger">
-      <summary><img class="person-icon" alt=""><span><strong class="passenger-name"></strong><small class="passenger-note"></small></span><strong class="passenger-status"></strong></summary>
+      <summary><span class="person-icon" aria-hidden="true"></span><span><strong class="passenger-name"></strong><small class="passenger-note"></small></span><strong class="passenger-status"></strong></summary>
       <div class="passenger-content">
         <div class="document-tools">
           <div><strong data-i18n>Fill details from passport</strong><p class="hint scan-status" role="status" data-i18n>Choose a clear photo or PDF of the photo page.</p></div>
@@ -137,19 +137,19 @@
         </div>
         <h3 data-i18n>Personal details</h3><p class="hint" data-i18n>Enter names as they appear on the travel document.</p>
         <div class="booking-fields names">
-          <label><span data-i18n>Title</span><select data-key="title" required><option value=""></option><option>Mr</option><option>Ms</option><option>Mrs</option><option>Mx</option><option>Miss</option><option>Master</option></select></label>
-          <label><span data-i18n>Given names</span><input data-key="given" required maxlength="100"></label>
-          <label><span data-i18n>Surname</span><input data-key="surname" required maxlength="100"></label>
+          <label><span data-i18n>Title</span><select data-key="title" required><option value="" data-i18n>Select title</option><option>Mr</option><option>Ms</option><option>Mrs</option><option>Mx</option><option>Miss</option><option>Master</option></select></label>
+          <label><span data-i18n>Given names</span><input data-key="given" data-placeholder="Enter given names" required maxlength="100"></label>
+          <label><span data-i18n>Surname</span><input data-key="surname" data-placeholder="Enter surname" required maxlength="100"></label>
         </div>
         <label class="single-name"><input type="checkbox" class="selection-box"><span data-i18n>My passport has only one name</span></label>
         <div class="passport-fields">
           <h3 data-i18n>Passport details</h3><p class="hint" data-i18n>Check passport validity for your destination.</p>
           <div class="booking-fields">
             <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
-            <label><span data-i18n>Passport number</span><input data-key="number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
+            <label><span data-i18n>Passport number</span><input data-key="number" data-placeholder="Enter passport number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
             <label><span data-i18n>Passport expiry date</span><input type="date" data-key="expiry" required></label>
             <label><span data-i18n>Nationality</span><select data-key="nationality" required></select></label>
-            <label><span data-i18n>Gender</span><select data-key="gender" required><option value=""></option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
+            <label><span data-i18n>Gender</span><select data-key="gender" required><option value="" data-i18n>Select gender</option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
             <label class="wide"><span data-i18n>Date of birth</span><input type="date" data-key="birth" required></label>
           </div>
         </div>

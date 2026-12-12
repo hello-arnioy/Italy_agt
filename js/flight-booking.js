@@ -55,7 +55,7 @@
     const scanButton = $(".choose", card);
     const entry = { card, fields, type, index };
     card.open = index === 1;
-    $(".person-icon", card).src = "assets/icons/traveler-" + (type === "Infant" ? "infant" : "person") + ".svg";
+    $(".person-icon", card).dataset.type = type.toLowerCase();
     fields.expiry.min = lastDay;
     const today = new Date().toLocaleDateString("sv-SE");
     fields.birth.max = travelDay < today ? travelDay : today;
@@ -131,12 +131,12 @@
     const regions = [...new Set(passportRegions.values())].map(code => [code, names.of(code)])
       .sort((a, b) => a[1].localeCompare(b[1], flightLocale()));
     const options = document.createDocumentFragment();
-    options.append(new Option(flightText("Select country"), ""));
     for (const [code, name] of regions) options.append(new Option(name, code));
     for (const { fields } of cards) {
       for (const field of [fields.issuing, fields.nationality]) {
         const value = field.value;
-        field.replaceChildren(options.cloneNode(true));
+        const placeholder = field === fields.issuing ? "Select country" : "Select nationality";
+        field.replaceChildren(new Option(flightText(placeholder), ""), options.cloneNode(true));
         field.value = value;
       }
     }
@@ -163,7 +163,7 @@
     const currency = $("#currency-button").textContent;
     const rate = SAMPLE_CURRENCY_RATES[currency];
     const totalCents = Math.round(fare.price * rate * 100);
-    const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency });
+    const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency, currencyDisplay: "code" });
     const active = groups.filter(([key]) => request.travelers[key]);
     const weights = active.reduce((sum, [key,, weight]) => sum + weight * request.travelers[key], 0);
     let remaining = totalCents;
@@ -176,11 +176,19 @@
       const section = flightElement("section", "", "fare-group");
       const header = flightElement("div", "");
       header.append(flightElement("strong", flightText(label).toUpperCase() + " × " + count), flightElement("strong", amount.format(cents / 100)));
-      const unit = flightElement("div", "", "unit");
-      unit.append(flightElement("small", flightText("Fare per person")), flightElement("small", amount.format(cents / 100 / count)));
-      const taxes = flightElement("div", "");
-      taxes.append(flightElement("small", flightText("Taxes")), flightElement("small", flightText("Not itemized")));
-      section.append(header, flightElement("small", fareName()), taxes, unit);
+      const farePerPerson = Math.round(cents / count);
+      // Demo fares are tax-inclusive. Allocate 20% of each fare to sample taxes.
+      const taxPerPerson = Math.round(farePerPerson * .20);
+      for (const [caption, value] of [["Base / person", farePerPerson - taxPerPerson], ["Tax / person", taxPerPerson]]) {
+        const row = flightElement("div", "", "fare-component");
+        row.append(flightElement("span", flightText(caption)), flightElement("span", amount.format(value / 100)));
+        section.append(row);
+      }
+      const unit = flightText("{group} · {amount} each", {
+        group: flightText(count === 1 ? label : { Adult: "Adults", Child: "Children", Infant: "Infants" }[label]),
+        amount: amount.format(farePerPerson / 100),
+      });
+      section.append(flightElement("p", unit, "unit"));
       breakdown.append(section);
     }
     $("#currency-code").textContent = currency;
@@ -196,6 +204,11 @@
     $("#info-body").replaceChildren(flightElement("h3", fareName()), ...rows.map(([label,value]) => flightElement("p", flightText(label) + " · " + value)));
     $("#info-dialog").showModal();
   });
+  const callingCode = $("#calling-code");
+  function updateCallingFlag() {
+    $("#calling-flag").textContent = callingCode.selectedOptions[0]?.dataset.flag ?? "";
+  }
+  callingCode.addEventListener("change", updateCallingFlag);
   function contactNumber() {
     const value = $("#contact-phone").value.trim();
     return value.startsWith("+") ? value : ($("#calling-code").value + " " + value).trim();
@@ -203,9 +216,9 @@
   $("#contact-phone").addEventListener("change", event => {
     const value = event.target.value.trim();
     if (!value.startsWith("+")) return;
-    const selector = $("#calling-code");
-    const prefix = [...selector.options].find(option => option.value && value.startsWith(option.value));
-    selector.value = prefix?.value ?? "";
+    const prefix = [...callingCode.options].find(option => option.value && value.startsWith(option.value));
+    callingCode.value = prefix?.value ?? "";
+    updateCallingFlag();
     if (prefix) event.target.value = value.slice(prefix.value.length).trim();
   });
   form.addEventListener("input", updateProgress);
@@ -250,6 +263,9 @@
     onLanguageChange(format) {
       tick();
       if (!offerActive()) return;
+      for (const input of form.querySelectorAll("[data-placeholder]")) {
+        input.placeholder = flightText(input.dataset.placeholder);
+      }
       renderRegions();
       renderSegments();
       renderPrice(format);

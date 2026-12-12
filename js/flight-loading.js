@@ -163,7 +163,7 @@
       requestAnimationFrame(animate);
     } else if (!preview) {
       observer.disconnect();
-      location.replace(flightSearchUrl("flight-result.html", request, Date.now() + DEMO_OFFER_DURATION));
+      location.replace(flightSearchUrl("flight-result.html", request));
     }
   }
 

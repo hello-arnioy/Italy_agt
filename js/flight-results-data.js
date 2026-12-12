@@ -1,6 +1,6 @@
 "use strict";
 
-const DEMO_OFFER_DURATION = 789_000;
+const DEMO_OFFER_DURATION = 15 * 60_000;
 const DAY_MS = 86_400_000;
 const BAGGAGE_FILTERS = [20, 25, 30, 40, 50];
 const FLIGHT_TIME_RANGES = ["00:00–05:59", "06:00–11:59", "12:00–17:59", "18:00–23:59"];
