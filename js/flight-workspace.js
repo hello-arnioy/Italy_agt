@@ -107,7 +107,8 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   }
   const businessSubmenus = {
     Payments: ["Payment List", "Card Payment List", "Nexi Payment List"],
-    "Reports & Analysis": ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger", "Search Engine Log", "Backend Log"],
+    "Reports & Analysis": ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"],
+    "Activity Log": ["Search Engine", "Backend"],
     Agreement: ["Profiles", "Templates", "Drafts", "Signed"],
     Configuration: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"],
   };
