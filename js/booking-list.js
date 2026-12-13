@@ -87,6 +87,12 @@ function setupBookingList(unavailable, picker) {
       date.format(new Date(departure)), ticket, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
+    row.addEventListener("click", event => {
+      if (event.defaultPrevented || event.target.closest("a")) return;
+      const selection = window.getSelection();
+      if (selection?.type === "Range" && row.contains(selection.anchorNode)) return;
+      reference.click();
+    });
     return row;
   }
 
