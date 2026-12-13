@@ -133,6 +133,29 @@ img { display: block; max-width: 100%; }
 .navigation img { flex: none; width: 1.2rem; height: 1.2rem; }
 .navigation :is([aria-current], a:hover, button:hover) { background: var(--selected); }
 .navigation [aria-current] { color: var(--accent-text); font-weight: 600; }
+.navigation .booking-nav-trigger::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-inline-start: auto;
+  background: currentColor;
+  clip-path: polygon(0 28%, 14% 14%, 50% 50%, 86% 14%, 100% 28%, 50% 78%);
+}
+.navigation .booking-nav-trigger[aria-expanded="true"]::after { transform: rotate(180deg); }
+.is-collapsed .navigation .booking-nav-trigger::after { display: none; }
+.booking-submenu {
+  list-style: none;
+  margin: .25rem 0 0 1.3rem;
+  padding: 0 0 0 .45rem;
+  border-inline-start: 1px solid var(--line);
+}
+.navigation .booking-submenu :is(a, button) { min-height: 2.15rem; font-size: .85rem; }
+@media (min-width: 801px) {
+  .retrieve-page .workspace:has(#booking-list:not([hidden])) .sidebar {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
 .reference-icon { mix-blend-mode: multiply; }
 .balance {
   margin-top: auto;

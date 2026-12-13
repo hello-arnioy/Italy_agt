@@ -44,13 +44,59 @@ function sampleCurrencyFormatter(currency) {
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {} }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const workspace = $(".workspace");
+  const bookingLink = $('.navigation a[href="booking-retrieve.html"]');
+  const bookingTrigger = flightElement("button", "", "booking-nav-trigger");
+  const bookingMenu = flightElement("ul", "", "booking-submenu");
+
+  function setBookingMenu(open) {
+    bookingTrigger.setAttribute("aria-expanded", String(open));
+    bookingMenu.hidden = !open;
+  }
+
+  if (bookingLink) {
+    const bookingPage = location.pathname === new URL(bookingLink.href).pathname;
+    const hasReference = new URLSearchParams(location.search).has("ref");
+    bookingMenu.id = "booking-submenu";
+    bookingTrigger.type = "button";
+    bookingTrigger.setAttribute("aria-label", "Booking");
+    bookingTrigger.setAttribute("data-i18n-aria", "");
+    bookingTrigger.setAttribute("aria-controls", bookingMenu.id);
+    bookingTrigger.append(...bookingLink.childNodes);
+    setBookingMenu(bookingPage);
+    bookingTrigger.addEventListener("click", () => {
+      if (workspace.classList.contains("is-collapsed")) {
+        setSidebar(true);
+        setBookingMenu(true);
+        return;
+      }
+      setBookingMenu(bookingMenu.hidden);
+    });
+    bookingLink.replaceWith(bookingTrigger, bookingMenu);
+    bookingLink.textContent = "Booking List";
+    bookingLink.setAttribute("data-i18n", "");
+    if (bookingPage) bookingLink.setAttribute("aria-current", hasReference ? "location" : "page");
+    const items = ["Booking Time-limit List", "Booking Departure List", "Manual Invoice List",
+      "Payment List", "Card Payment List", "Nexi Payment List"];
+    const sectionButtons = items.map(label => {
+      const button = flightElement("button", label);
+      button.type = "button";
+      button.dataset.section = label;
+      button.setAttribute("data-i18n", "");
+      return button;
+    });
+    for (const item of [bookingLink, ...sectionButtons]) {
+      const entry = document.createElement("li");
+      entry.append(item);
+      bookingMenu.append(entry);
+    }
+  }
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
     ...$$("[data-i18n-alt]").map(node => [node, "alt", node.getAttribute("alt")]),
   ];
   const infoDialog = $("#info-dialog");
-  const workspace = $(".workspace");
   const savedCurrency = readPreference("popular.currency", "EUR");
   let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : "EUR";
 
@@ -98,6 +144,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       return;
     }
     workspace.classList.toggle("is-collapsed", !active);
+    if (!active && bookingLink) setBookingMenu(false);
     collapse.setAttribute("aria-expanded", String(active));
     collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }
