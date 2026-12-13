@@ -18,7 +18,7 @@
   let money, timerId, reference;
   const receiptKey = "popular.demoBooking." + location.search;
   if (fare) {
-    try { reference = sessionStorage.getItem(receiptKey); } catch { /* Storage is optional. */ }
+    try { reference = readBooking(sessionStorage.getItem(receiptKey))?.reference; } catch { /* Storage is optional. */ }
   }
   $("#back").href = $("#change-flight").href = resultsUrl;
   function offerActive() { return Boolean(fare && expires > Date.now() && !reference); }
@@ -233,9 +233,8 @@
       invalid.reportValidity();
       return;
     }
-    const id = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
     const record = {
-      reference: id, created: Date.now(), expires, status: "Booked", request, fare, segments,
+      created: Date.now(), expires, status: "Booked", request, fare, segments,
       pricing: bookingPricing(request.travelers, fare.price, $("#currency-button").textContent),
       contact: { email: $("#contact-email").value.trim(), phone: number },
       passengers: cards.map(({ fields, type }) => {
@@ -244,15 +243,16 @@
       }),
     };
     try {
+      record.reference = createBookingReference();
       saveBooking(record);
     } catch {
       $("#booking-error").textContent = flightText("Could not save the reservation in this tab. Your form is still available.");
       return;
     }
-    reference = id;
-    try { sessionStorage.setItem(receiptKey, id); } catch { /* The reservation was saved. */ }
+    reference = record.reference;
+    try { sessionStorage.setItem(receiptKey, reference); } catch { /* The reservation was saved. */ }
     form.reset();
-    location.assign(bookingUrl(id));
+    location.assign(bookingUrl(reference));
   });
   if (offerActive()) {
     for (const [key, label] of BOOKING_TRAVELER_GROUPS) for (let n = 0; n < request.travelers[key]; n++) addPassenger(label);

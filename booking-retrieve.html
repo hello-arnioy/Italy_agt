@@ -10,15 +10,15 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=figma">
-  <link rel="stylesheet" href="css/booking-list.css?v=pickers">
+  <link rel="stylesheet" href="css/booking-list.css?v=six-character-pnr">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=booking-list" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=retrieve-flag" defer></script>
-  <script src="js/booking-records.js" defer></script>
-  <script src="js/booking-list.js?v=pickers" defer></script>
-  <script src="js/booking-retrieve.js?v=pickers" defer></script>
+  <script src="js/booking-records.js?v=six-character-pnr" defer></script>
+  <script src="js/booking-list.js?v=six-character-pnr" defer></script>
+  <script src="js/booking-retrieve.js?v=six-character-pnr" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -81,29 +81,29 @@
       <main id="main">
         <section id="booking-list" aria-labelledby="booking-list-title" hidden>
           <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
-          <form id="booking-list-search" role="search">
-            <label class="booking-list-query">
-              <img src="assets/icons/search.svg" alt="">
-              <span class="visually-hidden" data-i18n>Search bookings</span>
-              <input id="booking-query" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
-              <kbd aria-hidden="true">⌘ K</kbd>
-            </label>
-            <div class="booking-list-filters">
-              <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <button id="booking-user-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <button class="primary" type="submit" data-i18n>Search</button>
-            </div>
-          </form>
-          <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
           <div class="booking-card booking-list-card">
+            <form id="booking-list-search" role="search">
+              <label class="booking-list-query">
+                <img src="assets/icons/search.svg" alt="">
+                <span class="visually-hidden" data-i18n>Search bookings</span>
+                <input id="booking-query" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
+                <kbd aria-hidden="true">⌘ K</kbd>
+              </label>
+              <div class="booking-list-filters">
+                <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+                <button id="booking-user-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+                <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+                <button class="primary" type="submit" data-i18n>Search</button>
+              </div>
+            </form>
+            <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
             <div class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
                 <thead><tr>
-                  <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th>
+                  <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th><th scope="col" data-i18n>Status</th>
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
                   <th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Departure</th>
-                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th><th scope="col" data-i18n>Status</th>
+                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th>
                 </tr></thead>
                 <tbody id="booking-list-rows"></tbody>
               </table>

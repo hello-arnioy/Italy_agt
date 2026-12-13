@@ -52,7 +52,7 @@ function setupBookingList(unavailable, picker) {
     const names = passengers.map(person => [person.title, person.given, person.surname].filter(Boolean).join(" "));
     const tickets = passengers.map(person => person.ticket).filter(Boolean);
     const agency = record.agency || "Sky Air Travels";
-    const fields = [reference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...tickets, ...route];
+    const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...tickets, ...route];
     return {
       record, route: route.join("–"), names, agency, tickets,
       userType: record.userType || "Agent",
@@ -83,8 +83,8 @@ function setupBookingList(unavailable, picker) {
     }
     const total = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
     const departure = record.segments?.[0]?.departure.date || record.request.legs[0].date;
-    const values = [date.format(record.created), agency, reference, passenger, route, deadline,
-      date.format(new Date(departure)), ticket, total.format(record.pricing.total / 100), badge];
+    const values = [date.format(record.created), agency, reference, badge, passenger, route, deadline,
+      date.format(new Date(departure)), ticket, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
     return row;

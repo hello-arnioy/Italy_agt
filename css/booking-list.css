@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: .75rem;
-  padding-block: .75rem;
+  padding-block: .75rem .9rem;
   border-bottom: 1px solid var(--line);
 }
 .booking-list-query:focus-within { border-color: var(--accent-text); }
@@ -22,7 +22,7 @@
   background: transparent;
   color: var(--ink);
 }
-.booking-list-query input::placeholder { color: var(--muted); }
+.booking-list-query input::placeholder { color: color-mix(in srgb, var(--muted) 78%, var(--paper)); }
 .booking-list-query input:focus { outline: none; }
 .booking-list-query kbd {
   padding: .375rem .625rem;
@@ -68,14 +68,18 @@
 .booking-list-select[aria-expanded="true"]::after { transform: rotate(180deg); }
 .preference-option:has(> .preference-icon:empty) { grid-template-columns: minmax(0, 1fr) 1.55rem; }
 .preference-option > .preference-icon:empty { display: none; }
-.booking-list-filters .primary { min-width: 9rem; margin-inline-start: auto; }
+.booking-list-filters .primary { min-width: 8.75rem; min-height: 2.25rem; margin-inline-start: auto; padding-block: .4rem; }
+#booking-status-filter { min-width: 9.4rem; }
+#booking-user-filter { min-width: 8.4rem; }
+#booking-gds-filter { min-width: 6.55rem; }
 .booking-list-card { flex: 1; padding: 1rem; scroll-margin-top: calc(var(--booking-header-height) + 1rem); }
-#booking-list .segment-scroll { margin-top: 0; }
+#booking-list .segment-scroll { margin-top: 2.5rem; }
 #booking-list .segment-scroll :is(th, td) { padding-inline: .75rem; }
 #booking-list .segment-scroll th { height: 2.65rem; }
-#booking-list .segment-scroll td:is(:nth-child(1), :nth-child(3), :nth-child(n+6)) { font-family: var(--mono); }
-.booking-reference { color: var(--ink); font-weight: 600; text-underline-offset: .15em; }
-.booking-reference:hover { color: var(--accent-text); }
+#booking-list .segment-scroll td:is(:nth-child(1), :nth-child(3), :nth-child(n+7)) { font-family: var(--mono); }
+#booking-list .segment-scroll td:nth-child(5) { text-transform: uppercase; }
+.booking-reference { color: var(--ink); font-weight: 600; text-decoration: none; text-underline-offset: .15em; }
+.booking-reference:hover { color: var(--accent-text); text-decoration: underline; }
 .booking-extra { margin-inline-start: .35rem; color: var(--muted); }
 .booking-list-badge {
   display: inline-block;

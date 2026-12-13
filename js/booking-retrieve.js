@@ -5,6 +5,7 @@
   const t = (label, values) => flightText(label, values);
   const reference = new URLSearchParams(location.search).get("ref");
   const record = readBooking(reference);
+  if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
   const dialog = $("#info-dialog");
   let formatDate, formatTime, money;
   const na = "—";
@@ -216,14 +217,18 @@
     }
 
     confirm("Split", "Create a separate demo reservation for the selected passengers?", () => {
-      const child = { ...subset(move, true), reference: "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase(), created: Date.now(), events: [] };
+      const child = { ...subset(move, true), created: Date.now(), events: [] };
+      delete child.legacyReference;
       const original = subset(keep, false);
       original.events = [...(record.events ?? []), { action: "Split", at: Date.now() }];
       try {
+        child.reference = createBookingReference();
         saveBooking(child);
         saveBooking(original);
       } catch {
-        try { sessionStorage.removeItem(BOOKING_RECORD_PREFIX + child.reference); } catch { /* Storage may be unavailable. */ }
+        if (child.reference) {
+          try { sessionStorage.removeItem(BOOKING_RECORD_PREFIX + child.reference); } catch { /* Storage may be unavailable. */ }
+        }
         show("Split", flightElement("p", t("Could not save changes in this tab.")));
         return;
       }
