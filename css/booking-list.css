@@ -69,6 +69,15 @@
 #booking-status-filter { min-width: 9.4rem; }
 #booking-user-filter { min-width: 8.4rem; }
 #booking-gds-filter { min-width: 6.55rem; }
+.retrieve-page:has(.booking-list-filters .booking-list-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] .picker-header {
+  height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+.retrieve-page:has(.booking-list-filters .booking-list-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] #close-picker {
+  display: none;
+}
 .booking-list-card {
   display: flex;
   flex: 1;
