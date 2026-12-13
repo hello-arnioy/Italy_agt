@@ -10,15 +10,16 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=table-data">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=table-data">
-  <link rel="stylesheet" href="css/booking-list.css?v=filter-header">
+  <link rel="stylesheet" href="css/booking-list.css?v=dashboard">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=activity-pages" defer></script>
+  <script src="js/flight-language.js?v=dashboard" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/flight-workspace.js?v=activity-log-order" defer></script>
-  <script src="js/booking-records.js?v=booking-history" defer></script>
-  <script src="js/booking-list.js?v=search-field" defer></script>
-  <script src="js/booking-retrieve.js?v=booking-history" defer></script>
+  <script src="js/flight-workspace.js?v=dashboard" defer></script>
+  <script src="js/booking-records.js?v=dashboard" defer></script>
+  <script src="js/dashboard-sample.js" defer></script>
+  <script src="js/booking-list.js?v=dashboard" defer></script>
+  <script src="js/booking-retrieve.js?v=dashboard" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -39,7 +40,7 @@
       </button>
       <nav data-i18n-aria aria-label="Workspace" class="navigation">
         <h2 data-i18n>Workspace</h2>
-        <button type="button" data-section="Dashboard"><img class="retrieve-nav-icon" src="assets/retrieve/dashboard.svg" alt=""><span data-i18n>Dashboard</span></button>
+        <a href="dashboard.html" data-i18n-aria aria-label="Dashboard"><img class="retrieve-nav-icon" src="assets/retrieve/dashboard.svg" alt=""><span data-i18n>Dashboard</span></a>
         <a href="flight-search.html"><img class="retrieve-nav-icon" src="assets/retrieve/flight-search.svg" alt=""><span data-i18n>Flight Search</span></a>
         <a href="booking-retrieve.html"><img src="assets/retrieve/booking.svg?v=figma" alt=""><span data-i18n>Booking</span></a>
       </nav>
@@ -83,6 +84,9 @@
         <section id="booking-list" aria-labelledby="booking-list-title" hidden>
           <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
           <div class="booking-card booking-list-card">
+            <div id="booking-dashboard-filter" class="booking-dashboard-filter" hidden>
+              <button type="button" id="clear-booking-dashboard-filter"></button>
+            </div>
             <form id="booking-list-search" role="search">
               <label class="booking-list-query">
                 <img class="ink-icon" src="assets/icons/search.svg" alt="">

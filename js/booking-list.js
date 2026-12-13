@@ -4,6 +4,12 @@ function setupBookingList(unavailable, picker) {
   const $ = selector => document.querySelector(selector);
   const form = $("#booking-list-search");
   const query = $("#booking-query");
+  const params = new URLSearchParams(location.search);
+  const scopeLabel = $("#booking-dashboard-filter");
+  const clearScope = $("#clear-booking-dashboard-filter");
+  let scope = params.get("scope");
+  if (!Object.hasOwn(BOOKING_DASHBOARD_FILTERS, scope)) scope = "";
+  query.value = params.get("q") ?? "";
   const gdsOptions = ["Amadeus", "Farelogix", "TKConnect", "Flydubai", "AirArabia"];
   const gdsByCode = new Map(gdsOptions.map(name => [name.toLowerCase(), name]));
   gdsByCode.set("1a", "Amadeus");
@@ -91,7 +97,7 @@ function setupBookingList(unavailable, picker) {
       ticket.title = tickets.join(", ");
     }
     const total = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
-    const departure = record.segments?.[0]?.departure.date || record.request.legs[0].date;
+    const departure = bookingDeparture(record);
     const values = [date.format(record.created), agency, reference, badge, passenger, route, deadline,
       date.format(new Date(departure)), ticket, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
@@ -134,7 +140,11 @@ function setupBookingList(unavailable, picker) {
 
     const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const compact = value => value.replace(/[^\p{L}\p{N}]/gu, "");
+    const today = bookingCalendarDay(Date.now());
+    scopeLabel.hidden = !scope;
+    clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
     const filtered = bookings.filter(booking =>
+      matchesDashboardFilter(booking.record, scope, today) &&
       (!filters.status.value || booking.record.status === filters.status.value) &&
       (!filters.user.value || booking.userType === filters.user.value) &&
       (!filters.gds.value || booking.gds === filters.gds.value) &&
@@ -177,8 +187,14 @@ function setupBookingList(unavailable, picker) {
     event.preventDefault();
     search();
   });
+  clearScope.addEventListener("click", () => {
+    scope = "";
+    search();
+    query.focus();
+  });
   reset.addEventListener("click", () => {
     form.reset();
+    scope = "";
     for (const filter of Object.values(filters)) {
       if (filter.all) filter.value = "";
     }

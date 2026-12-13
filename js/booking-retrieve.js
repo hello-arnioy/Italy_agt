@@ -4,6 +4,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const t = (label, values) => flightText(label, values);
   const reference = new URLSearchParams(location.search).get("ref");
+  $("#list-crumb").href = bookingListUrl();
   const record = readBooking(reference);
   if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
   const dialog = $("#info-dialog");

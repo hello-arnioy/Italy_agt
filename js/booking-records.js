@@ -1,6 +1,7 @@
 "use strict";
 
-const BOOKING_RECORD_PREFIX = "popular.reservation.";
+const BOOKING_DEMO_PREVIEW = new URLSearchParams(location.search).get("demo") === "1";
+const BOOKING_RECORD_PREFIX = BOOKING_DEMO_PREVIEW ? "popular.dashboardSample.reservation." : "popular.reservation.";
 const BOOKING_REFERENCE = /^[A-Z0-9]{6}$/;
 const LEGACY_BOOKING_REFERENCE = /^DEMO-[A-F0-9]{8}$/;
 const BOOKING_REFERENCE_SPACE = 36 ** 6;
@@ -98,8 +99,47 @@ function listBookings() {
   }
 }
 
+function bookingListUrl(filters = {}) {
+  const params = new URLSearchParams(filters);
+  if (BOOKING_DEMO_PREVIEW) params.set("demo", "1");
+  return "booking-retrieve.html" + (params.size ? "?" + params : "");
+}
+
 function bookingUrl(reference) {
-  return "booking-retrieve.html?ref=" + encodeURIComponent(reference);
+  return bookingListUrl({ ref: reference });
+}
+
+const BOOKING_DASHBOARD_FILTERS = {
+  awaiting: "Awaiting Ticketing",
+  deadlines: "Time Limits Today",
+  departures: "Departures Today",
+  ticketed: "Ticketed Today",
+};
+
+function bookingDeparture(record) {
+  return record.segments?.[0]?.departure.date || record.request.legs[0].date;
+}
+
+function bookingCalendarDay(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function matchesDashboardFilter(record, filter, today) {
+  switch (filter) {
+    case "awaiting": return record.status === "Booked";
+    case "deadlines": return record.status === "Booked" && bookingCalendarDay(record.expires) === today;
+    case "departures": return record.status !== "Cancelled" && bookingDeparture(record) === today;
+    case "ticketed": {
+      const issued = record.ticketed ?? record.events?.findLast(event => event.action === "Ticketed")?.at;
+      return record.status === "Ticketed" && bookingCalendarDay(issued) === today;
+    }
+    default: return true;
+  }
 }
 
 function bookingHistory(record) {

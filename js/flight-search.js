@@ -2,8 +2,8 @@
 
 const FLIGHT_HISTORY_KEY = "popular.flight-search.history.v1";
 
-function readFlightHistory() {
-  return readPreference(FLIGHT_HISTORY_KEY, INITIAL_HISTORY).map(({ airline, ...item }) => ({
+function readFlightHistory(fallback = INITIAL_HISTORY) {
+  return readPreference(FLIGHT_HISTORY_KEY, fallback).map(({ airline, ...item }) => ({
     ...item,
     travelers: normalizeFlightTravelers(item.travelers) ?? { ...DEFAULT_SEARCH.travelers },
     airlines: (item.airlines ?? (airline ? [airline] : [])).filter(code => Object.hasOwn(AIRLINES, code)),

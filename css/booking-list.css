@@ -85,6 +85,14 @@
   min-height: 0;
   padding: 1rem;
 }
+.booking-dashboard-filter button {
+  padding: .35rem .55rem;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: .8rem;
+}
+.booking-dashboard-filter button::after { content: " ×"; padding-inline-start: .35rem; }
 #booking-table-viewport {
   --scrollbar-thumb: color-mix(in srgb, var(--muted) 62%, var(--paper));
   position: relative;

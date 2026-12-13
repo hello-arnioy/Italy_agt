@@ -46,6 +46,9 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const workspace = $(".workspace");
   const submenus = [];
+  const preview = new URLSearchParams(location.search).get("demo") === "1";
+  const dashboardLink = $('.navigation a[href="dashboard.html"]');
+  if (preview && dashboardLink) dashboardLink.href += "?demo=1";
 
   function setSubmenu({ trigger, menu }, open) {
     trigger.setAttribute("aria-expanded", String(open));
@@ -98,6 +101,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
 
   const bookingLink = $('.navigation a[href="booking-retrieve.html"]');
   if (bookingLink) {
+    if (preview) bookingLink.href += "?demo=1";
     const bookingPage = location.pathname === new URL(bookingLink.href).pathname;
     const hasReference = new URLSearchParams(location.search).has("ref");
     const bookingTrigger = document.createElement("button");

@@ -1,0 +1,66 @@
+"use strict";
+
+(() => {
+  if (!BOOKING_DEMO_PREVIEW) return;
+  const seedKey = "popular.dashboardSample.v1";
+
+  try {
+    if (sessionStorage.getItem(seedKey)) return;
+    const now = Date.now();
+    const today = new Date(now);
+    const lastHourToday = new Date(now);
+    lastHourToday.setHours(23, 59, 59, 999);
+    const day = offset => {
+      const date = new Date(now);
+      date.setDate(date.getDate() + offset);
+      return bookingCalendarDay(date);
+    };
+    const recentToday = Math.max(new Date(now).setHours(0, 0, 0, 0), now - 45 * 60_000);
+    const examples = [
+      ["SK4P2Q", "Elena", "Rossi", "Booked", "FCO", "DAC", "EK", 4, 21, 985],
+      ["SK8N6M", "Arif", "Rahman", "Booked", "MXP", "DOH", "QR", 5, 68, 740],
+      ["SK2F9A", "Sofia", "Conti", "Ticketed", "FCO", "LHR", "BA", 0, 0, 325],
+      ["SK7W3C", "Maya", "Khan", "Ticketed", "FCO", "CDG", "AF", 2, 0, 285],
+      ["SK5G8L", "Nora", "Costa", "Cancelled", "FCO", "JFK", "AZ", 0, 0, 865],
+      ["SK6D1V", "Luca", "Marin", "Booked", "FCO", "IST", "TK", 6, 1800, 460],
+      ["SK3H9B", "Sara", "Ahmed", "Booked", "DAC", "DXB", "EK", 0, 34, 390],
+      ["SK9R4T", "Omar", "Ricci", "Ticketed", "FCO", "DXB", "EK", 0, 0, 715],
+    ];
+
+    for (const [index, [reference, given, surname, status, from, to, code, departureOffset, limit, farePrice]] of examples.entries()) {
+      if (readBooking(reference)) continue;
+      const departure = day(departureOffset);
+      const ticketed = status === "Ticketed" ? (index === 7 ? now - 86_400_000 : recentToday) : undefined;
+      const created = now - (index + 1) * 3_600_000 - 86_400_000;
+      const request = {
+        trip: "one", legs: [{ from, to, date: departure }], returnDate: "",
+        travelers: { adults: 1, children: 0, infants: 0, cabin: "Economy Standard" },
+        airlines: [code], flexible: false, directOnly: false,
+      };
+      const passenger = {
+        given, surname, type: "Adult", birth: "1991-06-12", issuing: "IT",
+        nationality: "IT", gender: "X", number: "SAMPLE" + (index + 1),
+        expiry: "2035-06-12", preferences: {},
+        ticket: ticketed ? reference + "-1" : "",
+      };
+      const deadline = now + limit * 60_000;
+      const expires = limit && limit < 120 ? Math.min(deadline, lastHourToday.getTime()) : deadline;
+      saveBooking({
+        reference, created, expires, status, ticketed, request,
+        contact: { email: "sample@example.com", phone: "" },
+        segments: [{
+          from, to, code, number: String(210 + index), duration: 195,
+          departure: { date: departure, time: "15:25" },
+          arrival: { date: departure, time: "18:40" },
+        }],
+        passengers: [passenger],
+        fare: { category: "Economy", baggage: 25, refundable: false, changes: 45, cancellation: 80 },
+        pricing: bookingPricing(request.travelers, farePrice, "EUR"),
+        events: status === "Booked" ? [] : [{ action: status, at: ticketed ?? recentToday }],
+      });
+    }
+    sessionStorage.setItem(seedKey, "1");
+  } catch {
+    // The dashboard remains available if this browser blocks session storage.
+  }
+})();
