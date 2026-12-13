@@ -110,7 +110,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     addSubmenu(bookingTrigger, "booking-submenu", "Booking",
       [bookingLink, "Booking Time-limit List", "Booking Departure List", "Manual Invoice List"]);
   }
-  const logLinks = [["search-engine", "Search Engine"], ["backend", "Backend"]].map(([view, label]) => {
+  const logLinks = [["backend", "Backend"], ["search-engine", "Search Engine"]].map(([view, label]) => {
     const link = flightElement("a", label);
     link.href = "activity-log.html?view=" + view;
     link.setAttribute("data-i18n", "");
