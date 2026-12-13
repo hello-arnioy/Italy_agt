@@ -23,7 +23,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  letter-spacing: 4px;
+  letter-spacing: 2px;
 }
 .booking-list-query input::placeholder { color: color-mix(in srgb, var(--muted) 78%, var(--paper)); }
 .booking-list-query input:focus { outline: none; }
