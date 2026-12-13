@@ -17,7 +17,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Retrieve": "Dettagli prenotazione",
   "Retrieve | Popular Travels & Tours": "Dettagli prenotazione | Popular Travels & Tours",
   "Booking List": "Elenco prenotazioni",
-  "Scroll booking columns horizontally": "Scorri orizzontalmente le colonne delle prenotazioni",
   "Booking List | Popular Travels & Tours": "Elenco prenotazioni | Popular Travels & Tours",
   "Search bookings": "Cerca prenotazioni",
   "Search by PNR, office, email, ticket number, username, or mobile number…": "Cerca per PNR, ufficio, email, numero biglietto, nome utente o cellulare…",

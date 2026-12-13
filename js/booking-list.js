@@ -12,7 +12,6 @@ function setupBookingList(unavailable, picker) {
   };
   const rows = $("#booking-list-rows");
   const tableViewport = $("#booking-table-viewport");
-  const horizontalScroll = $("#booking-horizontal-scroll");
   const pagination = $("#booking-list-pagination");
   const reset = $("#reset-booking-search");
   const missing = "—";
@@ -23,21 +22,6 @@ function setupBookingList(unavailable, picker) {
   $("#current-page").removeAttribute("data-i18n");
   $("#booking-unavailable").hidden = !unavailable;
   $("#booking-list").hidden = false;
-
-  function syncHorizontalScroll() {
-    const overflow = tableViewport.scrollWidth - tableViewport.clientWidth;
-    horizontalScroll.parentElement.hidden = overflow <= 0;
-    horizontalScroll.max = String(overflow);
-    horizontalScroll.value = String(tableViewport.scrollLeft);
-  }
-
-  horizontalScroll.addEventListener("input", () => {
-    tableViewport.scrollLeft = horizontalScroll.valueAsNumber;
-  });
-  tableViewport.addEventListener("scroll", syncHorizontalScroll, { passive: true });
-  const tableResize = new ResizeObserver(syncHorizontalScroll);
-  tableResize.observe(tableViewport);
-  tableResize.observe(tableViewport.querySelector("table"));
 
   function filterOptions(filter) {
     const options = filter.options.map(value => ({ value, label: flightText(value) }));
@@ -128,7 +112,7 @@ function setupBookingList(unavailable, picker) {
     button.addEventListener("click", () => {
       page = target;
       render();
-      rows.closest(".booking-list-card").scrollIntoView({ block: "start" });
+      tableViewport.scrollTop = 0;
       pagination.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
     });
     return button;
@@ -163,7 +147,6 @@ function setupBookingList(unavailable, picker) {
     const date = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
     const time = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
     rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
-    syncHorizontalScroll();
 
     $("#booking-list-empty").hidden = visible.length > 0;
     $("#booking-list-message").textContent = flightText(bookings.length ? "No bookings match your search." : "No reservations in this tab yet.");
@@ -186,6 +169,7 @@ function setupBookingList(unavailable, picker) {
   function search() {
     page = 1;
     render();
+    tableViewport.scrollTop = 0;
   }
 
   form.addEventListener("submit", event => {

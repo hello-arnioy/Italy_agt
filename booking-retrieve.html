@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=table-data">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=table-data">
-  <link rel="stylesheet" href="css/booking-list.css?v=table-scroll">
+  <link rel="stylesheet" href="css/booking-list.css?v=bottom-scrollbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=table-scroll" defer></script>
+  <script src="js/flight-language.js?v=passenger-count" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=retrieve-flag" defer></script>
   <script src="js/booking-records.js?v=six-character-pnr" defer></script>
-  <script src="js/booking-list.js?v=table-scroll" defer></script>
+  <script src="js/booking-list.js?v=bottom-scrollbar" defer></script>
   <script src="js/booking-retrieve.js?v=six-character-pnr" defer></script>
 </head>
 <body class="booking-page retrieve-page">
@@ -97,21 +97,16 @@
               </div>
             </form>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
-            <div class="booking-table">
-              <div class="booking-table-scroll-control" hidden>
-                <input id="booking-horizontal-scroll" type="range" min="0" max="0" value="0" aria-controls="booking-table-viewport" aria-label="Scroll booking columns horizontally" data-i18n-aria>
-              </div>
-              <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
-                <table>
-                  <thead><tr>
-                    <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th><th scope="col" data-i18n>Status</th>
-                    <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
-                    <th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Departure</th>
-                    <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th>
-                  </tr></thead>
-                  <tbody id="booking-list-rows"></tbody>
-                </table>
-              </div>
+            <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
+              <table>
+                <thead><tr>
+                  <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th><th scope="col" data-i18n>Status</th>
+                  <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
+                  <th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Departure</th>
+                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th>
+                </tr></thead>
+                <tbody id="booking-list-rows"></tbody>
+              </table>
             </div>
             <div id="booking-list-empty" class="booking-list-empty" hidden>
               <p id="booking-list-message"></p>
