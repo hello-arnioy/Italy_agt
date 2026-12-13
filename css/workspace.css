@@ -147,9 +147,40 @@ img { display: block; max-width: 100%; }
   list-style: none;
   margin: .25rem 0 0 1.3rem;
   padding: 0 0 0 .45rem;
-  border-inline-start: 1px solid var(--line);
 }
-.navigation .nav-submenu :is(a, button) { min-height: 2.15rem; font-size: .85rem; }
+.nav-submenu > li { position: relative; }
+.nav-submenu > li::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -.45rem;
+  width: 1px;
+  background: var(--line);
+}
+.nav-submenu > li:first-child::before { inset-block-start: 50%; }
+.nav-submenu > li:last-child::before { inset-block-end: 50%; }
+.navigation .nav-submenu :is(a, button) {
+  position: relative;
+  min-height: 2.15rem;
+  font-size: .85rem;
+}
+.nav-submenu :is(a, button)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-.45rem - 3px + .5px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+  pointer-events: none;
+}
+.nav-submenu :is(a, button):is([aria-current], :hover, :focus-visible)::before {
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+}
 .navigation .nav-submenu + :is(a, button) { margin-top: .25rem; }
 @media (min-width: 801px) {
   .retrieve-page .workspace:has(#booking-list:not([hidden])) .sidebar {
