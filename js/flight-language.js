@@ -266,6 +266,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "No change fee": "Nessun costo di modifica",
   "{count} passenger": "{count} passeggero",
   "{count} passengers": "{count} passeggeri",
+  "{count} additional passenger": "{count} passeggero aggiuntivo",
+  "{count} additional passengers": "{count} passeggeri aggiuntivi",
   "{weight}kg/adult": "{weight} kg/adulto",
   "{weight}Kg baggage": "Bagaglio da {weight} kg",
   "Seat selection": "Scelta del posto",

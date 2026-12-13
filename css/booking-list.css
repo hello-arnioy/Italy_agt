@@ -83,6 +83,25 @@
 .booking-reference { color: var(--ink); font-weight: 600; text-decoration: none; text-underline-offset: .15em; }
 #booking-list-rows tr:is(:hover, :focus-within) .booking-reference { color: var(--accent-text); text-decoration: underline; }
 .booking-extra { margin-inline-start: .35rem; color: var(--muted); font-size: inherit; }
+.booking-passenger-extra {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: .4rem;
+  color: var(--body-ink);
+  vertical-align: baseline;
+  line-height: 1;
+}
+.booking-passenger-extra::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url("../assets/icons/material-person.svg") center / contain no-repeat;
+}
+.booking-passenger-extra sup {
+  font-size: inherit;
+  transform: translateY(-.4em);
+}
 .booking-list-badge {
   display: inline-block;
   min-width: 2.75rem;

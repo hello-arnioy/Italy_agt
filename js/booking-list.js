@@ -67,7 +67,12 @@ function setupBookingList(unavailable, picker) {
     reference.href = bookingUrl(record.reference);
     const passenger = flightElement("span", names[0] || missing);
     if (names.length > 1) {
-      passenger.append(flightElement("small", "+" + (names.length - 1), "booking-extra"));
+      const count = names.length - 1;
+      const extra = flightElement("span", "", "booking-passenger-extra");
+      extra.setAttribute("aria-hidden", "true");
+      extra.append(flightElement("sup", "+" + count));
+      const label = flightText(count === 1 ? "{count} additional passenger" : "{count} additional passengers", { count });
+      passenger.append(extra, flightElement("span", ", " + label, "visually-hidden"));
       passenger.title = names.join(", ");
     }
     const badge = flightElement("span", record.status === "Ticketed" ? "TKT" : "PNR", "booking-list-badge");
