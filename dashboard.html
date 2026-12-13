@@ -6,14 +6,14 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Dashboard | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-pnr">
+  <link rel="stylesheet" href="css/workspace.css?v=figma-sidebar">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/dashboard.css?v=sidebar-pnr">
+  <link rel="stylesheet" href="css/dashboard.css?v=figma-sidebar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=sidebar-pnr" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/flight-workspace.js?v=sidebar-pnr" defer></script>
+  <script src="js/flight-workspace.js?v=figma-sidebar" defer></script>
   <script src="js/flight-search.js?v=dashboard" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
@@ -21,6 +21,14 @@
   <script src="js/dashboard.js?v=sidebar-pnr" defer></script>
 </head>
 <body class="dashboard-page">
+  <svg class="visually-hidden" aria-hidden="true">
+    <defs>
+      <filter id="dashboard-icon-accent" color-interpolation-filters="sRGB">
+        <feFlood result="accent"/>
+        <feComposite in="accent" in2="SourceAlpha" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
   <div class="workspace">
     <aside id="sidebar" class="sidebar" data-i18n-aria aria-label="Workspace navigation">
@@ -39,7 +47,7 @@
       </button>
       <nav data-i18n-aria aria-label="Workspace" class="navigation">
         <h2 data-i18n>Workspace</h2>
-        <a href="dashboard.html" aria-current="page" data-i18n-aria aria-label="Dashboard"><img class="reference-icon" src="assets/icons/dashboard.png" alt=""><span data-i18n>Dashboard</span></a>
+        <a href="dashboard.html" aria-current="page" data-i18n-aria aria-label="Dashboard"><img class="dashboard-nav-icon" src="assets/retrieve/dashboard.svg" alt=""><span data-i18n>Dashboard</span></a>
         <a href="flight-search.html"><img src="assets/retrieve/flight-search.svg" alt=""><span data-i18n>Flight Search</span></a>
         <a href="booking-retrieve.html"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></a>
       </nav>

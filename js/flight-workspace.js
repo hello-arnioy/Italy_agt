@@ -71,9 +71,15 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   pnrSubmit.setAttribute("aria-label", "Search PNR");
   pnrSubmit.setAttribute("data-i18n-aria", "");
   pnrSubmit.append(flightIcon("search", "ink-icon"));
-  const shortcut = flightElement("kbd", /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K");
+  const shortcut = flightElement("kbd", "");
   shortcut.setAttribute("aria-hidden", "true");
-  pnrForm.append(pnrSubmit, pnrInput, shortcut);
+  const modifier = /Mac|iPhone|iPad/.test(navigator.platform)
+    ? flightIcon("keyboard-command")
+    : document.createTextNode("Ctrl");
+  shortcut.append(modifier, document.createTextNode("K"));
+  const pnrField = flightElement("div", "", "sidebar-pnr-field");
+  pnrField.append(pnrSubmit, pnrInput);
+  pnrForm.append(pnrField, shortcut);
   if (preview) {
     const demoInput = document.createElement("input");
     demoInput.type = "hidden";
