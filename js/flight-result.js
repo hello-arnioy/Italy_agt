@@ -4,7 +4,8 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  const original = readFlightSearch();
+  let submittedSearch = readFlightSearch(null);
+  const original = submittedSearch ?? readFlightSearch();
   let request = structuredClone(original);
   let dateWindow = 0;
   let sort = "price";
@@ -761,6 +762,10 @@
     updateVisibleFareArrows();
     if (!matches.length) list.append(flightElement("p", flightText("No sample flights match the selected filters."), "result-empty"));
     for (const button of $$("[data-sort]")) button.setAttribute("aria-pressed", String(button.dataset.sort === sort));
+    if (submittedSearch) {
+      recordSearchActivity(submittedSearch, matches.length);
+      submittedSearch = null;
+    }
   }
 
   function render() {

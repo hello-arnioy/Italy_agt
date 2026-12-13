@@ -1,0 +1,30 @@
+.activity-page .work-area { min-width: 0; background: var(--soft); }
+.activity-page .topbar { background: var(--paper); }
+#log-title { margin: 0; font-size: 1.75rem; }
+#log-scope { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
+.activity-card { margin-top: 1.5rem; padding: 1rem; background: var(--paper); }
+#log-filters { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+#log-filters label { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
+.log-search { flex: 1 1 14rem; min-width: 0; }
+#log-filters :is(input, select, button) {
+  min-height: 2.4rem;
+  padding: .45rem .7rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: .85rem;
+}
+#log-reset:disabled { color: var(--muted); cursor: default; }
+#log-results { margin-top: 1rem; overflow: auto; }
+#log-results table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#log-results :is(th, td) {
+  padding: 0 .75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+#log-results th { height: 44px; background: var(--soft); font-family: var(--mono); }
+#log-results td { height: 40px; }
+#log-results tbody tr:nth-child(even) { background: var(--soft); }
+#log-results td a { color: var(--accent-text); font-family: var(--mono); }
+#log-empty { padding: 3rem .75rem; text-align: center; color: var(--muted); }
+#log-count { margin-top: .75rem; font-size: .8rem; color: var(--muted); }

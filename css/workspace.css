@@ -229,6 +229,7 @@ img { display: block; max-width: 100%; }
 .is-collapsed .brand-row { justify-content: center; }
 .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation span) { display: none; }
 .is-collapsed .navigation :is(a, button) { justify-content: center; padding-inline: 0; }
+.is-collapsed .nav-submenu { display: none; }
 .is-collapsed .collapse img { transform: scaleX(-1); }
 [data-theme="dark"] :is(.ink-icon, .reference-icon) { filter: invert(1); }
 [data-theme="dark"] .reference-icon { mix-blend-mode: screen; }
@@ -255,6 +256,7 @@ img { display: block; max-width: 100%; }
   .is-collapsed .brand { display: grid; }
   .is-collapsed .agency { display: flex; }
   .is-collapsed .navigation :is(a, button) { justify-content: flex-start; padding-inline: .75rem; }
+  .is-collapsed .nav-submenu { display: block; }
   .sidebar .balance { margin-top: 2rem; }
   .mobile-menu { display: grid; margin-right: .35rem; }
   .toolbar { gap: .8rem; }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
+  <meta name="theme-color" content="#ffffff">
+  <title>Activity Log | Popular Travels &amp; Tours</title>
+  <link rel="stylesheet" href="css/workspace.css?v=activity-pages">
+  <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
+  <link rel="stylesheet" href="css/activity-log.css">
+  <script src="js/airport-catalog.js" defer></script>
+  <script src="js/flight-data.js?v=book-now" defer></script>
+  <script src="js/flight-language.js?v=activity-pages" defer></script>
+  <script src="js/search-picker.js?v=cabin-choices" defer></script>
+  <script src="js/flight-workspace.js?v=activity-pages" defer></script>
+  <script src="js/booking-records.js?v=booking-history" defer></script>
+  <script src="js/search-activity.js" defer></script>
+  <script src="js/activity-log.js" defer></script>
+</head>
+<body class="activity-page">
+  <a class="skip-link" href="#main" data-i18n>Skip to activity log</a>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar" data-i18n-aria aria-label="Workspace navigation">
+      <div class="brand-row">
+        <a class="brand" href="flight-search.html" aria-label="Popular Travels & Tours">
+          <img src="assets/icons/brand.svg" alt="">
+          <img src="assets/icons/tagline.svg" alt="">
+        </a>
+        <button id="collapse-sidebar" class="icon-button collapse" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">
+          <img class="ink-icon" src="assets/icons/sidebar.svg" alt="">
+        </button>
+      </div>
+      <button class="agency" type="button" data-info="profile">
+        <img src="assets/images/agency.png" alt="">
+        <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
+      </button>
+      <nav data-i18n-aria aria-label="Workspace" class="navigation">
+        <h2 data-i18n>Workspace</h2>
+        <button type="button" data-section="Dashboard"><img class="reference-icon" src="assets/icons/dashboard.png" alt=""><span data-i18n>Dashboard</span></button>
+        <a href="flight-search.html"><img src="assets/icons/flight.svg" alt=""><span data-i18n>Flight Search</span></a>
+        <a href="booking-retrieve.html"><img src="assets/icons/booking.svg" alt=""><span data-i18n>Booking</span></a>
+      </nav>
+      <nav data-i18n-aria aria-label="Business" class="navigation">
+        <h2 data-i18n>Business</h2>
+        <button type="button" data-section="Payments"><img src="assets/icons/payments.svg" alt=""><span data-i18n>Payments</span></button>
+        <button type="button" data-section="Reports &amp; Analysis"><img class="reference-icon" src="assets/icons/reports.png" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
+        <button type="button" data-section="Agreement"><img src="assets/icons/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
+        <button type="button" data-section="Configuration"><img src="assets/icons/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
+        <button type="button" class="activity-log-trigger" data-section="Activity Log"><span data-i18n>Activity Log</span></button>
+      </nav>
+      <section class="balance" data-i18n-aria aria-label="Available balance">
+        <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
+        <p data-balance-amount="12450">€12,450.00</p>
+        <dl>
+          <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="2980">€2,980.00</dd></div>
+          <div><dt data-i18n>Due balance</dt><dd data-balance-amount="0">€0.00</dd></div>
+        </dl>
+      </section>
+    </aside>
+    <div class="work-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/icons/sidebar.svg" alt=""></button>
+          <span data-i18n>Activity Log</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><strong id="log-crumb" data-i18n></strong>
+        </div>
+        <div class="toolbar">
+          <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+          <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+          <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/icons/support.svg" alt=""><span data-i18n>Support</span></button>
+          <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+          <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+          <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+        </div>
+      </header>
+      <main id="main">
+        <h1 id="log-title" data-i18n></h1>
+        <p id="log-scope" data-i18n></p>
+        <section class="activity-card" aria-labelledby="log-title">
+          <form id="log-filters" role="search">
+            <label class="log-search"><span data-i18n>Search activity</span><input id="log-query" type="search" autocomplete="off"></label>
+            <label><span data-i18n>Filter activity</span><select id="log-filter"></select></label>
+            <button type="button" id="log-reset" data-i18n>Clear filters</button>
+          </form>
+          <div id="log-results" role="region" aria-labelledby="log-title" tabindex="0" hidden>
+            <table aria-labelledby="log-title">
+              <thead><tr id="log-head"></tr></thead>
+              <tbody id="log-rows"></tbody>
+            </table>
+          </div>
+          <p id="log-empty"></p>
+          <p id="log-count" role="status"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker">×</button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close">×</button></div>
+    <div id="info-body"></div>
+  </dialog>
+</body>
+</html>

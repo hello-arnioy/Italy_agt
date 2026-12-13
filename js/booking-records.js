@@ -102,6 +102,10 @@ function bookingUrl(reference) {
   return "booking-retrieve.html?ref=" + encodeURIComponent(reference);
 }
 
+function bookingHistory(record) {
+  return [{ action: "Booked", at: record.created }, ...(record.events ?? [])];
+}
+
 function bookingFareRules(fare, money) {
   return [
     ["Baggage", fare.baggage + " kg"],

@@ -56,7 +56,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     for (const submenu of submenus) setSubmenu(submenu, submenu === active);
   }
 
-  function addSubmenu(trigger, id, label, items, open = false) {
+  function addSubmenu(trigger, id, label, items) {
     const menu = flightElement("ul", "", "nav-submenu");
     menu.id = id;
     const submenu = { trigger, menu };
@@ -65,15 +65,11 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     trigger.setAttribute("aria-label", label);
     trigger.setAttribute("data-i18n-aria", "");
     trigger.setAttribute("aria-controls", id);
-    if (open) showOnlySubmenu(submenu);
-    else setSubmenu(submenu, false);
     trigger.addEventListener("click", () => {
-      if (workspace.classList.contains("is-collapsed")) {
-        setSidebar(true);
-        showOnlySubmenu(submenu);
-        return;
-      }
-      showOnlySubmenu(menu.hidden ? submenu : null);
+      const collapsed = !mobile.matches && workspace.classList.contains("is-collapsed");
+      if (collapsed) setSidebar(true);
+      const selected = menu.querySelector("[aria-current]");
+      showOnlySubmenu(collapsed || menu.hidden || selected ? submenu : null);
     });
     for (const item of items) {
       const entry = document.createElement("li");
@@ -82,12 +78,18 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
         button.type = "button";
         button.dataset.section = item;
         button.setAttribute("data-i18n", "");
+        button.addEventListener("click", () => {
+          $(".nav-submenu [aria-current]")?.removeAttribute("aria-current");
+          button.setAttribute("aria-current", "true");
+        });
         entry.append(button);
       } else {
         entry.append(item);
       }
       menu.append(entry);
     }
+    if (menu.querySelector("[aria-current]")) showOnlySubmenu(submenu);
+    else setSubmenu(submenu, false);
     trigger.after(menu);
   }
 
@@ -103,12 +105,19 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     bookingLink.setAttribute("data-i18n", "");
     if (bookingPage) bookingLink.setAttribute("aria-current", hasReference ? "location" : "page");
     addSubmenu(bookingTrigger, "booking-submenu", "Booking",
-      [bookingLink, "Booking Time-limit List", "Booking Departure List", "Manual Invoice List"], bookingPage);
+      [bookingLink, "Booking Time-limit List", "Booking Departure List", "Manual Invoice List"]);
   }
+  const logLinks = [["search-engine", "Search Engine"], ["backend", "Backend"]].map(([view, label]) => {
+    const link = flightElement("a", label);
+    link.href = "activity-log.html?view=" + view;
+    link.setAttribute("data-i18n", "");
+    if (document.body.dataset.activityView === view) link.setAttribute("aria-current", "page");
+    return link;
+  });
   const businessSubmenus = {
     Payments: ["Payment List", "Card Payment List", "Nexi Payment List"],
     "Reports & Analysis": ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"],
-    "Activity Log": ["Search Engine", "Backend"],
+    "Activity Log": logLinks,
     Agreement: ["Profiles", "Templates", "Drafts", "Signed"],
     Configuration: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"],
   };
@@ -169,10 +178,11 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       mobileMenu.setAttribute("aria-expanded", String(active));
       collapse.setAttribute("aria-expanded", String(active));
       collapse.setAttribute("aria-label", flightText("Close sidebar"));
+      for (const { trigger, menu } of submenus) trigger.setAttribute("aria-expanded", String(!menu.hidden));
       return;
     }
     workspace.classList.toggle("is-collapsed", !active);
-    if (!active) showOnlySubmenu(null);
+    for (const { trigger, menu } of submenus) trigger.setAttribute("aria-expanded", String(active && !menu.hidden));
     collapse.setAttribute("aria-expanded", String(active));
     collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }

@@ -241,7 +241,7 @@
   const actions = {
     ledger: () => show("Booking Ledger", flightElement("p", t("Reservation total") + " · " + money(record.pricing.total)),
       flightElement("p", t("Demo booking. No payment was collected."))),
-    history: () => show("Booking History", ...[{ action: "Booked", at: record.created }, ...(record.events ?? [])]
+    history: () => show("Booking History", ...bookingHistory(record)
       .map(event => flightElement("p", time(event.at) + " · " + t(event.action)))),
     lifecycle: () => show("PNR Lifecycle", flightElement("p", t(record.status)), flightElement("p", t("Fare Time Limit") + " · " + time(record.expires))),
     rules: () => show("Fare Rules", ...bookingFareRules(record.fare, value => money(Math.round(value * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100)))
