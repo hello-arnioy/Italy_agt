@@ -131,6 +131,7 @@
     $("#reservation").hidden = false;
     $("#pnr").textContent = record.reference;
     $("#status").textContent = t(record.status);
+    $("#status").dataset.status = record.status;
     $("#rebook").href = flightSearchUrl("flight-loading.html", record.request);
     details($("#metadata"), [["Creation Date", time(record.created)], ["Booking Time Limit", na], ["Fare Time Limit", time(record.expires)],
       ["Username", "Sky Air Travels"], ["Contact No.", na], ["Email", na]]);

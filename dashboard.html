@@ -6,9 +6,9 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Dashboard | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=figma-sidebar">
+  <link rel="stylesheet" href="css/workspace.css?v=design-consistency">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/dashboard.css?v=figma-sidebar">
+  <link rel="stylesheet" href="css/dashboard.css?v=design-consistency">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=sidebar-pnr" defer></script>
@@ -18,7 +18,7 @@
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/dashboard-sample.js" defer></script>
-  <script src="js/dashboard.js?v=sidebar-pnr" defer></script>
+  <script src="js/dashboard.js?v=design-consistency" defer></script>
 </head>
 <body class="dashboard-page">
   <svg class="visually-hidden" aria-hidden="true">
@@ -57,7 +57,7 @@
         <button type="button" data-section="Reports &amp; Analysis"><img class="reference-icon" src="assets/icons/reports.png" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
         <button type="button" data-section="Agreement"><img src="assets/icons/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
         <button type="button" data-section="Configuration"><img src="assets/icons/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
-        <button type="button" class="activity-log-trigger" data-section="Activity Log"><span data-i18n>Activity Log</span></button>
+        <button type="button" class="activity-log-trigger" data-section="Activity Log"><img src="assets/retrieve/history.svg" alt=""><span data-i18n>Activity Log</span></button>
       </nav>
       <section class="balance" data-i18n-aria aria-label="Available balance">
         <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
@@ -126,7 +126,10 @@
                 <tbody id="dashboard-bookings"></tbody>
               </table>
             </div>
-            <p class="dashboard-empty" data-i18n>No reservations in this tab yet.</p>
+            <div class="dashboard-empty">
+              <p data-i18n>No reservations in this tab yet.</p>
+              <a href="flight-search.html" data-i18n>Flight Search</a>
+            </div>
           </section>
           <section class="dashboard-section" aria-labelledby="recent-searches">
             <div class="dashboard-section-heading"><h2 id="recent-searches" data-i18n>Recent Searches</h2></div>

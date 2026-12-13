@@ -12,7 +12,6 @@
 .flight-result-page main { padding: 0; }
 .flight-result-page .breadcrumb a { color: var(--muted); text-decoration: none; }
 .flight-result-page .breadcrumb a:hover { color: var(--accent-text); }
-.inactive-flight-icon { filter: grayscale(1); opacity: .75; }
 
 .results-header {
   position: sticky;
@@ -435,14 +434,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   .flight-details-heading { padding-top: var(--space-lg); }
 }
 
-@media (min-width: 801px) {
-  .flight-result-page .sidebar {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-    overflow-y: auto;
-  }
-}
 @media (max-width: 1190px) {
   .result-layout { gap: var(--space-xl); }
   .result-carrier { gap: .4rem; }

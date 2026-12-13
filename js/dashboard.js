@@ -31,7 +31,7 @@
   }
 
   function badge(status) {
-    const label = make("span", status === "Ticketed" ? "TKT" : "PNR", "dashboard-status");
+    const label = make("span", status === "Ticketed" ? "TKT" : "PNR", "booking-status-badge");
     label.dataset.status = status;
     label.title = t(status);
     label.append(make("span", " " + t(status), "visually-hidden"));

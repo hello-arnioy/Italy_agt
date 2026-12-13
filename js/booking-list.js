@@ -85,7 +85,7 @@ function setupBookingList(unavailable, picker) {
       passenger.append(extra, flightElement("span", ", " + label, "visually-hidden"));
       passenger.title = names.join(", ");
     }
-    const badge = flightElement("span", record.status === "Ticketed" ? "TKT" : "PNR", "booking-list-badge");
+    const badge = flightElement("span", record.status === "Ticketed" ? "TKT" : "PNR", "booking-status-badge");
     badge.dataset.status = record.status;
     badge.title = flightText(record.status);
     badge.append(flightElement("span", " " + badge.title, "visually-hidden"));

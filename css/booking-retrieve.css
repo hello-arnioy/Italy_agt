@@ -1,5 +1,5 @@
-.retrieve-page { --booking-header-height: 4.5rem; --retrieve-table-head: #f5f5f5; --retrieve-border: #e5e5e5; }
-[data-theme="dark"] .retrieve-page { --retrieve-table-head: var(--soft); --retrieve-border: var(--line); }
+.retrieve-page { --booking-header-height: 4.5rem; --retrieve-table-head: var(--table-head); --retrieve-border: #e5e5e5; }
+[data-theme="dark"] .retrieve-page { --retrieve-border: var(--line); }
 .retrieve-page main { padding-block: 1.75rem 0; }
 .retrieve-layout { display: grid; gap: 1rem; }
 .retrieve-page .retrieve-layout :is(h1,h2), .retrieve-page #booking-list h1 {
@@ -8,32 +8,8 @@
 }
 .retrieve-page .retrieve-layout h1 { font-weight: 700; }
 .retrieve-layout .booking-card { padding: 1rem 1rem 1.5rem; }
-.retrieve-page .brand img, .retrieve-page .navigation img, .retrieve-page .breadcrumb > img,
-.retrieve-page .icon-button img, .retrieve-page .support img { width: auto; height: auto; }
-.retrieve-page .avatar img { width: 100%; max-width: none; }
-.retrieve-page .toolbar .avatar {
-  display: block;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: 2px;
-}
-.retrieve-page .toolbar .avatar img { transform: translateY(-2%); }
-.retrieve-page .breadcrumb { gap: .25rem; }
-.retrieve-page .toolbar { gap: .25rem; }
-.retrieve-page .toolbar > button:not(.support) { min-width: 40px; min-height: 40px; }
-.retrieve-page .support { min-height: 40px; margin-inline: .4rem; padding: .5rem .9rem; }
 .retrieve-page .agency img { border-radius: 2px; }
 .retrieve-page .retrieve-nav-icon { filter: none; mix-blend-mode: normal; }
-.retrieve-page .balance { background: var(--soft); }
-.retrieve-page .balance dl, .retrieve-page .balance dl div:first-child { border: 0; }
-.retrieve-page .balance dl {
-  padding-top: 1px;
-  background: url("../assets/retrieve/perforation.png") top / 100% 1px no-repeat;
-}
-.retrieve-page .balance dl div:first-child {
-  background: url("../assets/retrieve/perforation-muted.png") bottom / 100% 1px no-repeat;
-}
 .retrieve-toolbar, .retrieve-toolbar > div, .retrieve-badges {
   display: flex;
   align-items: center;
@@ -61,13 +37,16 @@
 .retrieve-badges > * {
   min-width: 6.25rem;
   padding: .5rem .6rem;
-  background: #edfdf3;
-  color: #15803d;
+  background: var(--status-positive-bg);
+  color: var(--status-positive-ink);
   text-align: center;
   font: 700 .75rem/1rem var(--mono);
   text-transform: uppercase;
 }
 .retrieve-badges strong { background: #eff6ff; color: #1d4ed8; }
+[data-theme="dark"] .retrieve-badges strong { background: #1f2d50; color: #bfdbfe; }
+.retrieve-badges strong[data-status="Ticketed"] { background: var(--status-positive-bg); color: var(--status-positive-ink); }
+.retrieve-badges strong[data-status="Cancelled"] { background: var(--status-negative-bg); color: var(--status-negative-ink); }
 .reservation-meta { display: grid; grid-template-columns: minmax(10rem, 242fr) 782fr; gap: 2.5rem; margin-top: 1.25rem; }
 .pnr-tile { display: grid; align-content: center; gap: .5rem; padding: 1.5rem 1rem; background: var(--selected); min-width: 0; container-type: inline-size; }
 .pnr-tile strong { color: var(--accent-text); font-size: min(1.875rem, 11cqi); line-height: 2.5rem; overflow-wrap: anywhere; }
@@ -158,21 +137,11 @@
 .rebook { background: #15803d; color: white; }
 .invoice { background: #1d4ed8; color: white; }
 .retrieve-feedback { margin-top: .75rem; }
-@media (min-width: 801px) {
-  .retrieve-page .sidebar { position: relative; height: auto; overflow: visible; }
-}
-@media (max-width: 800px) {
-  .retrieve-page .toolbar { gap: .25rem; }
-  .retrieve-page .toolbar > button:not(.support) { min-width: 28px; }
-}
 @media (max-width: 700px) {
+  .retrieve-layout .booking-card:has(.reservation-meta) { order: -1; }
+  .retrieve-toolbar { margin-bottom: 0; }
   .reservation-meta { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
   .retrieve-details { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .retrieve-footer { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .booking-crumb { display: none; }
-}
-@media (max-width: 550px) {
-  .retrieve-page .toolbar .avatar { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
-  .retrieve-page .support { padding: 0; margin-inline: .2rem; }
-  .retrieve-page .breadcrumb > a { display: none; }
 }

@@ -1,5 +1,4 @@
 .activity-page .work-area { min-width: 0; background: var(--soft); }
-.activity-page .topbar { background: var(--paper); }
 #log-title { margin: 0; font-size: 1.75rem; }
 #log-scope { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
 .activity-card { margin-top: 1.5rem; padding: 1rem; background: var(--paper); }
@@ -22,7 +21,7 @@
   text-align: start;
   white-space: nowrap;
 }
-#log-results th { height: 44px; background: var(--soft); font-family: var(--mono); }
+#log-results th { height: 44px; background: var(--table-head); font-family: var(--mono); }
 #log-results td { height: 40px; }
 #log-results tbody tr:nth-child(even) { background: var(--soft); }
 #log-results td a { color: var(--accent-text); font-family: var(--mono); }

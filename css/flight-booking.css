@@ -3,8 +3,6 @@
 .booking-page .work-area { background: var(--soft); min-width: 0; }
 .booking-header { position: sticky; top: 0; z-index: 3; }
 .booking-page :is(main, input, select, summary, #outcome) { scroll-margin-top: calc(var(--booking-header-height) + 1rem); }
-.booking-page .inactive-flight-icon { filter: grayscale(1); opacity: .75; }
-[data-theme="dark"] .booking-page .inactive-flight-icon { filter: grayscale(1) brightness(2); }
 
 .booking-page .sidebar, .booking-page .topbar { background: var(--paper); }
 .booking-page .breadcrumb a { color: var(--muted); text-decoration: none; }
@@ -24,7 +22,7 @@
 .segment-scroll table { width: 100%; border-collapse: collapse; font-size: .77rem; }
 .segment-scroll :is(td,th) { padding: .55rem .65rem; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .segment-scroll td { font-size: 12px; }
-.segment-scroll th { background: var(--soft); font: 600 .76rem var(--mono); }
+.segment-scroll th { background: var(--table-head); font: 700 12px var(--mono); }
 .segment-scroll tr > :first-child { border-left: 0; }
 .segment-scroll tr > :last-child { border-right: 0; }
 .segment-scroll tr:last-child td { border-bottom: 0; }
@@ -103,7 +101,6 @@
 .book-submit { width: 100%; }
 .review-actions { justify-content: flex-end; margin-top: 1.25rem; flex-wrap: wrap; }
 #review-details p,#info-body p,#outcome p { margin-block: .65rem; }
-@media(min-width:801px) { .booking-page .sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; } }
 @media(min-width:961px) {
   .fare-sidebar {
     position: sticky;

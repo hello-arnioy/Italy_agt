@@ -148,18 +148,6 @@
   font-size: inherit;
   transform: translateY(-.4em);
 }
-.booking-list-badge {
-  display: inline-block;
-  min-width: 2.75rem;
-  padding-inline: .35rem;
-  background: #edfdf3;
-  color: #15803d;
-  font-family: var(--mono);
-  font-weight: 700;
-  line-height: 1.4rem;
-  text-align: center;
-}
-.booking-list-badge[data-status="Cancelled"] { background: #fdf1f1; color: #b91c1c; }
 .booking-list-empty {
   display: grid;
   flex: 1;
