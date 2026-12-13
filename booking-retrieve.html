@@ -10,15 +10,15 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=figma">
-  <link rel="stylesheet" href="css/booking-list.css">
+  <link rel="stylesheet" href="css/booking-list.css?v=pickers">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=booking-list" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=retrieve-flag" defer></script>
   <script src="js/booking-records.js" defer></script>
-  <script src="js/booking-list.js" defer></script>
-  <script src="js/booking-retrieve.js?v=booking-list" defer></script>
+  <script src="js/booking-list.js?v=pickers" defer></script>
+  <script src="js/booking-retrieve.js?v=pickers" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -89,20 +89,9 @@
               <kbd aria-hidden="true">⌘ K</kbd>
             </label>
             <div class="booking-list-filters">
-              <select id="booking-status-filter" aria-label="Flight Status" data-i18n-aria>
-                <option value="" data-i18n>Flight Status (All)</option>
-                <option value="Booked" data-i18n>Booked</option>
-                <option value="Ticketed" data-i18n>Ticketed</option>
-                <option value="Cancelled" data-i18n>Cancelled</option>
-              </select>
-              <select id="booking-user-filter" aria-label="User Type" data-i18n-aria>
-                <option value="" data-i18n>User Type (All)</option>
-                <option value="User" data-i18n>User</option>
-                <option value="Agent" data-i18n>Agent</option>
-              </select>
-              <select id="booking-gds-filter" aria-label="GDS">
-                <option value="" data-i18n>GDS (All)</option>
-              </select>
+              <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+              <button id="booking-user-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+              <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
               <button class="primary" type="submit" data-i18n>Search</button>
             </div>
           </form>
@@ -128,11 +117,9 @@
           <footer class="booking-list-footer">
             <p id="booking-list-count" aria-live="polite"></p>
             <nav id="booking-list-pagination" aria-label="Booking pages" data-i18n-aria></nav>
-            <label><span data-i18n>Per page</span>
-              <select id="booking-page-size">
-                <option>10</option><option>25</option><option selected>50</option><option>100</option>
-              </select>
-            </label>
+            <div class="booking-page-limit"><span data-i18n>Per page</span>
+              <button id="booking-page-size" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+            </div>
           </footer>
         </section>
         <div class="retrieve-layout" id="reservation" hidden>

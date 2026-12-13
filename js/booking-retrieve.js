@@ -253,14 +253,15 @@
     split,
   };
 
-  const renderList = record ? null : setupBookingList(Boolean(reference));
+  const picker = new FlightSearchPicker($("#search-picker"), {});
+  const renderList = record ? null : setupBookingList(Boolean(reference), picker);
   if (record) {
     $("#reservation").addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");
       if (button && !button.disabled) actions[button.dataset.action]();
     });
   }
-  setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+  setupFlightWorkspace(picker, {
     title: record ? "Retrieve | Popular Travels & Tours" : "Booking List | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
