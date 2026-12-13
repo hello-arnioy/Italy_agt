@@ -131,6 +131,14 @@ img { display: block; max-width: 100%; }
 }
 .navigation :is(a, button) + :is(a, button) { margin-top: .25rem; }
 .navigation img { flex: none; width: 1.2rem; height: 1.2rem; }
+.navigation .activity-log-trigger::before {
+  content: "";
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--muted);
+  mask: url("../assets/retrieve/history.svg") center / contain no-repeat;
+}
 .navigation :is([aria-current], a:hover, button:hover) { background: var(--selected); }
 .navigation [aria-current] { color: var(--accent-text); font-weight: 600; }
 .navigation .nav-submenu-trigger::after {
