@@ -97,6 +97,8 @@
 .booking-list-badge[data-status="Cancelled"] { background: #fdf1f1; color: #b91c1c; }
 .booking-list-empty { display: grid; justify-items: center; gap: .8rem; padding: 2rem 1rem; color: var(--muted); }
 .booking-list-footer {
+  --page-control-size: 2.25rem;
+  --page-chevron-size: 1.5rem;
   position: sticky;
   bottom: 0;
   display: grid;
@@ -110,15 +112,36 @@
 #booking-list-pagination, .booking-page-limit { display: flex; align-items: center; gap: .5rem; }
 .booking-page-limit { grid-column: 3; justify-self: end; }
 #booking-page-size {
-  gap: 1.25rem;
+  --chevron-column: calc(var(--page-control-size) - 2px);
+  display: grid;
+  grid-template-columns: 3rem var(--chevron-column);
+  place-items: center;
+  gap: 0;
+  min-height: var(--page-control-size);
+  padding: 0;
   border-color: currentColor;
-  background: linear-gradient(currentColor, currentColor) right 2rem center / 1px 100% no-repeat var(--retrieve-table-head);
+  background: linear-gradient(currentColor, currentColor) right var(--chevron-column) center / 1px 100% no-repeat var(--retrieve-table-head);
 }
+#booking-page-size::after,
+#booking-list-pagination [data-direction]::after {
+  content: "";
+  width: var(--page-chevron-size);
+  height: var(--page-chevron-size);
+  background: currentColor;
+  mask: url("../assets/icons/chevron.svg") center / contain no-repeat;
+}
+#booking-page-size::after { transform: rotate(90deg); }
+#booking-page-size[aria-expanded="true"]::after { transform: rotate(-90deg); }
+#booking-list-pagination [data-direction="previous"]::after { transform: rotate(180deg); }
 #booking-list-pagination button {
-  min-width: 2.125rem;
-  min-height: 2.125rem;
+  display: grid;
+  place-items: center;
+  min-width: var(--page-control-size);
+  min-height: var(--page-control-size);
+  padding-inline: .2rem;
   border: 1px solid var(--line);
   background: var(--paper);
+  line-height: 1;
 }
 #booking-list-pagination button[aria-current="page"] { border-color: var(--red); background: var(--red); color: #fff; }
 #booking-list-pagination button:disabled { color: var(--muted); opacity: .55; cursor: default; }

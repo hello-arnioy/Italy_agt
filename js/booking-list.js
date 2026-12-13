@@ -100,6 +100,7 @@ function setupBookingList(unavailable, picker) {
     const button = flightElement("button", label);
     button.type = "button";
     button.setAttribute("aria-label", flightText(options.label ?? "Page {page}", { page: target }));
+    if (options.direction) button.dataset.direction = options.direction;
     button.disabled = Boolean(options.disabled);
     if (options.current) button.setAttribute("aria-current", "page");
     button.addEventListener("click", () => {
@@ -149,12 +150,12 @@ function setupBookingList(unavailable, picker) {
       first: start + 1, last: start + visible.length, total: filtered.length,
     }) : flightText("0 bookings");
 
-    const buttons = [pageButton("‹", page - 1, { label: "Previous page", disabled: page === 1 })];
+    const buttons = [pageButton("", page - 1, { label: "Previous page", direction: "previous", disabled: page === 1 })];
     const first = Math.max(1, Math.min(page - 2, pageCount - 4));
     for (let number = first; number <= Math.min(first + 4, pageCount); number++) {
       buttons.push(pageButton(String(number), number, { current: number === page }));
     }
-    buttons.push(pageButton("›", page + 1, { label: "Next page", disabled: page === pageCount }));
+    buttons.push(pageButton("", page + 1, { label: "Next page", direction: "next", disabled: page === pageCount }));
     pagination.replaceChildren(...buttons);
     pagination.hidden = !visible.length;
   }
