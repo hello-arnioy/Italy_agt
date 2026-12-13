@@ -23,10 +23,13 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 2px;
 }
-.booking-list-query input::placeholder { color: color-mix(in srgb, var(--muted) 78%, var(--paper)); }
+.booking-list-query input::placeholder {
+  color: color-mix(in srgb, var(--muted) 78%, var(--paper));
+  font-size: 12px;
+}
 .booking-list-query input:focus { outline: none; }
 .booking-list-filters {
   display: flex;
