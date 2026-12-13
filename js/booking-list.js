@@ -105,7 +105,7 @@ function setupBookingList(unavailable, picker) {
     button.addEventListener("click", () => {
       page = target;
       render();
-      rows.closest(".booking-list-card").scrollIntoView({ block: "nearest" });
+      rows.closest(".booking-list-card").scrollIntoView({ block: "start" });
       pagination.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
     });
     return button;

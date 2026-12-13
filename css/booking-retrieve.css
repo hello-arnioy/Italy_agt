@@ -125,7 +125,7 @@
 }
 .retrieve-page #preferences select:has(option:checked[value=""]) { color: var(--muted); }
 .retrieve-page #recap th:last-child, .grand-total { text-align: center; }
-.grand-total { color: var(--accent-text); font: 700 1.25rem var(--mono); }
+.grand-total { color: var(--accent-text); font-family: var(--mono); font-weight: 700; }
 .retrieve-thanks { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .retrieve-footer {
   display: grid;

@@ -23,6 +23,7 @@
 .segment-scroll { overflow-x: auto; margin-top: 1rem; }
 .segment-scroll table { width: 100%; border-collapse: collapse; font-size: .77rem; }
 .segment-scroll :is(td,th) { padding: .55rem .65rem; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.segment-scroll td { font-size: 12px; }
 .segment-scroll th { background: var(--soft); font: 600 .76rem var(--mono); }
 .segment-scroll tr > :first-child { border-left: 0; }
 .segment-scroll tr > :last-child { border-right: 0; }
