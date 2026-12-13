@@ -83,6 +83,7 @@
 }
 #booking-table-viewport {
   --scrollbar-thumb: color-mix(in srgb, var(--muted) 62%, var(--paper));
+  position: relative;
   min-height: 0;
   margin-top: 2.5rem;
   overflow: auto;
