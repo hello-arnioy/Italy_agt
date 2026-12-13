@@ -4,10 +4,13 @@ function setupBookingList(unavailable, picker) {
   const $ = selector => document.querySelector(selector);
   const form = $("#booking-list-search");
   const query = $("#booking-query");
+  const gdsOptions = ["Amadeus", "Farelogix", "TKConnect", "Flydubai", "AirArabia"];
+  const gdsByCode = new Map(gdsOptions.map(name => [name.toLowerCase(), name]));
+  gdsByCode.set("1a", "Amadeus");
   const filters = {
     status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight Status (All)", options: ["Booked", "Ticketed", "Cancelled"], value: "" },
     user: { anchor: $("#booking-user-filter"), title: "User Type", all: "User Type (All)", options: ["User", "Agent"], value: "" },
-    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS (All)", options: [], value: "" },
+    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS(Any)", options: gdsOptions, value: "" },
     size: { anchor: $("#booking-page-size"), title: "Per page", options: ["10", "25", "50", "100"], value: "10" },
   };
   const rows = $("#booking-list-rows");
@@ -57,7 +60,7 @@ function setupBookingList(unavailable, picker) {
     return {
       record, route: route.join("–"), names, agency, tickets,
       userType: record.userType || "Agent",
-      gds: record.gds || "1F",
+      gds: gdsByCode.get(String(record.gds ?? "").toLowerCase().replace(/\s+/g, "")),
       fields: fields.filter(Boolean).map(value => String(value).toLowerCase()),
     };
   }
@@ -122,8 +125,6 @@ function setupBookingList(unavailable, picker) {
     $("#current-page").textContent = flightText("Booking List");
     query.placeholder = flightText(queryPlaceholder);
     const bookings = listBookings().map(summarize);
-    filters.gds.options = [...new Set(["1F", ...bookings.map(booking => booking.gds)])].sort();
-    if (!filters.gds.options.includes(filters.gds.value)) filters.gds.value = "";
     for (const filter of Object.values(filters)) {
       const { label } = filterOptions(filter).find(option => option.value === filter.value);
       const title = flightText(filter.title);
