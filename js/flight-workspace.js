@@ -52,8 +52,11 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     menu.hidden = !open;
   }
 
-  function showOnlySubmenu(active) {
-    for (const submenu of submenus) setSubmenu(submenu, submenu === active);
+  function showSubmenus(browsed) {
+    for (const submenu of submenus) {
+      const selected = Boolean(submenu.menu.querySelector("[aria-current]"));
+      setSubmenu(submenu, submenu === browsed || selected);
+    }
   }
 
   function addSubmenu(trigger, id, label, items) {
@@ -68,8 +71,8 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     trigger.addEventListener("click", () => {
       const collapsed = !mobile.matches && workspace.classList.contains("is-collapsed");
       if (collapsed) setSidebar(true);
-      const selected = menu.querySelector("[aria-current]");
-      showOnlySubmenu(collapsed || menu.hidden || selected ? submenu : null);
+      if (!menu.hidden && menu.querySelector("[aria-current]")) return;
+      showSubmenus(collapsed || menu.hidden ? submenu : null);
     });
     for (const item of items) {
       const entry = document.createElement("li");
@@ -81,6 +84,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
         button.addEventListener("click", () => {
           $(".nav-submenu [aria-current]")?.removeAttribute("aria-current");
           button.setAttribute("aria-current", "true");
+          showSubmenus();
         });
         entry.append(button);
       } else {
@@ -88,8 +92,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       }
       menu.append(entry);
     }
-    if (menu.querySelector("[aria-current]")) showOnlySubmenu(submenu);
-    else setSubmenu(submenu, false);
+    setSubmenu(submenu, Boolean(menu.querySelector("[aria-current]")));
     trigger.after(menu);
   }
 
