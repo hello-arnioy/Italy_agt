@@ -177,7 +177,6 @@ function setupBookingList(unavailable, picker) {
     event.preventDefault();
     search();
   });
-  query.addEventListener("search", () => { if (!query.value) search(); });
   reset.addEventListener("click", () => {
     form.reset();
     for (const filter of Object.values(filters)) {
@@ -185,13 +184,6 @@ function setupBookingList(unavailable, picker) {
     }
     query.focus();
     search();
-  });
-  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
-      event.preventDefault();
-      query.select();
-      query.focus();
-    }
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   return render;

@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=table-data">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=table-data">
-  <link rel="stylesheet" href="css/booking-list.css?v=search-text">
+  <link rel="stylesheet" href="css/booking-list.css?v=search-field">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=reports-agreement-menus" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=reports-agreement-menus" defer></script>
   <script src="js/booking-records.js?v=six-character-pnr" defer></script>
-  <script src="js/booking-list.js?v=gds-options" defer></script>
+  <script src="js/booking-list.js?v=search-field" defer></script>
   <script src="js/booking-retrieve.js?v=six-character-pnr" defer></script>
 </head>
 <body class="booking-page retrieve-page">
@@ -86,8 +86,7 @@
               <label class="booking-list-query">
                 <img class="ink-icon" src="assets/icons/search.svg" alt="">
                 <span class="visually-hidden" data-i18n>Search bookings</span>
-                <input id="booking-query" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
-                <kbd aria-hidden="true"><span>⌘</span>K</kbd>
+                <input id="booking-query" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
               </label>
               <div class="booking-list-filters">
                 <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
