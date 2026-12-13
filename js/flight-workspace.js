@@ -52,6 +52,10 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     menu.hidden = !open;
   }
 
+  function showOnlySubmenu(active) {
+    for (const submenu of submenus) setSubmenu(submenu, submenu === active);
+  }
+
   function addSubmenu(trigger, id, label, items, open = false) {
     const menu = flightElement("ul", "", "nav-submenu");
     menu.id = id;
@@ -61,14 +65,15 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     trigger.setAttribute("aria-label", label);
     trigger.setAttribute("data-i18n-aria", "");
     trigger.setAttribute("aria-controls", id);
-    setSubmenu(submenu, open);
+    if (open) showOnlySubmenu(submenu);
+    else setSubmenu(submenu, false);
     trigger.addEventListener("click", () => {
       if (workspace.classList.contains("is-collapsed")) {
         setSidebar(true);
-        setSubmenu(submenu, true);
+        showOnlySubmenu(submenu);
         return;
       }
-      setSubmenu(submenu, menu.hidden);
+      showOnlySubmenu(menu.hidden ? submenu : null);
     });
     for (const item of items) {
       const entry = document.createElement("li");
@@ -158,9 +163,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       return;
     }
     workspace.classList.toggle("is-collapsed", !active);
-    if (!active) {
-      for (const submenu of submenus) setSubmenu(submenu, false);
-    }
+    if (!active) showOnlySubmenu(null);
     collapse.setAttribute("aria-expanded", String(active));
     collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }
