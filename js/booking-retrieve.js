@@ -52,22 +52,6 @@
     return link;
   }
 
-  function renderList() {
-    $("#booking-list").hidden = false;
-    $("#current-page").textContent = t("Booking List");
-    document.title = t("Booking List") + " | Popular Travels & Tours";
-    const bookings = listBookings();
-    const target = $("#list-content");
-    const message = reference ? "Reservation unavailable in this tab." : "No reservations in this tab yet.";
-    if (!bookings.length) {
-      target.replaceChildren(flightElement("p", t(message), "retrieve-feedback"));
-      return;
-    }
-    table(target, "Booking List", ["GDS PNR", "Creation Date", "Flight Segment", "Status"].map(label => t(label)),
-      bookings.map(item => [linkTo(item), time(item.created), itinerary(item), t(item.status)]));
-    if (reference) target.prepend(flightElement("p", t(message), "retrieve-feedback"));
-  }
-
   function renderPassengers() {
     const rows = record.passengers.map((person, index) => {
       const check = document.createElement("input");
@@ -137,7 +121,7 @@
   function render() {
     formatDate = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
     formatTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
-    if (!record) { renderList(); return; }
+    if (!record) return;
 
     const prices = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
     money = cents => prices.format(cents / 100);
@@ -269,6 +253,7 @@
     split,
   };
 
+  const renderList = record ? null : setupBookingList(Boolean(reference));
   if (record) {
     $("#reservation").addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");
@@ -276,7 +261,7 @@
     });
   }
   setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
-    title: "Retrieve | Popular Travels & Tours",
-    onLanguageChange: render,
+    title: record ? "Retrieve | Popular Travels & Tours" : "Booking List | Popular Travels & Tours",
+    onLanguageChange: renderList ?? render,
   });
 })();

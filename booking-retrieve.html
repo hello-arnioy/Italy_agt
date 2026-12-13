@@ -10,13 +10,15 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=retrieve">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=figma">
+  <link rel="stylesheet" href="css/booking-list.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=retrieve-figma" defer></script>
+  <script src="js/flight-language.js?v=booking-list" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/flight-workspace.js?v=retrieve-flag" defer></script>
   <script src="js/booking-records.js" defer></script>
-  <script src="js/booking-retrieve.js?v=figma" defer></script>
+  <script src="js/booking-list.js" defer></script>
+  <script src="js/booking-retrieve.js?v=booking-list" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -63,7 +65,7 @@
           <div class="breadcrumb">
             <button id="mobile-menu" class="icon-button mobile-menu" type="button" data-i18n-aria aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false"><img class="ink-icon" src="assets/retrieve/sidebar-close.svg" alt=""></button>
             <span class="booking-crumb" data-i18n>Booking</span><img class="ink-icon booking-crumb" src="assets/retrieve/breadcrumb.svg" alt="">
-            <a href="booking-retrieve.html" data-i18n>Booking List</a><img class="ink-icon" src="assets/retrieve/breadcrumb-end.svg" alt="">
+            <a id="list-crumb" href="booking-retrieve.html" data-i18n>Booking List</a><img id="retrieve-chevron" class="ink-icon" src="assets/retrieve/breadcrumb-end.svg" alt="">
             <strong id="current-page" data-i18n>Retrieve</strong>
           </div>
           <div class="toolbar">
@@ -77,9 +79,61 @@
         </div>
       </header>
       <main id="main">
-        <section id="booking-list" class="booking-card" hidden>
-          <div class="section-heading"><h1 data-i18n>Booking List</h1><a class="outline-action" href="flight-search.html" data-i18n>Flight Search</a></div>
-          <div id="list-content"></div>
+        <section id="booking-list" aria-labelledby="booking-list-title" hidden>
+          <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
+          <form id="booking-list-search" role="search">
+            <label class="booking-list-query">
+              <img src="assets/icons/search.svg" alt="">
+              <span class="visually-hidden" data-i18n>Search bookings</span>
+              <input id="booking-query" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
+              <kbd aria-hidden="true">⌘ K</kbd>
+            </label>
+            <div class="booking-list-filters">
+              <select id="booking-status-filter" aria-label="Flight Status" data-i18n-aria>
+                <option value="" data-i18n>Flight Status (All)</option>
+                <option value="Booked" data-i18n>Booked</option>
+                <option value="Ticketed" data-i18n>Ticketed</option>
+                <option value="Cancelled" data-i18n>Cancelled</option>
+              </select>
+              <select id="booking-user-filter" aria-label="User Type" data-i18n-aria>
+                <option value="" data-i18n>User Type (All)</option>
+                <option value="User" data-i18n>User</option>
+                <option value="Agent" data-i18n>Agent</option>
+              </select>
+              <select id="booking-gds-filter" aria-label="GDS">
+                <option value="" data-i18n>GDS (All)</option>
+              </select>
+              <button class="primary" type="submit" data-i18n>Search</button>
+            </div>
+          </form>
+          <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
+          <div class="booking-card booking-list-card">
+            <div class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
+              <table>
+                <thead><tr>
+                  <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th>
+                  <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
+                  <th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Departure</th>
+                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th><th scope="col" data-i18n>Status</th>
+                </tr></thead>
+                <tbody id="booking-list-rows"></tbody>
+              </table>
+            </div>
+            <div id="booking-list-empty" class="booking-list-empty" hidden>
+              <p id="booking-list-message"></p>
+              <button type="button" id="reset-booking-search" class="outline-action" data-i18n>Clear filters</button>
+              <a id="start-booking-search" class="outline-action" href="flight-search.html" data-i18n>Flight Search</a>
+            </div>
+          </div>
+          <footer class="booking-list-footer">
+            <p id="booking-list-count" aria-live="polite"></p>
+            <nav id="booking-list-pagination" aria-label="Booking pages" data-i18n-aria></nav>
+            <label><span data-i18n>Per page</span>
+              <select id="booking-page-size">
+                <option>10</option><option>25</option><option selected>50</option><option>100</option>
+              </select>
+            </label>
+          </footer>
         </section>
         <div class="retrieve-layout" id="reservation" hidden>
           <nav class="retrieve-toolbar" aria-label="Reservation actions" data-i18n-aria>
