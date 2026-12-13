@@ -105,10 +105,15 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     addSubmenu(bookingTrigger, "booking-submenu", "Booking",
       [bookingLink, "Booking Time-limit List", "Booking Departure List", "Manual Invoice List"], bookingPage);
   }
-  const paymentsTrigger = $('.navigation button[data-section="Payments"]');
-  if (paymentsTrigger) {
-    paymentsTrigger.removeAttribute("data-section");
-    addSubmenu(paymentsTrigger, "payments-submenu", "Payments", ["Payment List", "Card Payment List", "Nexi Payment List"]);
+  const businessSubmenus = {
+    Payments: ["Payment List", "Card Payment List", "Nexi Payment List"],
+    Configuration: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"],
+  };
+  for (const [label, items] of Object.entries(businessSubmenus)) {
+    const trigger = $(`.navigation button[data-section="${label}"]`);
+    if (!trigger) continue;
+    trigger.removeAttribute("data-section");
+    addSubmenu(trigger, label.toLowerCase() + "-submenu", label, items);
   }
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
