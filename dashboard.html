@@ -6,19 +6,19 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Dashboard | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=activity-pages">
+  <link rel="stylesheet" href="css/workspace.css?v=sidebar-pnr">
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
-  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/dashboard.css?v=sidebar-pnr">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=dashboard" defer></script>
+  <script src="js/flight-language.js?v=sidebar-pnr" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/flight-workspace.js?v=dashboard" defer></script>
+  <script src="js/flight-workspace.js?v=sidebar-pnr" defer></script>
   <script src="js/flight-search.js?v=dashboard" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/dashboard-sample.js" defer></script>
-  <script src="js/dashboard.js" defer></script>
+  <script src="js/dashboard.js?v=sidebar-pnr" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -81,17 +81,7 @@
           <span data-i18n>Dashboard sample data</span>
           <a href="dashboard.html" data-i18n>Exit preview</a>
         </div>
-        <div class="dashboard-heading">
-          <h1 data-i18n>Dashboard</h1>
-          <div class="dashboard-actions">
-            <form id="dashboard-lookup" role="search" action="booking-retrieve.html">
-              <label class="visually-hidden" for="dashboard-pnr" data-i18n>Find a PNR</label>
-              <input id="dashboard-pnr" type="search" name="q" autocomplete="off" placeholder="PNR">
-              <button type="submit" data-i18n>Find a PNR</button>
-            </form>
-            <a class="primary" href="flight-search.html" data-i18n>Search flights</a>
-          </div>
-        </div>
+        <h1 data-i18n>Dashboard</h1>
         <div class="dashboard-metrics">
           <a class="dashboard-metric" data-booking-scope="awaiting" href="booking-retrieve.html?scope=awaiting">
             <span data-i18n>Awaiting Ticketing</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">

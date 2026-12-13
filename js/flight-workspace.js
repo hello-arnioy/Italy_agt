@@ -49,6 +49,39 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const preview = new URLSearchParams(location.search).get("demo") === "1";
   const dashboardLink = $('.navigation a[href="dashboard.html"]');
   if (preview && dashboardLink) dashboardLink.href += "?demo=1";
+  const pnrForm = flightElement("form", "", "sidebar-pnr");
+  pnrForm.action = "booking-retrieve.html";
+  pnrForm.method = "get";
+  pnrForm.setAttribute("role", "search");
+  pnrForm.setAttribute("aria-label", "Search PNR");
+  pnrForm.setAttribute("data-i18n-aria", "");
+  const pnrInput = document.createElement("input");
+  pnrInput.type = "text";
+  pnrInput.name = "q";
+  pnrInput.required = true;
+  pnrInput.autocomplete = "off";
+  pnrInput.autocapitalize = "characters";
+  pnrInput.spellcheck = false;
+  pnrInput.enterKeyHint = "search";
+  pnrInput.setAttribute("aria-label", "Search PNR");
+  pnrInput.setAttribute("aria-keyshortcuts", "Meta+K Control+K");
+  pnrInput.setAttribute("data-i18n-aria", "");
+  const pnrSubmit = flightElement("button", "");
+  pnrSubmit.type = "submit";
+  pnrSubmit.setAttribute("aria-label", "Search PNR");
+  pnrSubmit.setAttribute("data-i18n-aria", "");
+  pnrSubmit.append(flightIcon("search", "ink-icon"));
+  const shortcut = flightElement("kbd", /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K");
+  shortcut.setAttribute("aria-hidden", "true");
+  pnrForm.append(pnrSubmit, pnrInput, shortcut);
+  if (preview) {
+    const demoInput = document.createElement("input");
+    demoInput.type = "hidden";
+    demoInput.name = "demo";
+    demoInput.value = "1";
+    pnrForm.append(demoInput);
+  }
+  $(".sidebar .agency").after(pnrForm);
 
   function setSubmenu({ trigger, menu }, open) {
     trigger.setAttribute("aria-expanded", String(open));
@@ -194,6 +227,26 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }
 
+  function focusPnrSearch() {
+    picker.close();
+    setSidebar(true);
+    pnrInput.focus();
+    pnrInput.select();
+  }
+
+  pnrSubmit.addEventListener("click", event => {
+    if (!mobile.matches && workspace.classList.contains("is-collapsed")) {
+      event.preventDefault();
+      focusPnrSearch();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.altKey || event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || $("dialog[open]")) return;
+    event.preventDefault();
+    focusPnrSearch();
+  });
+
   collapse.addEventListener("click", () => {
     const next = collapse.getAttribute("aria-expanded") !== "true";
     setSidebar(next);
@@ -241,6 +294,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     document.title = flightText(title);
     for (const [node, original] of translatedText) node.textContent = flightText(original);
     for (const [node, attribute, original] of translatedAttributes) node.setAttribute(attribute, flightText(original));
+    pnrInput.placeholder = flightText("Search PNR…");
     setSidebar(collapse.getAttribute("aria-expanded") === "true");
     updatePreferences();
     renderCurrency();

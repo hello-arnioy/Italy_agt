@@ -3,9 +3,10 @@
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const t = (label, values) => flightText(label, values);
-  const reference = new URLSearchParams(location.search).get("ref");
+  const params = new URLSearchParams(location.search);
+  const reference = params.get("ref");
   $("#list-crumb").href = bookingListUrl();
-  const record = readBooking(reference);
+  const record = readBooking(reference ?? params.get("q"));
   if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
   const dialog = $("#info-dialog");
   let formatDate, formatTime, money;

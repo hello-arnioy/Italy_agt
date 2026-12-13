@@ -5,15 +5,12 @@
   const $$ = selector => [...document.querySelectorAll(selector)];
   const t = (label, values) => flightText(label, values);
   const make = flightElement;
-  const lookup = $("#dashboard-lookup");
-  const input = $("#dashboard-pnr");
   const list = $("#dashboard-bookings");
   const attention = $("#dashboard-attention");
   const searches = $("#dashboard-searches");
   const preview = $("#dashboard-preview");
   preview.hidden = !BOOKING_DEMO_PREVIEW;
   $("#dashboard-booking-list").href = bookingListUrl();
-  lookup.action = bookingListUrl();
 
   function reservationLink(record) {
     const link = make("a", record.reference, "dashboard-pnr");
@@ -97,13 +94,6 @@
     $("#dashboard-search-empty").hidden = Boolean(history.length);
   }
 
-  lookup.addEventListener("submit", event => {
-    event.preventDefault();
-    const value = input.value.trim();
-    if (!value) { input.focus(); return; }
-    const match = readBooking(value);
-    location.assign(match ? bookingUrl(match.reference) : bookingListUrl({ q: value }));
-  });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
     title: "Dashboard | Popular Travels & Tours",
