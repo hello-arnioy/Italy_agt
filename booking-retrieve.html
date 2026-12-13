@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=return-alignment">
   <link rel="stylesheet" href="css/flight-booking.css?v=table-data">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=table-data">
-  <link rel="stylesheet" href="css/booking-list.css?v=alternating-rows">
+  <link rel="stylesheet" href="css/booking-list.css?v=booking-controls">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=passenger-count" defer></script>
@@ -84,10 +84,10 @@
           <div class="booking-card booking-list-card">
             <form id="booking-list-search" role="search">
               <label class="booking-list-query">
-                <img src="assets/icons/search.svg" alt="">
+                <img class="ink-icon" src="assets/icons/search.svg" alt="">
                 <span class="visually-hidden" data-i18n>Search bookings</span>
                 <input id="booking-query" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
-                <kbd aria-hidden="true">⌘ K</kbd>
+                <kbd aria-hidden="true"><span>⌘</span> K</kbd>
               </label>
               <div class="booking-list-filters">
                 <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
