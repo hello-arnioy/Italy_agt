@@ -239,6 +239,11 @@ function setupBookingList(unavailable, picker, duplicates) {
       first: start + 1, last: start + visible.length, total: filtered.length,
     }) : flightText("0 bookings");
 
+    pagination.hidden = pageCount < 2;
+    if (pagination.hidden) {
+      pagination.replaceChildren();
+      return;
+    }
     const buttons = [pageButton("", page - 1, { label: "Previous page", direction: "previous", disabled: page === 1 })];
     const first = Math.max(1, Math.min(page - 2, pageCount - 4));
     for (let number = first; number <= Math.min(first + 4, pageCount); number++) {
@@ -246,7 +251,6 @@ function setupBookingList(unavailable, picker, duplicates) {
     }
     buttons.push(pageButton("", page + 1, { label: "Next page", direction: "next", disabled: page === pageCount }));
     pagination.replaceChildren(...buttons);
-    pagination.hidden = !visible.length;
   }
 
   function search() {
