@@ -438,7 +438,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Search flights": "Cerca voli",
   "Flight results": "Risultati della ricerca",
   "Close results": "Chiudi risultati",
-  "Pick up where you left off": "Riprendi da dove eri rimasto",
+  "Recent searches": "Ricerche recenti",
   "Clear history": "Cancella cronologia",
   "Recent searches will appear here.": "Le ricerche recenti compariranno qui.",
   "Close picker": "Chiudi selezione",

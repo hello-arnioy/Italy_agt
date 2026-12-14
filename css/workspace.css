@@ -117,7 +117,7 @@ img { display: block; max-width: 100%; }
 .agency strong, .agency small { display: block; }
 .agency strong { font-size: .9rem; font-weight: 600; }
 .agency small { margin-top: .25rem; color: var(--muted); font-size: .78rem; }
-.agency:has(+ .sidebar-pnr) { margin-bottom: .75rem; }
+.agency:has(+ .sidebar-pnr) { margin-bottom: 32px; }
 .sidebar-pnr {
   display: flex;
   align-items: center;
@@ -309,6 +309,7 @@ img { display: block; max-width: 100%; }
     padding: 1rem 1.25rem;
   }
   .workspace.is-menu-open .sidebar { display: flex; }
+  .agency:has(+ .sidebar-pnr) { margin-bottom: clamp(16px, 4vw, 24px); }
   .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation span) { display: revert; }
   .is-collapsed .brand { display: grid; }
   .is-collapsed .agency { display: flex; }
