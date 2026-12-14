@@ -153,6 +153,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Title": "Titolo",
   "My passport has only one name": "Sul mio passaporto compare un solo nome",
   "Passport details": "Dati del passaporto",
+  "Check whether your destination requires six months of passport validity from the date of entry.": "Verifica se la destinazione richiede che il passaporto sia valido per sei mesi dalla data di ingresso.",
+  "Enter your document information exactly as it appears on your passport or ID to avoid issues at the airport.": "Inserisci i dati esattamente come riportati sul passaporto o sul documento di identità per evitare problemi in aeroporto.",
   "Check passport validity for your destination.": "Verifica la validità del passaporto per la tua destinazione.",
   "Issue country": "Paese di rilascio",
   "Passport number": "Numero del passaporto",

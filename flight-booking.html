@@ -8,10 +8,10 @@
   <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-row-gap">
   <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
-  <link rel="stylesheet" href="css/flight-booking.css?v=design-consistency">
+  <link rel="stylesheet" href="css/flight-booking.css?v=passport-details">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=duplicate-bookings" defer></script>
+  <script src="js/flight-language.js?v=passport-details" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/workspace-sidebar.js?v=duplicate-bookings" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
@@ -19,7 +19,7 @@
   <script src="js/flight-results-data.js?v=carry-on" defer></script>
   <script src="js/passport-reader.js" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
-  <script src="js/flight-booking.js?v=six-character-pnr" defer></script>
+  <script src="js/flight-booking.js?v=passport-details" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -109,14 +109,23 @@
         </div>
         <label class="single-name"><input type="checkbox" class="selection-box"><span data-i18n>My passport has only one name</span></label>
         <div class="passport-fields">
-          <h3 data-i18n>Passport details</h3><p class="hint" data-i18n>Check passport validity for your destination.</p>
-          <div class="booking-fields">
-            <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
-            <label><span data-i18n>Passport number</span><input data-key="number" data-placeholder="Enter passport number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
-            <label><span data-i18n>Passport expiry date</span><input type="date" data-key="expiry" required></label>
-            <label><span data-i18n>Nationality</span><select data-key="nationality" required></select></label>
-            <label><span data-i18n>Gender</span><select data-key="gender" required><option value="" data-i18n>Select gender</option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
-            <label class="wide"><span data-i18n>Date of birth</span><input type="date" data-key="birth" required></label>
+          <div class="passport-heading">
+            <div>
+              <h3 class="passport-title" data-i18n>Passport details</h3>
+              <p class="hint" data-i18n>Check whether your destination requires six months of passport validity from the date of entry.</p>
+            </div>
+            <button class="passport-toggle" type="button" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="passport-body">
+            <div class="booking-fields">
+              <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
+              <label><span data-i18n>Passport number</span><input data-key="number" data-placeholder="Enter passport number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
+              <label><span data-i18n>Passport expiry date</span><span class="passport-date"><input type="date" data-key="expiry" required><span class="passport-date-value" aria-hidden="true"></span></span></label>
+              <label><span data-i18n>Nationality</span><select data-key="nationality" required></select></label>
+              <label><span data-i18n>Gender</span><select data-key="gender" required><option value="" data-i18n>Select gender</option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
+              <label class="wide"><span data-i18n>Date of birth</span><span class="passport-date"><input type="date" data-key="birth" required><span class="passport-date-value" aria-hidden="true"></span></span></label>
+            </div>
+            <p class="hint passport-note" data-i18n>Enter your document information exactly as it appears on your passport or ID to avoid issues at the airport.</p>
           </div>
         </div>
       </div>

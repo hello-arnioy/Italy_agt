@@ -56,7 +56,19 @@
     const fileInput = $('input[type="file"]', card);
     const note = $(".scan-status", card);
     const scanButton = $(".choose", card);
-    const entry = { card, fields, type, index };
+    const passportTitle = $(".passport-title", card);
+    const passportBody = $(".passport-body", card);
+    const passportToggle = $(".passport-toggle", card);
+    passportTitle.id = "passport-title-" + index;
+    passportBody.id = "passport-body-" + index;
+    passportToggle.setAttribute("aria-labelledby", passportTitle.id);
+    passportToggle.setAttribute("aria-controls", passportBody.id);
+    function revealPassport(visible) {
+      passportBody.hidden = !visible;
+      passportToggle.setAttribute("aria-checked", String(visible));
+    }
+    passportToggle.addEventListener("click", () => revealPassport(passportBody.hidden));
+    const entry = { card, fields, type, index, passportBody, revealPassport };
     card.open = index === 1;
     $(".person-icon", card).dataset.type = type.toLowerCase();
     fields.expiry.min = lastDay;
@@ -84,6 +96,7 @@
           if (value && !fields[key].value) fields[key].value = value;
         }
         if (!scanned.given && !fields.given.value) { single.checked = true; singleName(); }
+        revealPassport(true);
         note.textContent = flightText("Review the imported details and complete any missing fields.");
         updateProgress();
       } catch {
@@ -98,8 +111,10 @@
   }
 
   function validatePassenger({ fields, type }) {
+    const dateFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "long", timeZone: "UTC" });
     for (const input of [fields.expiry, fields.birth]) {
       input.toggleAttribute("data-empty", !input.value);
+      input.nextElementSibling.textContent = input.value ? dateFormat.format(new Date(input.value)) : flightText("Select date");
     }
     for (const input of [fields.given, fields.surname]) {
       input.setCustomValidity(input.required && !input.value.trim() ? flightText("Enter the name shown on the passport.") : "");
@@ -229,6 +244,8 @@
     if (invalid) {
       const card = invalid.closest("details");
       if (card) card.open = true;
+      const entry = cards.find(({ passportBody }) => passportBody.contains(invalid));
+      entry?.revealPassport(true);
       invalid.focus();
       invalid.reportValidity();
       return;
