@@ -69,14 +69,46 @@
 #booking-status-filter { min-width: 9.4rem; }
 #booking-user-filter { min-width: 8.4rem; }
 #booking-gds-filter { min-width: 6.55rem; }
-.retrieve-page:has(.booking-list-filters .booking-list-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] .picker-header {
-  height: 0;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
+.booking-list-filters .booking-list-select {
+  border-color: var(--retrieve-border);
+  background: var(--paper);
 }
-.retrieve-page:has(.booking-list-filters .booking-list-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] #close-picker {
-  display: none;
+.booking-list-filters .booking-list-select:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--muted);
+  color: var(--ink);
+}
+#search-picker[data-picker="booking-filter"] {
+  width: 16rem;
+  border-top: 1px solid var(--line);
+}
+#search-picker[data-picker="booking-filter"]:popover-open { grid-template-rows: minmax(0, 1fr); }
+#search-picker[data-picker="booking-filter"] .picker-header { display: none; }
+.booking-filter-options { padding-block: .25rem; }
+.booking-filter-option {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: .35rem .65rem;
+  border-bottom: 1px solid var(--faint-line);
+  text-align: start;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.booking-filter-option:last-child { border-bottom: 0; }
+.booking-filter-option:is(:hover, :focus-within) { background: var(--soft); }
+.booking-filter-option:is(:has(input:checked), [aria-pressed="true"]) { background: var(--selected); }
+.booking-filter-option .selection-box { width: 1.25rem; height: 1.25rem; }
+.booking-filter-option:focus-visible, .booking-filter-option .selection-box:focus-visible { outline-offset: -2px; }
+.booking-filter-option[aria-pressed="true"]::after {
+  content: "";
+  width: .45rem;
+  height: .75rem;
+  margin-inline-start: auto;
+  border: solid var(--accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
 }
 .booking-list-card {
   display: flex;

@@ -2,7 +2,7 @@
 
 (() => {
   if (!BOOKING_DEMO_PREVIEW) return;
-  const seedKey = "popular.dashboardSample.v1";
+  const seedKey = "popular.dashboardSample.v2";
 
   try {
     if (sessionStorage.getItem(seedKey)) return;
@@ -27,8 +27,14 @@
       ["SK9R4T", "Omar", "Ricci", "Ticketed", "FCO", "DXB", "EK", 0, 0, 715],
     ];
 
+    const providers = ["Amadeus", "Farelogix", "Amadeus", "Farelogix", "Amadeus", "TKConnect", "Flydubai", "Flydubai"];
     for (const [index, [reference, given, surname, status, from, to, code, departureOffset, limit, farePrice]] of examples.entries()) {
-      if (readBooking(reference)) continue;
+      const gds = providers[index];
+      const existing = readBooking(reference);
+      if (existing) {
+        if (!existing.gds) saveBooking({ ...existing, gds });
+        continue;
+      }
       const departure = day(departureOffset);
       const ticketed = status === "Ticketed" ? (index === 7 ? now - 86_400_000 : recentToday) : undefined;
       const created = now - (index + 1) * 3_600_000 - 86_400_000;
@@ -46,7 +52,7 @@
       const deadline = now + limit * 60_000;
       const expires = limit && limit < 120 ? Math.min(deadline, lastHourToday.getTime()) : deadline;
       saveBooking({
-        reference, created, expires, status, ticketed, request,
+        reference, created, expires, status, ticketed, request, gds,
         contact: { email: "sample@example.com", phone: "" },
         segments: [{
           from, to, code, number: String(210 + index), duration: 195,

@@ -14,9 +14,9 @@ function setupBookingList(unavailable, picker) {
   const gdsByCode = new Map(gdsOptions.map(name => [name.toLowerCase(), name]));
   gdsByCode.set("1a", "Amadeus");
   const filters = {
-    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight Status (All)", options: ["Booked", "Ticketed", "Cancelled"], value: "" },
+    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight Status (All)", options: ["Booked", "Ticketed", "Cancelled"], selected: new Set() },
     user: { anchor: $("#booking-user-filter"), title: "User Type", all: "User Type (All)", options: ["User", "Agent"], value: "" },
-    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS(Any)", options: gdsOptions, value: "" },
+    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS(Any)", options: gdsOptions, selected: new Set() },
     size: { anchor: $("#booking-page-size"), title: "Per page", options: ["10", "25", "50", "100"], value: "10" },
   };
   const rows = $("#booking-list-rows");
@@ -38,10 +38,57 @@ function setupBookingList(unavailable, picker) {
     return options;
   }
 
+  function openBookingFilter(filter) {
+    const list = flightElement("div", "", "booking-filter-options");
+    const options = filterOptions(filter);
+    if (filter.selected) {
+      const controls = options.map(({ value, label }) => {
+        const row = flightElement("label", "", "booking-filter-option");
+        const check = flightElement("input", "", "selection-box");
+        check.type = "checkbox";
+        row.append(check, flightElement("span", label));
+        list.append(row);
+        check.addEventListener("change", () => {
+          if (!value) filter.selected.clear();
+          else if (check.checked) filter.selected.add(value);
+          else filter.selected.delete(value);
+          sync();
+          search();
+          picker.position();
+        });
+        return { check, value };
+      });
+      function sync() {
+        for (const { check, value } of controls) {
+          check.checked = value ? filter.selected.has(value) : !filter.selected.size;
+        }
+      }
+      sync();
+    } else {
+      for (const { value, label } of options) {
+        const row = flightElement("button", label, "booking-filter-option");
+        row.type = "button";
+        row.setAttribute("aria-pressed", String(filter.value === value));
+        row.addEventListener("click", () => {
+          filter.value = value;
+          picker.close(true);
+          search();
+        });
+        list.append(row);
+      }
+    }
+    picker.show(filter.anchor, "booking-filter", flightText(filter.title), list);
+    (list.querySelector('input:checked, [aria-pressed="true"]') ?? list.firstElementChild).focus({ preventScroll: true });
+  }
+
   for (const filter of Object.values(filters)) {
     filter.anchor.addEventListener("click", () => {
       if (picker.anchor === filter.anchor) {
         picker.close(true);
+        return;
+      }
+      if (filter.all) {
+        openBookingFilter(filter);
         return;
       }
       picker.preferences(filter.anchor, flightText(filter.title), filterOptions(filter), filter.value, value => {
@@ -132,10 +179,14 @@ function setupBookingList(unavailable, picker) {
     query.placeholder = flightText(queryPlaceholder);
     const bookings = listBookings().map(summarize);
     for (const filter of Object.values(filters)) {
-      const { label } = filterOptions(filter).find(option => option.value === filter.value);
       const title = flightText(filter.title);
+      const selected = filter.selected ? [...filter.selected].map(value => flightText(value)) : [];
+      const value = filter.selected ? selected.length : filter.value;
+      const label = selected.length > 1
+        ? title + " (" + selected.length + ")"
+        : selected[0] ?? filterOptions(filter).find(option => option.value === (filter.value ?? "")).label;
       filter.anchor.textContent = label;
-      filter.anchor.setAttribute("aria-label", filter.value ? title + " · " + label : label);
+      filter.anchor.setAttribute("aria-label", value ? title + " · " + (selected.join(", ") || label) : label);
     }
 
     const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -145,9 +196,9 @@ function setupBookingList(unavailable, picker) {
     clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
     const filtered = bookings.filter(booking =>
       matchesDashboardFilter(booking.record, scope, today) &&
-      (!filters.status.value || booking.record.status === filters.status.value) &&
+      (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
       (!filters.user.value || booking.userType === filters.user.value) &&
-      (!filters.gds.value || booking.gds === filters.gds.value) &&
+      (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
     const perPage = Number(filters.size.value);
@@ -196,7 +247,8 @@ function setupBookingList(unavailable, picker) {
     form.reset();
     scope = "";
     for (const filter of Object.values(filters)) {
-      if (filter.all) filter.value = "";
+      if (filter.selected) filter.selected.clear();
+      else if (filter.all) filter.value = "";
     }
     query.focus();
     search();
