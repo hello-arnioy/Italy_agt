@@ -35,7 +35,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "User Type (All)": "Tipo di utente (tutti)",
   "User": "Utente",
   "Agent": "Agente",
-  "GDS(Any)": "GDS (tutti)",
+  "GDS (Any)": "GDS (tutti)",
   "Search": "Cerca",
   "Date": "Data",
   "Agency": "Agenzia",

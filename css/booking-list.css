@@ -32,7 +32,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .55rem;
+  gap: .4rem;
   padding-top: .75rem;
 }
 .booking-list-select {
@@ -66,10 +66,9 @@
 .preference-option:has(> .preference-icon:empty) { grid-template-columns: minmax(0, 1fr) 1.55rem; }
 .preference-option > .preference-icon:empty { display: none; }
 .booking-list-filters .primary { min-width: 8.75rem; min-height: 2.25rem; margin-inline-start: auto; padding-block: .4rem; }
-#booking-status-filter { min-width: 9.4rem; }
-#booking-user-filter { min-width: 8.4rem; }
-#booking-gds-filter { min-width: 6.55rem; }
 .booking-list-filters .booking-list-select {
+  gap: .35rem;
+  padding-inline: .4rem;
   border-color: var(--retrieve-border);
   background: var(--paper);
 }
