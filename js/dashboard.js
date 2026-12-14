@@ -8,6 +8,13 @@
   const list = $("#dashboard-bookings");
   const attention = $("#dashboard-attention");
   const searches = $("#dashboard-searches");
+  const rangeSelect = $("#chart-date-range");
+  const customFields = $("#dashboard-custom-range");
+  const startInput = $("#chart-start-date");
+  const endInput = $("#chart-end-date");
+  const millisecondsPerDay = 86_400_000;
+  let presetDays = Number(rangeSelect.value) || 7;
+  let customRange;
   const preview = $("#dashboard-preview");
   preview.hidden = !BOOKING_DEMO_PREVIEW;
   $("#dashboard-booking-list").href = bookingListUrl();
@@ -56,46 +63,55 @@
     body.replaceChildren(...rows);
   }
 
-  function renderDailyBookings(records, now, number) {
-    const counts = new Map();
-    for (const { created } of records) {
-      const day = bookingCalendarDay(created);
-      counts.set(day, (counts.get(day) ?? 0) + 1);
-    }
-    const dates = Array.from({ length: 14 }, (_, index) => {
-      const date = new Date(now);
-      date.setDate(date.getDate() - 13 + index);
-      return { date, count: counts.get(bookingCalendarDay(date)) ?? 0 };
-    });
-    const previous = dates.slice(0, 7);
-    const current = dates.slice(7);
-    const total = days => days.reduce((sum, { count }) => sum + count, 0);
-    const peak = Math.max(0, ...dates.map(day => day.count));
+  const dayNumber = date => Date.parse(date + "T00:00:00Z") / millisecondsPerDay;
+  const dateFromDay = day => new Date(day * millisecondsPerDay);
+
+  function selectedRange(now) {
+    if (rangeSelect.value === "custom" && customRange) return customRange;
+    const end = dayNumber(bookingCalendarDay(now));
+    return { start: end - presetDays + 1, end };
+  }
+
+  function renderDailyBookings(bars, range, bucketSize, number) {
+    const length = range.end - range.start + 1;
+    const peak = Math.max(0, ...bars.flat());
     $("#dashboard-daily-chart").hidden = peak === 0;
     $("#dashboard-daily-empty").hidden = peak > 0;
-    $("#daily-current-total").textContent = number.format(total(current));
-    $("#daily-previous-total").textContent = number.format(total(previous));
+    $("#daily-current-total").textContent = number.format(bars.reduce((sum, pair) => sum + pair[0], 0));
+    $("#daily-previous-total").textContent = number.format(bars.reduce((sum, pair) => sum + pair[1], 0));
+    $("#daily-bookings-title").textContent = t(bucketSize === 1 ? "Daily bookings" : "Booking trend");
 
-    const dayName = new Intl.DateTimeFormat(flightLocale(), { weekday: "short" });
-    const dateName = new Intl.DateTimeFormat(flightLocale(), { weekday: "long", day: "numeric", month: "short" });
-    $("#daily-booking-bars").replaceChildren(...current.map((day, index) => {
+    const labelFormat = new Intl.DateTimeFormat(flightLocale(), length <= 7
+      ? { weekday: "short", timeZone: "UTC" }
+      : { day: "numeric", timeZone: "UTC" });
+    const dateFormat = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    $("#daily-current-dates").textContent = dateFormat.formatRange(dateFromDay(range.start), dateFromDay(range.end));
+    $("#daily-previous-dates").textContent = dateFormat.formatRange(dateFromDay(range.start - length), dateFromDay(range.start - 1));
+    const plot = $("#daily-booking-bars");
+    plot.style.setProperty("--bar-count", bars.length);
+    plot.toggleAttribute("data-extended", bars.length > 7);
+    plot.replaceChildren(...bars.map((counts, index) => {
       const row = make("li", "");
       const pair = make("div", "", "daily-bar-pair");
       pair.setAttribute("aria-hidden", "true");
-      const labels = [day, previous[index]].map(({ date, count }, series) => {
+      const offset = index * bucketSize;
+      const span = Math.min(bucketSize, length - offset) - 1;
+      const labels = counts.map((count, series) => {
+        const start = range.start + offset - (series ? length : 0);
+        const dateLabel = dateFormat.formatRange(dateFromDay(start), dateFromDay(start + span));
         const bar = make("div", "", "daily-booking-bar");
         bar.dataset.period = series ? "previous" : "current";
         bar.style.setProperty("--bar-height", (peak ? count / peak * 100 : 0) + "%");
         bar.append(make("span", number.format(count)));
         pair.append(bar);
         return t(count === 1 ? "{date}: {count} booking" : "{date}: {count} bookings", {
-          date: dateName.format(date), count: number.format(count),
+          date: dateLabel, count: number.format(count),
         });
       });
-      const weekday = make("span", dayName.format(day.date), "daily-booking-day");
-      weekday.setAttribute("aria-hidden", "true");
+      const date = make("span", labelFormat.format(dateFromDay(range.start + offset)), "daily-booking-day");
+      date.setAttribute("aria-hidden", "true");
       row.title = labels.join(" · ");
-      row.append(pair, weekday, make("span", row.title, "visually-hidden"));
+      row.append(pair, date, make("span", row.title, "visually-hidden"));
       return row;
     }));
   }
@@ -117,6 +133,27 @@
       row.append(label, track);
       return row;
     }));
+  }
+
+  function renderCharts(records = listBookings(), now = Date.now(), number = new Intl.NumberFormat(flightLocale())) {
+    const range = selectedRange(now);
+    const length = range.end - range.start + 1;
+    const bucketSize = Math.ceil(length / 30);
+    const bars = Array.from({ length: Math.ceil(length / bucketSize) }, () => [0, 0]);
+    const current = [];
+    const priorStart = range.start - length;
+    for (const record of records) {
+      const day = dayNumber(bookingCalendarDay(record.created));
+      if (!Number.isFinite(day) || day < priorStart || day > range.end) continue;
+      if (day >= range.start) {
+        current.push(record);
+        bars[Math.floor((day - range.start) / bucketSize)][0]++;
+      } else {
+        bars[Math.floor((day - priorStart) / bucketSize)][1]++;
+      }
+    }
+    renderDailyBookings(bars, range, bucketSize, number);
+    renderBookingStatus(current, number);
   }
 
   function render() {
@@ -142,8 +179,7 @@
     }));
     updateTimeLeft();
     showRows(list, records.slice(0, 5).map(record => reservationRow(record, [dateLabel(bookingDeparture(record)), badge(record.status)])));
-    renderDailyBookings(records, now, number);
-    renderBookingStatus(records, number);
+    renderCharts(records, now, number);
 
     const history = BOOKING_DEMO_PREVIEW ? INITIAL_HISTORY : readFlightHistory([]);
     searches.replaceChildren(...history.map(request => {
@@ -159,6 +195,33 @@
     $("#dashboard-search-empty").hidden = Boolean(history.length);
   }
 
+  rangeSelect.addEventListener("change", () => {
+    const custom = rangeSelect.value === "custom";
+    customFields.hidden = customFields.disabled = !custom;
+    if (custom) {
+      const { start, end } = selectedRange(Date.now());
+      startInput.value = dateFromDay(start).toISOString().split("T")[0];
+      endInput.value = dateFromDay(end).toISOString().split("T")[0];
+      endInput.setCustomValidity("");
+    } else {
+      presetDays = Number(rangeSelect.value);
+    }
+    renderCharts();
+  });
+  customFields.addEventListener("input", () => endInput.setCustomValidity(""));
+  $("#dashboard-chart-range").addEventListener("submit", event => {
+    event.preventDefault();
+    if (rangeSelect.value !== "custom") return;
+    const start = dayNumber(startInput.value);
+    const end = dayNumber(endInput.value);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+      endInput.setCustomValidity(t(start > end ? "End date must be on or after the start date." : "Enter a valid date range."));
+      endInput.reportValidity();
+      return;
+    }
+    customRange = { start, end };
+    renderCharts();
+  });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
     title: "Dashboard | Popular Travels & Tours",
