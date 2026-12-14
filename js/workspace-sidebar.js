@@ -143,8 +143,10 @@ function mountWorkspaceSidebar(picker, showInfo) {
         icon: onFlightSearch ? "assets/icons/flight.svg" : "assets/retrieve/flight-search.svg", iconClass: retrieveIconClass },
       { label: "Booking", id: "booking-submenu", icon: assets + (onRetrieve ? "booking.svg?v=figma" : "booking.svg"), items: [
         { label: "Booking List", href: "booking-retrieve.html" + demoSuffix,
-          current: onRetrieve && (params.has("ref") ? "location" : "page") },
+          current: onRetrieve && params.get("view") !== "duplicates" && (params.has("ref") ? "location" : "page") },
         "Booking Time-limit List", "Booking Departure List",
+        { label: "Duplicate Booking List", href: "booking-retrieve.html?view=duplicates" + (preview ? "&demo=1" : ""),
+          current: onRetrieve && params.get("view") === "duplicates" && (params.has("ref") ? "location" : "page") },
       ] },
     ]],
     ["Business", [

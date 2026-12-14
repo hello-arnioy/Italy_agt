@@ -1,6 +1,23 @@
 "use strict";
 
-function setupBookingList(unavailable, picker) {
+function findDuplicateBookings(records) {
+  const groups = new Map();
+  for (const record of records) {
+    if (record.status === "Cancelled") continue;
+    const travelers = record.passengers.map(({ given, surname }) =>
+      [given, surname].map(name => (name ?? "").normalize().trim().replace(/\s+/g, " ").toLowerCase()).join(" ").trim()
+    ).sort();
+    if (!travelers.length || travelers.includes("")) continue;
+    const { trip, legs, returnDate } = record.request;
+    const key = JSON.stringify([travelers, trip, legs.map(({ from, to, date }) => [from, to, date]), returnDate || ""]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  const duplicates = new Set([...groups.values()].filter(group => group.length > 1).flat());
+  return records.filter(record => duplicates.has(record));
+}
+
+function setupBookingList(unavailable, picker, duplicates) {
   const $ = selector => document.querySelector(selector);
   const form = $("#booking-list-search");
   const query = $("#booking-query");
@@ -25,10 +42,12 @@ function setupBookingList(unavailable, picker) {
   const reset = $("#reset-booking-search");
   const missing = "—";
   const queryPlaceholder = query.placeholder;
+  const title = duplicates ? "Duplicate Booking List" : "Booking List";
   let page = 1;
 
   $("#list-crumb").hidden = $("#retrieve-chevron").hidden = true;
   $("#current-page").removeAttribute("data-i18n");
+  $("#booking-list-title").removeAttribute("data-i18n");
   $("#booking-unavailable").hidden = !unavailable;
   $("#booking-list").hidden = false;
 
@@ -121,7 +140,7 @@ function setupBookingList(unavailable, picker) {
   function bookingRow(booking, date, time) {
     const { record, names, route, agency, tickets } = booking;
     const reference = flightElement("a", record.reference, "booking-reference");
-    reference.href = bookingUrl(record.reference);
+    reference.href = duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference);
     const passenger = flightElement("span", names[0] || missing);
     if (names.length > 1) {
       const count = names.length - 1;
@@ -175,9 +194,10 @@ function setupBookingList(unavailable, picker) {
   }
 
   function render() {
-    $("#current-page").textContent = flightText("Booking List");
+    $("#current-page").textContent = $("#booking-list-title").textContent = flightText(title);
     query.placeholder = flightText(queryPlaceholder);
-    const bookings = listBookings().map(summarize);
+    const records = listBookings();
+    const bookings = (duplicates ? findDuplicateBookings(records) : records).map(summarize);
     for (const filter of Object.values(filters)) {
       const title = flightText(filter.title);
       const selected = filter.selected ? [...filter.selected].map(value => flightText(value)) : [];
@@ -211,8 +231,9 @@ function setupBookingList(unavailable, picker) {
     rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
 
     $("#booking-list-empty").hidden = visible.length > 0;
-    $("#booking-list-message").textContent = flightText(bookings.length ? "No bookings match your search." : "No reservations in this tab yet.");
-    $("#start-booking-search").hidden = bookings.length > 0;
+    const emptyMessage = duplicates ? "No duplicate bookings found." : "No reservations in this tab yet.";
+    $("#booking-list-message").textContent = flightText(bookings.length ? "No bookings match your search." : emptyMessage);
+    $("#start-booking-search").hidden = duplicates || bookings.length > 0;
     reset.hidden = !bookings.length;
     $("#booking-list-count").textContent = visible.length ? flightText("Showing {first}–{last} of {total}", {
       first: start + 1, last: start + visible.length, total: filtered.length,

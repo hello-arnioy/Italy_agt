@@ -5,8 +5,11 @@
   const t = (label, values) => flightText(label, values);
   const params = new URLSearchParams(location.search);
   const reference = params.get("ref");
-  $("#list-crumb").href = bookingListUrl();
-  const record = readBooking(reference ?? params.get("q"));
+  const duplicates = params.get("view") === "duplicates";
+  const listTitle = duplicates ? "Duplicate Booking List" : "Booking List";
+  $("#list-crumb").href = bookingListUrl(duplicates ? { view: "duplicates" } : {});
+  $("#list-crumb").textContent = listTitle;
+  const record = readBooking(reference ?? (duplicates ? null : params.get("q")));
   if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
   const dialog = $("#info-dialog");
   let formatDate, formatTime, money;
@@ -262,7 +265,7 @@
   };
 
   const picker = new FlightSearchPicker($("#search-picker"), {});
-  const renderList = record ? null : setupBookingList(Boolean(reference), picker);
+  const renderList = record ? null : setupBookingList(Boolean(reference), picker, duplicates);
   if (record) {
     $("#reservation").addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");
@@ -270,7 +273,7 @@
     });
   }
   setupFlightWorkspace(picker, {
-    title: record ? "Retrieve | Popular Travels & Tours" : "Booking List | Popular Travels & Tours",
+    title: record ? "Retrieve | Popular Travels & Tours" : listTitle + " | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
 })();
