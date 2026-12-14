@@ -93,6 +93,13 @@ function mountWorkspaceSidebar(picker, showInfo) {
     }
   }
 
+  function showUnavailableItem(item, label) {
+    sidebar.querySelector(".nav-submenu [aria-current], .navigation > [aria-current='true']")?.removeAttribute("aria-current");
+    item.setAttribute("aria-current", "true");
+    showSubmenus();
+    showInfo(label, flightElement("p", flightText("This page is not available in this release.")));
+  }
+
   function addSubmenu(trigger, id, items) {
     const menu = flightElement("ul", "", "nav-submenu");
     menu.id = id;
@@ -115,12 +122,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
       option.setAttribute("data-i18n", "");
       if (typeof item === "string") {
         option.type = "button";
-        option.addEventListener("click", () => {
-          sidebar.querySelector(".nav-submenu [aria-current]")?.removeAttribute("aria-current");
-          option.setAttribute("aria-current", "true");
-          showSubmenus();
-          showInfo(item, flightElement("p", flightText("This page is not available in this release.")));
-        });
+        option.addEventListener("click", () => showUnavailableItem(option, item));
       } else {
         option.href = item.href;
         if (item.current) option.setAttribute("aria-current", item.current);
@@ -142,20 +144,23 @@ function mountWorkspaceSidebar(picker, showInfo) {
       { label: "Booking", id: "booking-submenu", icon: assets + (onRetrieve ? "booking.svg?v=figma" : "booking.svg"), items: [
         { label: "Booking List", href: "booking-retrieve.html" + demoSuffix,
           current: onRetrieve && (params.has("ref") ? "location" : "page") },
-        "Booking Time-limit List", "Booking Departure List", "Manual Invoice List",
+        "Booking Time-limit List", "Booking Departure List",
       ] },
     ]],
     ["Business", [
       { label: "Payments", id: "payments-submenu", icon: assets + "payments.svg",
         items: ["Payment List", "Card Payment List", "Nexi Payment List"] },
+      { label: "Manual Invoices", icon: "assets/retrieve/ledger.svg", iconClass: "muted-nav-icon" },
+    ]],
+    ["Administration", [
+      { label: "Agreement", id: "agreement-submenu", icon: assets + "agreement.svg",
+        items: ["Profiles", "Templates", "Drafts", "Signed"] },
       { label: "Reports & Analysis", id: "reports-analysis-submenu",
         icon: assets + (onRetrieve ? "reports.svg" : "reports.png"), iconClass: onRetrieve ? retrieveIconClass : "reference-icon",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
-      { label: "Agreement", id: "agreement-submenu", icon: assets + "agreement.svg",
-        items: ["Profiles", "Templates", "Drafts", "Signed"] },
-      { label: "Configuration", id: "configuration-submenu", icon: assets + "configuration.svg",
+      { label: "Settings & Configuration", id: "configuration-submenu", icon: assets + "configuration.svg",
         items: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },
-      { label: "Activity Log", id: "activity-log-submenu", className: "activity-log-trigger",
+      { label: "Activity Log", id: "activity-log-submenu", iconClass: "muted-nav-icon",
         icon: "assets/retrieve/history.svg", items: [
           { label: "Backend", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },
           { label: "Search Engine", href: "activity-log.html?view=search-engine", current: document.body.dataset.activityView === "search-engine" && "page" },
@@ -170,8 +175,8 @@ function mountWorkspaceSidebar(picker, showInfo) {
     const title = flightElement("h2", heading);
     title.setAttribute("data-i18n", "");
     group.append(title);
-    for (const { label, href, current, icon, iconClass, className, id, items: children } of items) {
-      const control = flightElement(href ? "a" : "button", "", className);
+    for (const { label, href, current, icon, iconClass, id, items: children } of items) {
+      const control = flightElement(href ? "a" : "button", "");
       control.setAttribute("aria-label", label);
       control.setAttribute("data-i18n-aria", "");
       if (href) control.href = href;
@@ -185,6 +190,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
       control.append(image, caption);
       group.append(control);
       if (children) addSubmenu(control, id, children);
+      else if (!href) control.addEventListener("click", () => showUnavailableItem(control, label));
     }
     sidebar.querySelector(".balance").before(group);
   }
