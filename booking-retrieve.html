@@ -6,16 +6,16 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Retrieve | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-groups">
+  <link rel="stylesheet" href="css/workspace.css?v=responsive-spacing">
   <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
   <link rel="stylesheet" href="css/flight-booking.css?v=design-consistency">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=design-consistency">
   <link rel="stylesheet" href="css/booking-list.css?v=design-consistency">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=sidebar-groups" defer></script>
+  <script src="js/flight-language.js?v=sidebar-pnr" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/flight-workspace.js?v=sidebar-groups" defer></script>
+  <script src="js/flight-workspace.js?v=figma-sidebar" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/dashboard-sample.js" defer></script>
   <script src="js/booking-list.js?v=design-consistency" defer></script>
@@ -42,22 +42,15 @@
         <h2 data-i18n>Workspace</h2>
         <a href="dashboard.html" data-i18n-aria aria-label="Dashboard"><img class="retrieve-nav-icon" src="assets/retrieve/dashboard.svg" alt=""><span data-i18n>Dashboard</span></a>
         <a href="flight-search.html"><img class="retrieve-nav-icon" src="assets/retrieve/flight-search.svg" alt=""><span data-i18n>Flight Search</span></a>
-        <a href="booking-retrieve.html"><img src="assets/retrieve/booking.svg?v=figma" alt=""><span data-i18n>Bookings</span></a>
+        <a href="booking-retrieve.html"><img src="assets/retrieve/booking.svg?v=figma" alt=""><span data-i18n>Booking</span></a>
       </nav>
-      <nav data-i18n-aria aria-label="Finance" class="navigation">
-        <h2 data-i18n>Finance</h2>
+      <nav data-i18n-aria aria-label="Business" class="navigation">
+        <h2 data-i18n>Business</h2>
         <button type="button" data-section="Payments"><img src="assets/retrieve/payments.svg" alt=""><span data-i18n>Payments</span></button>
-        <button type="button" data-section="Manual Invoices" data-i18n-aria aria-label="Manual Invoices"><img class="sidebar-ink-icon" src="assets/retrieve/ledger.svg" alt=""><span data-i18n>Manual Invoices</span></button>
-      </nav>
-      <nav data-i18n-aria aria-label="Reporting" class="navigation">
-        <h2 data-i18n>Reporting</h2>
         <button type="button" data-section="Reports &amp; Analysis"><img class="retrieve-nav-icon" src="assets/retrieve/reports.svg" alt=""><span data-i18n>Reports &amp; Analysis</span></button>
-        <button type="button" data-section="Activity Log"><img class="sidebar-ink-icon" src="assets/retrieve/history.svg" alt=""><span data-i18n>Activity Log</span></button>
-      </nav>
-      <nav data-i18n-aria aria-label="Administration" class="navigation">
-        <h2 data-i18n>Administration</h2>
-        <button type="button" data-section="Agreements"><img src="assets/retrieve/agreement.svg" alt=""><span data-i18n>Agreements</span></button>
+        <button type="button" data-section="Agreement"><img src="assets/retrieve/agreement.svg" alt=""><span data-i18n>Agreement</span></button>
         <button type="button" data-section="Configuration"><img src="assets/retrieve/configuration.svg" alt=""><span data-i18n>Configuration</span></button>
+        <button type="button" class="activity-log-trigger" data-section="Activity Log"><img src="assets/retrieve/history.svg" alt=""><span data-i18n>Activity Log</span></button>
       </nav>
       <section class="balance" data-i18n-aria aria-label="Available balance">
         <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>

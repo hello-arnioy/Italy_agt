@@ -123,6 +123,11 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
         button.type = "button";
         button.dataset.section = item;
         button.setAttribute("data-i18n", "");
+        button.addEventListener("click", () => {
+          $(".nav-submenu [aria-current]")?.removeAttribute("aria-current");
+          button.setAttribute("aria-current", "true");
+          showSubmenus();
+        });
         entry.append(button);
       } else {
         entry.append(item);
@@ -145,8 +150,8 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     bookingLink.textContent = "Booking List";
     bookingLink.setAttribute("data-i18n", "");
     if (bookingPage) bookingLink.setAttribute("aria-current", hasReference ? "location" : "page");
-    addSubmenu(bookingTrigger, "booking-submenu", "Bookings",
-      [bookingLink, "Time Limits", "Departures"]);
+    addSubmenu(bookingTrigger, "booking-submenu", "Booking",
+      [bookingLink, "Booking Time-limit List", "Booking Departure List", "Manual Invoice List"]);
   }
   const logLinks = [["backend", "Backend"], ["search-engine", "Search Engine"]].map(([view, label]) => {
     const link = flightElement("a", label);
@@ -155,14 +160,14 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     if (document.body.dataset.activityView === view) link.setAttribute("aria-current", "page");
     return link;
   });
-  const sidebarSubmenus = {
+  const businessSubmenus = {
     Payments: ["Payment List", "Card Payment List", "Nexi Payment List"],
     "Reports & Analysis": ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"],
     "Activity Log": logLinks,
-    Agreements: ["Profiles", "Templates", "Drafts", "Signed"],
+    Agreement: ["Profiles", "Templates", "Drafts", "Signed"],
     Configuration: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"],
   };
-  for (const [label, items] of Object.entries(sidebarSubmenus)) {
+  for (const [label, items] of Object.entries(businessSubmenus)) {
     const trigger = $(`.navigation button[data-section="${label}"]`);
     if (!trigger) continue;
     trigger.removeAttribute("data-section");
@@ -206,14 +211,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   }
 
   for (const button of $$("[data-section]")) {
-    button.addEventListener("click", () => {
-      if (button.closest(".navigation")) {
-        $(".nav-submenu [aria-current], .navigation [aria-current='true']")?.removeAttribute("aria-current");
-        button.setAttribute("aria-current", "true");
-        showSubmenus();
-      }
-      showInfo(button.dataset.section, flightElement("p", flightText("This page is not available in this release.")));
-    });
+    button.addEventListener("click", () => showInfo(button.dataset.section, flightElement("p", flightText("This page is not available in this release."))));
   }
 
   const collapse = $("#collapse-sidebar");
