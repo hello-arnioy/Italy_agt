@@ -44,13 +44,14 @@
 .change-flight-icon { --icon: url("../assets/icons/edit-outline.svg"); flex: none; }
 #change-flight { gap: 8px; }
 .passenger-status { margin-left: auto; }
-.passenger-content { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1.5rem; }
-.document-tools { display: flex; align-items: center; gap: .55rem; background: var(--selected); padding: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.passenger-content { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 2rem; }
+.document-tools { display: flex; align-items: center; gap: 1.25rem; background: var(--selected); padding: 1rem 1.25rem; margin-bottom: 2.25rem; flex-wrap: wrap; }
 .document-tools > div { flex: 1 1 10rem; }
 .document-tools .hint { font-size: .75rem; }
 .booking-page h3 { font-size: 1rem; }
+.passenger-content h3 { font-size: 1.125rem; }
 .booking-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 1.5rem; margin: 1.5rem 0 .6rem; }
-.booking-fields.names { grid-template-columns: .65fr 1.15fr 1.15fr; }
+.booking-fields.names { grid-template-columns: minmax(0,.56fr) repeat(2,minmax(0,1fr)); margin-block: 2rem .65rem; }
 .booking-fields label { display: grid; gap: .45rem; min-width: 0; color: var(--ink); font-size: .85rem; }
 .booking-fields :is(input,select) { width: 100%; min-width: 0; min-height: 2.75rem; padding: .4rem .5rem; background: var(--paper); color: var(--ink); border: 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
 .booking-fields input::placeholder,
@@ -63,16 +64,18 @@
 }
 .booking-fields select option { color: var(--ink); }
 .booking-fields .wide { grid-column: 1/-1; }
-.single-name { display: inline-flex; align-items: center; gap: .5rem; font-size: .87rem; }
-.single-name { margin: 1rem 0; }
+.single-name { display: flex; align-items: center; gap: .75rem; width: fit-content; margin-block: 2rem; font-size: .87rem; }
+.booking-page .name-note { font-size: .76rem; }
 .booking-page .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
-.passport-fields { margin-top: 1rem;}
+.passport-fields { margin-top: .75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
 .passport-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block-end: 1rem;
+}
+.passport-fields:has(.passport-body:not([hidden])) .passport-heading {
+  padding-block-end: 1.25rem;
   border-bottom: 1px solid var(--line);
 }
 .passport-heading .hint { margin-top: .35rem; }
@@ -102,11 +105,11 @@
 }
 .passport-toggle[aria-checked="true"]::before { background: var(--red); }
 .passport-toggle[aria-checked="true"]::after { inset-inline-start: 21px; }
-.passport-body .booking-fields { margin-block: 1.75rem 0; gap: 1.15rem 1.25rem; }
-.passport-body .booking-fields label { position: relative; color: var(--muted); gap: .5rem; }
-.passport-body .booking-fields :is(input, select) { padding-inline: .75rem; }
-.passport-body .booking-fields select { appearance: none; padding-inline-end: 2rem; }
-.passport-body label:has(select)::after {
+.passport-body .booking-fields { margin-block: 2rem 0; gap: 1.4rem 1.5rem; }
+.passenger-content .booking-fields label { position: relative; color: var(--muted); gap: .65rem; }
+.passenger-content .booking-fields :is(input, select) { padding-inline: .85rem; }
+.passenger-content .booking-fields select { appearance: none; padding-inline-end: 2rem; }
+.passenger-content label:has(select)::after {
   content: "";
   position: absolute;
   inset-inline-end: .85rem;
@@ -122,7 +125,7 @@
 .passport-date input[type="date"]:not(:focus) { color: transparent; }
 .passport-date-value {
   position: absolute;
-  inset: 0 2.35rem 0 .75rem;
+  inset: 0 2.35rem 0 .85rem;
   display: flex;
   align-items: center;
   color: var(--ink);
@@ -131,7 +134,7 @@
 }
 .passport-date input[data-empty] + .passport-date-value { color: var(--booking-placeholder); }
 .passport-date input:focus + .passport-date-value { visibility: hidden; }
-.booking-page .passport-note { margin-top: 1rem; font-size: .76rem; }
+.booking-page .passport-note { margin-top: 1.35rem; font-size: .76rem; }
 .fare-summary h2 { text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
 #breakdown { display: grid; gap: 2.5rem; padding: 1.75rem 0 .75rem; }
 .fare-group-heading, .fare-component {
@@ -185,8 +188,8 @@
 }
 .document-tools::before {
   content: "";
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 3rem;
+  height: 3rem;
   flex: none;
   background:
     linear-gradient(currentColor,currentColor) center / 56% 2px no-repeat,
