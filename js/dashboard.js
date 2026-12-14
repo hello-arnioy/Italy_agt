@@ -9,6 +9,7 @@
   const attention = $("#dashboard-attention");
   const searches = $("#dashboard-searches");
   const preview = $("#dashboard-preview");
+  let renderedDay;
   preview.hidden = !BOOKING_DEMO_PREVIEW;
   $("#dashboard-booking-list").href = bookingListUrl();
 
@@ -25,16 +26,17 @@
     const lead = person ? [person.given, person.surname].filter(Boolean).join(" ") : "—";
     for (const value of [link, lead, activityRoute(record.request), ...details]) row.insertCell().append(value);
     row.addEventListener("click", event => {
-      if (!event.target.closest("a") && window.getSelection()?.type !== "Range") link.click();
+      const selection = window.getSelection();
+      if (event.defaultPrevented || event.target.closest("a")) return;
+      if (selection?.type === "Range" && row.contains(selection.anchorNode)) return;
+      link.click();
     });
     return row;
   }
 
   function badge(status) {
-    const label = make("span", status === "Ticketed" ? "TKT" : "PNR", "booking-status-badge");
+    const label = make("span", t(status), "booking-status-badge");
     label.dataset.status = status;
-    label.title = t(status);
-    label.append(make("span", " " + t(status), "visually-hidden"));
     return label;
   }
 
@@ -54,6 +56,22 @@
     region.hidden = !rows.length;
     region.nextElementSibling.hidden = Boolean(rows.length);
     body.replaceChildren(...rows);
+  }
+
+  const tableObserver = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const region = target.closest(".dashboard-table");
+      const hint = region.previousElementSibling;
+      const scrollable = region.scrollWidth > region.clientWidth;
+      region.tabIndex = scrollable ? 0 : -1;
+      hint.hidden = !scrollable;
+      if (scrollable) region.setAttribute("aria-describedby", hint.id);
+      else region.removeAttribute("aria-describedby");
+    }
+  });
+  for (const table of $$(".dashboard-table table")) {
+    tableObserver.observe(table);
+    tableObserver.observe(table.parentElement);
   }
 
   function renderDailyBookings(records, now, number) {
@@ -121,7 +139,7 @@
 
   function render() {
     const now = Date.now();
-    const today = bookingCalendarDay(now);
+    const today = renderedDay = bookingCalendarDay(now);
     const records = listBookings();
     const shortDate = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
     const deadline = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -145,7 +163,7 @@
     renderDailyBookings(records, now, number);
     renderBookingStatus(records, number);
 
-    const history = BOOKING_DEMO_PREVIEW ? INITIAL_HISTORY : readFlightHistory([]);
+    const history = readFlightHistory(BOOKING_DEMO_PREVIEW ? INITIAL_HISTORY : []);
     searches.replaceChildren(...history.map(request => {
       const link = make("a", "", "dashboard-search");
       link.href = flightSearchUrl("flight-search.html", request);
@@ -164,5 +182,8 @@
     title: "Dashboard | Popular Travels & Tours",
     onLanguageChange: render,
   });
-  setInterval(updateTimeLeft, 30_000);
+  setInterval(() => {
+    if (bookingCalendarDay(Date.now()) === renderedDay) updateTimeLeft();
+    else render();
+  }, 30_000);
 })();

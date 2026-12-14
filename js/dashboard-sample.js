@@ -7,7 +7,6 @@
   try {
     if (sessionStorage.getItem(seedKey)) return;
     const now = Date.now();
-    const today = new Date(now);
     const lastHourToday = new Date(now);
     lastHourToday.setHours(23, 59, 59, 999);
     const day = offset => {
@@ -48,9 +47,8 @@
         continue;
       }
       const departure = day(departureOffset);
-      const created = age ? new Date(day(-age) + "T12:00:00").getTime() + index * 60_000
-        : now - (index + 1) * 3_600_000 - 86_400_000;
-      const actionAt = age ? created + 1_800_000 : index === 7 ? now - 86_400_000 : recentToday;
+      const created = new Date(day(-(age ?? 1)) + "T12:00:00").getTime() - index * 60_000;
+      const actionAt = age || index === 7 ? created + 1_800_000 : recentToday;
       const ticketed = status === "Ticketed" ? actionAt : undefined;
       const request = {
         trip: "one", legs: [{ from, to, date: departure }], returnDate: "",

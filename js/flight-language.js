@@ -343,6 +343,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Recent Bookings": "Prenotazioni recenti",
   "Daily bookings": "Prenotazioni giornaliere",
   "Booking status": "Stato delle prenotazioni",
+  "No bookings yet.": "Nessuna prenotazione.",
+  "Scroll horizontally to see all columns.": "Scorri orizzontalmente per vedere tutte le colonne.",
   "Last 7 days": "Ultimi 7 giorni",
   "Previous 7 days": "7 giorni precedenti",
   "No bookings in the last 14 days.": "Nessuna prenotazione negli ultimi 14 giorni.",

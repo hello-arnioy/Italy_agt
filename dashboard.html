@@ -8,18 +8,18 @@
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-aligned">
   <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
-  <link rel="stylesheet" href="css/dashboard.css?v=booking-charts">
+  <link rel="stylesheet" href="css/dashboard.css?v=dashboard-review">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=booking-charts" defer></script>
+  <script src="js/flight-language.js?v=dashboard-review" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-reference" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
   <script src="js/flight-search.js?v=dashboard" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
-  <script src="js/dashboard.js?v=booking-charts" defer></script>
+  <script src="js/dashboard-sample.js?v=dashboard-review" defer></script>
+  <script src="js/dashboard.js?v=dashboard-review" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -40,12 +40,12 @@
         </div>
       </header>
 
-      <main id="dashboard">
+      <main id="dashboard" tabindex="-1">
+        <h1 data-i18n>Dashboard</h1>
         <div id="dashboard-preview" hidden>
           <span data-i18n>Dashboard sample data</span>
           <a href="dashboard.html" data-i18n>Exit preview</a>
         </div>
-        <h1 data-i18n>Dashboard</h1>
         <div class="dashboard-metrics">
           <a class="dashboard-metric" data-booking-scope="awaiting" href="booking-retrieve.html?scope=awaiting">
             <span data-i18n>Awaiting Ticketing</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
@@ -62,6 +62,7 @@
         </div>
         <section class="dashboard-section" aria-labelledby="needs-attention">
           <div class="dashboard-section-heading"><h2 id="needs-attention" data-i18n>Needs Attention</h2></div>
+          <p class="dashboard-scroll-hint" id="attention-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
           <div class="dashboard-table" role="region" aria-labelledby="needs-attention" tabindex="0" hidden>
             <table aria-labelledby="needs-attention">
               <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Time Left</th></tr></thead>
@@ -85,7 +86,7 @@
           <section class="dashboard-section" aria-labelledby="booking-status-title">
             <div class="dashboard-section-heading"><h2 id="booking-status-title" data-i18n>Booking status</h2></div>
             <ul id="booking-status-bars" aria-labelledby="booking-status-title" hidden></ul>
-            <p id="dashboard-status-empty" class="dashboard-empty" data-i18n>No reservations in this tab yet.</p>
+            <p id="dashboard-status-empty" class="dashboard-empty" data-i18n>No bookings yet.</p>
           </section>
         </div>
         <div class="dashboard-lower">
@@ -94,6 +95,7 @@
               <h2 id="recent-bookings" data-i18n>Recent Bookings</h2>
               <a id="dashboard-booking-list" href="booking-retrieve.html" data-i18n>Booking List</a>
             </div>
+            <p class="dashboard-scroll-hint" id="bookings-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
             <div class="dashboard-table" role="region" aria-labelledby="recent-bookings" tabindex="0" hidden>
               <table aria-labelledby="recent-bookings">
                 <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Departure</th><th scope="col" data-i18n>Status</th></tr></thead>
