@@ -35,46 +35,14 @@
 .dashboard-section-heading { margin-bottom: .8rem; }
 .dashboard-section h2 { margin: 0; font-size: 1.1rem; }
 .dashboard-section-heading a, #dashboard-preview a { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
-#dashboard-chart-range {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: .45rem .65rem;
-  margin-bottom: .75rem;
-  font-size: .85rem;
-}
-#dashboard-chart-range :is(select, input) {
-  max-width: 100%;
-  min-height: 2.25rem;
-  padding: .3rem .5rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-}
-#dashboard-custom-range {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .45rem .65rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-#dashboard-custom-range label { display: flex; align-items: center; gap: .35rem; }
-#dashboard-custom-range .primary { min-height: 2.25rem; padding: .3rem .85rem; }
 .dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: .8rem; }
 .dashboard-chart-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
-.dashboard-chart-legend small { padding-inline-start: .3rem; font-size: inherit; }
 .dashboard-chart-legend > span::before { content: ""; width: .65rem; height: .65rem; background: var(--series-color); }
 .dashboard-chart-legend strong, .status-chart-label strong { color: var(--ink); font-family: var(--mono); }
 #dashboard-daily-chart [data-period="current"] { --series-color: var(--accent-text); }
 #dashboard-daily-chart [data-period="previous"] { --series-color: var(--muted); }
 #daily-booking-bars, #booking-status-bars { list-style: none; margin: 0; padding: 0; }
-.daily-booking-plot { overflow-x: auto; }
-#daily-booking-bars { display: grid; grid-template-columns: repeat(var(--bar-count, 7), minmax(0, 1fr)); margin-top: 1rem; }
-#daily-booking-bars[data-extended] { min-width: calc(var(--bar-count, 7) * 1.5rem); }
+#daily-booking-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 1rem; }
 #daily-booking-bars li { position: relative; text-align: center; min-width: 0; }
 .daily-bar-pair {
   display: flex;
@@ -94,7 +62,7 @@
   font: 600 clamp(.62rem, 1vw, .75rem)/1 var(--mono);
   color: var(--body-ink);
 }
-.daily-booking-day { display: block; margin-block: .5rem .25rem; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.daily-booking-day { display: block; margin-top: .5rem; color: var(--muted); font-size: .75rem; }
 #booking-status-bars { display: grid; gap: .95rem; padding-block: .45rem; }
 .status-chart-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; font-size: .85rem; }
 .status-chart-track { height: .45rem; background: var(--line); }
@@ -133,8 +101,6 @@
 @media (max-width: 1200px) { .dashboard-charts, .dashboard-lower { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
-  #dashboard-chart-range { justify-content: flex-start; }
-  #dashboard-custom-range { flex-basis: 100%; }
   .dashboard-table table { table-layout: fixed; }
   .dashboard-table :is(th, td) { padding-inline: .35rem; white-space: normal; }
   .dashboard-table :is(th, td):nth-child(4) { display: none; }
