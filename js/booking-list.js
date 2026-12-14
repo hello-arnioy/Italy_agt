@@ -38,10 +38,12 @@ function setupBookingList(unavailable, picker, duplicates) {
   };
   const rows = $("#booking-list-rows");
   const tableViewport = $("#booking-table-viewport");
+  const tableHint = $("#booking-table-hint");
   const pagination = $("#booking-list-pagination");
   const reset = $("#reset-booking-search");
   const missing = "—";
   const queryPlaceholder = query.placeholder;
+  const compactLayout = matchMedia("(max-width: 700px), (min-width: 801px) and (max-width: 900px)");
   const title = duplicates ? "Duplicate Booking List" : "Booking List";
   let page = 1;
 
@@ -50,6 +52,20 @@ function setupBookingList(unavailable, picker, duplicates) {
   $("#booking-list-title").removeAttribute("data-i18n");
   $("#booking-unavailable").hidden = !unavailable;
   $("#booking-list").hidden = false;
+
+  function updatePlaceholder() {
+    query.placeholder = flightText(compactLayout.matches ? "Search bookings" : queryPlaceholder);
+  }
+  compactLayout.addEventListener("change", updatePlaceholder);
+
+  const tableObserver = new ResizeObserver(() => {
+    const horizontalOverflow = rows.childElementCount > 0 && tableViewport.scrollWidth > tableViewport.clientWidth;
+    tableHint.hidden = !horizontalOverflow;
+    if (horizontalOverflow) tableViewport.setAttribute("aria-describedby", tableHint.id);
+    else tableViewport.removeAttribute("aria-describedby");
+  });
+  tableObserver.observe(tableViewport);
+  tableObserver.observe(tableViewport.querySelector("table"));
 
   function filterOptions(filter) {
     const options = filter.options.map(value => ({ value, label: flightText(value) }));
@@ -195,7 +211,8 @@ function setupBookingList(unavailable, picker, duplicates) {
 
   function render() {
     $("#current-page").textContent = $("#booking-list-title").textContent = flightText(title);
-    query.placeholder = flightText(queryPlaceholder);
+    tableViewport.setAttribute("aria-label", flightText(title));
+    updatePlaceholder();
     const records = listBookings();
     const bookings = (duplicates ? findDuplicateBookings(records) : records).map(summarize);
     for (const filter of Object.values(filters)) {

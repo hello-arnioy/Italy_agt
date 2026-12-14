@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
   <link rel="stylesheet" href="css/flight-booking.css?v=design-consistency">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=design-consistency">
-  <link rel="stylesheet" href="css/booking-list.css?v=filter-reference">
+  <link rel="stylesheet" href="css/booking-list.css?v=responsive-booking-list">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
   <script src="js/flight-language.js?v=filter-reference" defer></script>
@@ -19,7 +19,7 @@
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
-  <script src="js/booking-list.js?v=filter-reference" defer></script>
+  <script src="js/booking-list.js?v=responsive-booking-list" defer></script>
   <script src="js/booking-retrieve.js?v=duplicate-bookings" defer></script>
 </head>
 <body class="booking-page retrieve-page">
@@ -37,7 +37,7 @@
           <div class="toolbar">
             <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
             <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/retrieve/flag-uk.svg" data-english-src="assets/retrieve/flag-uk.svg" alt=""></button>
-            <button class="support" type="button" data-info="support"><img class="ink-icon" src="assets/retrieve/support.svg" alt=""><span data-i18n>Support</span></button>
+            <button class="support" type="button" data-info="support" aria-label="Support" data-i18n-aria><img class="ink-icon" src="assets/retrieve/support.svg" alt=""><span data-i18n>Support</span></button>
             <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/retrieve/theme.svg" alt=""></button>
             <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/retrieve/notifications.svg" alt=""></button>
             <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/retrieve/profile.png" alt=""></button>
@@ -46,8 +46,8 @@
       </header>
       <main id="main">
         <section id="booking-list" aria-labelledby="booking-list-title" hidden>
-          <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
           <div class="booking-card booking-list-card">
+            <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
             <div id="booking-dashboard-filter" class="booking-dashboard-filter" hidden>
               <button type="button" id="clear-booking-dashboard-filter"></button>
             </div>
@@ -65,6 +65,7 @@
               </div>
             </form>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
+            <p id="booking-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
             <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
                 <thead><tr>
