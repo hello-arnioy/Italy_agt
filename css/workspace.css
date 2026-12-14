@@ -165,7 +165,7 @@ img { display: block; max-width: 100%; }
   .is-collapsed .sidebar-pnr-field { flex: none; }
   .is-collapsed .sidebar-pnr :is(input, kbd) { display: none; }
 }
-.navigation + .navigation { margin-top: 1.88rem; }
+.navigation + .navigation { margin-top: 1.45rem; }
 .navigation h2 {
   margin: .15rem 0 .48rem;
   color: var(--muted);
@@ -189,8 +189,8 @@ img { display: block; max-width: 100%; }
 }
 .navigation :is(a, button) + :is(a, button) { margin-top: .25rem; }
 .navigation img { flex: none; width: 1.2rem; height: 1.2rem; }
-.navigation .activity-log-trigger img { filter: brightness(5); }
-[data-theme="dark"] .navigation .activity-log-trigger img { filter: brightness(7.83); }
+.navigation .sidebar-ink-icon { filter: brightness(5); }
+[data-theme="dark"] .navigation .sidebar-ink-icon { filter: brightness(7.83); }
 .navigation :is([aria-current], a:hover, button:hover) { background: var(--selected); }
 .navigation [aria-current] { color: var(--accent-text); font-weight: 600; }
 .navigation .nav-submenu-trigger::after {
