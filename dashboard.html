@@ -8,18 +8,18 @@
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-aligned">
   <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
-  <link rel="stylesheet" href="css/dashboard.css?v=design-consistency">
+  <link rel="stylesheet" href="css/dashboard.css?v=booking-charts">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=sidebar-reference" defer></script>
+  <script src="js/flight-language.js?v=booking-charts" defer></script>
   <script src="js/search-picker.js?v=cabin-choices" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-reference" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
   <script src="js/flight-search.js?v=dashboard" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/dashboard-sample.js?v=booking-filters" defer></script>
-  <script src="js/dashboard.js?v=design-consistency" defer></script>
+  <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
+  <script src="js/dashboard.js?v=booking-charts" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -70,6 +70,24 @@
           </div>
           <p class="dashboard-empty" data-i18n>No ticketing deadlines in this tab.</p>
         </section>
+        <div class="dashboard-charts">
+          <section class="dashboard-section" aria-labelledby="daily-bookings-title">
+            <div class="dashboard-section-heading"><h2 id="daily-bookings-title" data-i18n>Daily bookings</h2></div>
+            <div id="dashboard-daily-chart" hidden>
+              <div class="dashboard-chart-legend">
+                <span data-period="current"><span data-i18n>Last 7 days</span> <strong id="daily-current-total"></strong></span>
+                <span data-period="previous"><span data-i18n>Previous 7 days</span> <strong id="daily-previous-total"></strong></span>
+              </div>
+              <ol id="daily-booking-bars" aria-labelledby="daily-bookings-title"></ol>
+            </div>
+            <p id="dashboard-daily-empty" class="dashboard-empty" data-i18n>No bookings in the last 14 days.</p>
+          </section>
+          <section class="dashboard-section" aria-labelledby="booking-status-title">
+            <div class="dashboard-section-heading"><h2 id="booking-status-title" data-i18n>Booking status</h2></div>
+            <ul id="booking-status-bars" aria-labelledby="booking-status-title" hidden></ul>
+            <p id="dashboard-status-empty" class="dashboard-empty" data-i18n>No reservations in this tab yet.</p>
+          </section>
+        </div>
         <div class="dashboard-lower">
           <section class="dashboard-section" aria-labelledby="recent-bookings">
             <div class="dashboard-section-heading">

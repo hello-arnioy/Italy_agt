@@ -15,9 +15,9 @@
 }
 #dashboard h1 { margin: 0; font-size: 2rem; }
 #dashboard-preview { padding: .65rem .85rem; border-inline-start: 2px solid var(--red); background: var(--selected); font-size: .8rem; }
-.dashboard-metrics, .dashboard-lower { display: grid; gap: .9rem; }
+.dashboard-metrics, .dashboard-charts, .dashboard-lower { display: grid; gap: .9rem; }
 .dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dashboard-lower { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dashboard-charts, .dashboard-lower { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .dashboard-metric, .dashboard-section { min-width: 0; padding: 1rem; background: var(--paper); }
 .dashboard-metric {
   position: relative;
@@ -35,6 +35,40 @@
 .dashboard-section-heading { margin-bottom: .8rem; }
 .dashboard-section h2 { margin: 0; font-size: 1.1rem; }
 .dashboard-section-heading a, #dashboard-preview a { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
+.dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: .8rem; }
+.dashboard-chart-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
+.dashboard-chart-legend > span::before { content: ""; width: .65rem; height: .65rem; background: var(--series-color); }
+.dashboard-chart-legend strong, .status-chart-label strong { color: var(--ink); font-family: var(--mono); }
+#dashboard-daily-chart [data-period="current"] { --series-color: var(--accent-text); }
+#dashboard-daily-chart [data-period="previous"] { --series-color: var(--muted); }
+#daily-booking-bars, #booking-status-bars { list-style: none; margin: 0; padding: 0; }
+#daily-booking-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 1rem; }
+#daily-booking-bars li { position: relative; text-align: center; min-width: 0; }
+.daily-bar-pair {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: .2rem;
+  height: 8rem;
+  padding-top: 1.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.daily-booking-bar { position: relative; width: 32%; max-width: 1.5rem; height: var(--bar-height); background: var(--series-color); }
+.daily-booking-bar span {
+  position: absolute;
+  bottom: calc(100% + .2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 600 clamp(.62rem, 1vw, .75rem)/1 var(--mono);
+  color: var(--body-ink);
+}
+.daily-booking-day { display: block; margin-top: .5rem; color: var(--muted); font-size: .75rem; }
+#booking-status-bars { display: grid; gap: .95rem; padding-block: .45rem; }
+.status-chart-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; font-size: .85rem; }
+.status-chart-track { height: .45rem; background: var(--line); }
+.status-chart-track span { display: block; height: 100%; width: var(--status-share); background: var(--status-color, var(--muted)); }
+#booking-status-bars [data-status="Ticketed"] { --status-color: var(--status-positive-ink); }
+#booking-status-bars [data-status="Cancelled"] { --status-color: var(--status-negative-ink); }
 .dashboard-table { overflow: auto; }
 .dashboard-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .dashboard-table :is(th, td) { padding: 0 .65rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
@@ -64,7 +98,7 @@
 .dashboard-search img { grid-column: 2; grid-row: 1 / 3; width: .9rem; }
 .dashboard-empty { padding: 1rem 0; color: var(--muted); font-size: .85rem; }
 .dashboard-empty a { display: inline-block; margin-top: .6rem; color: var(--accent-text); text-underline-offset: .2em; }
-@media (max-width: 1200px) { .dashboard-lower { grid-template-columns: 1fr; } }
+@media (max-width: 1200px) { .dashboard-charts, .dashboard-lower { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .dashboard-table table { table-layout: fixed; }

@@ -2,7 +2,7 @@
 
 (() => {
   if (!BOOKING_DEMO_PREVIEW) return;
-  const seedKey = "popular.dashboardSample.v2";
+  const seedKey = "popular.dashboardSample.v3";
 
   try {
     if (sessionStorage.getItem(seedKey)) return;
@@ -26,18 +26,32 @@
       ["SK3H9B", "Sara", "Ahmed", "Booked", "DAC", "DXB", "EK", 0, 34, 390],
       ["SK9R4T", "Omar", "Ricci", "Ticketed", "FCO", "DXB", "EK", 0, 0, 715],
     ];
+    const archivedCounts = [3, 2, 4, 2, 3, 1, 2, 0, 2, 1, 3, 1];
+    let archiveNumber = 0;
+    for (const [index, count] of archivedCounts.entries()) {
+      const age = index + 2;
+      for (let booking = 0; booking < count; booking++) {
+        const reference = "HS" + String(++archiveNumber).padStart(4, "0");
+        examples.push([
+          reference, "Sample", "Traveler", archiveNumber % 6 === 0 ? "Cancelled" : "Ticketed",
+          "FCO", "CDG", "AF", 1 - age, 0, 285, age,
+        ]);
+      }
+    }
 
     const providers = ["Amadeus", "Farelogix", "Amadeus", "Farelogix", "Amadeus", "TKConnect", "Flydubai", "Flydubai"];
-    for (const [index, [reference, given, surname, status, from, to, code, departureOffset, limit, farePrice]] of examples.entries()) {
-      const gds = providers[index];
+    for (const [index, [reference, given, surname, status, from, to, code, departureOffset, limit, farePrice, age]] of examples.entries()) {
+      const gds = providers[index] ?? "Amadeus";
       const existing = readBooking(reference);
       if (existing) {
         if (!existing.gds) saveBooking({ ...existing, gds });
         continue;
       }
       const departure = day(departureOffset);
-      const ticketed = status === "Ticketed" ? (index === 7 ? now - 86_400_000 : recentToday) : undefined;
-      const created = now - (index + 1) * 3_600_000 - 86_400_000;
+      const created = age ? new Date(day(-age) + "T12:00:00").getTime() + index * 60_000
+        : now - (index + 1) * 3_600_000 - 86_400_000;
+      const actionAt = age ? created + 1_800_000 : index === 7 ? now - 86_400_000 : recentToday;
+      const ticketed = status === "Ticketed" ? actionAt : undefined;
       const request = {
         trip: "one", legs: [{ from, to, date: departure }], returnDate: "",
         travelers: { adults: 1, children: 0, infants: 0, cabin: "Economy Standard" },
@@ -49,7 +63,7 @@
         expiry: "2035-06-12", preferences: {},
         ticket: ticketed ? reference + "-1" : "",
       };
-      const deadline = now + limit * 60_000;
+      const deadline = age ? created + 3_600_000 : now + limit * 60_000;
       const expires = limit && limit < 120 ? Math.min(deadline, lastHourToday.getTime()) : deadline;
       saveBooking({
         reference, created, expires, status, ticketed, request, gds,
@@ -62,7 +76,7 @@
         passengers: [passenger],
         fare: { category: "Economy", baggage: 25, refundable: false, changes: 45, cancellation: 80 },
         pricing: bookingPricing(request.travelers, farePrice, "EUR"),
-        events: status === "Booked" ? [] : [{ action: status, at: ticketed ?? recentToday }],
+        events: status === "Booked" ? [] : [{ action: status, at: actionAt }],
       });
     }
     sessionStorage.setItem(seedKey, "1");

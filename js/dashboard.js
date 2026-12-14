@@ -56,6 +56,69 @@
     body.replaceChildren(...rows);
   }
 
+  function renderDailyBookings(records, now, number) {
+    const counts = new Map();
+    for (const { created } of records) {
+      const day = bookingCalendarDay(created);
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+    const dates = Array.from({ length: 14 }, (_, index) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - 13 + index);
+      return { date, count: counts.get(bookingCalendarDay(date)) ?? 0 };
+    });
+    const previous = dates.slice(0, 7);
+    const current = dates.slice(7);
+    const total = days => days.reduce((sum, { count }) => sum + count, 0);
+    const peak = Math.max(0, ...dates.map(day => day.count));
+    $("#dashboard-daily-chart").hidden = peak === 0;
+    $("#dashboard-daily-empty").hidden = peak > 0;
+    $("#daily-current-total").textContent = number.format(total(current));
+    $("#daily-previous-total").textContent = number.format(total(previous));
+
+    const dayName = new Intl.DateTimeFormat(flightLocale(), { weekday: "short" });
+    const dateName = new Intl.DateTimeFormat(flightLocale(), { weekday: "long", day: "numeric", month: "short" });
+    $("#daily-booking-bars").replaceChildren(...current.map((day, index) => {
+      const row = make("li", "");
+      const pair = make("div", "", "daily-bar-pair");
+      pair.setAttribute("aria-hidden", "true");
+      const labels = [day, previous[index]].map(({ date, count }, series) => {
+        const bar = make("div", "", "daily-booking-bar");
+        bar.dataset.period = series ? "previous" : "current";
+        bar.style.setProperty("--bar-height", (peak ? count / peak * 100 : 0) + "%");
+        bar.append(make("span", number.format(count)));
+        pair.append(bar);
+        return t(count === 1 ? "{date}: {count} booking" : "{date}: {count} bookings", {
+          date: dateName.format(date), count: number.format(count),
+        });
+      });
+      const weekday = make("span", dayName.format(day.date), "daily-booking-day");
+      weekday.setAttribute("aria-hidden", "true");
+      row.title = labels.join(" · ");
+      row.append(pair, weekday, make("span", row.title, "visually-hidden"));
+      return row;
+    }));
+  }
+
+  function renderBookingStatus(records, number) {
+    const container = $("#booking-status-bars");
+    container.hidden = !records.length;
+    $("#dashboard-status-empty").hidden = Boolean(records.length);
+    container.replaceChildren(...["Booked", "Ticketed", "Cancelled"].map(status => {
+      const count = records.filter(record => record.status === status).length;
+      const row = make("li", "");
+      row.dataset.status = status;
+      const label = make("div", "", "status-chart-label");
+      label.append(make("span", t(status)), make("strong", number.format(count)));
+      const track = make("div", "", "status-chart-track");
+      track.setAttribute("aria-hidden", "true");
+      track.style.setProperty("--status-share", (records.length ? count / records.length * 100 : 0) + "%");
+      track.append(make("span", ""));
+      row.append(label, track);
+      return row;
+    }));
+  }
+
   function render() {
     const now = Date.now();
     const today = bookingCalendarDay(now);
@@ -79,6 +142,8 @@
     }));
     updateTimeLeft();
     showRows(list, records.slice(0, 5).map(record => reservationRow(record, [dateLabel(bookingDeparture(record)), badge(record.status)])));
+    renderDailyBookings(records, now, number);
+    renderBookingStatus(records, number);
 
     const history = BOOKING_DEMO_PREVIEW ? INITIAL_HISTORY : readFlightHistory([]);
     searches.replaceChildren(...history.map(request => {
