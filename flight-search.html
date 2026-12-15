@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Flight Search | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-row-gap">
-  <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
+  <link rel="stylesheet" href="css/flight-search.css?v=traveler-and-cabin">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=duplicate-bookings" defer></script>
-  <script src="js/search-picker.js?v=cabin-choices" defer></script>
+  <script src="js/flight-language.js?v=traveler-and-cabin" defer></script>
+  <script src="js/search-picker.js?v=traveler-and-cabin" defer></script>
   <script src="js/workspace-sidebar.js?v=duplicate-bookings" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
-  <script src="js/flight-search.js?v=return-default" defer></script>
+  <script src="js/flight-search.js?v=traveler-and-cabin" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to flight search</a>
@@ -66,7 +66,7 @@
               </button>
             </div>
             <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-              <span class="field-label" data-i18n>Traveler, class</span><strong>1 Traveler</strong><small>Economy Standard</small>
+              <span class="field-label" data-i18n>Traveler</span><strong>1 Traveler</strong><small>1 adult</small>
             </button>
           </div>
           <div id="multi-city" hidden>
@@ -89,7 +89,10 @@
                 </label>
               </div>
             </div>
-            <button id="airline-select" class="airline-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+            <button id="cabin-select" class="search-preference" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+              <span>Economy Standard</span>
+            </button>
+            <button id="airline-select" class="search-preference" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
               <span>All Airlines</span>
             </button>
             <button class="primary search-submit" type="submit" data-i18n>Search flights</button>

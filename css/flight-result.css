@@ -647,9 +647,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   margin: 0 auto;
   padding-block: 1.6rem 2.5rem;
 }
-@media (min-width: 801px) {
-  #modify-search-dialog .search-actions { column-gap: 2.5rem; }
-}
 body:has(#modify-search-dialog[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   .flight-result-page .sidebar { z-index: 3; }

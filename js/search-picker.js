@@ -406,7 +406,7 @@ class FlightSearchPicker {
     this.compact.addEventListener("change", render, { signal: this.calendarResize.signal });
   }
 
-  travelers(anchor, travelers, cabins, onDone) {
+  travelers(anchor, travelers, onDone) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -449,32 +449,17 @@ class FlightSearchPicker {
       });
     }
 
-    const fieldset = make("fieldset", "", "cabin-options");
-    const choices = make("div", "", "cabin-choices");
-    fieldset.append(make("legend", flightText("Cabin class")), choices);
-    for (const cabin of cabins) {
-      const label = make("label", "");
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.className = "selection-box";
-      radio.name = "cabin";
-      radio.value = cabin;
-      radio.checked = cabin === draft.cabin;
-      label.append(radio, make("span", flightText(cabin)));
-      choices.append(label);
-    }
     const footer = make("div", "", "traveler-footer");
     const done = button(flightText("Done"), "traveler-done yellow-action");
     done.type = "submit";
     footer.append(done);
-    content.append(fieldset, footer);
+    content.append(footer);
     content.addEventListener("submit", event => {
       event.preventDefault();
-      draft.cabin = content.elements.cabin.value;
       onDone(draft);
     });
     refreshRows.forEach(refresh => refresh());
-    this.show(anchor, "travelers", flightText("Traveler & Class"), content);
+    this.show(anchor, "travelers", flightText("Traveler"), content);
     this.heading.focus({ preventScroll: true });
   }
 

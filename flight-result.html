@@ -7,17 +7,17 @@
   <meta name="theme-color" content="#ffffff">
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-row-gap">
-  <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
-  <link rel="stylesheet" href="css/flight-result.css?v=design-consistency">
+  <link rel="stylesheet" href="css/flight-search.css?v=traveler-and-cabin">
+  <link rel="stylesheet" href="css/flight-result.css?v=traveler-and-cabin">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=book-now" defer></script>
-  <script src="js/flight-language.js?v=duplicate-bookings" defer></script>
-  <script src="js/search-picker.js?v=cabin-choices" defer></script>
+  <script src="js/flight-language.js?v=traveler-and-cabin" defer></script>
+  <script src="js/search-picker.js?v=traveler-and-cabin" defer></script>
   <script src="js/workspace-sidebar.js?v=duplicate-bookings" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=carry-on" defer></script>
-  <script src="js/flight-search.js?v=return-default" defer></script>
+  <script src="js/flight-search.js?v=traveler-and-cabin" defer></script>
   <script src="js/smart-flight-filters.js" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/flight-result.js?v=activity-pages" defer></script>
@@ -193,7 +193,7 @@
                 </button>
               </div>
               <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                <span class="field-label" data-i18n>Traveler, class</span><strong>4 Travelers</strong><small>Economy Standard</small>
+                <span class="field-label" data-i18n>Traveler</span><strong>4 Travelers</strong><small>4 adults</small>
               </button>
             </div>
             <div id="multi-city" hidden>
@@ -216,7 +216,10 @@
                   </label>
                 </div>
               </div>
-              <button id="airline-select" class="airline-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+              <button id="cabin-select" class="search-preference" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+                <span>Economy Standard</span>
+              </button>
+              <button id="airline-select" class="search-preference" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
                 <span>All Airlines</span>
               </button>
               <button class="yellow-action search-submit" type="submit" data-i18n>Modify search</button>

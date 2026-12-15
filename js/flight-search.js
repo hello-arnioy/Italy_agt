@@ -92,7 +92,19 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   function renderTravelers() {
     const button = $("#travelers");
     $("strong", button).textContent = travelerLabel(search.travelers);
-    $("small", button).textContent = flightText(search.travelers.cabin);
+    const groups = [
+      ["adults", "{count} adult", "{count} adults"],
+      ["children", "{count} child", "{count} children"],
+      ["infants", "{count} infant", "{count} infants"],
+    ];
+    $("small", button).textContent = groups.flatMap(([key, single, plural]) => {
+      const count = search.travelers[key];
+      return count ? [flightText(count === 1 ? single : plural, { count })] : [];
+    }).join(" · ");
+    const cabin = $("#cabin-select");
+    const label = flightText(search.travelers.cabin);
+    $("span", cabin).textContent = label;
+    cabin.setAttribute("aria-label", flightText("Cabin class, {label}", { label }));
   }
 
   function showError(message = "", values = {}) {
@@ -281,6 +293,17 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       return;
     }
 
+    if (button.id === "cabin-select") {
+      const options = FLIGHT_CABINS.map(value => ({ value, label: flightText(value) }));
+      picker.preferences(button, flightText("Cabin class"), options, search.travelers.cabin, cabin => {
+        search.travelers.cabin = cabin;
+        renderTravelers();
+        showError();
+        picker.close(true);
+      });
+      return;
+    }
+
     if (button.id === "airline-select") {
       picker.airlines(button, {
         airlines: AIRLINES,
@@ -296,11 +319,10 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       return;
     }
 
-    picker.travelers(button, search.travelers, FLIGHT_CABINS, travelers => {
+    picker.travelers(button, search.travelers, travelers => {
       search.travelers = travelers;
       renderTravelers();
-      picker.close();
-      $(".search-submit").focus();
+      picker.close(true);
     });
   }
 
@@ -360,7 +382,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   });
 
   form.addEventListener("click", event => {
-    const button = event.target.closest(".swap, [data-airport], [data-date], #travelers, #airline-select");
+    const button = event.target.closest(".swap, [data-airport], [data-date], #travelers, #cabin-select, #airline-select");
     if (!button) return;
     if (button.classList.contains("swap")) {
       const leg = search.legs[Number(button.dataset.leg || 0)];
