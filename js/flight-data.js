@@ -125,10 +125,23 @@ function flightPassengerAge(birth, departure) {
   return Number(departure.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(departure.slice(5) < birth.slice(5));
 }
 
+function flightChildBirthDateRange(departure) {
+  const [year, month, day] = departure.split("-").map(Number);
+  function anniversary(yearsAgo, daysAfter = 0) {
+    const birthYear = year - yearsAgo;
+    const lastDay = new Date(Date.UTC(birthYear, month, 0)).getUTCDate();
+    return new Date(Date.UTC(birthYear, month - 1, Math.min(day, lastDay) + daysAfter))
+      .toISOString().slice(0, 10);
+  }
+  const latest = anniversary(2);
+  const today = new Date().toLocaleDateString("sv-SE");
+  return { min: anniversary(12, 1), max: latest < today ? latest : today };
+}
+
 function isFlightChildBirthDate(value, departure) {
-  if (!isFlightDate(value) || !isFlightDate(departure) || value > new Date().toLocaleDateString("sv-SE")) return false;
-  const age = flightPassengerAge(value, departure);
-  return age >= 2 && age <= 11;
+  if (!isFlightDate(value) || !isFlightDate(departure)) return false;
+  const { min, max } = flightChildBirthDateRange(departure);
+  return value >= min && value <= max;
 }
 
 const FLIGHT_CHILD_DETAILS_KEY = "popular.flight-search.childBirthDates";

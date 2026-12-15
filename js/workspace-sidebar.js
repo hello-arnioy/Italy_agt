@@ -51,7 +51,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const pnrInput = sidebar.querySelector('.sidebar-pnr input[name="q"]');
   const pnrSubmit = sidebar.querySelector('.sidebar-pnr button');
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform)
-    ? flightIcon("keyboard-command", "ink-icon")
+    ? flightElement("span", "", "sidebar-pnr-command")
     : document.createTextNode("Ctrl");
   sidebar.querySelector(".sidebar-pnr kbd").append(modifier, document.createTextNode("K"));
 

@@ -526,7 +526,7 @@ class FlightSearchPicker {
     const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
     childHint.id = "child-birth-hint";
     childSection.append(childFields, childHint);
-    const today = new Date().toLocaleDateString("sv-SE");
+    const { min, max } = flightChildBirthDateRange(departure);
 
     function validateBirthDate(input) {
       input.setCustomValidity(input.value && !isFlightChildBirthDate(input.value, departure)
@@ -547,7 +547,8 @@ class FlightSearchPicker {
         input.id = "child-birth-date-" + (index + 1);
         label.htmlFor = input.id;
         input.required = true;
-        input.max = today;
+        input.min = min;
+        input.max = max;
         input.value = initialDates[index] ?? "";
         input.setAttribute("aria-describedby", childHint.id);
         function updateDate() {
@@ -562,8 +563,6 @@ class FlightSearchPicker {
         const departureYear = Number(departure.slice(0, 4));
         this.dateField(input, control, {
           title: label.firstElementChild.textContent,
-          min: (departureYear - 12) + "-01-01",
-          max: today,
           viewDate: (departureYear - 6) + departure.slice(4),
           inline: true,
         });
