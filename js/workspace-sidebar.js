@@ -230,7 +230,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
       { label: "Reports & Analysis", id: "reports-analysis-submenu",
         icon: "reports",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
-      { label: "Settings & Configuration", id: "configuration-submenu", icon: "configuration",
+      { label: "Configuration", id: "configuration-submenu", icon: "configuration",
         items: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },
       { label: "Activity Log", id: "activity-log-submenu",
         icon: "history", items: [
