@@ -32,6 +32,8 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   const legActions = $("#multi-city-actions");
   const addFlight = $("#add-flight");
   const removeFlight = $("#remove-flight");
+  const travelerButton = $("#travelers");
+  const childBirthWarning = $("#child-birth-warning");
   let search = structuredClone(initialSearch);
   let childBirthDates = readFlightChildBirthDates(search);
   let automaticReturn = !search.returnDate;
@@ -91,7 +93,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   }
 
   function renderTravelers() {
-    const button = $("#travelers");
+    const button = travelerButton;
     $("strong", button).textContent = travelerLabel(search.travelers);
     const groups = [
       ["adults", "{count} adult", "{count} adults"],
@@ -106,6 +108,27 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     const label = flightText(search.travelers.cabin);
     $("span", cabin).textContent = label;
     cabin.setAttribute("aria-label", flightText("Cabin class, {label}", { label }));
+    renderChildBirthWarning();
+  }
+
+  function childrenNeedingBirthDates() {
+    const children = [];
+    for (let index = 0; index < search.travelers.children; index++) {
+      if (!isFlightChildBirthDate(childBirthDates[index], search.legs[0].date)) children.push(index + 1);
+    }
+    return children;
+  }
+
+  function renderChildBirthWarning() {
+    const children = childrenNeedingBirthDates();
+    const names = new Intl.ListFormat(flightLocale()).format(
+      children.map(number => flightText("Child {number}", { number })),
+    );
+    const message = names ? flightText("Check the date of birth for {children} before searching.", { children: names }) : "";
+    if (childBirthWarning.textContent !== message) childBirthWarning.textContent = message;
+    if (message) travelerButton.setAttribute("aria-describedby", childBirthWarning.id);
+    else travelerButton.removeAttribute("aria-describedby");
+    return children.length > 0;
   }
 
   function showError(message = "", values = {}) {
@@ -224,7 +247,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     return `[data-${field}="${value}"]${leg}`;
   }
 
-  function openPicker(button) {
+  function openPicker(button, { focusInvalid = false } = {}) {
     const index = Number(button.dataset.leg || 0);
     const leg = search.legs[index];
 
@@ -279,6 +302,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
           }
           renderDates();
           showError();
+          if (!returning && index === 0) renderChildBirthWarning();
 
           if (returning) {
             picker.close(true);
@@ -326,7 +350,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       renderTravelers();
       showError();
       picker.close(true);
-    });
+    }, { focusInvalid });
   }
 
   form.addEventListener("submit", event => {
@@ -361,9 +385,9 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       $("#return-field").focus();
       return;
     }
-    if (childBirthDates.length !== request.travelers.children || childBirthDates.some(date => !isFlightChildBirthDate(date, request.legs[0].date))) {
-      showError("Enter a valid date of birth for each child.");
-      openPicker($("#travelers"));
+    if (renderChildBirthWarning()) {
+      showError();
+      openPicker(travelerButton, { focusInvalid: true });
       return;
     }
     request.childDetailsId = saveFlightChildBirthDates(childBirthDates);

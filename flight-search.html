@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Flight Search | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-child-date">
-  <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
+  <link rel="stylesheet" href="css/flight-search.css?v=departure-child-validation">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=sidebar-child-date" defer></script>
-  <script src="js/flight-language.js?v=carry-on-icons" defer></script>
-  <script src="js/search-picker.js?v=sidebar-child-date" defer></script>
+  <script src="js/flight-language.js?v=departure-child-validation" defer></script>
+  <script src="js/search-picker.js?v=departure-child-validation" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-child-date" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
-  <script src="js/flight-search.js?v=child-birth-dates" defer></script>
+  <script src="js/flight-search.js?v=departure-child-validation" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to flight search</a>
@@ -97,6 +97,7 @@
             </button>
             <button class="primary search-submit" type="submit" data-i18n>Search flights</button>
           </div>
+          <p id="child-birth-warning" class="error" aria-live="polite" aria-atomic="true"></p>
           <p id="search-error" class="error" role="alert" hidden></p>
         </form>
         <img class="airline-banner" data-i18n-alt src="assets/images/qatar-airways.jpg" alt="Qatar Airways. Skytrax Airline of the Year 2024. Proud to be part of the World’s Best Airline.">

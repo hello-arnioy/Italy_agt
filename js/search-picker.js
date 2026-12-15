@@ -511,7 +511,7 @@ class FlightSearchPicker {
     });
   }
 
-  travelers(anchor, travelers, childBirthDates, departure, onDone) {
+  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false } = {}) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -528,11 +528,6 @@ class FlightSearchPicker {
     childSection.append(childFields, childHint);
     const { min, max } = flightChildBirthDateRange(departure);
 
-    function validateBirthDate(input) {
-      input.setCustomValidity(input.value && !isFlightChildBirthDate(input.value, departure)
-        ? flightText("Children must be 2–11 years old on the departure date.") : "");
-    }
-
     const renderChildFields = (initialDates = []) => {
       while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
       while (childFields.childElementCount < draft.children) {
@@ -542,23 +537,33 @@ class FlightSearchPicker {
         const control = make("span", "", "child-birth-control");
         const display = make("span", "", "child-birth-display");
         display.setAttribute("aria-hidden", "true");
+        const feedback = make("p", "", "child-birth-feedback");
         const input = document.createElement("input");
         input.type = "date";
         input.id = "child-birth-date-" + (index + 1);
+        feedback.id = input.id + "-feedback";
         label.htmlFor = input.id;
         input.required = true;
         input.min = min;
         input.max = max;
         input.value = initialDates[index] ?? "";
-        input.setAttribute("aria-describedby", childHint.id);
-        function updateDate() {
+        function updateDate(showRequired = false) {
           display.textContent = input.value ? input.value.split("-").reverse().join("/") : "DD/MM/YYYY";
-          validateBirthDate(input);
+          const invalidAge = input.value && !isFlightChildBirthDate(input.value, departure);
+          const message = invalidAge ? "Children must be 2–11 years old on the departure date."
+            : showRequired && !input.value ? "Enter a date of birth." : "";
+          input.setCustomValidity(invalidAge ? flightText(message) : "");
+          feedback.textContent = flightText(message);
+          feedback.hidden = !message;
+          if (message) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+          input.setAttribute("aria-describedby", message ? `${feedback.id} ${childHint.id}` : childHint.id);
         }
-        input.addEventListener("input", updateDate);
+        input.addEventListener("input", () => updateDate());
+        input.addEventListener("invalid", () => updateDate(true));
         control.append(input, display);
         label.append(make("span", flightText("CHILD {number} · Date of Birth", { number: index + 1 })));
-        entry.append(label, control);
+        entry.append(label, control, feedback);
         childFields.append(entry);
         const departureYear = Number(departure.slice(0, 4));
         this.dateField(input, control, {
@@ -566,7 +571,7 @@ class FlightSearchPicker {
           viewDate: (departureYear - 6) + departure.slice(4),
           inline: true,
         });
-        updateDate();
+        updateDate(focusInvalid);
       }
       childSection.hidden = !draft.children;
     };
@@ -620,7 +625,9 @@ class FlightSearchPicker {
     refreshRows.forEach(refresh => refresh());
     renderChildFields(childBirthDates);
     this.show(anchor, "travelers", flightText("Traveler"), content);
-    this.heading.focus({ preventScroll: true });
+    const firstInvalid = focusInvalid && childFields.querySelector('[aria-invalid="true"]');
+    if (firstInvalid) firstInvalid.focus();
+    else this.heading.focus({ preventScroll: true });
   }
 
   static searchText(text) {

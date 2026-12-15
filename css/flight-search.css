@@ -216,6 +216,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .remove-leg:not(:disabled):hover span { background: var(--accent-text); }
 .plain-link { color: var(--accent-text); font-weight: 600; }
 .error { margin-top: .6rem; color: var(--accent-text); }
+.error:empty { margin-top: 0; }
 dialog { width: min(30rem, calc(100vw - 2rem)); max-height: 85dvh; padding: 1.3rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: #0007; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
@@ -663,6 +664,8 @@ dialog::backdrop { background: #0007; }
 .child-birth-fields input:valid + .child-birth-display { color: var(--ink); }
 .child-birth-fields input:focus + .child-birth-display { visibility: hidden; }
 .child-birth-hint { margin-top: .65rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.child-birth-feedback { color: var(--accent-text); font-size: .8rem; line-height: 1.45; }
+.child-birth-control input[aria-invalid="true"] { border-color: var(--accent-text); }
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; }
 .yellow-action { background: #FFCC14; color: #000; }
