@@ -416,11 +416,11 @@ class FlightSearchPicker {
       ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];
-    const childSection = make("section", "", "child-birth-section");
+    const childSection = make("div", "", "child-birth-section");
     const childFields = make("div", "", "child-birth-fields");
     const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
     childHint.id = "child-birth-hint";
-    childSection.append(make("h3", flightText("Date of Birth Field"), "child-birth-heading"), childFields, childHint);
+    childSection.append(childFields, childHint);
     const today = new Date().toLocaleDateString("sv-SE");
 
     function validateBirthDate(input) {
