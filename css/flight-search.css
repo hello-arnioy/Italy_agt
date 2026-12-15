@@ -547,11 +547,12 @@ dialog::backdrop { background: #0007; }
 .styled-date-field input::-webkit-calendar-picker-indicator { display: none; }
 .date-calendar-trigger {
   position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
+  inset-block: 1px;
+  inset-inline-end: 1px;
   display: grid;
   place-items: center;
   width: 44px;
+  background: var(--paper);
   color: var(--ink);
 }
 .date-calendar-trigger img { width: var(--icon-control); height: var(--icon-control); }
