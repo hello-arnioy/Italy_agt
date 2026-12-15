@@ -48,22 +48,10 @@ function mountWorkspaceSidebar(picker, showInfo) {
       </dl>
     </section>`;
 
-  if (onDashboard) {
-    sidebar.insertAdjacentHTML("afterbegin", `
-      <svg class="visually-hidden" aria-hidden="true">
-        <defs>
-          <filter id="dashboard-icon-accent" color-interpolation-filters="sRGB">
-            <feFlood result="accent"/>
-            <feComposite in="accent" in2="SourceAlpha" operator="in"/>
-          </filter>
-        </defs>
-      </svg>`);
-  }
-
   const pnrInput = sidebar.querySelector('.sidebar-pnr input[name="q"]');
   const pnrSubmit = sidebar.querySelector('.sidebar-pnr button');
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform)
-    ? flightIcon("keyboard-command")
+    ? flightIcon("keyboard-command", "ink-icon")
     : document.createTextNode("Ctrl");
   sidebar.querySelector(".sidebar-pnr kbd").append(modifier, document.createTextNode("K"));
 
@@ -134,13 +122,12 @@ function mountWorkspaceSidebar(picker, showInfo) {
     trigger.after(menu);
   }
 
-  const retrieveIconClass = onRetrieve ? "retrieve-nav-icon" : "";
   const nav = [
     ["Workspace", [
       { label: "Dashboard", href: "dashboard.html" + demoSuffix, current: onDashboard,
-        icon: "assets/retrieve/dashboard.svg", iconClass: onDashboard ? "dashboard-nav-icon" : retrieveIconClass },
+        icon: "assets/retrieve/dashboard.svg" },
       { label: "Flight Search", href: "flight-search.html", current: onFlightSearch,
-        icon: onFlightSearch ? "assets/icons/flight.svg" : "assets/retrieve/flight-search.svg", iconClass: retrieveIconClass },
+        icon: onFlightSearch ? "assets/icons/flight.svg" : "assets/retrieve/flight-search.svg" },
       { label: "Booking", id: "booking-submenu", icon: assets + (onRetrieve ? "booking.svg?v=figma" : "booking.svg"), items: [
         { label: "Booking List", href: "booking-retrieve.html" + demoSuffix,
           current: onRetrieve && params.get("view") !== "duplicates" && (params.has("ref") ? "location" : "page") },
@@ -152,17 +139,17 @@ function mountWorkspaceSidebar(picker, showInfo) {
     ["Business", [
       { label: "Payments", id: "payments-submenu", icon: assets + "payments.svg",
         items: ["Payment List", "Card Payment List", "Nexi Payment List"] },
-      { label: "Manual Invoices", icon: "assets/retrieve/ledger.svg", iconClass: "muted-nav-icon" },
+      { label: "Manual Invoices", icon: "assets/retrieve/ledger.svg" },
     ]],
     ["Administration", [
       { label: "Agreement", id: "agreement-submenu", icon: assets + "agreement.svg",
         items: ["Profiles", "Templates", "Drafts", "Signed"] },
       { label: "Reports & Analysis", id: "reports-analysis-submenu",
-        icon: assets + (onRetrieve ? "reports.svg" : "reports.png"), iconClass: onRetrieve ? retrieveIconClass : "reference-icon",
+        icon: assets + "reports.svg",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
       { label: "Settings & Configuration", id: "configuration-submenu", icon: assets + "configuration.svg",
         items: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },
-      { label: "Activity Log", id: "activity-log-submenu", iconClass: "muted-nav-icon",
+      { label: "Activity Log", id: "activity-log-submenu",
         icon: "assets/retrieve/history.svg", items: [
           { label: "Backend", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },
           { label: "Search Engine", href: "activity-log.html?view=search-engine", current: document.body.dataset.activityView === "search-engine" && "page" },
@@ -177,17 +164,17 @@ function mountWorkspaceSidebar(picker, showInfo) {
     const title = flightElement("h2", heading);
     title.setAttribute("data-i18n", "");
     group.append(title);
-    for (const { label, href, current, icon, iconClass, id, items: children } of items) {
+    for (const { label, href, current, icon, id, items: children } of items) {
       const control = flightElement(href ? "a" : "button", "");
       control.setAttribute("aria-label", label);
       control.setAttribute("data-i18n-aria", "");
       if (href) control.href = href;
       else control.type = "button";
       if (current) control.setAttribute("aria-current", "page");
-      const image = flightElement("img", "", iconClass);
-      image.src = icon;
-      image.alt = "";
-      const caption = flightElement("span", label);
+      const image = flightElement("span", "", "navigation-icon");
+      image.setAttribute("aria-hidden", "true");
+      image.style.setProperty("--navigation-icon", `url("${new URL(icon, document.baseURI).href}")`);
+      const caption = flightElement("span", label, "navigation-label");
       caption.setAttribute("data-i18n", "");
       control.append(image, caption);
       group.append(control);

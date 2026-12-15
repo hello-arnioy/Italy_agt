@@ -52,10 +52,10 @@
 #booking-list-pagination [data-direction]::after {
   content: "";
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: var(--icon-small);
+  height: var(--icon-small);
   background: currentColor;
-  clip-path: polygon(0 28%, 14% 14%, 50% 50%, 86% 14%, 100% 28%, 50% 78%);
+  mask: var(--icon-expand) center / contain no-repeat;
 }
 .booking-list-select:is(:hover, [aria-expanded="true"]) {
   border-color: var(--accent-text);
@@ -76,10 +76,7 @@
   font-size: 16px;
 }
 .booking-list-filters .booking-list-select::after {
-  width: 12px;
-  height: 12px;
   color: var(--ink);
-  clip-path: polygon(5% 33%, 16% 22%, 50% 56%, 84% 22%, 95% 33%, 50% 78%);
 }
 .booking-list-filters .booking-list-select:is(:hover, [aria-expanded="true"]) {
   border-color: var(--muted);
@@ -111,12 +108,11 @@
 .booking-filter-option:focus-visible, .booking-filter-option .selection-box:focus-visible { outline-offset: -2px; }
 .booking-filter-option[aria-pressed="true"]::after {
   content: "";
-  width: .45rem;
-  height: .75rem;
+  width: var(--icon-small);
+  height: var(--icon-small);
   margin-inline-start: auto;
-  border: solid var(--accent-text);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) translateY(-2px);
+  background: var(--accent-text);
+  mask: url("../assets/icons/check.svg") center / contain no-repeat;
 }
 .booking-list-card {
   display: flex;
@@ -226,8 +222,8 @@
   border-color: currentColor;
   background: linear-gradient(currentColor, currentColor) right var(--chevron-column) center / 1px 100% no-repeat var(--retrieve-table-head);
 }
-#booking-list-pagination [data-direction="previous"]::after { transform: rotate(90deg); }
-#booking-list-pagination [data-direction="next"]::after { transform: rotate(-90deg); }
+#booking-list-pagination [data-direction]::after { mask-image: url("../assets/icons/chevron.svg"); }
+#booking-list-pagination [data-direction="previous"]::after { transform: rotate(180deg); }
 #booking-list-pagination button {
   display: grid;
   place-items: center;

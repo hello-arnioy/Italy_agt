@@ -438,9 +438,12 @@
     name.append(flightElement("strong", AIRLINES[flight.airline]), flightElement("small", number, "result-muted"));
     carrier.append(logo(flight.airline), name);
     const progress = flightElement("div", "", "result-progress");
+    const route = flightElement("span", "", "route-progress");
+    route.setAttribute("aria-hidden", "true");
+    route.append(flightIcon("route-flight", "ink-icon"));
     progress.append(
       flightElement("small", durationLabel(flight.minutes), "result-muted"),
-      flightIcon("route-progress"),
+      route,
       flightElement("strong", stopLabel(flight)),
     );
     const itinerary = flightElement("div", "", "result-leg-itinerary");

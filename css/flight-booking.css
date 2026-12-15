@@ -32,8 +32,8 @@
 #passengers,.fare-sidebar { display: grid; gap: .65rem; }
 .passenger summary { display: flex; align-items: center; gap: 1rem; cursor: pointer; list-style: none; }
 .passenger summary::-webkit-details-marker { display: none; }
-.passenger summary::after { content: ''; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.passenger[open] summary::after { transform: rotate(225deg); }
+.passenger summary::after { content: ""; flex: none; width: var(--icon-small); height: var(--icon-small); background: currentColor; mask: var(--icon-expand) center / contain no-repeat; }
+.passenger[open] summary::after { transform: rotate(180deg); }
 .passenger summary small { display: block; color: var(--muted); margin-top: .25rem; }
 .person-icon { flex: none; display: grid; place-items: center; background: var(--selected); color: var(--accent-text); width: 3rem; height: 3rem; }
 .person-icon::before, .change-flight-icon { display: block; width: 1.25rem; height: 1.25rem; background: currentColor; mask: var(--icon) center / contain no-repeat; }
@@ -56,17 +56,10 @@
 .booking-fields :is(input,select) { width: 100%; min-width: 0; min-height: 2.75rem; padding: .4rem .5rem; background: var(--paper); color: var(--ink); border: 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
 .booking-fields input::placeholder,
 .booking-fields select:required:invalid { color: var(--booking-placeholder); opacity: 1; }
-.booking-fields input[type="date"]::-webkit-calendar-picker-indicator {
-  width: 18px;
-  height: 18px;
-  padding: 2px;
-  cursor: pointer;
-}
 .booking-fields select option { color: var(--ink); }
 .booking-fields .wide { grid-column: 1/-1; }
 .single-name { display: flex; align-items: center; gap: .75rem; width: fit-content; margin-block: 2rem; font-size: .87rem; }
 .booking-page .name-note { font-size: .76rem; }
-.booking-page .selection-box:not(:checked)::before { border: 2px solid var(--ink); }
 .passport-fields { margin-top: .75rem; padding-top: 1.75rem; border-top: 1px dashed var(--line); }
 .passport-heading {
   display: flex;
@@ -106,6 +99,7 @@
 .passport-toggle[aria-checked="true"]::before { background: var(--red); }
 .passport-toggle[aria-checked="true"]::after { inset-inline-start: 21px; }
 .passport-body .booking-fields { margin-block: 2rem 0; gap: 1.4rem 1.5rem; }
+.booking-date-entry { display: grid; gap: .65rem; min-width: 0; }
 .passenger-content .booking-fields label { position: relative; color: var(--muted); gap: .65rem; }
 .passenger-content .booking-fields :is(input, select) { padding-inline: .85rem; }
 .passenger-content .booking-fields select { appearance: none; padding-inline-end: 2rem; }
@@ -123,6 +117,7 @@
 }
 .passport-date { position: relative; }
 .passport-date input[type="date"]:not(:focus) { color: transparent; }
+.passenger-content .passport-date input[type="date"] { padding-inline-end: 44px; }
 .passport-date-value {
   position: absolute;
   inset: 0 2.35rem 0 .85rem;
@@ -191,11 +186,7 @@
   width: 3rem;
   height: 3rem;
   flex: none;
-  background:
-    linear-gradient(currentColor,currentColor) center / 56% 2px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d42324' stroke-width='2'%3E%3Cpath d='M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'/%3E%3C/svg%3E") center / 60% no-repeat;
-  background-color: color-mix(in srgb,var(--red) 8%,var(--paper));
-  color: var(--accent-text);
+  background: color-mix(in srgb,var(--red) 8%,var(--paper)) url("../assets/icons/scan.svg") center / var(--icon-large) no-repeat;
 }
 .phone-field { display: grid; gap: .45rem; }
 .phone-entry, .phone-prefix { display: flex; align-items: center; gap: 8px; }

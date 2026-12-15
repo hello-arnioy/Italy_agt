@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" href="assets/icons/favicon.png">
   <title>Finding flights | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/workspace.css?v=material-calendars">
   <link rel="stylesheet" href="css/flight-loading.css?v=route-contrast">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=child-birth-dates" defer></script>
-  <script src="js/flight-language.js?v=book-now" defer></script>
+  <script src="js/flight-language.js?v=material-calendars" defer></script>
   <script src="js/flight-workspace.js?v=book-now" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-loading.js?v=offer-15min" defer></script>
@@ -22,7 +22,7 @@
       <svg class="loading-map-graphic" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <image id="world-map" href="assets/images/search-world-map.svg" x="-180" y="-90" width="360" height="180"/>
-          <path id="plane-shape" d="M2 10L8 10L5 4H8L13 10H19A2 2 0 0 1 19 14H13L8 20H5L8 14H2L0 17H-2L-1 12L-2 7H0Z"/>
+          <g id="plane-shape" transform="translate(9 12) rotate(90) scale(.024) translate(-480 480)"><path d="M340-80v-60l80-60v-220L80-320v-80l340-200v-220q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v220l340 200v80L540-420v220l80 60v60l-140-40-140 40Z"/></g>
         </defs>
         <g id="world-view">
           <use href="#world-map" x="-360"/><use href="#world-map"/><use href="#world-map" x="360"/>

@@ -38,6 +38,11 @@
   --soft: #f8f8f8;
   --selected: #fcf4f4;
   --selection-inset: 16px;
+  --icon-small: 16px;
+  --icon-control: 20px;
+  --icon-large: 24px;
+  --icon-expand: url("../assets/icons/expand-more.svg");
+  --select-icon-image: var(--icon-expand);
   --picker-gap: 10px;
   --line: #e3e3e3;
   --faint-line: #f0f0f0;
@@ -52,6 +57,7 @@
   color: var(--ink);
 }
 :root[data-theme="dark"] {
+  --select-icon-image: url("../assets/icons/caret-light.svg");
   color-scheme: dark;
   --paper: #171717;
   --ink: #f5f5f5;
@@ -101,7 +107,7 @@ img { display: block; max-width: 100%; }
 .brand img:first-child { width: 5.4rem; }
 .brand img:last-child { width: 6rem; }
 .icon-button { display: grid; place-items: center; }
-.icon-button img { width: 1.5rem; height: 1.5rem; }
+.icon-button img { width: var(--icon-large); height: var(--icon-large); }
 .collapse { margin-top: .4rem; }
 .agency {
   display: flex;
@@ -119,13 +125,12 @@ img { display: block; max-width: 100%; }
 .agency::after {
   content: "";
   flex: none;
-  width: .25rem;
-  height: .25rem;
+  width: var(--icon-small);
+  height: var(--icon-small);
   margin-inline: auto .2rem;
-  border-radius: 50%;
   color: var(--muted);
   background: currentColor;
-  box-shadow: 0 -.375rem currentColor, 0 .375rem currentColor;
+  mask: url("../assets/icons/more-vert.svg") center / contain no-repeat;
 }
 .agency strong, .agency small { display: block; }
 .agency strong { font-size: .9rem; font-weight: 600; }
@@ -143,7 +148,7 @@ img { display: block; max-width: 100%; }
 .sidebar-pnr:focus-within { border-color: var(--accent-text); }
 .sidebar-pnr-field { display: flex; flex: 1; align-items: center; gap: .375rem; min-width: 0; }
 .sidebar-pnr button { display: grid; flex: none; width: 1.5rem; height: 1.5rem; place-items: center; }
-.sidebar-pnr button img { width: 1.5rem; height: 1.5rem; }
+.sidebar-pnr button img { width: var(--icon-control); height: var(--icon-control); }
 .sidebar-pnr input {
   flex: 1;
   min-width: 0;
@@ -170,15 +175,14 @@ img { display: block; max-width: 100%; }
   font: 500 .875rem/1.25rem "Plus Jakarta Sans", sans-serif;
   white-space: nowrap;
 }
-.sidebar-pnr kbd img { width: 1.25rem; height: 1.25rem; }
+.sidebar-pnr kbd img { width: var(--icon-small); height: var(--icon-small); }
 [data-theme="dark"] .sidebar-pnr kbd { background: var(--soft); }
-[data-theme="dark"] .sidebar-pnr kbd img { filter: brightness(1.56); }
 @media (min-width: 801px) {
   .is-collapsed .sidebar-pnr { justify-content: center; padding-inline: 0; }
   .is-collapsed .sidebar-pnr-field { flex: none; }
   .is-collapsed .sidebar-pnr :is(input, kbd) { display: none; }
 }
-.navigation { --nav-icon-size: 1.25rem; --nav-label-gap: .625rem; --nav-row-gap: 4px; }
+.navigation { --nav-icon-size: var(--icon-control); --nav-label-gap: .625rem; --nav-row-gap: 4px; }
 .navigation + .navigation { margin-top: 1.25rem; }
 .navigation h2 {
   margin: 0 0 .5rem;
@@ -202,9 +206,7 @@ img { display: block; max-width: 100%; }
   font-size: .8rem;
   font-weight: 500;
 }
-.navigation img { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); }
-.navigation .muted-nav-icon { filter: brightness(5); }
-[data-theme="dark"] .navigation .muted-nav-icon { filter: brightness(7.83); }
+.navigation-icon { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); background: currentColor; mask: var(--navigation-icon) center / contain no-repeat; }
 .navigation :is([aria-current], a:hover, button:hover) { background: var(--selected); }
 .navigation [aria-current] { color: var(--accent-text); font-weight: 600; }
 .nav-submenu {
@@ -260,7 +262,6 @@ img { display: block; max-width: 100%; }
     overflow-y: auto;
   }
 }
-.reference-icon { mix-blend-mode: multiply; }
 .balance {
   margin-top: auto;
   padding: 1.2rem 1rem .75rem;
@@ -288,17 +289,16 @@ img { display: block; max-width: 100%; }
 .toolbar { flex: none; gap: 1.22rem; font-size: .9rem; font-weight: 600; }
 .toolbar .avatar img { width: 2.5rem; height: 2.5rem; }
 .support { gap: .55rem; padding: .65rem .9rem; border: 1px solid var(--faint-line); font-weight: 500; }
-.support img { width: 1.25rem; }
+.support img { width: var(--icon-control); height: var(--icon-control); }
 .mobile-menu { display: none; }
 .workspace.is-collapsed { --sidebar-width: 4.1rem; }
 .is-collapsed .sidebar { padding-inline: .65rem; }
 .is-collapsed .brand-row { justify-content: center; }
-.is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation span) { display: none; }
+.is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation-label) { display: none; }
 .is-collapsed .navigation :is(a, button) { justify-content: center; padding-inline: 0; }
 .is-collapsed .nav-submenu { display: none; }
 .is-collapsed .collapse img { transform: scaleX(-1); }
-[data-theme="dark"] :is(.ink-icon, .reference-icon) { filter: invert(1); }
-[data-theme="dark"] .reference-icon { mix-blend-mode: screen; }
+[data-theme="dark"] .ink-icon { filter: invert(1); }
 
 @media (max-width: 1040px) {
   :root { --gutter: 1.4rem; --sidebar-width: 15.5rem; }
@@ -318,7 +318,7 @@ img { display: block; max-width: 100%; }
     padding: 1rem 1.25rem;
   }
   .workspace.is-menu-open .sidebar { display: flex; }
-  .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation span) { display: revert; }
+  .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation-label) { display: revert; }
   .is-collapsed .brand { display: grid; }
   .is-collapsed .agency { display: flex; }
   .is-collapsed .navigation :is(a, button) { justify-content: flex-start; padding-inline: .75rem; }
@@ -334,8 +334,10 @@ img { display: block; max-width: 100%; }
   .toolbar { gap: .65rem; }
   .support { border: 0; padding: 0; }
   .toolbar .avatar img { width: 1.9rem; height: 1.9rem; }
-  .toolbar .icon-button:not(.avatar) img { width: 1.2rem; height: 1.2rem; }
+  .toolbar .icon-button:not(.avatar) img, .support img { width: var(--icon-control); height: var(--icon-control); }
 }
+.symbol-action { display: inline-grid; place-items: center; min-width: var(--icon-large); min-height: var(--icon-large); }
+.symbol-action img { width: var(--icon-control); height: var(--icon-control); }
 
 .booking-status-badge {
   display: inline-block;

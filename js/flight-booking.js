@@ -8,6 +8,7 @@
   const fare = match && resultFarePlans(match, request.travelers.cabin).find(item => item.id === params.get("fare"));
   const expires = Number(params.get("expires"));
   const form = $("#booking-form");
+  const picker = new FlightSearchPicker($("#search-picker"), {});
   const outcome = $("#outcome");
   const cards = [];
   const segments = match?.itinerary.flatMap(leg => flightDetailTimeline(leg).map(segment => ({ ...segment, code: leg.airline }))) ?? [];
@@ -75,6 +76,18 @@
     const today = new Date().toLocaleDateString("sv-SE");
     fields.birth.max = travelDay < today ? travelDay : today;
     fields.birth.value = birthDate ?? "";
+    const dateBounds = {
+      expiry: { title: "Passport Expiry Date", max: (Number(lastDay.slice(0, 4)) + 30) + "-12-31" },
+      birth: { title: "Date of Birth", min: (Number(today.slice(0, 4)) - 120) + "-01-01",
+        viewDate: (Number(travelDay.slice(0, 4)) - { Adult: 30, Child: 7, Infant: 1 }[type]) + "-01-01" },
+    };
+    for (const [key, bounds] of Object.entries(dateBounds)) {
+      const input = fields[key];
+      input.id = "passenger-" + index + "-" + key;
+      const field = input.closest(".passport-date");
+      field.previousElementSibling.htmlFor = input.id;
+      picker.dateField(input, field, bounds);
+    }
     function singleName() {
       fields.given.required = !single.checked;
       fields.given.disabled = single.checked;
@@ -280,13 +293,17 @@
     $("#booking-content").hidden = $("#timer").hidden = false;
     timerId = setInterval(tick, 1000);
   }
-  setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+  setupFlightWorkspace(picker, {
     title: "Book Flight | Popular Travels & Tours",
     onLanguageChange(format) {
       tick();
       if (!offerActive()) return;
       for (const input of form.querySelectorAll("[data-placeholder]")) {
         input.placeholder = flightText(input.dataset.placeholder);
+      }
+      for (const control of form.querySelectorAll(".date-calendar-trigger")) {
+        const field = control.parentElement.previousElementSibling.textContent;
+        control.setAttribute("aria-label", flightText("Open calendar for {field}", { field }));
       }
       renderRegions();
       renderSegments();

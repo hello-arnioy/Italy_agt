@@ -9,7 +9,6 @@
 .retrieve-page .retrieve-layout h1 { font-weight: 700; }
 .retrieve-layout .booking-card { padding: 1rem 1rem 1.5rem; }
 .retrieve-page .agency img { border-radius: 2px; }
-.retrieve-page .retrieve-nav-icon { filter: none; mix-blend-mode: normal; }
 .retrieve-toolbar, .retrieve-toolbar > div, .retrieve-badges {
   display: flex;
   align-items: center;
@@ -29,7 +28,7 @@
   line-height: 1.25rem;
   font-weight: 500;
 }
-.retrieve-action-icon { flex: none; }
+.retrieve-action-icon { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .retrieve-toolbar .retrieve-downloads button { border: 1px solid var(--ink); border-bottom-width: 2px; }
 .retrieve-toolbar button:hover:not(:disabled) { background: var(--paper); }
 .retrieve-layout button:disabled { opacity: .45; cursor: default; }
@@ -99,7 +98,7 @@
   height: 2.125rem;
   padding: .35rem 1.65rem .35rem .5rem;
   border: 1px solid #d4d4d4;
-  background: var(--paper) url("../assets/retrieve/select-chevron.svg") right .25rem center no-repeat;
+  background: var(--paper) var(--select-icon-image) right .25rem center / var(--icon-small) no-repeat;
   text-overflow: ellipsis;
 }
 .retrieve-page #preferences select:has(option:checked[value=""]) { color: var(--muted); }

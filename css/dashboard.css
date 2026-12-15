@@ -1,10 +1,4 @@
 .dashboard-page .work-area { min-width: 0; background: var(--soft); }
-.dashboard-page .navigation [aria-current="page"] .dashboard-nav-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  filter: url("#dashboard-icon-accent");
-}
-#dashboard-icon-accent feFlood { flood-color: var(--accent-text); }
 #dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-end: 2rem; }
 .dashboard-section-heading, #dashboard-preview {
   display: flex;

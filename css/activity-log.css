@@ -12,6 +12,11 @@
   background: var(--paper);
   font-size: .85rem;
 }
+#log-filters select {
+  appearance: none;
+  padding-inline-end: 1.9rem;
+  background: var(--paper) var(--select-icon-image) right .4rem center / var(--icon-small) no-repeat;
+}
 #log-reset:disabled { color: var(--muted); cursor: default; }
 #log-results { margin-top: 1rem; overflow: auto; }
 #log-results table { width: 100%; border-collapse: collapse; font-size: 12px; }

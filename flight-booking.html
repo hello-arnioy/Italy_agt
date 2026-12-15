@@ -6,20 +6,20 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Book Flight | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-row-gap">
-  <link rel="stylesheet" href="css/flight-search.css?v=responsive-spacing">
-  <link rel="stylesheet" href="css/flight-booking.css?v=passenger-reference">
+  <link rel="stylesheet" href="css/workspace.css?v=material-calendars">
+  <link rel="stylesheet" href="css/flight-search.css?v=material-calendars">
+  <link rel="stylesheet" href="css/flight-booking.css?v=material-calendars">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=child-birth-dates" defer></script>
-  <script src="js/flight-language.js?v=passenger-reference" defer></script>
-  <script src="js/search-picker.js?v=cabin-choices" defer></script>
-  <script src="js/workspace-sidebar.js?v=duplicate-bookings" defer></script>
+  <script src="js/flight-language.js?v=material-calendars" defer></script>
+  <script src="js/search-picker.js?v=material-calendars" defer></script>
+  <script src="js/workspace-sidebar.js?v=material-calendars" defer></script>
   <script src="js/flight-workspace.js?v=shared-sidebar" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=carry-on" defer></script>
   <script src="js/passport-reader.js" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
-  <script src="js/flight-booking.js?v=child-birth-dates" defer></script>
+  <script src="js/flight-booking.js?v=material-calendars" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -121,10 +121,10 @@
             <div class="booking-fields">
               <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
               <label><span data-i18n>Passport Number</span><input data-key="number" data-placeholder="Enter passport number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>
-              <label><span data-i18n>Passport Expiry Date</span><span class="passport-date"><input type="date" data-key="expiry" required><span class="passport-date-value" aria-hidden="true"></span></span></label>
+              <div class="booking-date-entry"><label data-i18n>Passport Expiry Date</label><span class="passport-date"><input type="date" data-key="expiry" required><span class="passport-date-value" aria-hidden="true"></span></span></div>
               <label><span data-i18n>Nationality</span><select data-key="nationality" required></select></label>
               <label><span data-i18n>Gender</span><select data-key="gender" required><option value="" data-i18n>Select gender</option><option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option><option value="X" data-i18n>Unspecified</option></select></label>
-              <label class="wide"><span data-i18n>Date of Birth</span><span class="passport-date"><input type="date" data-key="birth" required><span class="passport-date-value" aria-hidden="true"></span></span></label>
+              <div class="booking-date-entry wide"><label data-i18n>Date of Birth</label><span class="passport-date"><input type="date" data-key="birth" required><span class="passport-date-value" aria-hidden="true"></span></span></div>
             </div>
             <p class="hint passport-note" data-i18n>Enter your document information exactly as it appears on your passport or ID to avoid issues at the airport.</p>
           </div>
@@ -135,12 +135,12 @@
   <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
     <div class="picker-header">
       <h2 id="picker-heading"></h2>
-      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker">×</button>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
     </div>
     <div id="picker-body"></div>
   </div>
   <dialog id="info-dialog" aria-labelledby="info-title">
-    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close">×</button></div>
+    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
     <div id="info-body"></div>
   </dialog>
 </body>
