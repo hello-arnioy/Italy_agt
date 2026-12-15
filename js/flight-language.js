@@ -408,6 +408,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Documents & GDS": "Documenti e GDS",
   "Roles & Permissions": "Ruoli e autorizzazioni",
   "Help and support": "Aiuto e assistenza",
+  "Invite a team member": "Invita un membro del team",
   Airports: "Aeroporti",
   "Mass Permission": "Autorizzazioni in blocco",
   "Forms of Payment": "Metodi di pagamento",

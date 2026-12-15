@@ -66,6 +66,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
     ["Roles & Permissions", "shield"],
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
+    ["Invite a team member", "invite-arrow"],
   ];
 
   for (const [label, symbol] of agencyOptions) {
@@ -76,7 +77,12 @@ function mountWorkspaceSidebar(picker, showInfo) {
     icon.style.setProperty("--agency-option-icon", `var(--symbol-${symbol})`);
     const caption = flightElement("span", label);
     caption.setAttribute("data-i18n", "");
-    item.append(icon, caption);
+    if (label === "Invite a team member") {
+      item.classList.add("agency-menu-invite");
+      item.append(caption, icon);
+    } else {
+      item.append(icon, caption);
+    }
     if (label === "Help and support") item.classList.add("agency-menu-help");
     item.addEventListener("click", () => {
       closeAgencyMenu();
