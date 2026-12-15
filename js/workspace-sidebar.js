@@ -27,10 +27,11 @@ function mountWorkspaceSidebar(picker, showInfo) {
         <img class="ink-icon" src="${sidebarIcon}" alt="">
       </button>
     </div>
-    <button class="agency" type="button" data-info="profile">
+    <button class="agency" type="button" popovertarget="agency-menu">
       <img src="assets/${onRetrieve ? "retrieve" : "images"}/agency.png" alt="">
       <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
     </button>
+    <div id="agency-menu" class="agency-menu" popover="auto" role="group" aria-label="Agency options" data-i18n-aria></div>
     <form class="sidebar-pnr" action="booking-retrieve.html" method="get" role="search" aria-label="Search PNR" data-i18n-aria>
       <div class="sidebar-pnr-field">
         <button type="submit" aria-label="Search PNR" data-i18n-aria><img class="ink-icon" src="assets/icons/search.svg" alt=""></button>
@@ -47,6 +48,66 @@ function mountWorkspaceSidebar(picker, showInfo) {
         <div><dt data-i18n>Due balance</dt><dd data-balance-amount="0">€0.00</dd></div>
       </dl>
     </section>`;
+
+  const agencyCard = sidebar.querySelector(".agency");
+  const agencyMenu = sidebar.querySelector("#agency-menu");
+  const agencyOptions = [
+    ["Agency details", "dashboard"],
+    ["Users", "material-person"],
+    ["Docs & GDS", "agreement"],
+    ["Roles & permissions", "configuration"],
+  ];
+
+  for (const [label, symbol] of agencyOptions) {
+    const item = flightElement("button", "");
+    item.type = "button";
+    const icon = flightElement("span", "", "agency-menu-icon");
+    icon.setAttribute("aria-hidden", "true");
+    icon.style.setProperty("--agency-option-icon", `var(--symbol-${symbol})`);
+    const caption = flightElement("span", label);
+    caption.setAttribute("data-i18n", "");
+    item.append(icon, caption);
+    item.addEventListener("click", () => {
+      closeAgencyMenu();
+      agencyCard.focus({ preventScroll: true });
+      const content = label === "Agency details"
+        ? agencyCard.querySelector("span").cloneNode(true)
+        : flightElement("p", flightText("This page is not available in this release."));
+      if (label === "Agency details") content.className = "agency-details";
+      showInfo(label, content);
+    });
+    agencyMenu.append(item);
+  }
+
+  function closeAgencyMenu() {
+    if (agencyMenu.matches(":popover-open")) agencyMenu.hidePopover();
+  }
+
+  function positionAgencyMenu() {
+    if (!agencyMenu.matches(":popover-open")) return;
+    const card = agencyCard.getBoundingClientRect();
+    const viewport = document.documentElement;
+    const gap = 8;
+    const width = agencyMenu.offsetWidth;
+    const besideCard = card.right + gap + width <= viewport.clientWidth - gap;
+    const left = besideCard ? card.right + gap : card.left;
+    const top = besideCard ? card.top : card.bottom + gap;
+    agencyMenu.style.left = `${Math.max(gap, Math.min(left, viewport.clientWidth - width - gap))}px`;
+    agencyMenu.style.top = `${Math.max(gap, Math.min(top, viewport.clientHeight - agencyMenu.offsetHeight - gap))}px`;
+  }
+
+  agencyMenu.addEventListener("toggle", positionAgencyMenu);
+  agencyCard.addEventListener("click", () => picker.close());
+  for (const target of [agencyCard, agencyMenu]) {
+    target.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !agencyMenu.matches(":popover-open")) return;
+      event.preventDefault();
+      closeAgencyMenu();
+      agencyCard.focus({ preventScroll: true });
+    });
+  }
+  window.addEventListener("resize", positionAgencyMenu);
+  sidebar.addEventListener("scroll", closeAgencyMenu, { passive: true });
 
   const pnrInput = sidebar.querySelector('.sidebar-pnr input[name="q"]');
   const pnrSubmit = sidebar.querySelector('.sidebar-pnr button');
@@ -185,6 +246,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
   }
 
   function setSidebar(active) {
+    if (!active) closeAgencyMenu();
     if (mobile.matches) {
       workspace.classList.toggle("is-menu-open", active);
       mobileMenu.setAttribute("aria-expanded", String(active));
@@ -201,6 +263,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
 
   function focusPnrSearch() {
     picker.close();
+    closeAgencyMenu();
     setSidebar(true);
     pnrInput.focus();
     pnrInput.select();
