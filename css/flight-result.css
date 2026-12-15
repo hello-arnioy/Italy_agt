@@ -126,7 +126,7 @@
   width: var(--result-icon-size);
   height: var(--result-icon-size);
   background: currentColor;
-  mask: url("../assets/icons/star.svg") center / contain no-repeat;
+  clip-path: polygon(50% 0, 63% 33%, 100% 38%, 73% 63%, 81% 100%, 50% 81%, 19% 100%, 27% 63%, 0 38%, 37% 33%);
 }
 .smart-filter-help { margin: var(--space-sm) 0 var(--space-lg) calc(var(--result-icon-size) + var(--space-sm)); color: var(--muted); font-size: var(--result-text-small); line-height: 1.5; }
 .smart-filter-help button { color: var(--ink); }
@@ -161,7 +161,7 @@
   height: var(--result-icon-size);
   translate: 0 -50%;
   background: var(--ink);
-  mask: url("../assets/icons/search.svg") center / contain no-repeat;
+  mask: var(--symbol-search) center / contain no-repeat;
   content: "";
   pointer-events: none;
 }
@@ -210,7 +210,7 @@
 .result-sort :is(img, .sort-duration-icon) { width: var(--result-icon-size); height: var(--result-icon-size); flex: none; }
 .sort-duration-icon {
   background: currentColor;
-  mask: url("../assets/icons/sort-fast.svg") center / contain no-repeat;
+  mask: var(--symbol-sort-fast) center / contain no-repeat;
 }
 .result-sort button[aria-pressed="true"] { border-color: var(--red); background: var(--selected); color: var(--accent-text); }
 
@@ -361,7 +361,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   width: var(--icon-large);
   height: var(--icon-large);
   background: currentColor;
-  mask: url("../assets/icons/close.svg") center / contain no-repeat;
+  mask: var(--symbol-close) center / contain no-repeat;
   content: "";
 }
 .detail-journey { padding-top: var(--space-2xl); }
@@ -409,11 +409,11 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   background: currentColor;
   mask: var(--detail-icon) center / contain no-repeat;
 }
-.detail-icon-clock { --detail-icon: url("../assets/icons/clock.svg"); }
+.detail-icon-clock { --detail-icon: var(--symbol-clock); }
 .detail-icon-takeoff {
   width: var(--result-icon-size);
   height: var(--result-icon-size);
-  --detail-icon: url("../assets/icons/takeoff.svg");
+  --detail-icon: var(--symbol-takeoff);
 }
 .detail-layover { position: relative; padding: var(--space-xl) var(--space-lg) var(--space-xl) 2.75rem; }
 .detail-layover::before { inset-block: var(--space-xs); inset-inline-start: 1.25rem; }
@@ -588,8 +588,8 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .fare-allowance-label { display: grid; gap: .2rem; }
 .fare-allowance small { font-size: .66rem; }
 .fare-allowance strong { font-size: .74rem; font-weight: 600; }
-.luggage-mark { display: flex; gap: .13rem; margin-inline-start: auto; cursor: help; }
-.luggage-mark i { width: 16px; height: 24px; border-radius: .13rem; background: var(--red); opacity: .28; }
+.luggage-mark { display: flex; gap: 3px; margin-inline-start: auto; cursor: help; }
+.luggage-mark i { width: 12px; height: 22px; border-radius: 2px; background: var(--red); opacity: .28; }
 .luggage-mark .included { opacity: 1; }
 .carry-on-popup {
   position: fixed;

@@ -86,8 +86,9 @@
   background: url("../assets/retrieve/checkbox.svg") center no-repeat;
 }
 .retrieve-page .segment-scroll .selection-box::before { content: none; }
-.retrieve-page .segment-scroll .selection-box:checked { background-image: url("../assets/retrieve/checkbox-checked.svg"); }
-.retrieve-page .segment-scroll .selection-box:disabled { background-image: url("../assets/retrieve/checkbox-disabled.svg"); cursor: default; }
+.retrieve-page .segment-scroll .selection-box:checked { background-image: url("../assets/icons/checked.svg"); }
+.retrieve-page .segment-scroll .selection-box:disabled:not(:checked) { background-image: url("../assets/retrieve/checkbox-disabled.svg"); cursor: default; }
+.retrieve-page .segment-scroll .selection-box:checked:disabled { opacity: .45; cursor: default; }
 [data-theme="dark"] .retrieve-page .selection-box:not(:checked,:disabled) { filter: invert(1); }
 .retrieve-page #preferences td { height: 3.5rem; padding-block: .5rem; }
 .retrieve-page #preferences td:first-child { width: 11.25rem; }

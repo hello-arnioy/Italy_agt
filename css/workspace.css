@@ -1,3 +1,5 @@
+@import url("icon-masks.css?v=carry-on");
+
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("../assets/fonts/plus-jakarta-sans-regular.ttf") format("truetype");
@@ -41,7 +43,7 @@
   --icon-small: 16px;
   --icon-control: 20px;
   --icon-large: 24px;
-  --icon-expand: url("../assets/icons/expand-more.svg");
+  --icon-expand: var(--symbol-expand-more);
   --select-icon-image: var(--icon-expand);
   --picker-gap: 10px;
   --line: #e3e3e3;
@@ -130,7 +132,7 @@ img { display: block; max-width: 100%; }
   margin-inline: auto .2rem;
   color: var(--muted);
   background: currentColor;
-  mask: url("../assets/icons/more-vert.svg") center / contain no-repeat;
+  mask: var(--symbol-more-vert) center / contain no-repeat;
 }
 .agency strong, .agency small { display: block; }
 .agency strong { font-size: .9rem; font-weight: 600; }

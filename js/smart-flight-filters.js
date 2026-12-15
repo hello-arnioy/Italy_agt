@@ -28,9 +28,10 @@ function parseSmartFlightFilters(prompt, currency) {
 
   const baggage = text.match(/\b(20|25|30|40|50)\s*kg\b/);
   if (baggage) values.baggage = Number(baggage[1]);
-  const pieces = text.match(/\b([1-3])\s*(?:pieces?|coll[oi])\b/);
-  if (pieces) values.cabinPieces = Number(pieces[1]);
-  if (pieces || /\b(?:with cabin baggage|cabin baggage included|carry[- ]on included|bagaglio a mano incluso|con bagaglio a mano)\b/.test(text)) values.confirmed = true;
+  const pieces = text.match(/\b(\d+)\s*(?:pieces?|coll[oi])\b/);
+  const pieceCount = Number(pieces?.[1]);
+  if (pieceCount >= 1 && pieceCount <= MAX_CARRY_ON_PIECES) values.cabinPieces = pieceCount;
+  if (values.cabinPieces || /\b(?:with cabin baggage|cabin baggage included|carry[- ]on included|bagaglio a mano incluso|con bagaglio a mano)\b/.test(text)) values.confirmed = true;
   if (/\b(?:refundable|rimborsabil[ei])\b/.test(text) && !/\b(?:non[- ]|not )r(?:efundable|imborsabil[ei])\b/.test(text)) values.refundable = true;
 
   const airlines = Object.entries(AIRLINES)

@@ -2,6 +2,7 @@
 
 const DEMO_OFFER_DURATION = 15 * 60_000;
 const DAY_MS = 86_400_000;
+const MAX_CARRY_ON_PIECES = 2;
 const BAGGAGE_FILTERS = [20, 25, 30, 40, 50];
 const FLIGHT_TIME_RANGES = ["00:00–05:59", "06:00–11:59", "12:00–17:59", "18:00–23:59"];
 
@@ -35,13 +36,13 @@ function cabinFarePlans(code, category, price) {
     { detail: "light", price, baggage: 25, cabinBaggage: code === "AZ" ? null : 7, cabinPieces: code === "AZ" ? null : 1,
       changes: 169, cancellation: 267, refundable: false },
     { detail: "smart", price: Math.round(price * 1.017 * 100) / 100,
-      baggage, cabinBaggage: 7, cabinPieces: 2, changes: 169, cancellation: 92, refundable: true },
+      baggage, cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 169, cancellation: 92, refundable: true },
     { detail: "flex", price: Math.round(price * 1.06 * 100) / 100,
-      baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 45, refundable: true },
+      baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 0, cancellation: 45, refundable: true },
   ];
   if (code === "BG" || code === "QR") {
     plans.push({ detail: "flex plus", price: Math.round(price * 1.12 * 100) / 100,
-      baggage: 50, cabinBaggage: 7, cabinPieces: 3, changes: 0, cancellation: 20, refundable: true });
+      baggage: 50, cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 0, cancellation: 20, refundable: true });
   }
   return plans.map(plan => ({ ...plan, category, id: `${category}-${plan.detail.replaceAll(" ", "-")}` }));
 }

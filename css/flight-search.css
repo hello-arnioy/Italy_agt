@@ -78,7 +78,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   white-space: normal;
 }
 .optional-return strong { max-width: 8rem; }
-.search-field[aria-expanded="true"] :is(.field-label, strong) { color: var(--accent-text); }
+.search-field[aria-expanded="true"]:not(.empty-field) :is(.field-label, strong) { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
 .travelers { position: relative; padding-inline-start: var(--field-inset); }
 .travelers small { white-space: normal; }
@@ -114,7 +114,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   width: 100%;
   height: 100%;
   background: currentColor;
-  mask: url("../assets/icons/checkbox.svg") center / contain no-repeat;
+  mask: var(--symbol-checkbox) center / contain no-repeat;
 }
 .search-preference {
   display: grid;
@@ -133,7 +133,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   width: 16px;
   height: 16px;
   background: currentColor;
-  mask: url("../assets/icons/caret.svg") center / contain no-repeat;
+  mask: var(--symbol-caret) center / contain no-repeat;
 }
 .search-preference[aria-expanded="true"] { color: var(--accent-text); }
 .search-preference[aria-expanded="true"]::after { transform: rotate(180deg); }
@@ -211,7 +211,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   width: var(--icon-small);
   height: var(--icon-small);
   background: currentColor;
-  mask: url("../assets/icons/close.svg") center / contain no-repeat;
+  mask: var(--symbol-close) center / contain no-repeat;
 }
 .remove-leg:not(:disabled):hover span { background: var(--accent-text); }
 .plain-link { color: var(--accent-text); font-weight: 600; }
@@ -385,7 +385,7 @@ dialog::backdrop { background: #0007; }
   width: 1rem;
   height: 1rem;
   background: var(--muted);
-  mask: url("../assets/icons/search.svg") center / contain no-repeat;
+  mask: var(--symbol-search) center / contain no-repeat;
   pointer-events: none;
 }
 .airline-options { display: grid; padding: .4rem var(--selection-inset); }
@@ -486,7 +486,7 @@ dialog::backdrop { background: #0007; }
   width: var(--icon-control);
   height: var(--icon-control);
   background: currentColor;
-  mask: url("../assets/icons/chevron.svg") center / contain no-repeat;
+  mask: var(--symbol-chevron) center / contain no-repeat;
   pointer-events: none;
 }
 .calendar-previous .calendar-chevron { transform: scaleX(-1); }
@@ -587,9 +587,10 @@ dialog::backdrop { background: #0007; }
   width: 24px;
   height: 24px;
   background: currentColor;
-  mask: url("../assets/icons/traveler-person.svg") center / contain no-repeat;
+  mask: var(--symbol-traveler-person) center / contain no-repeat;
 }
-.traveler-badge-infants::before { mask-image: url("../assets/icons/traveler-infant.svg"); }
+.traveler-badge-children::before { mask-image: var(--symbol-passenger-child); }
+.traveler-badge-infants::before { mask-image: var(--symbol-traveler-infant); }
 .traveler-description { display: grid; gap: .03rem; }
 .traveler-description strong { font-size: .92rem; font-weight: 700; }
 .traveler-description small { color: var(--muted); font-size: .78rem; }
@@ -619,9 +620,9 @@ dialog::backdrop { background: #0007; }
   width: var(--icon-control);
   height: var(--icon-control);
   background: currentColor;
-  mask: url("../assets/icons/remove.svg") center / contain no-repeat;
+  mask: var(--symbol-remove) center / contain no-repeat;
 }
-.traveler-step-add::before { mask-image: url("../assets/icons/add.svg"); }
+.traveler-step-add::before { mask-image: var(--symbol-add); }
 .traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { opacity: .28; box-shadow: none; cursor: default; }
 .traveler-count { font-size: .92rem; font-weight: 700; }

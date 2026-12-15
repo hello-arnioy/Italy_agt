@@ -381,7 +381,7 @@
     }
 
     for (const [id, values, attribute, change] of [
-      ["cabin-piece-options", [1, 2, 3].map(count => [count, ""]), "cabinPieces",
+      ["cabin-piece-options", Array.from({ length: MAX_CARRY_ON_PIECES }, (_, index) => [index + 1, ""]), "cabinPieces",
         value => { filters.cabinPieces = filters.cabinPieces === value ? null : value; }],
       ["baggage-options", BAGGAGE_FILTERS.map(weight => [weight, `${weight} kg`]), "baggage",
         value => { filters.baggage = filters.baggage === value ? null : value; }],
@@ -546,8 +546,7 @@
   function fareTerms(fare) {
     return [
       ["Seat selection", flightText("With charges")],
-      ["Carry-on baggage", fare.cabinBaggage === null ? flightText("Unconfirmed") : flightText("{pieces} · {weight} kg / piece", {
-        pieces: flightText(fare.cabinPieces === 1 ? "{count} piece" : "{count} pieces", { count: fare.cabinPieces }),
+      ["Carry-on Baggage", fare.cabinBaggage === null ? flightText("Unconfirmed") : flightText("{weight} kg / piece", {
         weight: fare.cabinBaggage,
       })],
       ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
@@ -586,7 +585,7 @@
       const graphic = flightElement("button", "", "luggage-mark");
       graphic.type = "button";
       graphic.setAttribute("aria-label", `${flightText(directionLabel)} · ${message}`);
-      for (let index = 0; index < Math.max(2, pieces ?? 0); index++) {
+      for (let index = 0; index < MAX_CARRY_ON_PIECES; index++) {
         const mark = flightElement("i", "", index < pieces ? "included" : "");
         mark.setAttribute("aria-hidden", "true");
         graphic.append(mark);
@@ -889,8 +888,8 @@
     onLanguageChange(format) {
       money = format;
       searchEditor.translate();
-      $("#find-airline").placeholder = flightText("Search airlines");
-      smartQuery.placeholder = flightText("Try direct flights under €300.");
+      $("#find-airline").placeholder = flightText("Search airlines...");
+      smartQuery.placeholder = flightText("What are you looking for? Try something like: I want to see flights with no layover under $300.");
       setSmartFeedback(smartFeedback);
       render();
     },

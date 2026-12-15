@@ -125,10 +125,10 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const nav = [
     ["Workspace", [
       { label: "Dashboard", href: "dashboard.html" + demoSuffix, current: onDashboard,
-        icon: "assets/retrieve/dashboard.svg" },
+        icon: "dashboard" },
       { label: "Flight Search", href: "flight-search.html", current: onFlightSearch,
-        icon: onFlightSearch ? "assets/icons/flight.svg" : "assets/retrieve/flight-search.svg" },
-      { label: "Booking", id: "booking-submenu", icon: assets + (onRetrieve ? "booking.svg?v=figma" : "booking.svg"), items: [
+        icon: "flight" },
+      { label: "Booking", id: "booking-submenu", icon: "booking", items: [
         { label: "Booking List", href: "booking-retrieve.html" + demoSuffix,
           current: onRetrieve && params.get("view") !== "duplicates" && (params.has("ref") ? "location" : "page") },
         "Booking Time-limit List", "Booking Departure List",
@@ -137,20 +137,20 @@ function mountWorkspaceSidebar(picker, showInfo) {
       ] },
     ]],
     ["Business", [
-      { label: "Payments", id: "payments-submenu", icon: assets + "payments.svg",
+      { label: "Payments", id: "payments-submenu", icon: "payments",
         items: ["Payment List", "Card Payment List", "Nexi Payment List"] },
-      { label: "Manual Invoices", icon: "assets/retrieve/ledger.svg" },
+      { label: "Manual Invoices", icon: "ledger" },
     ]],
     ["Administration", [
-      { label: "Agreement", id: "agreement-submenu", icon: assets + "agreement.svg",
+      { label: "Agreement", id: "agreement-submenu", icon: "agreement",
         items: ["Profiles", "Templates", "Drafts", "Signed"] },
       { label: "Reports & Analysis", id: "reports-analysis-submenu",
-        icon: assets + "reports.svg",
+        icon: "reports",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
-      { label: "Settings & Configuration", id: "configuration-submenu", icon: assets + "configuration.svg",
+      { label: "Settings & Configuration", id: "configuration-submenu", icon: "configuration",
         items: ["Offices", "Users", "Airlines", "Airports", "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },
       { label: "Activity Log", id: "activity-log-submenu",
-        icon: "assets/retrieve/history.svg", items: [
+        icon: "history", items: [
           { label: "Backend", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },
           { label: "Search Engine", href: "activity-log.html?view=search-engine", current: document.body.dataset.activityView === "search-engine" && "page" },
         ] },
@@ -173,7 +173,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
       if (current) control.setAttribute("aria-current", "page");
       const image = flightElement("span", "", "navigation-icon");
       image.setAttribute("aria-hidden", "true");
-      image.style.setProperty("--navigation-icon", `url("${new URL(icon, document.baseURI).href}")`);
+      image.style.setProperty("--navigation-icon", `var(--symbol-${icon})`);
       const caption = flightElement("span", label, "navigation-label");
       caption.setAttribute("data-i18n", "");
       control.append(image, caption);
