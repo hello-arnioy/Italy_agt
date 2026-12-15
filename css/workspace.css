@@ -260,6 +260,7 @@ img { display: block; max-width: 100%; }
 }
 .navigation { --nav-icon-size: var(--icon-control); --nav-label-gap: .625rem; --nav-row-gap: 4px; }
 .navigation + .navigation { margin-top: 1.25rem; }
+.navigation:has(+ .balance) { padding-block-end: 16px; }
 .navigation h2 {
   margin: 0 0 .5rem;
   color: var(--muted);
@@ -279,7 +280,7 @@ img { display: block; max-width: 100%; }
   color: var(--muted);
   text-align: left;
   text-decoration: none;
-  font-size: .8rem;
+  font-size: 14px;
   font-weight: 500;
 }
 .navigation-icon { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); background: currentColor; mask: var(--navigation-icon) center / contain no-repeat; }
@@ -399,7 +400,6 @@ img { display: block; max-width: 100%; }
   .is-collapsed .agency { display: grid; }
   .is-collapsed .navigation :is(a, button) { justify-content: flex-start; padding-inline: .75rem; }
   .is-collapsed .nav-submenu { display: block; }
-  .sidebar .balance { margin-top: 2rem; }
   .mobile-menu { display: grid; margin-right: .35rem; }
   .toolbar { gap: .8rem; }
 }
