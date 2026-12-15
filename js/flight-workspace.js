@@ -51,8 +51,10 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
     ...$$("[data-i18n-alt]").map(node => [node, "alt", node.getAttribute("alt")]),
   ];
   const infoDialog = $("#info-dialog");
-  const savedCurrency = readPreference("popular.currency", "EUR");
-  let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : "EUR";
+  const savedLanguage = readPreference("popular.language", "en");
+  const defaultCurrency = savedLanguage === "it" ? "EUR" : "BDT";
+  const savedCurrency = readPreference("popular.currency", defaultCurrency);
+  let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : defaultCurrency;
 
   function showInfo(title, content) {
     $("#info-title").textContent = flightText(title);
@@ -61,15 +63,19 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   }
 
   const messages = {
-    support: ["Support", "A workspace support channel has not been connected."],
+    guide: ["How it works",
+      "Search for flights by route, dates, and travelers. Compare fares and baggage allowances before selecting a flight.",
+      "Find an existing reservation with Search PNR in the sidebar."],
     notifications: ["Notifications", "You have no new notifications."],
     profile: ["Sky Air Travels", "Travel agency"],
   };
 
   for (const button of $$("[data-info]")) {
     button.addEventListener("click", () => {
-      const [title, message] = messages[button.dataset.info];
-      showInfo(title, flightElement("p", flightText(message)));
+      const [title, ...paragraphs] = messages[button.dataset.info];
+      const content = document.createDocumentFragment();
+      for (const paragraph of paragraphs) content.append(flightElement("p", flightText(paragraph)));
+      showInfo(title, content);
     });
   }
 
@@ -82,6 +88,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const currencyButton = $("#currency-button");
   const languageButton = $("#language-button");
   const currencyOptions = [
+    { value: "BDT", symbol: "৳", name: "Bangladeshi taka" },
     { value: "EUR", symbol: "€", name: "Euro" },
     { value: "GBP", symbol: "£", name: "British pound" },
     { value: "USD", symbol: "$", name: "US dollar" },
@@ -146,5 +153,5 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
 
   for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
   updateTheme(readPreference("popular.theme", "light"));
-  applyLanguage(readPreference("popular.language", "en"));
+  applyLanguage(savedLanguage);
 }

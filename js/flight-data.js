@@ -101,7 +101,7 @@ const SAMPLE_SERVICES = [
 const CABIN_MULTIPLIERS = { Economy: 0.9, "Economy Standard": 1, "Economy Premium": 1.45, Business: 2.2, "First Class": 3.4 };
 const FLIGHT_CABINS = ["All", ...Object.keys(CABIN_MULTIPLIERS)];
 const LEGACY_CABINS = new Map([["Premium Economy", "Economy Premium"], ["First", "First Class"]]);
-const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10 };
+const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10, BDT: 140 };
 
 function travelerCount({ adults, children, infants }) {
   return adults + children + infants;

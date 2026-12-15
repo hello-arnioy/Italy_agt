@@ -4,7 +4,7 @@ function parseSmartFlightFilters(prompt, currency) {
   const text = prompt.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const airlineText = FlightSearchPicker.searchText(prompt);
   const values = {};
-  const budget = text.match(/(?:under|below|up to|at most|max(?:imum)?|budget(?: of)?|less than|sotto|meno di|fino a|al massimo|massimo)\s*(?:i\s+)?(€|\$|£|eur|usd|gbp)?\s*(\d+(?:[.,]\d+|[ \u00a0]\d{3})*)(?:\s*(€|\$|£|eur|usd|gbp|euro|dollars?|dollari|pounds?|sterline))?(?![\d.,]|\s*(?:kg|stops?|scali|hours?|ore|pieces?|colli)\b)/u);
+  const budget = text.match(/(?:under|below|up to|at most|max(?:imum)?|budget(?: of)?|less than|sotto|meno di|fino a|al massimo|massimo)\s*(?:i\s+)?(€|\$|£|eur|usd|gbp|bdt|৳)?\s*(\d+(?:[.,]\d+|[ \u00a0]\d{3})*)(?:\s*(€|\$|£|eur|usd|gbp|bdt|৳|euro|dollars?|dollari|pounds?|sterline))?(?![\d.,]|\s*(?:kg|stops?|scali|hours?|ore|pieces?|colli)\b)/u);
   if (budget) {
     const [, prefix, numeral, suffix] = budget;
     const marks = numeral.match(/[.,]/g) ?? [];
@@ -14,7 +14,7 @@ function parseSmartFlightFilters(prompt, currency) {
       ? Number(numeral.slice(0, lastMark).replace(/[^\d]/g, "") + "." + numeral.slice(lastMark + 1))
       : Number(numeral.replace(/[^\d]/g, ""));
     const unit = prefix ?? suffix;
-    const chosen = !unit ? currency : /^(?:€|eur|euro)$/.test(unit) ? "EUR" : /^(?:£|gbp|pounds?|sterline)$/.test(unit) ? "GBP" : "USD";
+    const chosen = !unit ? currency : /^(?:bdt|৳)$/.test(unit) ? "BDT" : /^(?:€|eur|euro)$/.test(unit) ? "EUR" : /^(?:£|gbp|pounds?|sterline)$/.test(unit) ? "GBP" : "USD";
     if (amount > 0 && Number.isSafeInteger(Math.round(amount * 100))) {
       values.budget = Math.round(amount / (SAMPLE_CURRENCY_RATES[chosen] ?? 1) * 100) / 100;
     }
