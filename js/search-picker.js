@@ -416,7 +416,11 @@ class FlightSearchPicker {
       ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];
+    const childSection = make("section", "", "child-birth-section");
     const childFields = make("div", "", "child-birth-fields");
+    const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
+    childHint.id = "child-birth-hint";
+    childSection.append(make("h3", flightText("Date of Birth Field"), "child-birth-heading"), childFields, childHint);
     const today = new Date().toLocaleDateString("sv-SE");
 
     function validateBirthDate(input) {
@@ -429,17 +433,26 @@ class FlightSearchPicker {
       while (childFields.childElementCount < draft.children) {
         const index = childFields.childElementCount;
         const label = make("label", "");
+        const control = make("span", "", "child-birth-control");
+        const display = make("span", "", "child-birth-display");
+        display.setAttribute("aria-hidden", "true");
         const input = document.createElement("input");
         input.type = "date";
         input.required = true;
         input.max = today;
         input.value = initialDates[index] ?? "";
-        input.addEventListener("input", () => validateBirthDate(input));
-        label.append(make("span", flightText("Child {number} date of birth", { number: index + 1 })), input);
+        input.setAttribute("aria-describedby", childHint.id);
+        function updateDate() {
+          display.textContent = input.value ? input.value.split("-").reverse().join("/") : "DD/MM/YYYY";
+          validateBirthDate(input);
+        }
+        input.addEventListener("input", updateDate);
+        control.append(input, display);
+        label.append(make("span", flightText("CHILD {number} · Date of Birth", { number: index + 1 })), control);
         childFields.append(label);
-        validateBirthDate(input);
+        updateDate();
       }
-      childFields.hidden = !draft.children;
+      childSection.hidden = !draft.children;
     }
 
     for (const [key, label, age] of rows) {
@@ -458,7 +471,7 @@ class FlightSearchPicker {
       steps.append(minus, count, plus);
       row.append(badge, info, steps);
       content.append(row);
-      if (key === "children") content.append(childFields);
+      if (key === "children") content.append(childSection);
 
       const changeCount = (delta, control) => {
         if (control.disabled) return;

@@ -584,22 +584,45 @@ dialog::backdrop { background: #0007; }
 .traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { opacity: .28; box-shadow: none; cursor: default; }
 .traveler-count { font-size: .92rem; font-weight: 700; }
+.child-birth-section { margin-inline: var(--selection-inset); padding-block: .65rem 1rem; border-bottom: 1px solid var(--line); }
+.child-birth-heading {
+  margin: 0 0 1rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 500;
+}
 .child-birth-fields {
   display: grid;
-  gap: .75rem;
-  padding: .25rem var(--selection-inset) .85rem;
+  gap: 1rem;
 }
-.child-birth-fields label { display: grid; gap: .4rem; min-width: 0; color: var(--body-ink); font-size: .85rem; }
+.child-birth-fields label { display: grid; gap: .45rem; min-width: 0; color: var(--ink); font-size: .9rem; font-weight: 500; }
+.child-birth-control { position: relative; }
 .child-birth-fields input {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding-inline: .65rem;
+  min-height: 48px;
+  padding-inline: .85rem;
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   font-size: 16px;
 }
+.child-birth-fields input:not(:focus) { color: transparent; }
+.child-birth-display {
+  position: absolute;
+  inset: 0 2.35rem 0 .85rem;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+  pointer-events: none;
+}
+.child-birth-fields input:valid + .child-birth-display { color: var(--ink); }
+.child-birth-fields input:focus + .child-birth-display { visibility: hidden; }
+.child-birth-hint { margin-top: .65rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; }
 .yellow-action { background: #FFCC14; color: #000; }
