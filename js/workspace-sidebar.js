@@ -12,6 +12,8 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const onRetrieve = page === "booking-retrieve.html";
   const assets = onRetrieve ? "assets/retrieve/" : "assets/icons/";
   const sidebarIcon = assets + (onRetrieve ? "sidebar-close.svg" : "sidebar.svg");
+  const agencyLogo = `assets/${onRetrieve ? "retrieve" : "images"}/agency.png`;
+  const agencyEmail = "support@skyairtravels.it";
   const mobile = matchMedia("(max-width: 800px)");
   const submenus = [];
 
@@ -27,11 +29,17 @@ function mountWorkspaceSidebar(picker, showInfo) {
         <img class="ink-icon" src="${sidebarIcon}" alt="">
       </button>
     </div>
-    <button class="agency" type="button" popovertarget="agency-menu">
-      <img src="assets/${onRetrieve ? "retrieve" : "images"}/agency.png" alt="">
+    <div class="agency">
+      <img src="${agencyLogo}" alt="">
       <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
-    </button>
-    <div id="agency-menu" class="agency-menu" popover="auto" role="group" aria-label="Agency options" data-i18n-aria></div>
+      <button class="agency-menu-trigger" type="button" popovertarget="agency-menu" aria-label="Agency options" data-i18n-aria></button>
+    </div>
+    <div id="agency-menu" class="agency-menu" popover="auto" role="group" aria-label="Agency options" data-i18n-aria>
+      <div class="agency-menu-profile">
+        <img src="${agencyLogo}" alt="">
+        <span><strong>Sky Air Travels</strong><small>${agencyEmail}</small></span>
+      </div>
+    </div>
     <form class="sidebar-pnr" action="booking-retrieve.html" method="get" role="search" aria-label="Search PNR" data-i18n-aria>
       <div class="sidebar-pnr-field">
         <button type="submit" aria-label="Search PNR" data-i18n-aria><img class="ink-icon" src="assets/icons/search.svg" alt=""></button>
@@ -50,12 +58,14 @@ function mountWorkspaceSidebar(picker, showInfo) {
     </section>`;
 
   const agencyCard = sidebar.querySelector(".agency");
+  const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
   const agencyOptions = [
-    ["Agency details", "dashboard"],
-    ["Users", "material-person"],
-    ["Docs & GDS", "agreement"],
-    ["Roles & permissions", "configuration"],
+    ["Agency Settings", "storefront"],
+    ["Users", "account-circle"],
+    ["Roles & Permissions", "shield"],
+    ["Documents & GDS", "agreement"],
+    ["Help and support", "support"],
   ];
 
   for (const [label, symbol] of agencyOptions) {
@@ -67,13 +77,19 @@ function mountWorkspaceSidebar(picker, showInfo) {
     const caption = flightElement("span", label);
     caption.setAttribute("data-i18n", "");
     item.append(icon, caption);
+    if (label === "Help and support") item.classList.add("agency-menu-help");
     item.addEventListener("click", () => {
       closeAgencyMenu();
-      agencyCard.focus({ preventScroll: true });
-      const content = label === "Agency details"
-        ? agencyCard.querySelector("span").cloneNode(true)
-        : flightElement("p", flightText("This page is not available in this release."));
-      if (label === "Agency details") content.className = "agency-details";
+      agencyTrigger.focus({ preventScroll: true });
+      let content;
+      if (label === "Agency Settings") {
+        content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
+      } else if (label === "Help and support") {
+        content = flightElement("a", agencyEmail, "agency-support-link");
+        content.href = `mailto:${agencyEmail}`;
+      } else {
+        content = flightElement("p", flightText("This page is not available in this release."));
+      }
       showInfo(label, content);
     });
     agencyMenu.append(item);
@@ -97,13 +113,13 @@ function mountWorkspaceSidebar(picker, showInfo) {
   }
 
   agencyMenu.addEventListener("toggle", positionAgencyMenu);
-  agencyCard.addEventListener("click", () => picker.close());
-  for (const target of [agencyCard, agencyMenu]) {
+  agencyTrigger.addEventListener("click", () => picker.close());
+  for (const target of [agencyTrigger, agencyMenu]) {
     target.addEventListener("keydown", event => {
       if (event.key !== "Escape" || !agencyMenu.matches(":popover-open")) return;
       event.preventDefault();
       closeAgencyMenu();
-      agencyCard.focus({ preventScroll: true });
+      agencyTrigger.focus({ preventScroll: true });
     });
   }
   window.addEventListener("resize", positionAgencyMenu);

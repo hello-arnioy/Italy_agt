@@ -1,4 +1,4 @@
-@import url("icon-masks.css?v=sidebar-fidelity");
+@import url("icon-masks.css?v=profile-dropdown");
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -113,7 +113,7 @@ img { display: block; max-width: 100%; }
 .collapse { margin-top: .4rem; }
 .agency {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 24px;
+  grid-template-columns: 40px minmax(0, 1fr) 32px;
   align-items: center;
   column-gap: 12px;
   margin-bottom: 24px;
@@ -124,12 +124,19 @@ img { display: block; max-width: 100%; }
 }
 .agency img { width: 40px; height: 40px; border-radius: 2px; }
 .agency > span { min-width: 0; }
-.agency::after {
+.agency-menu-trigger {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 32px;
+  height: 40px;
+  color: var(--muted);
+}
+.agency-menu-trigger:is(:hover, :focus-visible) { color: var(--accent-text); }
+.agency-menu-trigger::before {
   content: "";
-  align-self: start;
   width: 24px;
   height: 24px;
-  color: var(--muted);
   background: currentColor;
   mask: var(--symbol-more-vert) center / contain no-repeat;
 }
@@ -146,28 +153,42 @@ img { display: block; max-width: 100%; }
 .agency-menu {
   position: fixed;
   inset: 0 auto auto 0;
-  width: min(15rem, calc(100vw - 16px));
+  width: min(280px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   margin: 0;
-  padding: 6px;
+  padding: 32px 20px;
   overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: var(--paper);
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 12px 28px #0004;
   color: var(--ink);
 }
+.agency-menu-profile {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.agency-menu > .agency-menu-profile { margin-bottom: 18px; }
+.agency-menu-profile img { width: 40px; height: 40px; border-radius: 2px; }
+.agency-menu-profile strong, .agency-menu-profile small { display: block; line-height: 20px; }
+.agency-menu-profile strong { font-size: 14px; font-weight: 650; }
+.agency-menu-profile small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .agency-menu button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 40px;
   padding: 8px;
-  border-radius: 4px;
-  font-size: .875rem;
+  font-size: 12px;
   font-weight: 500;
   text-align: start;
+}
+.agency-menu .agency-menu-help {
+  min-height: 48px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
 }
 .agency-menu button:is(:hover, :focus-visible) {
   background: var(--selected);
@@ -181,8 +202,7 @@ img { display: block; max-width: 100%; }
   background: currentColor;
   mask: var(--agency-option-icon) center / contain no-repeat;
 }
-#info-body .agency-details { display: grid; gap: 4px; }
-#info-body .agency-details small { color: var(--muted); }
+.agency-support-link { color: var(--accent-text); overflow-wrap: anywhere; }
 .sidebar-pnr {
   display: flex;
   align-items: center;
