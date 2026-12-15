@@ -584,6 +584,22 @@ dialog::backdrop { background: #0007; }
 .traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { opacity: .28; box-shadow: none; cursor: default; }
 .traveler-count { font-size: .92rem; font-weight: 700; }
+.child-birth-fields {
+  display: grid;
+  gap: .75rem;
+  padding: .25rem var(--selection-inset) .85rem;
+}
+.child-birth-fields label { display: grid; gap: .4rem; min-width: 0; color: var(--body-ink); font-size: .85rem; }
+.child-birth-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; }
 .yellow-action { background: #FFCC14; color: #000; }

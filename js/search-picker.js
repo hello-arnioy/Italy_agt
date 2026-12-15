@@ -406,7 +406,7 @@ class FlightSearchPicker {
     this.compact.addEventListener("change", render, { signal: this.calendarResize.signal });
   }
 
-  travelers(anchor, travelers, onDone) {
+  travelers(anchor, travelers, childBirthDates, departure, onDone) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -416,6 +416,31 @@ class FlightSearchPicker {
       ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];
+    const childFields = make("div", "", "child-birth-fields");
+    const today = new Date().toLocaleDateString("sv-SE");
+
+    function validateBirthDate(input) {
+      input.setCustomValidity(input.value && !isFlightChildBirthDate(input.value, departure)
+        ? flightText("Children must be 2–11 years old on the departure date.") : "");
+    }
+
+    function renderChildFields(initialDates = []) {
+      while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
+      while (childFields.childElementCount < draft.children) {
+        const index = childFields.childElementCount;
+        const label = make("label", "");
+        const input = document.createElement("input");
+        input.type = "date";
+        input.required = true;
+        input.max = today;
+        input.value = initialDates[index] ?? "";
+        input.addEventListener("input", () => validateBirthDate(input));
+        label.append(make("span", flightText("Child {number} date of birth", { number: index + 1 })), input);
+        childFields.append(label);
+        validateBirthDate(input);
+      }
+      childFields.hidden = !draft.children;
+    }
 
     for (const [key, label, age] of rows) {
       const row = make("div", "", "traveler-row");
@@ -433,11 +458,16 @@ class FlightSearchPicker {
       steps.append(minus, count, plus);
       row.append(badge, info, steps);
       content.append(row);
+      if (key === "children") content.append(childFields);
 
       const changeCount = (delta, control) => {
         if (control.disabled) return;
         draft[key] += delta;
         refreshRows.forEach(refresh => refresh());
+        if (key === "children") {
+          renderChildFields();
+          this.position();
+        }
         if (control.disabled) (delta > 0 ? minus : plus).focus({ preventScroll: true });
       };
       minus.addEventListener("click", () => changeCount(-1, minus));
@@ -456,9 +486,10 @@ class FlightSearchPicker {
     content.append(footer);
     content.addEventListener("submit", event => {
       event.preventDefault();
-      onDone(draft);
+      onDone(draft, [...childFields.querySelectorAll("input")].map(input => input.value));
     });
     refreshRows.forEach(refresh => refresh());
+    renderChildFields(childBirthDates);
     this.show(anchor, "travelers", flightText("Traveler"), content);
     this.heading.focus({ preventScroll: true });
   }

@@ -48,7 +48,7 @@
     outcome.append(link);
   }
 
-  function addPassenger(type) {
+  function addPassenger(type, birthDate) {
     const card = $("#passenger-template").content.firstElementChild.cloneNode(true);
     const index = cards.length + 1;
     const fields = Object.fromEntries([...card.querySelectorAll("[data-key]")].map(input => [input.dataset.key, input]));
@@ -74,6 +74,7 @@
     fields.expiry.min = lastDay;
     const today = new Date().toLocaleDateString("sv-SE");
     fields.birth.max = travelDay < today ? travelDay : today;
+    fields.birth.value = birthDate ?? "";
     function singleName() {
       fields.given.required = !single.checked;
       fields.given.disabled = single.checked;
@@ -122,7 +123,7 @@
     let ageMessage = "";
     if (fields.birth.value) {
       const birth = fields.birth.value;
-      const age = Number(travelDay.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(travelDay.slice(5) < birth.slice(5));
+      const age = flightPassengerAge(birth, travelDay);
       if ((type === "Adult" && age < 12) || (type === "Child" && (age < 2 || age > 11)) || (type === "Infant" && (age < 0 || age > 1))) {
         ageMessage = flightText("Check the date of birth for this passenger type.");
       }
@@ -272,7 +273,10 @@
     location.assign(bookingUrl(reference));
   });
   if (offerActive()) {
-    for (const [key, label] of BOOKING_TRAVELER_GROUPS) for (let n = 0; n < request.travelers[key]; n++) addPassenger(label);
+    const childBirthDates = readFlightChildBirthDates(request);
+    for (const [key, label] of BOOKING_TRAVELER_GROUPS) {
+      for (let n = 0; n < request.travelers[key]; n++) addPassenger(label, key === "children" ? childBirthDates[n] : undefined);
+    }
     $("#booking-content").hidden = $("#timer").hidden = false;
     timerId = setInterval(tick, 1000);
   }

@@ -121,6 +121,43 @@ function isFlightDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+function flightPassengerAge(birth, departure) {
+  return Number(departure.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(departure.slice(5) < birth.slice(5));
+}
+
+function isFlightChildBirthDate(value, departure) {
+  if (!isFlightDate(value) || !isFlightDate(departure) || value > new Date().toLocaleDateString("sv-SE")) return false;
+  const age = flightPassengerAge(value, departure);
+  return age >= 2 && age <= 11;
+}
+
+const FLIGHT_CHILD_DETAILS_KEY = "popular.flight-search.childBirthDates";
+const FLIGHT_CHILD_DETAILS_ID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+
+function readFlightChildBirthDates(request) {
+  if (!request?.childDetailsId) return [];
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(FLIGHT_CHILD_DETAILS_KEY));
+    return stored?.id === request.childDetailsId && Array.isArray(stored.dates) ? stored.dates : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFlightChildBirthDates(dates) {
+  try {
+    if (!dates.length) {
+      sessionStorage.removeItem(FLIGHT_CHILD_DETAILS_KEY);
+      return undefined;
+    }
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(FLIGHT_CHILD_DETAILS_KEY, JSON.stringify({ id, dates }));
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
 function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
   const encoded = new URLSearchParams(location.search).get("search");
   if (!encoded) return fallback;
@@ -139,6 +176,7 @@ function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
       legs: legs.map(({ from, to, date }) => ({ from, to, date })),
       returnDate: trip === "round" ? returnDate : "",
       travelers: party,
+      childDetailsId: FLIGHT_CHILD_DETAILS_ID.test(input.childDetailsId) ? input.childDetailsId : undefined,
       airlines: Array.isArray(input.airlines) ? [...new Set(input.airlines.filter(code => Object.hasOwn(AIRLINES, code)))] : [],
       flexible: input.flexible === true,
       directOnly: input.directOnly === true,

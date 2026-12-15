@@ -10,7 +10,7 @@ function readFlightHistory(fallback = INITIAL_HISTORY) {
     directOnly: item.directOnly ?? DEFAULT_SEARCH.directOnly,
   }));
 }
-function saveFlightHistory(request) {
+function saveFlightHistory({ childDetailsId, ...request }) {
   const key = JSON.stringify(request);
   const previous = readFlightHistory().filter(item => JSON.stringify(item) !== key);
   savePreference(FLIGHT_HISTORY_KEY, [request, ...previous].slice(0, 4));
@@ -33,6 +33,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   const addFlight = $("#add-flight");
   const removeFlight = $("#remove-flight");
   let search = structuredClone(initialSearch);
+  let childBirthDates = readFlightChildBirthDates(search);
   let automaticReturn = !search.returnDate;
   let currentError = ["", {}];
 
@@ -319,9 +320,11 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       return;
     }
 
-    picker.travelers(button, search.travelers, travelers => {
+    picker.travelers(button, search.travelers, childBirthDates, search.legs[0].date, (travelers, dates) => {
       search.travelers = travelers;
+      childBirthDates = dates;
       renderTravelers();
+      showError();
       picker.close(true);
     });
   }
@@ -358,6 +361,12 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       $("#return-field").focus();
       return;
     }
+    if (childBirthDates.length !== request.travelers.children || childBirthDates.some(date => !isFlightChildBirthDate(date, request.legs[0].date))) {
+      showError("Enter a valid date of birth for each child.");
+      openPicker($("#travelers"));
+      return;
+    }
+    request.childDetailsId = saveFlightChildBirthDates(childBirthDates);
     picker.close();
     showError();
     onSubmit(request);
@@ -376,6 +385,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     event.preventDefault();
     picker.close();
     search = newFlightSearchDraft();
+    childBirthDates = [];
     automaticReturn = true;
     renderForm();
     showError();
@@ -422,6 +432,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   return {
     setSearch(request) {
       search = structuredClone(request);
+      childBirthDates = readFlightChildBirthDates(search);
       automaticReturn = !search.returnDate;
       renderForm();
       showError();
