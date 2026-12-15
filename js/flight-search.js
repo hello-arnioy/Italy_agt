@@ -112,11 +112,17 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     renderChildBirthWarning();
   }
 
+  function lastFlightDate() {
+    if (search.trip === "round") return search.returnDate;
+    if (search.trip === "multi") return search.legs.findLast(leg => leg.date)?.date;
+    return search.legs[0].date;
+  }
+
   function childrenNeedingBirthDates() {
     const children = [];
-    const returnDate = search.trip === "round" ? search.returnDate : "";
+    const lastDate = lastFlightDate();
     for (let index = 0; index < search.travelers.children; index++) {
-      if (!isFlightChildBirthDate(childBirthDates[index], search.legs[0].date, returnDate)) children.push(index + 1);
+      if (!isFlightChildBirthDate(childBirthDates[index], search.legs[0].date, lastDate)) children.push(index + 1);
     }
     return children;
   }
@@ -351,7 +357,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       renderTravelers();
       showError();
       picker.close(true);
-    }, { focusInvalid, returnDate: search.trip === "round" ? search.returnDate : "" });
+    }, { focusInvalid, lastDate: lastFlightDate(), trip: search.trip });
   }
 
   form.addEventListener("submit", event => {

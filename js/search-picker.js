@@ -512,7 +512,7 @@ class FlightSearchPicker {
     });
   }
 
-  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, returnDate = "" } = {}) {
+  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, lastDate, trip } = {}) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -527,7 +527,7 @@ class FlightSearchPicker {
     const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
     childHint.id = "child-birth-hint";
     childSection.append(childFields, childHint);
-    const { min, max } = flightChildBirthDateRange(departure, returnDate);
+    const { min, max } = flightChildBirthDateRange(departure, lastDate);
 
     const renderChildFields = (initialDates = []) => {
       while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
@@ -554,7 +554,8 @@ class FlightSearchPicker {
           if (input.value && !isFlightChildBirthDate(input.value, departure)) {
             message = "Children must be 2–11 years old on the departure date.";
           } else if (input.value && input.value < min) {
-            message = "Children must be under 12 on the return date.";
+            message = trip === "round" ? "Children must be under 12 on the return date."
+              : "Children must be under 12 on the last flight.";
           } else if (!input.value && showRequired) {
             message = "Enter a date of birth.";
           }

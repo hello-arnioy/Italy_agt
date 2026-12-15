@@ -498,6 +498,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Enter DOB exactly as it appears on passport.": "Inserisci la data di nascita esattamente come riportata sul passaporto.",
   "Children must be 2–11 years old on the departure date.": "I bambini devono avere da 2 a 11 anni alla data di partenza.",
   "Children must be under 12 on the return date.": "I bambini devono avere meno di 12 anni alla data di ritorno.",
+  "Children must be under 12 on the last flight.": "I bambini devono avere meno di 12 anni alla data dell’ultimo volo.",
   "Child {number}": "Bambino {number}",
   "Enter a date of birth.": "Inserisci una data di nascita.",
   "Check the date of birth for {children} before searching.": "Controlla la data di nascita di {children} prima di cercare.",

@@ -125,7 +125,7 @@ function flightPassengerAge(birth, departure) {
   return Number(departure.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(departure.slice(5) < birth.slice(5));
 }
 
-function flightChildBirthDateRange(departure, returnDate = departure) {
+function flightChildBirthDateRange(departure, lastDate = departure) {
   function anniversary(travelDate, yearsAgo, daysAfter = 0) {
     const [year, month, day] = travelDate.split("-").map(Number);
     const birthYear = year - yearsAgo;
@@ -135,13 +135,13 @@ function flightChildBirthDateRange(departure, returnDate = departure) {
   }
   const latest = anniversary(departure, 2);
   const today = new Date().toLocaleDateString("sv-SE");
-  const lastTravelDate = returnDate > departure ? returnDate : departure;
+  const lastTravelDate = lastDate > departure ? lastDate : departure;
   return { min: anniversary(lastTravelDate, 12, 1), max: latest < today ? latest : today };
 }
 
-function isFlightChildBirthDate(value, departure, returnDate) {
+function isFlightChildBirthDate(value, departure, lastDate) {
   if (!isFlightDate(value) || !isFlightDate(departure)) return false;
-  const { min, max } = flightChildBirthDateRange(departure, returnDate);
+  const { min, max } = flightChildBirthDateRange(departure, lastDate);
   return value >= min && value <= max;
 }
 
