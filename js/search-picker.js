@@ -451,6 +451,7 @@ class FlightSearchPicker {
   dateField(input, field, { title, min, max, viewDate, inline = false }) {
     const { make, dateKey } = FlightSearchPicker;
     const control = FlightSearchPicker.button("", "date-calendar-trigger");
+    control.disabled = Boolean(input.min && input.max && input.min > input.max);
     control.setAttribute("aria-label", flightText("Open calendar for {field}", { field: flightText(title) }));
     control.setAttribute("aria-expanded", "false");
     control.append(flightIcon("calendar-month", "ink-icon"));
@@ -511,7 +512,7 @@ class FlightSearchPicker {
     });
   }
 
-  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false } = {}) {
+  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, returnDate = "" } = {}) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -526,7 +527,7 @@ class FlightSearchPicker {
     const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
     childHint.id = "child-birth-hint";
     childSection.append(childFields, childHint);
-    const { min, max } = flightChildBirthDateRange(departure);
+    const { min, max } = flightChildBirthDateRange(departure, returnDate);
 
     const renderChildFields = (initialDates = []) => {
       while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
@@ -549,9 +550,15 @@ class FlightSearchPicker {
         input.value = initialDates[index] ?? "";
         function updateDate(showRequired = false) {
           display.textContent = input.value ? input.value.split("-").reverse().join("/") : "DD/MM/YYYY";
-          const invalidAge = input.value && !isFlightChildBirthDate(input.value, departure);
-          const message = invalidAge ? "Children must be 2–11 years old on the departure date."
-            : showRequired && !input.value ? "Enter a date of birth." : "";
+          let message = "";
+          if (input.value && !isFlightChildBirthDate(input.value, departure)) {
+            message = "Children must be 2–11 years old on the departure date.";
+          } else if (input.value && input.value < min) {
+            message = "Children must be under 12 on the return date.";
+          } else if (!input.value && showRequired) {
+            message = "Enter a date of birth.";
+          }
+          const invalidAge = Boolean(input.value && message);
           input.setCustomValidity(invalidAge ? flightText(message) : "");
           feedback.textContent = flightText(message);
           feedback.hidden = !message;
