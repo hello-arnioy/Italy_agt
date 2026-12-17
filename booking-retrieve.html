@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/flight-booking.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/booking-list.css?v=manage-bookings">
+  <link rel="stylesheet" href="css/booking-list.css?v=booking-icons">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=manage-bookings" defer></script>
@@ -53,7 +53,7 @@
                 <p data-i18n>View, track, and manage all your bookings in one place.</p>
               </div>
               <div class="booking-list-actions">
-                <button id="export-booking-list" class="booking-export" type="button"><img class="ink-icon" src="assets/icons/open-in-new.svg" alt=""><span data-i18n>Export CSV</span></button>
+                <button id="export-booking-list" class="booking-export" type="button"><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
                 <a class="primary booking-new-search" href="flight-search.html" data-i18n>Flight Search</a>
               </div>
             </header>
@@ -79,8 +79,8 @@
                 <thead><tr>
                   <th scope="col" data-i18n>Date</th><th scope="col">PNR</th>
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
-                  <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span></button></th>
-                  <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span></button></th>
+                  <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
                   <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Total</th>
                 </tr></thead>
                 <tbody id="booking-list-rows"></tbody>
