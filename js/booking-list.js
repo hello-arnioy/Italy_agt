@@ -215,7 +215,7 @@ function setupBookingList(unavailable, picker, duplicates) {
   function render() {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
-    sortButton.textContent = sort === "created" ? flightText("Sort bookings")
+    sortButton.textContent = sort === "created" ? flightText("Default")
       : flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
     for (const button of sortHeaders) {
       if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
