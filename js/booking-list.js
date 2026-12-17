@@ -48,7 +48,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
     departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
   };
-  let sort = "deadline";
+  let sort = "created";
   let direction = sortFields[sort].direction;
   let exportRows = [];
   const missing = "—";
@@ -318,7 +318,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       return;
     }
     const options = Object.entries(sortFields).map(([value, field]) => ({
-      value, label: flightText(value === "created" ? "Newest bookings first" : field.label),
+      value, label: flightText(value === "created" ? "Default" : field.label),
     }));
     openBookingFilter({ anchor: sortButton, title: "Sort bookings", value: sort }, options, setSort);
   });

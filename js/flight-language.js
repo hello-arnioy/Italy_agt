@@ -25,7 +25,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Export CSV": "Esporta CSV",
   "Sort bookings": "Ordina prenotazioni",
   "Sort by {column}": "Ordina per {column}",
-  "Newest bookings first": "Prenotazioni più recenti",
+  "Default": "Predefinito",
   "Booking List": "Elenco prenotazioni",
   "Booking Time-limit List": "Scadenze delle prenotazioni",
   "Booking Departure List": "Partenze delle prenotazioni",
