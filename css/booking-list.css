@@ -31,7 +31,6 @@
 .booking-export { border: 1px solid var(--line); background: var(--paper); }
 .booking-export img { width: var(--icon-control); height: var(--icon-control); }
 .booking-export:disabled { opacity: .5; cursor: default; }
-.booking-list-actions .booking-new-search { min-width: 11rem; color: white; }
 #booking-list-search {
   display: flex;
   align-items: center;
@@ -266,6 +265,55 @@
   color: var(--muted);
   text-align: center;
 }
+.booking-empty-copy { width: min(100%, 21rem); }
+.booking-empty-copy:has(.booking-empty-preview:not([hidden])) { text-align: start; }
+.booking-empty-copy h2 { color: var(--ink); font-size: clamp(18px, 2vw, 24px); line-height: 1.3; }
+.booking-empty-copy p { margin-top: .6rem; font-size: 14px; line-height: 1.6; }
+.booking-empty-preview {
+  margin-bottom: 1.6rem;
+  padding: .8rem .8rem 0;
+  border: 1px solid var(--faint-line);
+  background: var(--paper);
+  box-shadow: 0 10px 22px #0002;
+  overflow: hidden;
+}
+.booking-empty-preview-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  font-size: 11px;
+}
+.booking-empty-preview-search img { width: 16px; height: 16px; }
+.booking-empty-preview-table {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, .6fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  margin-top: .75rem;
+  text-align: start;
+}
+.booking-empty-preview-table > * {
+  min-width: 0;
+  padding: 10px 6px;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+}
+.booking-empty-preview-table > :nth-child(4n) { border-inline-end: 0; }
+.booking-empty-preview-table > span {
+  background: var(--retrieve-table-head);
+  color: var(--ink);
+  font: 600 10px/1.2 var(--mono);
+  overflow-wrap: anywhere;
+}
+.booking-empty-preview-table > i::before {
+  content: "";
+  display: block;
+  width: 80%;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--line);
+}
 .booking-list-footer {
   --page-control-size: 2.25rem;
   position: sticky;
@@ -341,7 +389,6 @@
   .retrieve-page .work-area:has(#booking-list:not([hidden])) .breadcrumb strong { display: none; }
   .booking-list-actions { width: 100%; }
   .booking-list-actions :is(button, a) { flex: 1; min-width: 0; }
-  .booking-list-actions .booking-new-search { min-width: 0; }
 }
 @media (max-width: 360px) {
   .retrieve-page .toolbar { gap: .4rem; }

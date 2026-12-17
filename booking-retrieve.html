@@ -10,16 +10,16 @@
   <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/flight-booking.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/booking-list.css?v=booking-icons">
+  <link rel="stylesheet" href="css/booking-list.css?v=booking-states">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=manage-bookings" defer></script>
+  <script src="js/flight-language.js?v=booking-states" defer></script>
   <script src="js/search-picker.js?v=sidebar-child-date" defer></script>
   <script src="js/workspace-sidebar.js?v=manage-bookings" defer></script>
   <script src="js/flight-workspace.js?v=navbar-guide" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
-  <script src="js/booking-list.js?v=manage-bookings" defer></script>
+  <script src="js/booking-list.js?v=booking-states" defer></script>
   <script src="js/booking-retrieve.js?v=duplicate-bookings" defer></script>
 </head>
 <body class="booking-page retrieve-page">
@@ -49,12 +49,11 @@
           <div class="booking-card booking-list-card">
             <header class="booking-list-heading">
               <div>
-                <h1 id="booking-list-title" data-i18n>Manage Your Bookings</h1>
+                <h1 id="booking-list-title" data-i18n>Manage Bookings</h1>
                 <p data-i18n>View, track, and manage all your bookings in one place.</p>
               </div>
               <div class="booking-list-actions">
                 <button id="export-booking-list" class="booking-export" type="button"><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
-                <a class="primary booking-new-search" href="flight-search.html" data-i18n>Flight Search</a>
               </div>
             </header>
             <div id="booking-dashboard-filter" class="booking-dashboard-filter" hidden>
@@ -87,9 +86,19 @@
               </table>
             </div>
             <div id="booking-list-empty" class="booking-list-empty" hidden>
-              <p id="booking-list-message"></p>
+              <div class="booking-empty-copy">
+                <div id="booking-empty-preview" class="booking-empty-preview" aria-hidden="true" hidden>
+                  <div class="booking-empty-preview-search"><img class="ink-icon" src="assets/icons/search.svg" alt=""><span data-i18n>Search bookings</span></div>
+                  <div class="booking-empty-preview-table">
+                    <span data-i18n>Date</span><span>PNR</span><span data-i18n>Passenger Name</span><span data-i18n>Route</span>
+                    <i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <h2 id="booking-list-message"></h2>
+                <p id="booking-empty-description" data-i18n hidden>You don’t have any bookings yet. Once you create a booking, it’ll appear here.</p>
+              </div>
               <button type="button" id="reset-booking-search" class="outline-action" data-i18n>Clear filters</button>
-              <a id="start-booking-search" class="outline-action" href="flight-search.html" data-i18n>Flight Search</a>
             </div>
           </div>
           <footer class="booking-list-footer">

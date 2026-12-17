@@ -48,16 +48,17 @@ function setupBookingList(unavailable, picker, duplicates) {
     deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
     departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
   };
-  let sort = "created";
-  let direction = sortFields.created.direction;
+  let sort = "deadline";
+  let direction = sortFields[sort].direction;
   let exportRows = [];
   const missing = "—";
   const queryPlaceholder = query.placeholder;
   const compactLayout = matchMedia("(max-width: 700px), (min-width: 801px) and (max-width: 900px)");
-  const title = duplicates ? "Duplicate Booking List" : "Booking List";
+  const title = duplicates ? "Duplicate Booking List" : "Bookings";
   let page = 1;
 
   $("#list-crumb").hidden = $("#retrieve-chevron").hidden = true;
+  $(".breadcrumb .booking-crumb").textContent = "Workspace";
   $("#current-page").removeAttribute("data-i18n");
   $("#booking-list-title").removeAttribute("data-i18n");
   $("#booking-unavailable").hidden = !unavailable;
@@ -83,9 +84,11 @@ function setupBookingList(unavailable, picker, duplicates) {
     return options;
   }
 
-  function openBookingFilter(filter) {
+  function openBookingFilter(filter, options = filterOptions(filter), choose = value => {
+    filter.value = value;
+    search();
+  }) {
     const list = flightElement("div", "", "booking-filter-options");
-    const options = filterOptions(filter);
     if (filter.selected) {
       const controls = options.map(({ value, label }) => {
         const row = flightElement("label", "", "booking-filter-option");
@@ -115,9 +118,8 @@ function setupBookingList(unavailable, picker, duplicates) {
         row.type = "button";
         row.setAttribute("aria-pressed", String(filter.value === value));
         row.addEventListener("click", () => {
-          filter.value = value;
           picker.close(true);
-          search();
+          choose(value);
         });
         list.append(row);
       }
@@ -132,15 +134,7 @@ function setupBookingList(unavailable, picker, duplicates) {
         picker.close(true);
         return;
       }
-      if (filter.all) {
-        openBookingFilter(filter);
-        return;
-      }
-      picker.preferences(filter.anchor, flightText(filter.title), filterOptions(filter), filter.value, value => {
-        filter.value = value;
-        picker.close(true);
-        search();
-      });
+      openBookingFilter(filter);
     });
   }
 
@@ -220,7 +214,7 @@ function setupBookingList(unavailable, picker, duplicates) {
 
   function render() {
     $("#current-page").textContent = flightText(title);
-    $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Your Bookings");
+    $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
     sortButton.textContent = sort === "created" ? flightText("Sort bookings")
       : flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
     for (const button of sortHeaders) {
@@ -275,9 +269,11 @@ function setupBookingList(unavailable, picker, duplicates) {
     rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, fullDate, time)));
 
     $("#booking-list-empty").hidden = visible.length > 0;
-    const emptyMessage = duplicates ? "No duplicate bookings found." : "No reservations in this tab yet.";
+    tableViewport.hidden = !visible.length;
+    const noBookings = !duplicates && !bookings.length;
+    $("#booking-empty-preview").hidden = $("#booking-empty-description").hidden = !noBookings;
+    const emptyMessage = duplicates ? "No duplicate bookings found." : "No bookings available yet";
     $("#booking-list-message").textContent = flightText(bookings.length ? "No bookings match your search." : emptyMessage);
-    $("#start-booking-search").hidden = duplicates || bookings.length > 0;
     reset.hidden = !bookings.length;
     $("#booking-list-count").textContent = visible.length ? flightText("Showing {first}–{last} of {total}", {
       first: start + 1, last: start + visible.length, total: filtered.length,
@@ -324,10 +320,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     const options = Object.entries(sortFields).map(([value, field]) => ({
       value, label: flightText(value === "created" ? "Newest bookings first" : field.label),
     }));
-    picker.preferences(sortButton, flightText("Sort bookings"), options, sort, value => {
-      picker.close(true);
-      setSort(value);
-    });
+    openBookingFilter({ anchor: sortButton, title: "Sort bookings", value: sort }, options, setSort);
   });
   exportButton.addEventListener("click", () => {
     const headers = ["Date", "PNR", "Passenger Name", "Route", "Time Limit", "Departure", "Ticket Number", "Status", "Total"];
