@@ -32,7 +32,6 @@ function setupBookingList(unavailable, picker, duplicates) {
   gdsByCode.set("1a", "Amadeus");
   const filters = {
     status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight Status (All)", options: ["Booked", "Ticketed", "Cancelled"], selected: new Set() },
-    user: { anchor: $("#booking-user-filter"), title: "User Type", all: "User Type (All)", options: ["User", "Agent"], value: "" },
     gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS (All)", options: gdsOptions, selected: new Set() },
     size: { anchor: $("#booking-page-size"), title: "Per page", options: ["10", "25", "50", "100"], value: "10" },
   };
@@ -41,6 +40,17 @@ function setupBookingList(unavailable, picker, duplicates) {
   const tableHint = $("#booking-table-hint");
   const pagination = $("#booking-list-pagination");
   const reset = $("#reset-booking-search");
+  const exportButton = $("#export-booking-list");
+  const sortButton = $("#booking-sort");
+  const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
+  const sortFields = {
+    created: { label: "Date", value: record => record.created, direction: "descending" },
+    deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
+    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
+  };
+  let sort = "created";
+  let direction = sortFields.created.direction;
+  let exportRows = [];
   const missing = "—";
   const queryPlaceholder = query.placeholder;
   const compactLayout = matchMedia("(max-width: 700px), (min-width: 801px) and (max-width: 900px)");
@@ -146,15 +156,14 @@ function setupBookingList(unavailable, picker, duplicates) {
     const agency = record.agency || "Sky Air Travels";
     const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...tickets, ...route];
     return {
-      record, route: route.join("–"), names, agency, tickets,
-      userType: record.userType || "Agent",
+      record, route: route.join("–"), names, tickets,
       gds: gdsByCode.get(String(record.gds ?? "").toLowerCase().replace(/\s+/g, "")),
       fields: fields.filter(Boolean).map(value => String(value).toLowerCase()),
     };
   }
 
-  function bookingRow(booking, date, time) {
-    const { record, names, route, agency, tickets } = booking;
+  function bookingRow(booking, date, fullDate, time) {
+    const { record, names, route, tickets } = booking;
     const reference = flightElement("a", record.reference, "booking-reference");
     reference.href = duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference);
     const passenger = flightElement("span", names[0] || missing);
@@ -171,7 +180,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     badge.dataset.status = record.status;
     badge.title = flightText(record.status);
     badge.append(flightElement("span", " " + badge.title, "visually-hidden"));
-    const deadline = flightElement("span", record.expires ? date.format(record.expires) : missing);
+    const deadline = flightElement("span", record.expires ? fullDate.format(record.expires) : missing);
     if (record.expires) deadline.title = time.format(record.expires);
     const ticket = flightElement("span", tickets[0] || missing);
     if (tickets.length > 1) {
@@ -180,8 +189,8 @@ function setupBookingList(unavailable, picker, duplicates) {
     }
     const total = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
     const departure = bookingDeparture(record);
-    const values = [date.format(record.created), agency, reference, badge, passenger, route, deadline,
-      date.format(new Date(departure)), ticket, total.format(record.pricing.total / 100)];
+    const values = [date.format(record.created), reference, passenger, route, deadline,
+      fullDate.format(new Date(departure)), ticket, badge, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
     row.addEventListener("click", event => {
@@ -210,7 +219,14 @@ function setupBookingList(unavailable, picker, duplicates) {
   }
 
   function render() {
-    $("#current-page").textContent = $("#booking-list-title").textContent = flightText(title);
+    $("#current-page").textContent = flightText(title);
+    $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Your Bookings");
+    sortButton.textContent = sort === "created" ? flightText("Sort bookings")
+      : flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
+    for (const button of sortHeaders) {
+      if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
+      else button.closest("th").removeAttribute("aria-sort");
+    }
     tableViewport.setAttribute("aria-label", flightText(title));
     updatePlaceholder();
     const records = listBookings();
@@ -234,18 +250,29 @@ function setupBookingList(unavailable, picker, duplicates) {
     const filtered = bookings.filter(booking =>
       matchesDashboardFilter(booking.record, scope, today) &&
       (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
-      (!filters.user.value || booking.userType === filters.user.value) &&
       (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
+    filtered.sort((a, b) => {
+      const read = sortFields[sort].value;
+      const first = read(a.record);
+      const second = read(b.record);
+      const hasFirst = Number.isFinite(first);
+      const hasSecond = Number.isFinite(second);
+      if (!hasFirst || !hasSecond) return Number(hasSecond) - Number(hasFirst);
+      return direction === "ascending" ? first - second : second - first;
+    });
+    exportRows = filtered;
+    exportButton.disabled = !exportRows.length;
     const perPage = Number(filters.size.value);
     const pageCount = Math.max(1, Math.ceil(filtered.length / perPage));
     page = Math.min(page, pageCount);
     const start = (page - 1) * perPage;
     const visible = filtered.slice(start, start + perPage);
     const date = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
+    const fullDate = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const time = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
-    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
+    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, fullDate, time)));
 
     $("#booking-list-empty").hidden = visible.length > 0;
     const emptyMessage = duplicates ? "No duplicate bookings found." : "No reservations in this tab yet.";
@@ -279,6 +306,49 @@ function setupBookingList(unavailable, picker, duplicates) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     search();
+  });
+  query.addEventListener("input", search);
+  function setSort(field, toggle = false) {
+    direction = toggle && sort === field
+      ? (direction === "ascending" ? "descending" : "ascending")
+      : sortFields[field].direction;
+    sort = field;
+    search();
+  }
+  for (const button of sortHeaders) button.addEventListener("click", () => setSort(button.dataset.bookingSort, true));
+  sortButton.addEventListener("click", () => {
+    if (picker.anchor === sortButton) {
+      picker.close(true);
+      return;
+    }
+    const options = Object.entries(sortFields).map(([value, field]) => ({
+      value, label: flightText(value === "created" ? "Newest bookings first" : field.label),
+    }));
+    picker.preferences(sortButton, flightText("Sort bookings"), options, sort, value => {
+      picker.close(true);
+      setSort(value);
+    });
+  });
+  exportButton.addEventListener("click", () => {
+    const headers = ["Date", "PNR", "Passenger Name", "Route", "Time Limit", "Departure", "Ticket Number", "Status", "Total"];
+    const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
+    const values = exportRows.map(({ record, names, route, tickets }) => [
+      isoDate(record.created), record.reference, names.join(", "), route, isoDate(record.expires),
+      bookingDeparture(record), tickets.join(", "), flightText(record.status),
+      `${record.pricing.currency} ${(record.pricing.total / 100).toFixed(2)}`,
+    ]);
+    const escapeCell = value => {
+      const text = String(value ?? "");
+      const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    };
+    const csv = [headers.map(label => flightText(label)), ...values].map(row => row.map(escapeCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bookings.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   clearScope.addEventListener("click", () => {
     scope = "";

@@ -10,16 +10,16 @@
   <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/flight-booking.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/booking-list.css?v=carry-on-icons">
+  <link rel="stylesheet" href="css/booking-list.css?v=manage-bookings">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=navbar-guide" defer></script>
+  <script src="js/flight-language.js?v=manage-bookings" defer></script>
   <script src="js/search-picker.js?v=sidebar-child-date" defer></script>
-  <script src="js/workspace-sidebar.js?v=agency-menu-spacing" defer></script>
+  <script src="js/workspace-sidebar.js?v=manage-bookings" defer></script>
   <script src="js/flight-workspace.js?v=navbar-guide" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
-  <script src="js/booking-list.js?v=responsive-booking-list" defer></script>
+  <script src="js/booking-list.js?v=manage-bookings" defer></script>
   <script src="js/booking-retrieve.js?v=duplicate-bookings" defer></script>
 </head>
 <body class="booking-page retrieve-page">
@@ -47,7 +47,16 @@
       <main id="main">
         <section id="booking-list" aria-labelledby="booking-list-title" hidden>
           <div class="booking-card booking-list-card">
-            <h1 id="booking-list-title" class="visually-hidden" data-i18n>Booking List</h1>
+            <header class="booking-list-heading">
+              <div>
+                <h1 id="booking-list-title" data-i18n>Manage Your Bookings</h1>
+                <p data-i18n>View, track, and manage all your bookings in one place.</p>
+              </div>
+              <div class="booking-list-actions">
+                <button id="export-booking-list" class="booking-export" type="button"><img class="ink-icon" src="assets/icons/open-in-new.svg" alt=""><span data-i18n>Export CSV</span></button>
+                <a class="primary booking-new-search" href="flight-search.html" data-i18n>Flight Search</a>
+              </div>
+            </header>
             <div id="booking-dashboard-filter" class="booking-dashboard-filter" hidden>
               <button type="button" id="clear-booking-dashboard-filter"></button>
             </div>
@@ -55,13 +64,12 @@
               <label class="booking-list-query">
                 <img class="ink-icon" src="assets/icons/search.svg" alt="">
                 <span class="visually-hidden" data-i18n>Search bookings</span>
-                <input id="booking-query" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search by PNR, office, email, ticket number, username, or mobile number…">
+                <input id="booking-query" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search PNR, email, ticket number, or mobile number…">
               </label>
               <div class="booking-list-filters">
                 <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-                <button id="booking-user-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
                 <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-                <button class="primary" type="submit" data-i18n>Search</button>
+                <button id="booking-sort" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
               </div>
             </form>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
@@ -69,10 +77,11 @@
             <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
                 <thead><tr>
-                  <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Agency</th><th scope="col">PNR</th><th scope="col" data-i18n>Status</th>
+                  <th scope="col" data-i18n>Date</th><th scope="col">PNR</th>
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
-                  <th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Departure</th>
-                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Total</th>
+                  <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span></button></th>
+                  <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span></button></th>
+                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Total</th>
                 </tr></thead>
                 <tbody id="booking-list-rows"></tbody>
               </table>
