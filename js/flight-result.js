@@ -15,6 +15,7 @@
   if (request.directOnly) filters.stops = new Set([0]);
   let money;
   let expandedFareId = null;
+  let selectedOutboundFareId = null;
   const baggagePopup = flightElement("div", "", "carry-on-popup");
   baggagePopup.popover = "manual";
   baggagePopup.setAttribute("aria-hidden", "true");
@@ -129,7 +130,7 @@
           if (Math.floor(hour / 6) !== rule.departure) return [];
         }
       }
-      const plans = resultFarePlans(match, search.travelers.cabin).filter(fare =>
+      const plans = bookableFarePlans(match, search).filter(fare =>
         (filters.budget === null || fare.price <= filters.budget)
         && (filters.baggage === null || fare.baggage >= filters.baggage)
         && (!filters.confirmed || fare.cabinPieces >= (filters.cabinPieces ?? 1))
@@ -318,7 +319,7 @@
     $("#filter-count").textContent = flightText(count === 1 ? "{count} filter selected" : "{count} filters selected", { count });
     $("#clear-filters").disabled = count === 0;
     const all = searchInventory(request);
-    const prices = all.flatMap(match => resultFarePlans(match, request.travelers.cabin).map(fare => fare.price));
+    const prices = all.flatMap(match => bookableFarePlans(match, request).map(fare => fare.price));
     const low = prices.length ? Math.max(0, Math.floor(Math.min(...prices) * .5 / 100) * 100) : 0;
     const high = prices.length ? Math.ceil(Math.max(...prices) / 100) * 100 : 1000;
     $("#budget-passengers").textContent = flightText("Maximum for all {count} passengers", { count: travelerCount(request.travelers) });
@@ -540,6 +541,7 @@
   }
 
   function fareName(fare) {
+    if (fare.seatIncluded !== undefined) return `${flightText(fare.category)} · ${flightText(fare.detail)}`;
     return flightText(`{cabin} ${fare.detail}`, { cabin: flightText(fare.category) });
   }
 
@@ -568,7 +570,17 @@
   function showRules(match) {
     resultDialog("Fare rules", () => {
       const body = flightElement("div", "", "fare-rules-content");
-      for (const fare of match.plans) body.append(flightElement("h3", fareName(fare)), fareTermsTable(fare));
+      if (usesEmiratesFareSelection(match, request)) {
+        for (const [index, direction] of ["Outbound", "Return"].entries()) {
+          body.append(flightElement("h3", flightText(direction)));
+          const fares = new Map(match.plans.map(plan => [plan.legs[index].id, plan.legs[index]]));
+          for (const fare of fares.values()) {
+            body.append(flightElement("h4", fareName(fare)), emiratesFareTerms(fare));
+          }
+        }
+      } else {
+        for (const fare of match.plans) body.append(flightElement("h3", fareName(fare)), fareTermsTable(fare));
+      }
       return body;
     });
   }
@@ -612,7 +624,120 @@
     location.assign(target);
   }
 
+  function emiratesFareTerms(fare) {
+    const usd = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" });
+    const miles = new Intl.NumberFormat(flightLocale());
+    const fee = amount => amount ? usd.format(amount) : flightText("Complimentary");
+    const benefits = [
+      ["Seat selection", flightText(fare.seatIncluded ? "Complimentary" : "With charges")],
+      ["Checked baggage", flightText("{weight} kg", { weight: fare.baggage })],
+      ["Change fee", fee(fare.changes)],
+      ["Refund fee", fee(fare.cancellation)],
+      ["Skywards Miles", miles.format(fare.miles)],
+    ];
+    if (fare.category.startsWith("Economy")) {
+      benefits.push(["Upgrade to Business", flightText(fare.detail === "Saver" ? "From check-in · {miles} miles" : "{miles} miles", {
+        miles: miles.format(fare.upgradeMiles),
+      })]);
+    }
+    const terms = flightElement("dl", "", "fare-terms emirates-fare-terms");
+    for (const [label, value] of benefits) {
+      const row = flightElement("div", "");
+      row.append(flightElement("dt", flightText(label)), flightElement("dd", value));
+      terms.append(row);
+    }
+    return terms;
+  }
+
+  function emiratesFareOptions(match) {
+    const section = flightElement("section", "", "fare-options emirates-fare-options");
+    const titleId = `fare-heading-${match.id}`;
+    section.setAttribute("aria-labelledby", titleId);
+    const outboundFares = new Map(match.plans.map(plan => [plan.legs[0].id, plan.legs[0]]));
+
+    function renderStep(moveFocus = false) {
+      const selected = outboundFares.get(selectedOutboundFareId);
+      const leg = match.itinerary[selected ? 1 : 0];
+      const route = flightText("{from} to {to}", {
+        from: flightText(AIRPORTS[leg.from][0]), to: flightText(AIRPORTS[leg.to][0]),
+      });
+      const heading = flightElement("header", "", "emirates-fare-heading");
+      const title = flightElement("h3", flightText(selected ? "Choose your return fare" : "Choose your outbound fare"));
+      title.id = titleId;
+      title.tabIndex = -1;
+      heading.append(flightElement("p", route), title,
+        flightElement("small", flightText("Sample fare benefits per person")));
+      section.replaceChildren(heading);
+
+      if (selected) {
+        const summary = flightElement("div", "", "emirates-outbound-summary");
+        const change = flightElement("button", flightText("Change outbound fare"), "result-link accent");
+        change.type = "button";
+        change.addEventListener("click", () => {
+          selectedOutboundFareId = null;
+          renderStep(true);
+        });
+        summary.append(flightElement("strong", flightText("Outbound · {fare} · {amount}", {
+          fare: fareName(selected), amount: money(selected.price),
+        })), change);
+        section.append(summary);
+      }
+      const choices = selected
+        ? match.plans.filter(plan => plan.legs[0].id === selected.id).map(plan => [plan.legs[1], plan])
+        : [...outboundFares.values()].map(fare => [fare, null]);
+      const cabins = new Map();
+      for (const choice of choices) {
+        const category = choice[0].category;
+        if (!cabins.has(category)) cabins.set(category, []);
+        cabins.get(category).push(choice);
+      }
+      const count = travelerCount(request.travelers);
+      for (const [category, cabinChoices] of cabins) {
+        const grid = flightElement("div", "", "emirates-fare-grid");
+        if (cabins.size > 1) section.append(flightElement("h4", flightText(category), "emirates-fare-cabin"));
+        grid.style.setProperty("--fare-columns", cabinChoices.length);
+        for (const [index, [fare, combined]] of cabinChoices.entries()) {
+          const card = flightElement("article", "", "emirates-fare-card");
+          card.dataset.family = fare.detail;
+          const label = flightElement("header", "", "emirates-fare-card-heading");
+          label.append(flightElement("h4", flightText(fare.detail)), flightElement("strong", money(fare.price)),
+            flightElement("small", flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })));
+          const select = flightElement("button", flightText("Select"), "yellow-action emirates-fare-select");
+          select.type = "button";
+          select.setAttribute("aria-label", flightText("Select {fare}", { fare: fareName(fare) }));
+          select.addEventListener("click", () => {
+            if (combined) startBooking(match, combined);
+            else {
+              selectedOutboundFareId = fare.id;
+              renderStep(true);
+            }
+          });
+          const terms = emiratesFareTerms(fare);
+          if (index === 0) {
+            grid.style.setProperty("--fare-benefits", terms.children.length);
+            const labels = flightElement("div", "", "emirates-fare-labels");
+            labels.setAttribute("aria-hidden", "true");
+            labels.append(flightElement("span", flightText("Sample fare benefits per person")),
+              ...Array.from(terms.querySelectorAll("dt"), term => flightElement("span", term.textContent)));
+            grid.append(labels);
+          }
+          card.append(label, terms, select);
+          grid.append(card);
+        }
+        section.append(grid);
+      }
+      if (moveFocus) {
+        title.focus({ preventScroll: true });
+        section.style.scrollMarginTop = `${$(".results-header").offsetHeight + 12}px`;
+        section.scrollIntoView({ block: "start" });
+      }
+    }
+    renderStep();
+    return section;
+  }
+
   function fareOptions(match) {
+    if (usesEmiratesFareSelection(match, request)) return emiratesFareOptions(match);
     const section = flightElement("section", "", "fare-options");
     const title = flightElement("h3", flightText(match.plans.length === 1 ? "{count} Fare Option" : "{count} Fare Options", {
       count: match.plans.length,
@@ -672,7 +797,7 @@
     legs.append(...match.itinerary.map(buildLeg));
     const fare = flightElement("div", "", "result-fare");
     const amount = flightElement("div", "", "fare-amount");
-    const singleFare = match.plans.length === 1 ? match.plans[0] : null;
+    const singleFare = match.plans.length === 1 && !usesEmiratesFareSelection(match, request) ? match.plans[0] : null;
     const count = travelerCount(request.travelers);
     const priceLabel = singleFare
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
@@ -703,9 +828,11 @@
         const previous = $("#flight-list .result-fare-button[aria-expanded=true]");
         const open = expandedFareId !== match.id;
         expandedFareId = open ? match.id : null;
+        selectedOutboundFareId = null;
         const headerBottom = $(".results-header").getBoundingClientRect().bottom;
         const topBefore = toggle.getBoundingClientRect().top;
         if (previous && previous !== toggle) setFareCardOpen(previous.closest(".result-flight"), false);
+        if (open && usesEmiratesFareSelection(match, request)) card.querySelector(".fare-options")?.remove();
         if (open) openOptions();
         else setFareCardOpen(card, false);
         if (open && topBefore >= headerBottom && topBefore < innerHeight && toggle.getBoundingClientRect().top < headerBottom) {
@@ -746,6 +873,7 @@
 
   function updateFareArrows(section) {
     const track = $(".fare-carousel-track", section);
+    if (!track) return;
     $(".fare-previous", section).disabled = track.scrollLeft < 1;
     $(".fare-next", section).disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
   }

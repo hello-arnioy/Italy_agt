@@ -214,8 +214,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
       { label: "Bookings", href: "booking-retrieve.html" + demoSuffix, current: onRetrieve, icon: "booking" },
     ]],
     ["Business", [
-      { label: "Payments", id: "payments-submenu", icon: "payments",
-        items: ["Payment List", "Card Payment List", "Nexi Payment List"] },
+      { label: "Payments", href: "payments.html" + demoSuffix, current: page === "payments.html", icon: "payments" },
       { label: "Manual Invoices", icon: "ledger" },
     ]],
     ["Administration", [

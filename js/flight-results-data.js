@@ -29,6 +29,46 @@ function resultFarePlans(match, cabin) {
   return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
 }
 
+function usesEmiratesFareSelection(match, request) {
+  return match.code === "EK" && request.trip === "round" && match.itinerary.length === 2;
+}
+
+function bookableFarePlans(match, request) {
+  const { adults, children, infants, cabin } = request.travelers;
+  if (!usesEmiratesFareSelection(match, request)) return resultFarePlans(match, cabin);
+
+  const travelers = adults + children * .75 + infants * .1;
+  const cabins = cabin === "All" ? Object.keys(CABIN_MULTIPLIERS) : [cabin];
+  const families = [
+    { detail: "Saver", multiplier: 1, baggage: 25, cabinPieces: 1, seatIncluded: false,
+      changes: 100, cancellation: 150, refundable: true, miles: 2600, upgradeMiles: 195000 },
+    { detail: "Flex", multiplier: 1.12, baggage: 30, cabinPieces: MAX_CARRY_ON_PIECES, seatIncluded: true,
+      changes: 75, cancellation: 125, refundable: true, miles: 4600, upgradeMiles: 105000 },
+    { detail: "Flex Plus", multiplier: 1.52, baggage: 35, cabinPieces: MAX_CARRY_ON_PIECES, seatIncluded: true,
+      changes: 0, cancellation: 0, refundable: true, miles: 6000, upgradeMiles: 81000 },
+  ];
+  const [outbound, inbound] = match.itinerary;
+  function legFares(leg, category) {
+    return families.map(family => ({
+      ...family, category, cabinBaggage: 7,
+      id: `${category}-${family.detail}`,
+      price: Math.round(leg.fare * travelers * CABIN_MULTIPLIERS[category] * family.multiplier * 100) / 100,
+    }));
+  }
+  return cabins.flatMap(category => {
+    const returns = legFares(inbound, category);
+    return legFares(outbound, category).flatMap(first => returns.map(second => ({
+      id: `${first.id}~${second.id}`,
+      legs: [first, second],
+      category,
+      price: Math.round((first.price + second.price) * 100) / 100,
+      baggage: Math.min(first.baggage, second.baggage),
+      cabinPieces: Math.min(first.cabinPieces, second.cabinPieces),
+      refundable: first.refundable && second.refundable,
+    })));
+  });
+}
+
 function cabinFarePlans(code, category, price) {
   const smartBaggage = { EK: 35, QR: 40, TK: 50 };
   const baggage = smartBaggage[code] ?? 35;

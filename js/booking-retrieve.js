@@ -81,11 +81,14 @@
   function renderSegments() {
     table($("#segments"), "Flight Segment",
       ["Airline", "Flight", "Class", "Baggage", "F. Type", "DEP", "DEP Date", "DEP Time", "ARR", "ARR Time", "Duration", "A. PNR", "Status"].map(label => t(label)),
-      record.segments.map(segment => [
-        AIRLINES[segment.code], segment.number || na, t(record.fare.category), record.fare.baggage + " kg", segment.aircraft || na,
-        segment.from, date(segment.departure.date), segment.departure.time, segment.to, segment.arrival.time,
-        Math.floor(segment.duration / 60) + "h " + segment.duration % 60 + "m", na, t(record.status),
-      ]));
+      record.segments.map(segment => {
+        const fare = record.fare.legs?.[segment.journeyIndex] ?? record.fare;
+        return [
+          AIRLINES[segment.code], segment.number || na, t(fare.category), fare.baggage + " kg", segment.aircraft || na,
+          segment.from, date(segment.departure.date), segment.departure.time, segment.to, segment.arrival.time,
+          Math.floor(segment.duration / 60) + "h " + segment.duration % 60 + "m", na, t(record.status),
+        ];
+      }));
   }
 
   function renderPreferences() {
@@ -250,8 +253,8 @@
     history: () => show("Booking History", ...bookingHistory(record)
       .map(event => flightElement("p", time(event.at) + " · " + t(event.action)))),
     lifecycle: () => show("PNR Lifecycle", flightElement("p", t(record.status)), flightElement("p", t("Fare Time Limit") + " · " + time(record.expires))),
-    rules: () => show("Fare Rules", ...bookingFareRules(record.fare, value => money(Math.round(value * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100)))
-      .map(([label, value]) => flightElement("p", t(label) + " · " + value))),
+    rules: () => show("Fare Rules", ...bookingFareRuleElements(record.fare, value =>
+      money(Math.round(value * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100)))),
     pnr: () => download("Booking PNR"),
     ticket: () => download("Ticket"),
     invoice: () => download("Invoice", ["Demo booking. No payment was collected."]),

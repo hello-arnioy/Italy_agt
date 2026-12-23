@@ -5,13 +5,16 @@
   const params = new URLSearchParams(location.search);
   const request = readFlightSearch(null);
   const match = request && matchingItineraries(request).find(item => item.id === params.get("offer"));
-  const fare = match && resultFarePlans(match, request.travelers.cabin).find(item => item.id === params.get("fare"));
+  const fareId = params.get("fare");
+  const fare = match && (bookableFarePlans(match, request).find(item => item.id === fareId)
+    ?? resultFarePlans(match, request.travelers.cabin).find(item => item.id === fareId));
   const expires = Number(params.get("expires"));
   const form = $("#booking-form");
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const outcome = $("#outcome");
   const cards = [];
-  const segments = match?.itinerary.flatMap(leg => flightDetailTimeline(leg).map(segment => ({ ...segment, code: leg.airline }))) ?? [];
+  const segments = match?.itinerary.flatMap((leg, journeyIndex) => flightDetailTimeline(leg)
+    .map(segment => ({ ...segment, code: leg.airline, journeyIndex }))) ?? [];
   const travelDay = segments[0]?.departure.date;
   const lastDay = segments.at(-1)?.arrival.date;
   const partyCount = request ? travelerCount(request.travelers) : 0;
@@ -179,9 +182,16 @@
   const airport = code => flightText(AIRPORTS[code][0]) + " (" + code + ")";
   function renderSegments() {
     const dateFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
+    const selection = $("#booking-fare-selection");
+    selection.hidden = !fare.legs;
+    if (fare.legs) {
+      selection.replaceChildren(...fare.legs.map((plan, index) => flightElement("span",
+        flightText("{direction} · {fare}", { direction: flightText(index ? "Return" : "Outbound"), fare: flightText(plan.detail) }))));
+    }
     $("#segments").replaceChildren(...segments.map(segment => {
       const row = document.createElement("tr");
-      for (const value of [AIRLINES[segment.code], segment.number || "—", flightText(fare.category), fare.baggage + " kg",
+      const plan = fare.legs?.[segment.journeyIndex] ?? fare;
+      for (const value of [AIRLINES[segment.code], segment.number || "—", flightText(plan.category), plan.baggage + " kg",
         segment.aircraft || "—", airport(segment.from), dateFormat.format(new Date(segment.departure.date)),
         segment.departure.time, airport(segment.to), segment.arrival.time, Math.floor(segment.duration / 60) + "h " + segment.duration % 60 + "m"]) {
         row.append(flightElement("td", value));
@@ -190,7 +200,6 @@
     }));
   }
 
-  function fareName() { return flightText("{cabin} " + fare.detail, { cabin: flightText(fare.category) }); }
   function renderPrice(format) {
     money = format;
     if (!offerActive()) return;
@@ -223,8 +232,7 @@
 
   $("#rules").addEventListener("click", () => {
     $("#info-title").textContent = flightText("Fare rules");
-    const rows = bookingFareRules(fare, money);
-    $("#info-body").replaceChildren(flightElement("h3", fareName()), ...rows.map(([label,value]) => flightElement("p", flightText(label) + " · " + value)));
+    $("#info-body").replaceChildren(...bookingFareRuleElements(fare, money, { showName: true }));
     $("#info-dialog").showModal();
   });
   const callingCode = $("#calling-code");

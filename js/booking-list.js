@@ -30,9 +30,12 @@ function setupBookingList(unavailable, picker, duplicates) {
   const gdsOptions = ["Amadeus", "Farelogix", "TKConnect", "Flydubai", "AirArabia"];
   const gdsByCode = new Map(gdsOptions.map(name => [name.toLowerCase(), name]));
   gdsByCode.set("1a", "Amadeus");
+  function bookingGds(record) {
+    return gdsByCode.get(String(record.gds ?? "").toLowerCase().replace(/\s+/g, ""));
+  }
   const filters = {
-    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight Status (All)", options: ["Booked", "Ticketed", "Cancelled"], selected: new Set() },
-    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS (All)", options: gdsOptions, selected: new Set() },
+    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight status (all)", options: ["Booked", "Ticketed", "Cancelled"], selected: new Set() },
+    gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS (all)", options: gdsOptions, selected: new Set() },
     size: { anchor: $("#booking-page-size"), title: "Per page", options: ["10", "25", "50", "100"], value: "10" },
   };
   const rows = $("#booking-list-rows");
@@ -151,12 +154,12 @@ function setupBookingList(unavailable, picker, duplicates) {
     const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...tickets, ...route];
     return {
       record, route: route.join("–"), names, tickets,
-      gds: gdsByCode.get(String(record.gds ?? "").toLowerCase().replace(/\s+/g, "")),
+      gds: bookingGds(record),
       fields: fields.filter(Boolean).map(value => String(value).toLowerCase()),
     };
   }
 
-  function bookingRow(booking, date, fullDate, time) {
+  function bookingRow(booking, date, time) {
     const { record, names, route, tickets } = booking;
     const reference = flightElement("a", record.reference, "booking-reference");
     reference.href = duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference);
@@ -174,9 +177,13 @@ function setupBookingList(unavailable, picker, duplicates) {
     badge.dataset.status = record.status;
     badge.title = flightText(record.status);
     badge.append(flightElement("span", " " + badge.title, "visually-hidden"));
-    const deadline = flightElement("span", record.expires ? fullDate.format(record.expires) : missing);
+    const deadline = record.expires
+      ? flightElement("span", date.format(record.expires))
+      : flightElement("span", flightText("N/A"), "booking-missing");
     if (record.expires) deadline.title = time.format(record.expires);
-    const ticket = flightElement("span", tickets[0] || missing);
+    const ticket = tickets.length
+      ? flightElement("span", tickets[0])
+      : flightElement("span", flightText("N/A"), "booking-missing");
     if (tickets.length > 1) {
       ticket.append(flightElement("small", "+" + (tickets.length - 1), "booking-extra"));
       ticket.title = tickets.join(", ");
@@ -184,7 +191,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     const total = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
     const departure = bookingDeparture(record);
     const values = [date.format(record.created), reference, passenger, route, deadline,
-      fullDate.format(new Date(departure)), ticket, badge, total.format(record.pricing.total / 100)];
+      date.format(new Date(departure)), ticket, badge, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
     row.addEventListener("click", event => {
@@ -263,10 +270,9 @@ function setupBookingList(unavailable, picker, duplicates) {
     page = Math.min(page, pageCount);
     const start = (page - 1) * perPage;
     const visible = filtered.slice(start, start + perPage);
-    const date = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
-    const fullDate = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const date = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const time = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
-    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, fullDate, time)));
+    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
 
     $("#booking-list-empty").hidden = visible.length > 0;
     tableViewport.hidden = !visible.length;
@@ -304,6 +310,41 @@ function setupBookingList(unavailable, picker, duplicates) {
     search();
   });
   query.addEventListener("input", search);
+  const retrievalDialog = $("#pnr-retrieval");
+  const retrievalForm = $("#pnr-retrieval-form");
+  const retrievalInput = $("#pnr-retrieval-input");
+  const retrievalGds = $("#pnr-retrieval-gds");
+  const retrievalFeedback = $("#pnr-retrieval-feedback");
+  retrievalGds.replaceChildren(...gdsOptions.map(name => new Option(name, name)));
+  function clearRetrievalFeedback() {
+    retrievalInput.removeAttribute("aria-invalid");
+    retrievalGds.removeAttribute("aria-invalid");
+    retrievalFeedback.textContent = "";
+  }
+  const retrievalButton = $("#open-pnr-retrieval");
+  retrievalButton.addEventListener("click", () => {
+    picker.close();
+    retrievalForm.reset();
+    clearRetrievalFeedback();
+    retrievalInput.placeholder = flightText("Enter your PNR");
+    retrievalButton.focus({ preventScroll: true });
+    retrievalDialog.showModal();
+  });
+  retrievalForm.addEventListener("input", clearRetrievalFeedback);
+  retrievalForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const record = readBooking(retrievalInput.value);
+    const wrongGds = Boolean(record?.gds && bookingGds(record) !== retrievalGds.value);
+    if (record && !wrongGds) {
+      retrievalDialog.close();
+      location.assign(duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference));
+      return;
+    }
+    const invalidField = wrongGds ? retrievalGds : retrievalInput;
+    invalidField.setAttribute("aria-invalid", "true");
+    retrievalFeedback.textContent = flightText(wrongGds ? "No booking found for this PNR and GDS." : "No booking found for this PNR.");
+    invalidField.focus();
+  });
   function setSort(field, toggle = false) {
     direction = toggle && sort === field
       ? (direction === "ascending" ? "descending" : "ascending")
@@ -330,18 +371,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       bookingDeparture(record), tickets.join(", "), flightText(record.status),
       `${record.pricing.currency} ${(record.pricing.total / 100).toFixed(2)}`,
     ]);
-    const escapeCell = value => {
-      const text = String(value ?? "");
-      const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
-      return '"' + safe.replaceAll('"', '""') + '"';
-    };
-    const csv = [headers.map(label => flightText(label)), ...values].map(row => row.map(escapeCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "bookings.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadWorkspaceCsv("bookings.csv", [headers.map(label => flightText(label)), ...values]);
   });
   clearScope.addEventListener("click", () => {
     scope = "";

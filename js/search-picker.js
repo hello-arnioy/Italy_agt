@@ -78,6 +78,7 @@ class FlightSearchPicker {
     }
 
     this.panel.style.setProperty("--picker-available-width", `${viewportWidth - edge * 2}px`);
+    this.panel.style.setProperty("--picker-anchor-width", `${anchor.width}px`);
     const panelWidth = this.panel.offsetWidth;
     const left = Math.min(Math.max(anchor.left, edge), viewportWidth - panelWidth - edge);
     const below = Math.max(0, viewportBottom - anchor.bottom - gap - edge);
@@ -313,7 +314,7 @@ class FlightSearchPicker {
     this.compact.addEventListener("change", render, { signal: this.calendarResize.signal });
   }
 
-  calendarContent({ value, start = value, end, min, max, viewDate, quick = false, onSelect }) {
+  calendarContent({ value, start = value, end, min, max, viewDate, quick = false, singleMonth = false, openOnToday = false, onSelect }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
     const navigation = make("div", "", "calendar-navigation");
@@ -326,7 +327,8 @@ class FlightSearchPicker {
     const lastAllowed = max ? dateObject(max) : null;
     const clampDate = date => firstAllowed && date < firstAllowed ? firstAllowed : lastAllowed && date > lastAllowed ? lastAllowed : date;
     const isAllowed = key => (!min || key >= min) && (!max || key <= max);
-    let active = dateObject(value || viewDate || min || dateKey(new Date()));
+    const today = dateKey(new Date());
+    let active = dateObject(openOnToday ? today : value || viewDate || min || today);
     active = clampDate(active);
     let firstMonth = new Date(active.getFullYear(), active.getMonth(), 1, 12);
     const mondayFirst = document.documentElement.lang === "it";
@@ -356,7 +358,7 @@ class FlightSearchPicker {
     content.append(navigation, months);
 
     const render = () => {
-      const monthCount = quick || this.compact.matches ? 1 : 2;
+      const monthCount = quick || singleMonth || this.compact.matches ? 1 : 2;
       months.replaceChildren();
       previous.disabled = Boolean(firstAllowed && firstMonth <= new Date(firstAllowed.getFullYear(), firstAllowed.getMonth(), 1, 12));
       next.disabled = Boolean(lastAllowed && new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 1, 1, 12) > lastAllowed);
@@ -396,6 +398,7 @@ class FlightSearchPicker {
           choice.tabIndex = key === dateKey(active) ? 0 : -1;
           choice.setAttribute("aria-label", dayLabel.format(date));
           choice.setAttribute("aria-pressed", String(key === value));
+          if (openOnToday && key === today) choice.setAttribute("aria-current", "date");
           if (key === start || key === end) choice.classList.add("calendar-endpoint");
           if (start && end && key > start && key < end) choice.classList.add("calendar-in-range");
           choice.addEventListener("focus", () => {

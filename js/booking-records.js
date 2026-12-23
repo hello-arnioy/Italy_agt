@@ -151,6 +151,22 @@ function bookingFareRules(fare, money) {
     ["Baggage", fare.baggage + " kg"],
     ["Refund", flightText(fare.refundable ? "Partially refundable" : "Non-refundable")],
     ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
-    ["Cancellation", flightText("From {amount}", { amount: money(fare.cancellation) })],
+    ["Cancellation", fare.cancellation === 0 ? flightText("Complimentary") : flightText("From {amount}", { amount: money(fare.cancellation) })],
   ];
+}
+
+function bookingFareRuleElements(fare, money, { showName = false } = {}) {
+  const lines = (plan, format) => bookingFareRules(plan, format)
+    .map(([label, value]) => flightElement("p", flightText(label) + " · " + value));
+  if (!fare.legs) {
+    const title = flightText("{cabin} " + fare.detail, { cabin: flightText(fare.category) });
+    return [...(showName ? [flightElement("h3", title)] : []), ...lines(fare, money)];
+  }
+  const fees = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" });
+  return fare.legs.map((plan, index) => {
+    const section = document.createElement("section");
+    const direction = flightText(index ? "Return" : "Outbound");
+    section.append(flightElement("h3", `${direction} · ${flightText(plan.detail)}`), ...lines(plan, fees.format));
+    return section;
+  });
 }
