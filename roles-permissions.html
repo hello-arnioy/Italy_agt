@@ -8,15 +8,15 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=manage-users">
   <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=role-controls">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=add-user-dialog">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=role-navigation" defer></script>
+  <script src="js/flight-language.js?v=add-user-dialog" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
-  <script src="js/roles-permissions.js?v=save-feedback" defer></script>
+  <script src="js/roles-permissions.js?v=add-user-dialog" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -102,14 +102,24 @@
       </div>
     </form>
   </dialog>
-  <dialog id="role-assignment" aria-labelledby="role-assignment-title">
-    <div class="dialog-heading"><h2 id="role-assignment-title" data-i18n>Add user</h2><button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+  <dialog id="role-assignment" aria-labelledby="role-assignment-title" aria-describedby="role-assignment-message">
+    <header class="role-assignment-heading">
+      <h2 id="role-assignment-title" tabindex="-1" autofocus data-i18n>Add user</h2>
+      <p id="role-assignment-message" data-i18n>Assign an existing user to this role. Their previous role will be replaced.</p>
+    </header>
     <form id="role-assignment-form">
-      <p id="role-assignment-message" class="role-form-note"></p>
-      <label class="dialog-field"><span data-i18n>User</span><select name="username" required></select></label>
+      <label class="role-assignment-field">
+        <span data-i18n>User</span>
+        <select name="username" required aria-describedby="role-assignment-help"></select>
+      </label>
+      <p id="role-assignment-help">
+        <span data-i18n>Please ensure the user is added to your user list.</span>
+        <a href="users.html#new-user" data-i18n>Create new user</a>
+        <span data-i18n>if they’re not already listed.</span>
+      </p>
       <p class="role-error" role="alert"></p>
       <div class="role-actions">
-        <button class="yellow-action" type="submit" data-i18n>Add user</button>
+        <button class="primary" type="submit" data-i18n>Add user</button>
         <button type="button" data-close class="role-outline" data-i18n>Cancel</button>
       </div>
     </form>

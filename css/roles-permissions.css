@@ -88,7 +88,37 @@
 .role-bulk { margin-bottom: .75rem; font-size: .875rem; }
 #role-feedback:not(:empty) { margin: -1.5rem 0 1rem; color: var(--muted); font-size: .85rem; }
 .role-empty { padding-block: 1rem; border-block-start: 1px solid var(--line); color: var(--muted); }
-#role-editor, #role-assignment { width: min(33rem, calc(100% - 2rem)); }
+#role-editor { width: min(33rem, calc(100% - 2rem)); }
+#role-assignment {
+  width: min(45.25rem, calc(100% - 2rem));
+  padding: 1.65rem 1.5rem 2rem;
+  border: 0;
+}
+#role-assignment::backdrop { background: rgb(0 0 0 / 40%); }
+.role-assignment-heading { padding-bottom: 1.35rem; border-bottom: 1px solid var(--line); }
+.role-assignment-heading h2 { font-size: 1.2rem; font-weight: 600; }
+.role-assignment-heading h2:focus { outline: none; }
+.role-assignment-heading p { margin-top: .55rem; color: var(--muted); font-size: .95rem; }
+.role-assignment-field { display: grid; gap: .3rem; margin-top: 2rem; font-size: .95rem; font-weight: 500; }
+.role-assignment-field select {
+  min-width: 0;
+  min-height: 3.2rem;
+  padding: .6rem 2.75rem .6rem .875rem;
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper) var(--select-icon-image) right 1rem center / var(--icon-control) no-repeat;
+  font-size: 1rem;
+}
+.role-assignment-field select:invalid { color: var(--muted); }
+.role-assignment-field select option { color: var(--ink); }
+#role-assignment-help { margin-top: .65rem; color: var(--muted); font-size: .8rem; }
+#role-assignment-help a { color: var(--ink); font-weight: 600; text-underline-offset: .15em; }
+#role-assignment .role-error:not(:empty) { margin: .75rem 0 0; }
+#role-assignment .role-actions { margin-top: 2rem; flex-wrap: wrap; }
+#role-assignment .role-actions button { min-height: 2.75rem; font-size: .95rem; }
+#role-assignment .primary { min-width: 10rem; }
+#role-assignment .role-outline { min-width: 6.25rem; }
 .role-form-note, .role-error { margin-bottom: .85rem; font-size: .85rem; }
 .role-form-note { color: var(--muted); }
 .role-error { color: var(--accent-text); }

@@ -183,7 +183,6 @@
     const users = listDemoUsers().filter(user => user.role !== currentName);
     select.replaceChildren(new Option(flightText("Select a user"), ""), ...users.map(user =>
       new Option(`${user.name} · ${user.username}`, user.username)));
-    $("#role-assignment-message").textContent = flightText("Assign an existing user to this role. Their previous role will be replaced.");
     errorFor(assignmentForm).textContent = "";
     event.currentTarget.focus({ preventScroll: true });
     assignment.showModal();

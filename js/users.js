@@ -188,4 +188,5 @@
   window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   setupFlightWorkspace(picker, { title: "Users | Popular Travels & Tours", onLanguageChange: render });
+  if (location.hash === "#new-user") addButton.click();
 })();
