@@ -62,16 +62,19 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const agencyMenu = sidebar.querySelector("#agency-menu");
   const agencyOptions = [
     ["Agency Settings", "storefront"],
-    ["Users", "account-circle"],
+    ["Users", "account-circle", "users.html" + demoSuffix],
     ["Roles & Permissions", "shield"],
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
     ["Invite a team member", "invite-arrow"],
   ];
 
-  for (const [label, symbol] of agencyOptions) {
-    const item = flightElement("button", "");
-    item.type = "button";
+  for (const [label, symbol, href] of agencyOptions) {
+    const item = flightElement(href ? "a" : "button", "", "agency-menu-option");
+    if (href) {
+      item.href = href;
+      if (page === "users.html") item.setAttribute("aria-current", "page");
+    } else item.type = "button";
     const icon = flightElement("span", "", "agency-menu-icon");
     icon.setAttribute("aria-hidden", "true");
     icon.style.setProperty("--agency-option-icon", `var(--symbol-${symbol})`);
@@ -84,6 +87,8 @@ function mountWorkspaceSidebar(picker, showInfo) {
       item.append(icon, caption);
     }
     if (label === "Help and support") item.classList.add("agency-menu-help");
+    agencyMenu.append(item);
+    if (href) continue;
     item.addEventListener("click", () => {
       closeAgencyMenu();
       agencyTrigger.focus({ preventScroll: true });
@@ -98,7 +103,6 @@ function mountWorkspaceSidebar(picker, showInfo) {
       }
       showInfo(label, content);
     });
-    agencyMenu.append(item);
   }
 
   function closeAgencyMenu() {

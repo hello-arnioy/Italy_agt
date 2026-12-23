@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
+  <meta name="theme-color" content="#ffffff">
+  <title>Users | Popular Travels &amp; Tours</title>
+  <link rel="stylesheet" href="css/workspace.css?v=manage-users">
+  <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
+  <link rel="stylesheet" href="css/users.css?v=manage-users">
+  <script src="js/airport-catalog.js" defer></script>
+  <script src="js/flight-data.js?v=navbar-guide" defer></script>
+  <script src="js/flight-language.js?v=manage-users" defer></script>
+  <script src="js/search-picker.js?v=payment-calendar" defer></script>
+  <script src="js/workspace-sidebar.js?v=manage-users" defer></script>
+  <script src="js/flight-workspace.js?v=manage-users" defer></script>
+  <script src="js/users.js?v=manage-users" defer></script>
+</head>
+<body class="users-page">
+  <a class="skip-link" href="#main" data-i18n>Skip to users</a>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="work-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span data-i18n>Agency Profile</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><strong data-i18n>Users</strong>
+        </div>
+        <div class="toolbar">
+          <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+          <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+          <button class="navbar-guide" type="button" data-info="guide" aria-label="How it works" data-i18n-aria><img class="ink-icon" src="assets/icons/open-in-new.svg" alt=""><span data-i18n>How it works</span></button>
+          <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+          <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+          <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+        </div>
+      </header>
+      <main id="main" aria-labelledby="users-title">
+        <header class="users-heading">
+          <div>
+            <h1 id="users-title" data-i18n>Manage Users</h1>
+            <p data-i18n>View, manage, and monitor all registered users and their account information.</p>
+          </div>
+          <div class="user-actions">
+            <button class="user-outline" id="export-users" type="button" disabled><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
+            <button class="primary" id="add-user" type="button" aria-haspopup="dialog" aria-controls="add-user-dialog" data-i18n>Add New User</button>
+          </div>
+        </header>
+        <form id="user-filters" role="search">
+          <label class="user-search">
+            <img class="ink-icon" src="assets/icons/search.svg" alt="">
+            <span class="visually-hidden" data-i18n>Search users</span>
+            <input id="user-query" type="search" autocomplete="off" placeholder="Search by name, email, or username…">
+          </label>
+          <button id="user-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+          <button id="user-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+        </form>
+        <p id="users-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+        <div id="users-table" role="region" aria-label="Users" data-i18n-aria tabindex="0" hidden>
+          <table>
+            <thead><tr>
+              <th scope="col" data-i18n>Full Name</th><th scope="col" data-i18n>Username</th>
+              <th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Role</th>
+              <th scope="col" data-i18n>Mobile</th><th scope="col" data-i18n>Status</th>
+            </tr></thead>
+            <tbody id="user-rows"></tbody>
+          </table>
+        </div>
+        <div class="users-empty" id="users-empty" hidden>
+          <h2 data-i18n>No users match your filters.</h2>
+          <button id="reset-user-filters" type="button" class="user-outline" data-i18n>Clear filters</button>
+        </div>
+        <footer class="users-footer">
+          <p id="user-count" role="status"></p>
+          <nav id="user-pages" aria-label="User pages" data-i18n-aria hidden></nav>
+          <div class="users-per-page"><span id="user-page-size-label" data-i18n>Per page</span>
+            <button id="user-page-size" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="user-page-size-label user-page-size"></button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
+
+  <dialog id="add-user-dialog" aria-labelledby="add-user-title">
+    <div class="dialog-heading"><h2 id="add-user-title" data-i18n>Add New User</h2>
+      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </div>
+    <form id="add-user-form">
+      <p class="user-form-note" data-i18n>New users are saved in this browser for the demo.</p>
+      <div class="user-form-fields">
+        <label class="dialog-field"><span data-i18n>Full Name</span><input name="name" required autofocus maxlength="80" autocomplete="off"></label>
+        <label class="dialog-field"><span data-i18n>Username</span><input name="username" required pattern="[A-Za-z0-9._\-]+" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+        <label class="dialog-field"><span data-i18n>Email</span><input name="email" type="email" required maxlength="120" autocomplete="off"></label>
+        <label class="dialog-field"><span data-i18n>Mobile</span><input name="mobile" type="tel" maxlength="32" autocomplete="off"></label>
+        <label class="dialog-field"><span data-i18n>Agency Name</span><input name="agency" required maxlength="100" value="Sky Air Travels"></label>
+        <label class="dialog-field"><span data-i18n>Role</span><select name="role">
+          <option value="Sales Executive" data-i18n>Sales Executive</option>
+          <option value="Agency Manager" data-i18n>Agency Manager</option>
+        </select></label>
+      </div>
+      <p id="user-form-feedback" role="alert"></p>
+      <div class="user-actions">
+        <button class="primary" type="submit" data-i18n>Add New User</button>
+        <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+    <div id="info-body"></div>
+  </dialog>
+</body>
+</html>

@@ -90,6 +90,13 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       const [title, ...paragraphs] = messages[button.dataset.info];
       const content = document.createDocumentFragment();
       for (const paragraph of paragraphs) content.append(flightElement("p", flightText(paragraph)));
+      if (button.dataset.info === "profile") {
+        const users = flightElement("a", flightText("Users"));
+        users.href = "users.html" + (new URLSearchParams(location.search).get("demo") === "1" ? "?demo=1" : "");
+        const link = document.createElement("p");
+        link.append(users);
+        content.append(link);
+      }
       showInfo(title, content);
     });
   }
