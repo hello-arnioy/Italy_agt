@@ -67,7 +67,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   ];
   const infoDialog = $("#info-dialog");
   const savedLanguage = readPreference("popular.language", "en");
-  const defaultCurrency = savedLanguage === "it" ? "EUR" : "BDT";
+  const defaultCurrency = "EUR";
   const savedCurrency = readPreference("popular.currency", defaultCurrency);
   let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : defaultCurrency;
 
@@ -103,10 +103,10 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const currencyButton = $("#currency-button");
   const languageButton = $("#language-button");
   const currencyOptions = [
-    { value: "BDT", symbol: "৳", name: "Bangladeshi taka" },
     { value: "EUR", symbol: "€", name: "Euro" },
     { value: "GBP", symbol: "£", name: "British pound" },
     { value: "USD", symbol: "$", name: "US dollar" },
+    { value: "BDT", symbol: "৳", name: "Bangladeshi taka" },
   ];
   const languageOptions = Object.entries(FLIGHT_LANGUAGES).map(([value, { name, flag }]) => ({ value, label: name, flag }));
 

@@ -103,8 +103,17 @@
   text-overflow: ellipsis;
 }
 .retrieve-page #preferences select:has(option:checked[value=""]) { color: var(--muted); }
-.retrieve-page #recap th:last-child, .grand-total { text-align: center; }
-.grand-total { color: var(--accent-text); font-family: var(--mono); font-weight: 700; }
+.retrieve-page #recap th:last-child {
+  width: calc(100% / 7);
+  text-align: center;
+}
+.retrieve-page #recap td.grand-total {
+  border-bottom: 0;
+  color: var(--accent-text);
+  font: 700 1.25rem/1.25 var(--mono);
+  text-align: center;
+  vertical-align: middle;
+}
 .retrieve-thanks { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .retrieve-footer {
   display: grid;
