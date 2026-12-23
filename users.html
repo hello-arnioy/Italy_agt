@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="css/users.css?v=manage-users">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=manage-users" defer></script>
+  <script src="js/flight-language.js?v=roles" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
-  <script src="js/workspace-sidebar.js?v=manage-users" defer></script>
+  <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/users.js?v=manage-users" defer></script>
+  <script src="js/demo-users.js?v=roles" defer></script>
+  <script src="js/users.js?v=roles" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -100,10 +101,7 @@
         <label class="dialog-field"><span data-i18n>Email</span><input name="email" type="email" required maxlength="120" autocomplete="off"></label>
         <label class="dialog-field"><span data-i18n>Mobile</span><input name="mobile" type="tel" maxlength="32" autocomplete="off"></label>
         <label class="dialog-field"><span data-i18n>Agency Name</span><input name="agency" required maxlength="100" value="Sky Air Travels"></label>
-        <label class="dialog-field"><span data-i18n>Role</span><select name="role">
-          <option value="Sales Executive" data-i18n>Sales Executive</option>
-          <option value="Agency Manager" data-i18n>Agency Manager</option>
-        </select></label>
+        <label class="dialog-field"><span data-i18n>Role</span><select name="role" required></select></label>
       </div>
       <p id="user-form-feedback" role="alert"></p>
       <div class="user-actions">

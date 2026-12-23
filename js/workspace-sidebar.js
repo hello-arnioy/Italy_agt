@@ -63,7 +63,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const agencyOptions = [
     ["Agency Settings", "storefront"],
     ["Users", "account-circle", "users.html" + demoSuffix],
-    ["Roles & Permissions", "shield"],
+    ["Roles & Permissions", "shield", "roles-permissions.html" + demoSuffix],
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
     ["Invite a team member", "invite-arrow"],
@@ -73,7 +73,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
     const item = flightElement(href ? "a" : "button", "", "agency-menu-option");
     if (href) {
       item.href = href;
-      if (page === "users.html") item.setAttribute("aria-current", "page");
+      if (href.split("?")[0] === page) item.setAttribute("aria-current", "page");
     } else item.type = "button";
     const icon = flightElement("span", "", "agency-menu-icon");
     icon.setAttribute("aria-hidden", "true");

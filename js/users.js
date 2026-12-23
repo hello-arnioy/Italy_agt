@@ -2,24 +2,8 @@
 
 (() => {
   const $ = selector => document.querySelector(selector);
-  const storageKey = "popular.demoUsers";
   const statuses = ["Active", "Inactive", "Pending"];
   const sorts = { ascending: "Sort by Name (A–Z)", descending: "Sort by Name (Z–A)" };
-  const sampleNames = [
-    "Alba Moretti", "Amelia Costa", "Andrea Riva", "Arianna Greco", "Bruno Marino", "Camilla Conti",
-    "Carlo Gallo", "Chiara Rizzi", "Dario Fontana", "Elena Lombardi", "Elisa Ferretti", "Fabio Villa",
-    "Giada Rossi", "Giulia Leone", "Irene Serra", "Leo Romano", "Luca Ricci", "Marco Bruno",
-    "Marta De Luca", "Matteo Russo", "Mia Barbieri", "Nadia Costa", "Nina Martinelli", "Omar Ferri",
-    "Paolo Esposito", "Rita Bellini", "Sara Colombo", "Sofia Rinaldi", "Teresa Giordano", "Vera Mancini",
-    "Viola Ferrari", "Zoe Bianchi",
-  ];
-  const agencies = ["Sky Air Travels", "Adriatic Travel Services", "Roma Travel Partners", "Milano Travel Office"];
-  const sampleUsers = sampleNames.map((name, index) => {
-    const username = name.toLowerCase().replaceAll(" ", ".");
-    return { name, username, email: username + "@example.com", agency: agencies[index % agencies.length],
-      role: "Sales Executive", mobile: "+1 202 555 " + String(100 + index).padStart(4, "0"),
-      status: index % 8 === 4 ? "Inactive" : index % 8 === 7 ? "Pending" : "Active" };
-  });
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const query = $("#user-query");
   const statusButton = $("#user-status");
@@ -39,11 +23,6 @@
   let pageSize = 10;
   let page = 1;
   let filtered = [];
-
-  function savedUsers() {
-    const saved = readPreference(storageKey, []);
-    return Array.isArray(saved) ? saved : [];
-  }
 
   function matchingUsers(users) {
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -87,7 +66,7 @@
   observer.observe(viewport.querySelector("table"));
 
   function render() {
-    filtered = matchingUsers([...sampleUsers, ...savedUsers()]);
+    filtered = matchingUsers(listDemoUsers());
     const pageCount = Math.ceil(filtered.length / pageSize);
     page = Math.min(page, Math.max(1, pageCount));
     const start = (page - 1) * pageSize;
@@ -156,7 +135,11 @@
 
   addButton.addEventListener("click", () => {
     picker.close();
+    const users = listDemoUsers();
+    form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
+      .map(role => new Option(flightText(role.name), role.name)));
     form.reset();
+    form.elements.namedItem("role").value = "Sales Executive";
     feedback.textContent = "";
     addButton.focus({ preventScroll: true });
     dialog.showModal();
@@ -166,8 +149,8 @@
     event.preventDefault();
     const user = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
     user.status = "Pending";
-    const saved = savedUsers();
-    const users = [...sampleUsers, ...saved];
+    const saved = savedDemoUsers();
+    const users = listDemoUsers();
     if (!user.name || !user.agency) {
       feedback.textContent = flightText("Enter a full name and agency name.");
       form.elements.namedItem(user.name ? "agency" : "name").focus();
@@ -181,7 +164,7 @@
       }
     }
     try {
-      localStorage.setItem(storageKey, JSON.stringify([...saved, user]));
+      localStorage.setItem(DEMO_USERS_KEY, JSON.stringify([...saved, user]));
     } catch {
       feedback.textContent = flightText("Could not save the user in this browser.");
       return;
@@ -202,7 +185,7 @@
   $("#reset-user-filters").addEventListener("click", () => { query.value = status = ""; applyFilters(); query.focus(); });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("users.csv",
     [[...headers.map(label => flightText(label)), flightText("Email")], ...filtered.map(user => [...rowValues(user), user.email])]));
-  window.addEventListener("storage", event => { if (event.key === storageKey) render(); });
+  window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   setupFlightWorkspace(picker, { title: "Users | Popular Travels & Tours", onLanguageChange: render });
 })();
