@@ -33,7 +33,9 @@
 }
 .role-list-choice[aria-current="true"] .role-count { background: var(--red); color: #fff; }
 #create-role { width: 100%; }
-.role-heading, .role-actions, .role-with-icon, .role-bulk {
+#assign-role { min-width: 10rem; }
+.role-action { min-height: 44px; font-size: 14px; }
+.role-heading, .role-actions, .role-bulk {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -42,9 +44,7 @@
 .role-heading { align-items: start; margin-bottom: 2.4rem; }
 .role-heading h2 { font-size: clamp(19px, 1.55vw, 23px); overflow-wrap: anywhere; }
 .role-heading p { overflow-wrap: anywhere; }
-.role-with-icon { justify-content: center; }
-.role-with-icon img, .role-icon-button img { width: var(--icon-control); height: var(--icon-control); flex: none; }
-.primary.role-with-icon img { filter: brightness(0) invert(1); }
+.role-icon-button img { width: var(--icon-control); height: var(--icon-control); flex: none; }
 .role-outline {
   min-height: 42px;
   padding: .45rem .85rem;
@@ -71,10 +71,20 @@
 .role-table td:nth-child(4) { font-family: var(--mono); }
 .role-table .selection-box { width: 20px; height: 20px; vertical-align: middle; }
 .role-row-menu { margin-inline: auto; }
-.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker:popover-open {
+.role-row-menu[aria-expanded="true"] { background: var(--selected); color: var(--accent-text); }
+.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker[data-picker="preferences"]:popover-open {
+  width: 12rem;
+  border-top: 1px solid var(--line);
   grid-template-rows: minmax(0, 1fr);
 }
 .roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker .picker-header { display: none; }
+.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker .preference-options { gap: 0; padding: .25rem 0; }
+.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker .preference-option {
+  min-height: 2.25rem;
+  padding: .35rem .75rem;
+  border: 0;
+  outline-offset: -2px;
+}
 .role-bulk { margin-bottom: .75rem; font-size: .875rem; }
 #role-feedback:not(:empty) { margin: -1.5rem 0 1rem; color: var(--muted); font-size: .85rem; }
 .role-empty { padding-block: 1rem; border-block-start: 1px solid var(--line); color: var(--muted); }
