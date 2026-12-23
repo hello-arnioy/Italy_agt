@@ -173,7 +173,7 @@
     roleEditor.close();
     if (currentName !== name) selection.clear();
     currentName = name;
-    $("#role-feedback").textContent = flightText("Role saved.");
+    $("#role-feedback").textContent = "";
     render();
   });
 

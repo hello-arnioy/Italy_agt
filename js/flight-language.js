@@ -540,7 +540,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Manage bookings": "Gestisci prenotazioni",
   "View payments": "Visualizza pagamenti",
   "Save role": "Salva ruolo",
-  "Role saved.": "Ruolo salvato.",
   "Select a user": "Seleziona un utente",
   User: "Utente",
   "Assign an existing user to this role. Their previous role will be replaced.": "Assegna un utente esistente a questo ruolo. Il ruolo precedente verrà sostituito.",
