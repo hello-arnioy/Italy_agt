@@ -15,28 +15,12 @@
   gap: 2rem;
 }
 .roles-list { padding: 1.25rem 2rem 0 0; border-inline-end: 1px solid var(--line); }
-.roles-list section { padding-bottom: 1.55rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
-.roles-list section:first-child { margin-bottom: 2.2rem; }
-.roles-list h2 {
-  margin: 0 0 .6rem;
-  color: var(--muted);
-  font-size: .72rem;
-  font-weight: 600;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-.role-list-choice {
-  display: flex;
-  align-items: center;
+.roles-list .navigation { padding-bottom: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.roles-list .role-list-choice {
   justify-content: space-between;
-  gap: .5rem;
-  min-height: 2.4rem;
-  padding: .42rem .6rem;
-  width: 100%;
-  text-align: start;
   overflow-wrap: anywhere;
 }
-.role-list-choice:is(:hover, [aria-current="true"]) { background: var(--selected); color: var(--accent-text); }
+.roles-list .role-list-choice + .role-list-choice { margin-block-start: var(--nav-row-gap); }
 .role-count {
   flex: none;
   min-width: 1.5rem;
@@ -113,7 +97,7 @@
 @media (max-width: 800px) {
   .roles-layout { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.5rem; }
   .roles-list { padding: 0 0 1rem; border-inline-end: 0; border-bottom: 1px solid var(--line); }
-  .roles-list section, .roles-list section:first-child { margin-bottom: .85rem; padding-bottom: .75rem; }
+  .roles-list .navigation { margin-block: 0 .85rem; padding-bottom: .75rem; }
   .role-heading { margin-bottom: 1.25rem; }
   #role-feedback:not(:empty) { margin-top: 0; }
 }

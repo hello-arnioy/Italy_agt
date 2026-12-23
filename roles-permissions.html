@@ -8,15 +8,15 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=manage-users">
   <link rel="stylesheet" href="css/flight-search.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=row-menu">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=role-navigation">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=roles" defer></script>
+  <script src="js/flight-language.js?v=role-navigation" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
-  <script src="js/roles-permissions.js?v=roles" defer></script>
+  <script src="js/roles-permissions.js?v=role-navigation" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -44,8 +44,8 @@
         </header>
         <div class="roles-layout">
           <nav class="roles-list" aria-label="Roles" data-i18n-aria>
-            <section aria-labelledby="default-roles"><h2 id="default-roles" data-i18n>Default roles</h2><div id="default-role-items"></div></section>
-            <section aria-labelledby="custom-roles"><h2 id="custom-roles" data-i18n>Custom roles</h2><div id="custom-role-items"></div></section>
+            <section class="navigation" aria-labelledby="default-roles"><h2 id="default-roles" data-i18n>Default roles</h2><div id="default-role-items"></div></section>
+            <section class="navigation" aria-labelledby="custom-roles"><h2 id="custom-roles" data-i18n>Custom roles</h2><div id="custom-role-items"></div></section>
             <button id="create-role" class="primary role-with-icon" type="button" aria-haspopup="dialog" aria-controls="role-editor">
               <img src="assets/icons/add.svg" alt=""><span data-i18n>Create custom roles</span>
             </button>

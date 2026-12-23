@@ -28,6 +28,15 @@
     $("#role-selection-count").textContent = flightText("{count} selected", { count: selection.size });
   }
 
+  function formatLastLogin(elapsedMinutes) {
+    if (!Number.isFinite(elapsedMinutes)) return flightText("Never");
+    const hours = Math.floor(elapsedMinutes / 60);
+    const minutes = elapsedMinutes % 60;
+    if (hours === 0) return flightText("{minutes}min ago", { minutes });
+    if (minutes === 0) return flightText("{hours}h ago", { hours });
+    return flightText("{hours}h {minutes}min ago", { hours, minutes });
+  }
+
   function render() {
     const users = listDemoUsers();
     const roles = listDemoRoles(users);
@@ -39,7 +48,7 @@
       $(target).replaceChildren(...roles.filter(role => Boolean(role.fixed) === fixed).map(role => {
         const button = flightElement("button", "", "role-list-choice");
         button.type = "button";
-        button.setAttribute("aria-current", role.name === current.name ? "true" : "false");
+        if (role.name === current.name) button.setAttribute("aria-current", "true");
         button.append(flightElement("span", roleLabel(role)),
           flightElement("span", String(users.filter(user => user.role === role.name).length), "role-count"));
         button.addEventListener("click", () => {
@@ -56,7 +65,6 @@
     const description = $("#role-description");
     description.textContent = DEFAULT_DEMO_ROLES.includes(current) ? flightText(current.description) : current.description;
     description.hidden = !description.textContent;
-    const relative = new Intl.RelativeTimeFormat(flightLocale());
     $("#role-members").replaceChildren(...members.map(user => {
       const row = document.createElement("tr");
       const check = checkbox(flightText("Select {name}", { name: user.name }), selection.has(user.username));
@@ -66,8 +74,7 @@
         updateSelection();
       });
       row.insertCell().append(check);
-      for (const value of [user.name, user.username, user.mobile || "—",
-        user.loginMinutes ? relative.format(-user.loginMinutes, "minute") : flightText("Never")]) {
+      for (const value of [user.name, user.username, user.mobile || "—", formatLastLogin(user.loginMinutes)]) {
         row.insertCell().textContent = value;
       }
       const actions = flightElement("button", "", "role-icon-button role-row-menu");
