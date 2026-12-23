@@ -3,14 +3,30 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const picker = new FlightSearchPicker($("#search-picker"), {});
-  const roleEditor = $("#role-editor");
   const roleForm = $("#role-form");
+  const bookingSystem = roleForm.elements.namedItem("bookingSystem");
+  const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
+  const gdsCategories = {
+    "Search & book": ["Book a flight", "Fare calendar", "Read fare rules", "See higher fare options"],
+    "Manage the booking": ["Retrieve a booking", "Change a booking", "Cancel a booking"],
+    "Issue the ticket": ["Issue tickets"],
+    "After ticketing": ["Reissue tickets", "Refund tickets"],
+    "Reports & invoices": ["View reports", "View invoices"],
+  };
+  const permissionGroups = {
+    general: ["Manage bookings", "View payments"],
+    sensitive: ["Manage users", "Manage roles"],
+  };
   const assignment = $("#role-assignment");
   const assignmentForm = $("#role-assignment-form");
   const selectAll = $("#select-role-members");
   const selection = new Set();
   let currentName = "Super Admin";
   let editing = null;
+  let scope = "gds";
+  let category = Object.keys(gdsCategories)[0];
+  let permissions;
+  let gdsPermissions;
   let members = [];
 
   function checkbox(label, checked = false) {
@@ -124,34 +140,126 @@
     render();
   }
 
-  function openEditor(role, trigger) {
+  function openEditor(role) {
     picker.close();
-    editing = role;
-    const fixed = Boolean(role?.fixed);
-    $("#role-editor-title").textContent = flightText(role ? "Role settings" : "Create custom roles");
+    editing = role ?? null;
+    scope = "gds";
+    category = Object.keys(gdsCategories)[0];
+    bookingSystem.selectedIndex = 0;
+    permissions = new Set(role?.permissions);
+    gdsPermissions = structuredClone(role?.gdsPermissions ?? {});
     roleForm.elements.namedItem("name").value = role ? roleLabel(role) : "";
     roleForm.elements.namedItem("name").readOnly = Boolean(role);
     roleForm.elements.namedItem("description").value = role?.description ?? "";
-    roleForm.elements.namedItem("description").readOnly = fixed;
-    $("#permission-options").replaceChildren(...DEMO_PERMISSIONS.map(permission => {
-      const label = document.createElement("label");
-      const check = checkbox(flightText(permission), role?.permissions.includes(permission));
-      check.name = "permission";
-      check.value = permission;
-      check.disabled = fixed;
-      label.append(check, flightElement("span", flightText(permission)));
-      return label;
-    }));
-    $("#save-role").hidden = fixed;
-    errorFor(roleForm).textContent = "";
-    trigger.focus({ preventScroll: true });
-    roleEditor.showModal();
+    roleForm.elements.namedItem("description").readOnly = Boolean(role?.fixed);
+    $("#save-role").hidden = Boolean(role?.fixed);
+    $("#role-form-error").textContent = "";
+    renderEditor();
+    $("#role-editor-title").focus();
   }
 
+  function renderEditor() {
+    const fixed = Boolean(editing?.fixed);
+    const title = flightText(fixed ? "Role settings" : editing ? "Edit Custom Role" : "Create Custom Role");
+    $("#role-editor-title").textContent = title;
+    $("#role-editor-crumb").textContent = title;
+    $("#discard-role").textContent = flightText(fixed ? "Back" : "Discard");
+    $("#role-form input[name=name]").placeholder = flightText("Enter role name");
+    $("#role-form textarea").placeholder = flightText("Describe the purpose of this role");
+    $("#role-booking-system").hidden = scope !== "gds";
+    $("#permission-categories").hidden = scope !== "gds";
+    for (const button of permissionScopes) button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
+    $("#permission-categories").replaceChildren(...Object.keys(gdsCategories).map(label => {
+      const button = flightElement("button", flightText(label));
+      button.type = "button";
+      if (label === category) button.setAttribute("aria-current", "true");
+      button.addEventListener("click", () => {
+        category = label;
+        renderEditor();
+        $("#permission-categories [aria-current]").focus({ preventScroll: true });
+      });
+      return button;
+    }));
+    const available = scope === "gds" ? gdsCategories[category] : permissionGroups[scope];
+    const provider = bookingSystem.value;
+    const gds = gdsPermissions[provider] ?? {};
+    $("#permission-options").replaceChildren(...available.map(permission => {
+      const label = flightElement("label", "", "permission-cell");
+      const control = flightElement("span", "", "permission-control");
+      label.append(flightElement("span", flightText(permission), "permission-name"), control);
+      if (permission === "Book a flight") {
+        const select = document.createElement("select");
+        select.append(new Option(flightText("No access"), "none"), new Option(flightText("Allow booking"), "allow"));
+        select.value = gds[permission] ?? (editing?.name === "Super Admin" ? "allow" : "none");
+        select.disabled = fixed;
+        select.addEventListener("change", () => {
+          gds[permission] = select.value;
+          gdsPermissions[provider] = gds;
+        });
+        control.append(select);
+        return label;
+      }
+      const input = checkbox(flightText(permission), scope === "gds"
+        ? gds[permission] ?? editing?.name === "Super Admin"
+        : permissions.has(permission));
+      input.className = "permission-switch";
+      input.setAttribute("role", "switch");
+      input.disabled = fixed;
+      input.addEventListener("change", () => {
+        if (scope === "gds") {
+          gds[permission] = input.checked;
+          gdsPermissions[provider] = gds;
+        } else if (input.checked) permissions.add(permission);
+        else permissions.delete(permission);
+      });
+      control.append(input);
+      return label;
+    }));
+    $("#permission-options").style.setProperty("--permission-columns", available.length);
+  }
+
+  function showRoleRoute() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const roles = listDemoRoles(listDemoUsers());
+    const role = roles.find(item => item.name === params.get("edit"));
+    const editorOpen = params.has("create") || Boolean(role);
+    $("#roles-overview").hidden = editorOpen;
+    roleForm.hidden = !editorOpen;
+    $("#roles-crumb").hidden = editorOpen;
+    for (const id of ["role-editor-back", "role-editor-chevron", "role-editor-crumb"]) $("#" + id).hidden = !editorOpen;
+    if (editorOpen) {
+      if (role) currentName = role.name;
+      $("#role-editor-back").href = "#" + new URLSearchParams({ role: currentName });
+      openEditor(role);
+    } else {
+      currentName = params.get("role") ?? currentName;
+      render();
+    }
+  }
+
+  function returnToRoles(name = currentName) {
+    location.replace("#" + new URLSearchParams({ role: name }));
+  }
+
+  for (const button of permissionScopes) button.addEventListener("click", () => {
+    scope = button.dataset.scope;
+    renderEditor();
+  });
+  bookingSystem.addEventListener("change", renderEditor);
+  $("#create-role").addEventListener("click", () => { location.hash = "create"; });
+  $("#role-settings").addEventListener("click", () => { location.hash = new URLSearchParams({ edit: currentName }); });
+  $("#discard-role").addEventListener("click", () => returnToRoles());
+  $("#role-editor-back").addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    returnToRoles();
+  });
+  window.addEventListener("hashchange", () => {
+    showRoleRoute();
+    if (roleForm.hidden) $("#roles-title").focus();
+  });
+
   const errorFor = form => form.querySelector(".role-error");
-  $("#create-role").addEventListener("click", event => openEditor(null, event.currentTarget));
-  $("#role-settings").addEventListener("click", event =>
-    openEditor(listDemoRoles(listDemoUsers()).find(role => role.name === currentName), event.currentTarget));
   roleForm.addEventListener("submit", event => {
     event.preventDefault();
     if (editing?.fixed) return;
@@ -163,18 +271,16 @@
       roleForm.elements.namedItem("name").focus();
       return;
     }
-    const role = { name, description: values.get("description").trim(), permissions: values.getAll("permission") };
+    const role = { name, description: values.get("description").trim(), permissions: [...permissions], gdsPermissions };
     try {
       localStorage.setItem(DEMO_ROLES_KEY, JSON.stringify([...demoRoleSettings().filter(item => item.name !== name), role]));
     } catch {
       errorFor(roleForm).textContent = flightText("Could not save role changes in this browser.");
       return;
     }
-    roleEditor.close();
-    if (currentName !== name) selection.clear();
-    currentName = name;
+    selection.clear();
     $("#role-feedback").textContent = "";
-    render();
+    returnToRoles(name);
   });
 
   $("#assign-role").addEventListener("click", event => {
@@ -213,5 +319,12 @@
   window.addEventListener("storage", event => {
     if ([DEMO_USERS_KEY, DEMO_ROLES_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render();
   });
-  setupFlightWorkspace(picker, { title: "Roles & Permissions | Popular Travels & Tours", onLanguageChange: render });
+  setupFlightWorkspace(picker, {
+    title: "Roles & Permissions | Popular Travels & Tours",
+    onLanguageChange: () => {
+      render();
+      if (!roleForm.hidden) renderEditor();
+    },
+  });
+  showRoleRoute();
 })();
