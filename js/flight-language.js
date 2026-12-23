@@ -547,7 +547,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Enter a role name.": "Inserisci un nome per il ruolo.",
   "This role name is already in use.": "Questo nome è già in uso.",
   "Could not save role changes in this browser.": "Impossibile salvare le modifiche in questo browser.",
-  "Role membership updated.": "Assegnazione al ruolo aggiornata.",
   "Help and support": "Aiuto e assistenza",
   "Invite a team member": "Invita un membro del team",
   Airports: "Aeroporti",

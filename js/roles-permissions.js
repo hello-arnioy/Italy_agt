@@ -120,7 +120,7 @@
       return;
     }
     selection.clear();
-    $("#role-feedback").textContent = flightText("Role membership updated.");
+    $("#role-feedback").textContent = "";
     render();
   }
 
@@ -198,7 +198,7 @@
       return;
     }
     assignment.close();
-    $("#role-feedback").textContent = flightText("Role membership updated.");
+    $("#role-feedback").textContent = "";
     render();
   });
   selectAll.addEventListener("change", () => {
