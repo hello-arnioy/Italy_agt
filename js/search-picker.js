@@ -302,7 +302,8 @@ class FlightSearchPicker {
       list.append(choice);
     }
     this.show(anchor, "preferences", title, list);
-    this.heading.focus({ preventScroll: true });
+    const focusTarget = this.heading.getClientRects().length ? this.heading : list.querySelector("button");
+    focusTarget?.focus({ preventScroll: true });
   }
 
   calendar(anchor, options) {

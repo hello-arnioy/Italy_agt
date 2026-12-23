@@ -87,6 +87,10 @@
 .role-table td:nth-child(4) { font-family: var(--mono); }
 .role-table .selection-box { width: 20px; height: 20px; vertical-align: middle; }
 .role-row-menu { margin-inline: auto; }
+.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker:popover-open {
+  grid-template-rows: minmax(0, 1fr);
+}
+.roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker .picker-header { display: none; }
 .role-bulk { margin-bottom: .75rem; font-size: .875rem; }
 #role-feedback:not(:empty) { margin: -1.5rem 0 1rem; color: var(--muted); font-size: .85rem; }
 .role-empty { padding-block: 1rem; border-block-start: 1px solid var(--line); color: var(--muted); }
