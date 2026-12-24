@@ -18,6 +18,7 @@
   const addButton = $("#add-user");
   const form = $("#add-user-form");
   const feedback = $("#user-form-feedback");
+  const agencySelect = $("#new-user-agency");
   const saveButton = form.querySelector('[type="submit"]');
   const callingCode = form.elements.namedItem("callingCode");
   const phoneFlag = $(".user-phone-flag");
@@ -162,7 +163,13 @@
     const users = listDemoUsers();
     form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
       .map(role => new Option(flightText(role.name), role.name)));
+    if (showAllAgencies) {
+      const agencies = [...new Set(users.map(user => user.agency).filter(Boolean))];
+      agencies.sort(new Intl.Collator(flightLocale()).compare);
+      agencySelect.replaceChildren(...agencies.map(agency => new Option(agency, agency)));
+    }
     form.reset();
+    if (showAllAgencies) agencySelect.value = DEMO_AGENCY_NAME;
     saveButton.disabled = false;
     form.elements.namedItem("role").value = "Sales Executive";
     updatePhoneFlag();
@@ -176,7 +183,7 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (saveButton.disabled) return;
-    const { firstName, lastName, callingCode, mobile, ...fields } = Object.fromEntries(
+    const { firstName, lastName, callingCode, mobile, agency, ...fields } = Object.fromEntries(
       [...new FormData(form)].map(([key, value]) => [key, value.trim()]));
     if (!firstName || !lastName) {
       feedback.textContent = flightText("Enter a first name and last name.");
@@ -186,7 +193,7 @@
     const user = {
       ...fields,
       name: firstName + " " + lastName,
-      agency: DEMO_AGENCY_NAME,
+      agency: showAllAgencies ? agency : DEMO_AGENCY_NAME,
       email: "",
       mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
       status: "Pending",
@@ -241,6 +248,8 @@
   window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   if (showAllAgencies) {
+    agencySelect.disabled = false;
+    agencySelect.parentElement.hidden = false;
     $("#users-scope").textContent = "Configuration";
     $("#users-description").textContent = "View and manage users across all agencies.";
   }

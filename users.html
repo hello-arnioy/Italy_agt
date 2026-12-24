@@ -17,7 +17,7 @@
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=user-views" defer></script>
   <script src="js/record-image-upload.js" defer></script>
-  <script src="js/users.js?v=user-views" defer></script>
+  <script src="js/users.js?v=agency-dropdown" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -141,6 +141,10 @@
           </div>
           <p id="user-image-feedback" class="record-image-feedback" role="alert"></p>
         </section>
+        <div class="catalog-field" hidden>
+          <label for="new-user-agency" class="record-muted-label" data-i18n>Agency Name</label>
+          <select id="new-user-agency" name="agency" required disabled></select>
+        </div>
         <div class="catalog-field">
           <label for="new-user-role" class="record-muted-label" data-i18n>Select Designation</label>
           <select id="new-user-role" name="role" required></select>
