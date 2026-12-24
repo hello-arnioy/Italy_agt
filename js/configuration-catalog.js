@@ -35,6 +35,7 @@
     saveButton,
     invalidMessage: "Choose one PNG or JPEG logo no larger than 2 MB.",
   }) : null;
+  const bannerExpiry = $("#banner-expiration");
   const bannerImage = $("#banner-image-upload");
   const bannerTrigger = bannerImage?.querySelector("button");
   const bannerFeedback = bannerImage?.querySelector(".record-image-feedback");
@@ -262,6 +263,17 @@
     });
   }
 
+  function updateBannerExpiry() {
+    const value = bannerExpiry.value;
+    const locale = document.documentElement.lang === "en" ? "en-US" : flightLocale();
+    bannerExpiry.toggleAttribute("data-has-date", Boolean(value));
+    bannerExpiry.nextElementSibling.textContent = value
+      ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(FlightSearchPicker.dateObject(value))
+      : flightText("Select date");
+  }
+
+  bannerExpiry?.addEventListener("input", updateBannerExpiry);
+
   function openEntry(record) {
     entryRevision++;
     editing = record;
@@ -278,6 +290,7 @@
     }
     if (isBanners) {
       entryForm.elements.namedItem("description").value = record?.description ?? "";
+      updateBannerExpiry();
       const savedNames = [...new Set([record?.web, record?.mobile].filter(Boolean))];
       bannerUpload.reset(record?.image ?? savedNames.join(" · "));
     } else if (isAirlines) logoUpload.reset(record?.logo);

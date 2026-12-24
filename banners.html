@@ -6,18 +6,18 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Banners | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-no-arrows">
+  <link rel="stylesheet" href="css/workspace.css?v=sidebar-active-page">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=banners">
+  <link rel="stylesheet" href="css/users.css?v=banner-expiry">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=shared-banner-upload" defer></script>
+  <script src="js/flight-language.js?v=banner-expiry" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-flyouts" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/record-image-upload.js" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=shared-banner-upload" defer></script>
+  <script src="js/configuration-catalog.js?v=banner-expiry" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -107,31 +107,34 @@
         <div class="catalog-field">
           <label for="banner-name" data-i18n>Banner Name</label>
           <input id="banner-name" name="name" required maxlength="120" placeholder="e.g. Winter Travel Sale" aria-describedby="banner-name-help">
-          <p id="banner-name-help" class="catalog-field-help" data-i18n>Use an internal name to identify and manage this banner.</p>
+          <p id="banner-name-help" class="catalog-field-help" data-i18n>Use an internal banner name to identify and manage this banner easily.</p>
         </div>
         <div class="catalog-field">
           <label for="banner-description" data-i18n>Description</label>
           <input id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
         </div>
+        <div class="catalog-field">
+          <label class="record-muted-label" for="banner-expiration" data-i18n>Expiry Date</label>
+          <div class="banner-expiry-field">
+            <input id="banner-expiration" name="expiration" type="date">
+            <span class="banner-expiry-display" aria-hidden="true"></span>
+          </div>
+        </div>
         <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
-          <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
+          <h3 id="banner-image-title" data-i18n>Upload Web Banner Image</h3>
           <input type="file" accept="image/png,image/jpeg" hidden>
           <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-ratio banner-image-platforms banner-image-types banner-image-size">
             <span data-i18n>Click to upload or drag and drop</span>
             <span class="record-image-filename" hidden></span>
           </button>
-          <p id="banner-image-ratio" class="banner-image-dimensions"><span data-i18n>Recommended aspect ratio</span> <strong>3:1 (1440 × 480 px)</strong></p>
-          <p id="banner-image-platforms" class="catalog-field-help" data-i18n>The same image is used for web and mobile.</p>
-          <div class="record-image-help">
-            <p id="banner-image-types"><span data-i18n>Supported files</span> <strong>PNG, JPEG</strong></p>
-            <p id="banner-image-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
-          </div>
+          <p id="banner-image-ratio" class="banner-image-ratio" data-i18n>For the best display quality, use an image with a 3:1 aspect ratio.</p>
+          <p id="banner-image-platforms" class="visually-hidden" data-i18n>The same image is used for web and mobile.</p>
+          <ul class="banner-image-specs">
+            <li id="banner-image-types" data-i18n>Supported formats: PNG, JPEG</li>
+            <li id="banner-image-size" data-i18n>Maximum file size: 2 MB</li>
+          </ul>
           <p class="record-image-feedback" role="alert"></p>
         </section>
-        <div class="catalog-field">
-          <label for="banner-expiration" data-i18n>Expire Date</label>
-          <input id="banner-expiration" name="expiration" type="date">
-        </div>
         <p id="catalog-form-feedback" role="alert"></p>
       </div>
       <div class="record-drawer-actions">

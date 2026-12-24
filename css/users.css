@@ -333,5 +333,29 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .banner-date-filter .symbol-action { border: 1px solid var(--line); border-inline-start: 0; background: var(--paper); }
 .banner-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
 .banner-form-fields .record-image-trigger { min-height: clamp(5rem, 11.7dvh, 8rem); }
-.banner-image-dimensions { margin-top: .85rem; font-size: .8rem; }
+.banner-image-ratio, .banner-image-specs { font-size: .875rem; line-height: 1.5; }
+.banner-image-ratio { margin-top: .95rem; }
+.banner-image-specs { margin: .25rem 0 0; padding-inline-start: 1.15rem; }
+.banner-image-specs li + li { margin-top: .25rem; }
+.banner-expiry-display { display: none; }
+@supports selector(input::-webkit-datetime-edit) {
+  .banner-expiry-field { position: relative; }
+  .banner-expiry-field input:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+  .banner-expiry-field input:not(:focus) + .banner-expiry-display {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    inset: 0 3rem 1px .875rem;
+    pointer-events: none;
+    color: var(--ink);
+  }
+  .banner-expiry-field input:not(:focus):not([data-has-date]) + .banner-expiry-display { color: var(--muted); }
+  .banner-expiry-field input::-webkit-calendar-picker-indicator {
+    width: var(--icon-control);
+    height: var(--icon-control);
+    background: url("../assets/icons/calendar-month.svg") center / contain no-repeat;
+    cursor: pointer;
+  }
+  [data-theme="dark"] .banner-expiry-field input::-webkit-calendar-picker-indicator { filter: invert(1); }
+}
 #banner-storage-error { margin-top: 1rem; color: var(--accent-text); }

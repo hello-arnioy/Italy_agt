@@ -312,7 +312,7 @@ img { display: block; max-width: 100%; }
   font-size: 14px;
   font-weight: 650;
 }
-.navigation .nav-submenu-trigger:is([aria-expanded="true"], .has-current-submenu) {
+.navigation .nav-submenu-trigger.has-current-submenu {
   background: var(--selected);
   color: var(--accent-text);
 }
