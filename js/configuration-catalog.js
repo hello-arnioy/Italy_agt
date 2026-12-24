@@ -35,20 +35,17 @@
     saveButton,
     invalidMessage: "Choose one PNG or JPEG logo no larger than 2 MB.",
   }) : null;
-  const bannerUploads = [...document.querySelectorAll("[data-banner-image]")].map(section => {
-    const field = section.dataset.bannerImage;
-    const feedback = section.querySelector(".record-image-feedback");
-    const trigger = section.querySelector("button");
-    const upload = setupRecordImageUpload({
-      input: section.querySelector("input"),
-      filename: section.querySelector(".record-image-filename"),
-      trigger,
-      feedback,
-      saveButton,
-      invalidMessage: "Choose one PNG or JPEG image no larger than 2 MB.",
-    });
-    return { field, trigger, feedback, upload };
-  });
+  const bannerImage = $("#banner-image-upload");
+  const bannerTrigger = bannerImage?.querySelector("button");
+  const bannerFeedback = bannerImage?.querySelector(".record-image-feedback");
+  const bannerUpload = bannerImage ? setupRecordImageUpload({
+    input: bannerImage.querySelector("input"),
+    filename: bannerImage.querySelector(".record-image-filename"),
+    trigger: bannerTrigger,
+    feedback: bannerFeedback,
+    saveButton,
+    invalidMessage: "Choose one PNG or JPEG image no larger than 2 MB.",
+  }) : null;
   const deleteDialog = $("#catalog-delete-dialog");
   const pagination = $("#catalog-pages");
   const exportButton = $("#export-catalog");
@@ -96,7 +93,7 @@
     if (key === "capping") return flightText(cappingOptions[record.capping]);
     if (key === "country") return flightCountry(record.country, record.countryCode);
     if (key === "city") return flightText(record.city);
-    return record[key];
+    return isBanners && (key === "web" || key === "mobile") ? record.image ?? record[key] : record[key];
   }
 
   function searchable(value) {
@@ -172,7 +169,8 @@
     for (const { dataset: { field } } of headers) {
       const cell = row.insertCell();
       const text = displayValue(record, field) || "—";
-      const image = isBanners && record[field + "Data"];
+      const image = isBanners && (field === "web" || field === "mobile")
+        ? record.imageData ?? record[field + "Data"] : null;
       if (image) {
         const link = flightElement("a", text);
         link.href = image;
@@ -280,7 +278,8 @@
     }
     if (isBanners) {
       entryForm.elements.namedItem("description").value = record?.description ?? "";
-      for (const { field, upload } of bannerUploads) upload.reset(record?.[field]);
+      const savedNames = [...new Set([record?.web, record?.mobile].filter(Boolean))];
+      bannerUpload.reset(record?.image ?? savedNames.join(" · "));
     } else if (isAirlines) logoUpload.reset(record?.logo);
     else $("#catalog-station").checked = record?.trainStation === true;
     entryDialog.showModal();
@@ -293,32 +292,32 @@
   }
 
   async function writeBanner(record) {
-    for (const { field, trigger, feedback, upload } of bannerUploads) {
-      const file = upload.file;
-      record[field] = file?.name ?? editing?.[field] ?? "";
-      if (!record[field]) {
-        feedback.textContent = flightText("Choose a banner image.");
-        trigger.focus();
-        return;
-      }
-      if (editing?.[field + "Data"]) record[field + "Data"] = editing[field + "Data"];
+    const file = bannerUpload.file;
+    if (!file && !(editing?.image || editing?.web || editing?.mobile)) {
+      bannerFeedback.textContent = flightText("Choose a banner image.");
+      bannerTrigger.focus();
+      return;
     }
 
     const revision = entryRevision;
     saveButton.disabled = true;
     try {
-      for (const { field, trigger, feedback, upload } of bannerUploads) {
-        if (!upload.file) continue;
+      if (file) {
         try {
-          record[field + "Data"] = await readRecordImage(upload.file);
+          record.image = file.name;
+          record.imageData = await readRecordImage(file);
         } catch {
           if (revision === entryRevision && entryDialog.open) {
-            feedback.textContent = flightText("Could not read the image. Choose a valid PNG or JPEG image.");
-            trigger.focus();
+            bannerFeedback.textContent = flightText("Could not read the image. Choose a valid PNG or JPEG image.");
+            bannerTrigger.focus();
           }
           return;
         }
         if (revision !== entryRevision || !entryDialog.open) return;
+      } else {
+        for (const key of ["image", "imageData", "web", "webData", "mobile", "mobileData"]) {
+          if (Object.hasOwn(editing, key)) record[key] = editing[key];
+        }
       }
       savedBanners = await bannerOverrides({ code: record.code, record });
       render();

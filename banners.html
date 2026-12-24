@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="css/users.css?v=banners">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=banners" defer></script>
+  <script src="js/flight-language.js?v=shared-banner-upload" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=banners" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/record-image-upload.js" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=banners" defer></script>
+  <script src="js/configuration-catalog.js?v=shared-banner-upload" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -113,31 +113,18 @@
           <label for="banner-description" data-i18n>Description</label>
           <input id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
         </div>
-        <section class="record-image-upload" data-banner-image="web" aria-labelledby="banner-web-title">
-          <h3 id="banner-web-title" data-i18n>Upload Web Banner Image</h3>
+        <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
+          <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
           <input type="file" accept="image/png,image/jpeg" hidden>
-          <button class="record-image-trigger" type="button" aria-describedby="banner-web-title banner-web-dimensions banner-web-types banner-web-size">
+          <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-ratio banner-image-platforms banner-image-types banner-image-size">
             <span data-i18n>Click to upload or drag and drop</span>
             <span class="record-image-filename" hidden></span>
           </button>
-          <p id="banner-web-dimensions" class="banner-image-dimensions"><span data-i18n>Recommended dimensions</span> <strong>1440 × 400 px</strong></p>
+          <p id="banner-image-ratio" class="banner-image-dimensions"><span data-i18n>Recommended aspect ratio</span> <strong>3:1 (1440 × 480 px)</strong></p>
+          <p id="banner-image-platforms" class="catalog-field-help" data-i18n>The same image is used for web and mobile.</p>
           <div class="record-image-help">
-            <p id="banner-web-types"><span data-i18n>Supported files</span> <strong>PNG, JPEG</strong></p>
-            <p id="banner-web-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
-          </div>
-          <p class="record-image-feedback" role="alert"></p>
-        </section>
-        <section class="record-image-upload" data-banner-image="mobile" aria-labelledby="banner-mobile-title">
-          <h3 id="banner-mobile-title" data-i18n>Upload Mobile Banner Image</h3>
-          <input type="file" accept="image/png,image/jpeg" hidden>
-          <button class="record-image-trigger" type="button" aria-describedby="banner-mobile-title banner-mobile-dimensions banner-mobile-types banner-mobile-size">
-            <span data-i18n>Click to upload or drag and drop</span>
-            <span class="record-image-filename" hidden></span>
-          </button>
-          <p id="banner-mobile-dimensions" class="banner-image-dimensions"><span data-i18n>Recommended dimensions</span> <strong>1440 × 400 px</strong></p>
-          <div class="record-image-help">
-            <p id="banner-mobile-types"><span data-i18n>Supported files</span> <strong>PNG, JPEG</strong></p>
-            <p id="banner-mobile-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
+            <p id="banner-image-types"><span data-i18n>Supported files</span> <strong>PNG, JPEG</strong></p>
+            <p id="banner-image-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
           </div>
           <p class="record-image-feedback" role="alert"></p>
         </section>
