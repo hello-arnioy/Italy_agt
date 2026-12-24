@@ -172,7 +172,7 @@
 
 .catalog-page #catalog-table th:nth-child(1) { width: 18%; }
 .catalog-page #catalog-table th:nth-child(3) { width: 13%; }
-.catalog-page #catalog-table th:nth-child(4) { width: 17%; }
+.catalog-page #catalog-table th:nth-child(4):not(:last-child) { width: 17%; }
 .catalog-page[data-catalog="airlines"] #catalog-table th:nth-child(4) { width: 25%; }
 #catalog-table { position: relative; }
 #catalog-table td:nth-child(4) { font-family: var(--mono); }
