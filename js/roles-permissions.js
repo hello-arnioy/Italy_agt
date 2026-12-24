@@ -5,6 +5,7 @@
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const roleForm = $("#role-form");
   const removalDialog = $("#linked-permission-dialog");
+  const permissionNotice = $("#permission-notice");
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
@@ -48,6 +49,7 @@
   let scope = "gds";
   let permissionCodes;
   let pendingRemoval;
+  let permissionNoticeTimer;
   let members = [];
 
   function checkbox(label, checked = false) {
@@ -236,30 +238,45 @@
     codes.slice(0, level).forEach(code => enablePermission(draft, code));
   }
 
-  function applyPermissionChange(control, directCodes, change, sync) {
-    const draft = new Set(permissionCodes);
-    change(draft);
-    const linked = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
-    if (!linked.length) {
-      permissionCodes = draft;
-      sync();
-      return;
-    }
-
-    const names = linked.map(code => {
+  function linkedPermissionItems(codes) {
+    return codes.map(code => {
       const permission = permissionLabels.get(code);
       if (!permission) return code;
       const name = permission.flow
         ? flightText("{group}: {name}", { group: flightText(permission.flow), name: flightText(permission.name) })
         : flightText(permission.name);
       return flightText("{group}: {name}", { group: flightText(permission.group), name });
-    });
-    $("#linked-permission-list").replaceChildren(...names.sort((a, b) => a.localeCompare(b, flightLocale()))
-      .map(name => flightElement("li", name)));
-    pendingRemoval = () => {
+    }).sort((a, b) => a.localeCompare(b, flightLocale())).map(name => flightElement("li", name));
+  }
+
+  function clearPermissionNotice() {
+    clearTimeout(permissionNoticeTimer);
+    permissionNotice.replaceChildren();
+  }
+
+  function applyPermissionChange(control, directCodes, change, sync) {
+    clearPermissionNotice();
+    const draft = new Set(permissionCodes);
+    change(draft);
+    const linked = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
+    const added = [...draft].filter(code => !permissionCodes.has(code) && !directCodes.includes(code));
+    const apply = () => {
       permissionCodes = draft;
       sync();
+      if (added.length) {
+        const list = flightElement("ul");
+        list.append(...linkedPermissionItems(added));
+        permissionNotice.append(flightElement("strong", flightText("Required access added")), list);
+        permissionNoticeTimer = setTimeout(clearPermissionNotice, 8000);
+      }
     };
+    if (!linked.length) {
+      apply();
+      return;
+    }
+
+    $("#linked-permission-list").replaceChildren(...linkedPermissionItems(linked));
+    pendingRemoval = apply;
     sync();
     control.focus({ preventScroll: true });
     removalDialog.showModal();
@@ -333,6 +350,7 @@
   }
 
   function showRoleRoute() {
+    clearPermissionNotice();
     if (removalDialog.open) {
       pendingRemoval = null;
       removalDialog.close();

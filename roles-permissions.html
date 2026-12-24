@@ -8,16 +8,16 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=linked-access">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=required-access">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=linked-access" defer></script>
+  <script src="js/flight-language.js?v=required-access" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
-  <script src="js/roles-permissions.js?v=linked-access" defer></script>
+  <script src="js/roles-permissions.js?v=required-access" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -119,6 +119,7 @@
             <div id="permission-options"></div>
           </section>
         </form>
+        <div id="permission-notice" role="status" aria-atomic="true"></div>
       </main>
     </div>
   </div>

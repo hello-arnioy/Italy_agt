@@ -642,6 +642,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "These permissions depend on the access you’re removing and will also be turned off.": "Queste autorizzazioni dipendono dall’accesso che stai rimuovendo e verranno disattivate.",
   "Keep access": "Mantieni l’accesso",
   "Remove linked access": "Rimuovi le autorizzazioni collegate",
+  "Required access added": "Autorizzazioni necessarie aggiunte",
   "No users assigned to this role.": "Nessun utente assegnato a questo ruolo.",
   "Role changes apply to this demo in your browser.": "Le modifiche ai ruoli si applicano a questa demo nel browser.",
   "Role name": "Nome del ruolo",

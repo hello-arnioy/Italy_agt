@@ -126,6 +126,25 @@
 #linked-permission-list li { padding-block: .35rem; overflow-wrap: anywhere; }
 #linked-permission-list li + li { border-top: 1px solid var(--line); }
 #linked-permission-dialog .role-actions { flex-wrap: wrap; }
+#permission-notice {
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: var(--gutter);
+  inset-block-end: 1rem;
+  width: max-content;
+  max-width: min(25rem, calc(100% - 2 * var(--gutter)));
+  pointer-events: none;
+}
+#permission-notice:not(:empty) {
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: .2rem solid var(--status-positive-ink);
+  background: var(--paper);
+  box-shadow: 0 .4rem 1.25rem #0002;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+#permission-notice ul { margin: .35rem 0 0; padding-inline-start: 1.15rem; }
 .role-error { color: var(--accent-text); font-size: .85rem; }
 .role-error:empty { display: none; }
 #role-form {
