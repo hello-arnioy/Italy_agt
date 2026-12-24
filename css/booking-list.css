@@ -72,7 +72,8 @@
   background: var(--select-icon-image) right 1rem center / 1.25rem 1.25rem no-repeat var(--paper);
   cursor: pointer;
 }
-.pnr-retrieval-fields :is(input, select):is(:focus, [aria-invalid="true"]) { border-color: var(--accent-text); }
+.pnr-retrieval-fields :is(input, select):focus { border-color: var(--focus-ring); }
+.pnr-retrieval-fields :is(input, select)[aria-invalid="true"] { border-color: var(--accent-text); }
 .pnr-retrieval-fields :is(input, select):focus-visible { outline-offset: -2px; }
 #pnr-retrieval-hint, #pnr-retrieval-feedback { font-size: .8rem; line-height: 1.5; }
 #pnr-retrieval-hint { margin-top: .65rem; color: var(--muted); }
@@ -103,7 +104,7 @@
   border: 1px solid var(--line);
   background: var(--paper);
 }
-.booking-list-query:focus-within { border-color: var(--accent-text); }
+.booking-list-query:focus-within { border-color: var(--focus-ring); }
 .booking-list-query img { flex: none; width: var(--icon-large); height: var(--icon-large); }
 .booking-list-query input {
   flex: 1;
@@ -148,7 +149,7 @@
   mask: var(--icon-expand) center / contain no-repeat;
 }
 .booking-list-select:is(:hover, [aria-expanded="true"]) {
-  border-color: var(--accent-text);
+  border-color: var(--focus-ring);
   background: var(--selected);
   color: var(--accent-text);
 }
@@ -168,7 +169,7 @@
   text-align: start;
 }
 #booking-list-search .booking-list-select::after { width: var(--icon-control); height: var(--icon-control); }
-#booking-list-search .booking-list-select:is(:hover, [aria-expanded="true"]) { border-color: var(--accent-text); }
+#booking-list-search .booking-list-select:is(:hover, [aria-expanded="true"]) { border-color: var(--focus-ring); }
 #booking-sort[aria-expanded="true"]::after { transform: none; }
 #search-picker[data-picker="booking-filter"] {
   width: var(--picker-anchor-width, 16rem);

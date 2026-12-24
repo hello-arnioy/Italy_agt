@@ -22,7 +22,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .trip-types :checked + span::before { content: "["; margin-left: -.9rem; }
 .trip-types :checked + span::after { content: "]"; margin-left: .45rem; }
 .trip-types label:first-of-type:has(:checked) span { margin-inline: .9rem .55rem; }
-.trip-types input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.trip-types input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .text-link { text-decoration: underline; text-underline-offset: .17em; }
 .text-link:hover, .plain-link:hover { color: var(--accent-text); }
 

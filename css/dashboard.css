@@ -21,7 +21,7 @@
   border: 1px solid var(--faint-line);
   text-decoration: none;
 }
-.dashboard-metric:is(:hover, :focus-visible), .dashboard-search:is(:hover, :focus-visible) { border-color: var(--accent-text); background: var(--selected); }
+.dashboard-metric:is(:hover, :focus-visible), .dashboard-search:is(:hover, :focus-visible) { border-color: var(--focus-ring); background: var(--selected); }
 .dashboard-metric span { padding-inline-end: 1.35rem; color: var(--body-ink); font-size: .85rem; font-weight: 600; }
 .dashboard-metric strong { font: 700 2rem/1.15 var(--mono); }
 .dashboard-metric[data-booking-scope="deadlines"] strong { color: var(--accent-text); }

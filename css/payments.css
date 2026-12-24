@@ -49,7 +49,7 @@
 }
 .payment-search, .payment-select { gap: .5rem; padding-inline: .85rem; }
 .payment-search:focus-within, .payment-date:focus-within,
-.payment-filters [aria-expanded="true"] { border-color: var(--accent-text); }
+.payment-filters [aria-expanded="true"] { border-color: var(--focus-ring); }
 .payment-search img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .payment-search input {
   width: 100%;

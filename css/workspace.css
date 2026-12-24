@@ -36,6 +36,7 @@
   --muted: #737373;
   --red: #d42324;
   --accent-text: #d42324;
+  --focus-ring: var(--ink);
   --paper: #fff;
   --soft: #f8f8f8;
   --selected: #fcf4f4;
@@ -84,7 +85,7 @@ button { padding: 0; border: 0; background: none; cursor: pointer; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .visually-hidden, .skip-link:not(:focus) {
   position: absolute;
   width: 1px;
@@ -226,7 +227,7 @@ img { display: block; max-width: 100%; }
   box-shadow: inset 0 0 0 1px var(--sidebar-search-line, var(--line));
   background: var(--paper);
 }
-.sidebar-pnr:focus-within { box-shadow: inset 0 0 0 1px var(--accent-text); }
+.sidebar-pnr:focus-within { box-shadow: inset 0 0 0 1px var(--focus-ring); }
 .sidebar-pnr-field { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; }
 .sidebar-pnr button { display: grid; flex: none; width: 24px; height: 24px; place-items: center; }
 .sidebar-pnr button img { width: 24px; height: 24px; }
