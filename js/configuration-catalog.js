@@ -89,12 +89,16 @@
       .format(FlightSearchPicker.dateObject(value));
   }
 
+  function bannerImageField(record) {
+    return record.image ? "image" : record.web ? "web" : "mobile";
+  }
+
   function displayValue(record, key) {
     if (key === "expiration") return record.expiration ? displayDate(record.expiration) : "";
     if (key === "capping") return flightText(cappingOptions[record.capping]);
     if (key === "country") return flightCountry(record.country, record.countryCode);
     if (key === "city") return flightText(record.city);
-    return isBanners && (key === "web" || key === "mobile") ? record.image ?? record[key] : record[key];
+    return record[isBanners && key === "image" ? bannerImageField(record) : key];
   }
 
   function searchable(value) {
@@ -170,8 +174,7 @@
     for (const { dataset: { field } } of headers) {
       const cell = row.insertCell();
       const text = displayValue(record, field) || "—";
-      const image = isBanners && (field === "web" || field === "mobile")
-        ? record.imageData ?? record[field + "Data"] : null;
+      const image = isBanners && field === "image" ? record[bannerImageField(record) + "Data"] : null;
       if (image) {
         const link = flightElement("a", text);
         link.href = image;

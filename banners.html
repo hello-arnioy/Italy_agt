@@ -8,16 +8,16 @@
   <title>Banners | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=agency-menu-spacing">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=banner-date-picker">
+  <link rel="stylesheet" href="css/users.css?v=banner-column">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=banner-expiry" defer></script>
+  <script src="js/flight-language.js?v=banner-column" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-flyouts" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/record-image-upload.js" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=banner-expiry" defer></script>
+  <script src="js/configuration-catalog.js?v=banner-column" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -66,7 +66,7 @@
         <div id="catalog-table" role="region" aria-label="Banners" data-i18n-aria tabindex="0" hidden>
           <table>
             <thead><tr>
-              <th scope="col" data-field="name" data-i18n>Banner Name</th><th scope="col" data-field="expiration" data-i18n>Expire Date</th><th scope="col" data-field="web" data-i18n>Web Banner</th><th scope="col" data-field="mobile" data-i18n>Mobile Banner</th><th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
+              <th scope="col" data-field="name" data-i18n>Banner Name</th><th scope="col" data-field="expiration" data-i18n>Expire Date</th><th scope="col" data-field="image" data-i18n>Banner</th><th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
             </tr></thead>
             <tbody id="catalog-rows"></tbody>
           </table>
@@ -121,7 +121,7 @@
           </div>
         </div>
         <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
-          <h3 id="banner-image-title" data-i18n>Upload Web Banner Image</h3>
+          <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
           <input type="file" accept="image/png,image/jpeg" hidden>
           <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-ratio banner-image-platforms banner-image-types banner-image-size">
             <span data-i18n>Click to upload or drag and drop</span>
