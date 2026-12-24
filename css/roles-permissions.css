@@ -149,6 +149,7 @@
   font: inherit;
   font-weight: 400;
 }
+.role-basics-fields :is(input, textarea):focus-visible { outline-offset: -2px; }
 .role-basics-fields textarea { field-sizing: content; resize: vertical; }
 #role-name-help { font-size: .8rem; }
 .role-basics > .role-error { color: var(--accent-text); }
