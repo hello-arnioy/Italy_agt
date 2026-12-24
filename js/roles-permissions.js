@@ -7,15 +7,24 @@
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const gdsCategories = {
-    "Search & book": ["Book a flight", "Fare calendar", "Read fare rules", "See higher fare options"],
-    "Manage the booking": ["Retrieve a booking", "Change a booking", "Cancel a booking"],
-    "Issue the ticket": ["Issue tickets"],
-    "After ticketing": ["Reissue tickets", "Refund tickets"],
-    "Reports & invoices": ["View reports", "View invoices"],
+    "Search & Book": ["Book a flight", "Fare calendar", "Read fare rules", "See higher fare options"],
+    "Manage the booking": ["Search the booking list", ["Retrieve a booking", "Open a booking"],
+      "Edit passenger details", "Get a new price for a booking", "Split a booking",
+      ["Change a booking", "Change flights before ticketing"], "Cancel a booking"],
+    "Issue the ticket": [["Issue tickets", "Issue a ticket"], "Pay by card (Nexi) and issue"],
+    "After ticketing": ["Cancel a ticket the same day (void)", ["Reissue tickets", "Change a ticket (reissue)"],
+      ["Refund tickets", "Refund a ticket"]],
+    "Reports & invoices": [["View reports", "Sales report"], "View invoices"],
+  };
+  const accessLevels = {
+    "Book a flight": [["search", "Search Flight"], ["allow", "Allow booking"]],
+    "Change a booking": [["allow", "All steps"]],
+    "Issue tickets": [["price", "See the ticket price"], ["allow", "Issue a ticket"]],
+    "Reissue tickets": [["check", "Check if a ticket can be changed"], ["allow", "Change a ticket (reissue)"]],
   };
   const permissionGroups = {
-    general: ["Manage bookings", "View payments"],
-    sensitive: ["Manage users", "Manage roles"],
+    general: { General: ["Manage bookings", "View payments"] },
+    sensitive: { Sensitive: ["Manage users", "Manage roles"] },
   };
   const assignment = $("#role-assignment");
   const assignmentForm = $("#role-assignment-form");
@@ -24,7 +33,6 @@
   let currentName = "Super Admin";
   let editing = null;
   let scope = "gds";
-  let category = Object.keys(gdsCategories)[0];
   let permissions;
   let gdsPermissions;
   let members = [];
@@ -144,7 +152,6 @@
     picker.close();
     editing = role ?? null;
     scope = "gds";
-    category = Object.keys(gdsCategories)[0];
     bookingSystem.selectedIndex = 0;
     permissions = new Set(role?.permissions);
     gdsPermissions = structuredClone(role?.gdsPermissions ?? {});
@@ -167,55 +174,50 @@
     $("#role-form input[name=name]").placeholder = flightText("Enter role name");
     $("#role-form textarea").placeholder = flightText("Describe the purpose of this role");
     $("#role-booking-system").hidden = scope !== "gds";
-    $("#permission-categories").hidden = scope !== "gds";
     for (const button of permissionScopes) button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
-    $("#permission-categories").replaceChildren(...Object.keys(gdsCategories).map(label => {
-      const button = flightElement("button", flightText(label));
-      button.type = "button";
-      if (label === category) button.setAttribute("aria-current", "true");
-      button.addEventListener("click", () => {
-        category = label;
-        renderEditor();
-        $("#permission-categories [aria-current]").focus({ preventScroll: true });
-      });
-      return button;
-    }));
-    const available = scope === "gds" ? gdsCategories[category] : permissionGroups[scope];
+
+    const isGds = scope === "gds";
     const provider = bookingSystem.value;
     const gds = gdsPermissions[provider] ?? {};
-    $("#permission-options").replaceChildren(...available.map(permission => {
-      const label = flightElement("label", "", "permission-cell");
-      const control = flightElement("span", "", "permission-control");
-      label.append(flightElement("span", flightText(permission), "permission-name"), control);
-      if (permission === "Book a flight") {
-        const select = document.createElement("select");
-        select.append(new Option(flightText("No access"), "none"), new Option(flightText("Allow booking"), "allow"));
-        select.value = gds[permission] ?? (editing?.name === "Super Admin" ? "allow" : "none");
-        select.disabled = fixed;
-        select.addEventListener("change", () => {
-          gds[permission] = select.value;
-          gdsPermissions[provider] = gds;
-        });
-        control.append(select);
-        return label;
-      }
-      const input = checkbox(flightText(permission), scope === "gds"
-        ? gds[permission] ?? editing?.name === "Super Admin"
-        : permissions.has(permission));
-      input.className = "permission-switch";
-      input.setAttribute("role", "switch");
-      input.disabled = fixed;
-      input.addEventListener("change", () => {
-        if (scope === "gds") {
-          gds[permission] = input.checked;
-          gdsPermissions[provider] = gds;
-        } else if (input.checked) permissions.add(permission);
-        else permissions.delete(permission);
-      });
-      control.append(input);
-      return label;
-    }));
-    $("#permission-options").style.setProperty("--permission-columns", available.length);
+    const fullAccess = editing?.name === "Super Admin";
+    const setGdsPermission = (permission, value) => {
+      gds[permission] = value;
+      gdsPermissions[provider] = gds;
+    };
+
+    $("#permission-options").replaceChildren(...Object.entries(isGds ? gdsCategories : permissionGroups[scope])
+      .map(([heading, rows]) => {
+        const section = flightElement("section", "", "permission-group");
+        section.append(flightElement("h3", flightText(heading)));
+        for (const entry of rows) {
+          const [key, name] = typeof entry === "string" ? [entry, entry] : entry;
+          const label = flightElement("label", "", "permission-row");
+          const text = flightElement("span", flightText(name), "permission-name");
+          if (Object.hasOwn(accessLevels, key)) {
+            const select = document.createElement("select");
+            select.append(new Option(flightText("No access"), "none"),
+              ...accessLevels[key].map(([value, title]) => new Option(flightText(title), value)));
+            const stored = gds[key] ?? fullAccess;
+            select.value = typeof stored === "boolean" ? (stored ? "allow" : "none") : stored;
+            select.disabled = fixed;
+            select.addEventListener("change", () => setGdsPermission(key, select.value));
+            label.append(text, select);
+          } else {
+            const input = checkbox(flightText(name), isGds ? gds[key] ?? fullAccess : permissions.has(key));
+            input.className = "permission-switch";
+            input.setAttribute("role", "switch");
+            input.disabled = fixed;
+            input.addEventListener("change", () => {
+              if (isGds) setGdsPermission(key, input.checked);
+              else if (input.checked) permissions.add(key);
+              else permissions.delete(key);
+            });
+            label.append(text, input);
+          }
+          section.append(label);
+        }
+        return section;
+      }));
   }
 
   function showRoleRoute() {
