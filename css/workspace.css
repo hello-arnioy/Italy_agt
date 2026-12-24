@@ -305,6 +305,10 @@ img { display: block; max-width: 100%; }
 .navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
 .navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
 .nav-submenu {
+  --submenu-indent: 1.55rem;
+  --submenu-branch-width: 1rem;
+  --submenu-tip-size: 5px;
+  --submenu-line: color-mix(in srgb, var(--muted) 60%, var(--paper));
   display: grid;
   gap: var(--nav-row-gap);
   margin: var(--nav-row-gap) 0 0;
@@ -314,16 +318,16 @@ img { display: block; max-width: 100%; }
 }
 .nav-submenu li {
   position: relative;
-  padding-inline-start: 1.55rem;
-  --submenu-connector: var(--line);
+  padding-inline-start: var(--submenu-indent);
+  --submenu-connector: var(--submenu-line);
 }
 .nav-submenu li::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  width: 1rem;
-  height: 1rem;
+  inset-block-end: 50%;
+  width: var(--submenu-branch-width);
   border-inline-start: 1px solid var(--submenu-connector);
   border-block-end: 1px solid var(--submenu-connector);
   border-end-start-radius: .45rem;
@@ -335,7 +339,7 @@ img { display: block; max-width: 100%; }
   inset-block-start: 0;
   inset-block-end: calc(-1 * var(--nav-row-gap));
   inset-inline-start: 0;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--submenu-line);
   pointer-events: none;
 }
 .nav-submenu li.is-current { --submenu-connector: var(--accent-text); }
@@ -349,28 +353,19 @@ img { display: block; max-width: 100%; }
 .nav-submenu :is(a, button)::before {
   content: "";
   position: absolute;
-  inset-block-start: calc(1rem - 4px);
-  inset-inline-start: -.85rem;
-  width: 9px;
-  height: 9px;
-  background: var(--submenu-connector);
-  mask: var(--symbol-chevron) center / contain no-repeat;
+  inset-block-start: calc(50% - .5px);
+  inset-inline-start: calc(var(--submenu-branch-width) - var(--submenu-indent) - var(--submenu-tip-size));
+  width: var(--submenu-tip-size);
+  height: var(--submenu-tip-size);
+  border-block-start: 1px solid var(--submenu-connector);
+  border-inline-end: 1px solid var(--submenu-connector);
+  transform: translateY(-50%) rotate(45deg);
   pointer-events: none;
 }
 .navigation .nav-submenu :is(a, button)[aria-current="page"] {
   color: var(--accent-text);
   background: transparent;
   font-weight: 600;
-}
-.nav-submenu-trigger[aria-expanded="true"]::after {
-  content: "";
-  flex: none;
-  width: var(--icon-small);
-  height: var(--icon-small);
-  margin-inline-start: auto;
-  background: currentColor;
-  mask: var(--symbol-expand-more) center / contain no-repeat;
-  transform: rotate(180deg);
 }
 .navigation .nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
   background: var(--selected);
