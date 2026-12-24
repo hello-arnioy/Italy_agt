@@ -80,7 +80,9 @@ class FlightSearchPicker {
     this.panel.style.setProperty("--picker-available-width", `${viewportWidth - edge * 2}px`);
     this.panel.style.setProperty("--picker-anchor-width", `${anchor.width}px`);
     const panelWidth = this.panel.offsetWidth;
-    const left = Math.min(Math.max(anchor.left, edge), viewportWidth - panelWidth - edge);
+    const alignEnd = styles.getPropertyValue("--picker-align").trim() === "end";
+    const anchorLeft = alignEnd ? anchor.right - panelWidth : anchor.left;
+    const left = Math.min(Math.max(anchorLeft, edge), viewportWidth - panelWidth - edge);
     const below = Math.max(0, viewportBottom - anchor.bottom - gap - edge);
     const above = Math.max(0, Math.min(anchor.top, viewportBottom) - viewportTop - gap - edge);
     const borderHeight = this.panel.offsetHeight - this.panel.clientHeight;
