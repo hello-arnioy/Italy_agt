@@ -304,15 +304,75 @@ img { display: block; max-width: 100%; }
 .navigation-icon { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); background: currentColor; mask: var(--navigation-icon) center / contain no-repeat; }
 .navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
 .navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
-.nav-submenu { padding-block: 16px; }
-.nav-submenu-heading {
-  padding: 0 8px 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 650;
+.nav-submenu {
+  display: grid;
+  gap: var(--nav-row-gap);
+  margin: var(--nav-row-gap) 0 0;
+  margin-inline-start: calc(.375rem + var(--nav-icon-size) / 2);
+  padding: 0;
+  list-style: none;
 }
-.navigation .nav-submenu-trigger.has-current-submenu {
+.nav-submenu li {
+  position: relative;
+  padding-inline-start: 1.55rem;
+  --submenu-connector: var(--line);
+}
+.nav-submenu li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1rem;
+  height: 1rem;
+  border-inline-start: 1px solid var(--submenu-connector);
+  border-block-end: 1px solid var(--submenu-connector);
+  border-end-start-radius: .45rem;
+  pointer-events: none;
+}
+.nav-submenu li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-block-end: calc(-1 * var(--nav-row-gap));
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--line);
+  pointer-events: none;
+}
+.nav-submenu li.is-current { --submenu-connector: var(--accent-text); }
+.nav-submenu li.is-current::before { z-index: 1; }
+.navigation .nav-submenu :is(a, button) {
+  position: relative;
+  min-height: 2rem;
+  padding: .3rem .25rem;
+  font-weight: 400;
+}
+.nav-submenu :is(a, button)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(1rem - 4px);
+  inset-inline-start: -.85rem;
+  width: 9px;
+  height: 9px;
+  background: var(--submenu-connector);
+  mask: var(--symbol-chevron) center / contain no-repeat;
+  pointer-events: none;
+}
+.navigation .nav-submenu :is(a, button)[aria-current="page"] {
+  color: var(--accent-text);
+  background: transparent;
+  font-weight: 600;
+}
+.nav-submenu-trigger[aria-expanded="true"]::after {
+  content: "";
+  flex: none;
+  width: var(--icon-small);
+  height: var(--icon-small);
+  margin-inline-start: auto;
+  background: currentColor;
+  mask: var(--symbol-expand-more) center / contain no-repeat;
+  transform: rotate(180deg);
+}
+.navigation .nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
   background: var(--selected);
   color: var(--accent-text);
 }
