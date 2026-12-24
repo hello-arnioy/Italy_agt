@@ -8,16 +8,18 @@
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=shared-controls">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=shared-controls">
+  <link rel="stylesheet" href="css/users.css?v=searchable-pickers">
+  <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=user-views" defer></script>
+  <script src="js/flight-language.js?v=searchable-pickers" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=user-views" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=user-views" defer></script>
   <script src="js/record-image-upload.js" defer></script>
-  <script src="js/users.js?v=agency-dropdown" defer></script>
+  <script src="js/searchable-select.js" defer></script>
+  <script src="js/users.js?v=searchable-pickers" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -141,9 +143,12 @@
           </div>
           <p id="user-image-feedback" class="record-image-feedback" role="alert"></p>
         </section>
-        <div class="catalog-field" hidden>
-          <label for="new-user-agency" class="record-muted-label" data-i18n>Agency Name</label>
-          <select id="new-user-agency" name="agency" required disabled></select>
+        <div id="new-user-agency-field" class="searchable-select catalog-field" hidden>
+          <label for="new-user-agency-query" class="record-muted-label" data-i18n>Agency Name</label>
+          <input id="new-user-agency-query" role="combobox" aria-autocomplete="list" aria-controls="new-user-agency-options" aria-expanded="false" autocomplete="off" required disabled>
+          <input name="agency" type="hidden">
+          <div id="new-user-agency-options" class="searchable-options" role="listbox" aria-label="Agencies" data-i18n-aria hidden></div>
+          <p class="searchable-status" role="status" hidden></p>
         </div>
         <div class="catalog-field">
           <label for="new-user-role" class="record-muted-label" data-i18n>Select Designation</label>

@@ -18,7 +18,11 @@
   const addButton = $("#add-user");
   const form = $("#add-user-form");
   const feedback = $("#user-form-feedback");
-  const agencySelect = $("#new-user-agency");
+  const agencyInput = $("#new-user-agency-query");
+  const agencyPicker = mountSearchableSelect(agencyInput, form.elements.namedItem("agency"), {
+    emptyMessage: "No matching agencies.",
+    invalidMessage: "Select an agency from the list.",
+  });
   const saveButton = form.querySelector('[type="submit"]');
   const callingCode = form.elements.namedItem("callingCode");
   const phoneFlag = $(".user-phone-flag");
@@ -163,13 +167,13 @@
     const users = listDemoUsers();
     form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
       .map(role => new Option(flightText(role.name), role.name)));
+    form.reset();
     if (showAllAgencies) {
       const agencies = [...new Set(users.map(user => user.agency).filter(Boolean))];
       agencies.sort(new Intl.Collator(flightLocale()).compare);
-      agencySelect.replaceChildren(...agencies.map(agency => new Option(agency, agency)));
+      agencyInput.placeholder = flightText("Search agencies");
+      agencyPicker.reset(agencies.map(agency => ({ label: agency, value: agency })), DEMO_AGENCY_NAME);
     }
-    form.reset();
-    if (showAllAgencies) agencySelect.value = DEMO_AGENCY_NAME;
     saveButton.disabled = false;
     form.elements.namedItem("role").value = "Sales Executive";
     updatePhoneFlag();
@@ -248,8 +252,8 @@
   window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   if (showAllAgencies) {
-    agencySelect.disabled = false;
-    agencySelect.parentElement.hidden = false;
+    agencyInput.disabled = false;
+    $("#new-user-agency-field").hidden = false;
     $("#users-scope").textContent = "Configuration";
     $("#users-description").textContent = "View and manage users across all agencies.";
   }

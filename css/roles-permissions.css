@@ -102,18 +102,6 @@
 .role-assignment-heading h2:focus { outline: none; }
 .role-assignment-heading p { margin-top: .55rem; color: var(--muted); font-size: .95rem; }
 .role-assignment-field { display: grid; gap: .3rem; margin-top: 2rem; font-size: .95rem; font-weight: 500; }
-.role-assignment-field select {
-  min-width: 0;
-  min-height: 3.2rem;
-  padding: .6rem 2.75rem .6rem .875rem;
-  appearance: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper) var(--select-icon-image) right 1rem center / var(--icon-control) no-repeat;
-  font-size: 1rem;
-}
-.role-assignment-field select:invalid { color: var(--muted); }
-.role-assignment-field select option { color: var(--ink); }
 #role-assignment-help { margin-top: .65rem; color: var(--muted); font-size: .8rem; }
 #role-assignment-help a { color: var(--ink); font-weight: 600; text-underline-offset: .15em; }
 #role-assignment .role-error:not(:empty) { margin: .75rem 0 0; }

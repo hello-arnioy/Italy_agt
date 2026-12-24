@@ -1,0 +1,35 @@
+.searchable-select {
+  min-width: 0;
+  display: grid;
+  gap: .35rem;
+}
+.searchable-select input[role="combobox"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 3rem;
+  padding: .7rem 2.75rem .7rem .875rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper) var(--select-icon-image) right 1rem center / var(--icon-control) no-repeat;
+  font-size: 1rem;
+}
+.searchable-select input::placeholder { color: var(--muted); }
+.searchable-options {
+  max-height: min(11rem, 25dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.searchable-options:empty { border: 0; }
+.searchable-options [role="option"] {
+  min-height: 2.5rem;
+  padding: .65rem .875rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.searchable-options [role="option"]:is(:hover, [aria-selected="true"]) { background: var(--selected); }
+.searchable-status { color: var(--muted); padding: .4rem .875rem; font-size: .875rem; }
+@media (max-width: 550px) {
+  .searchable-select input[role="combobox"] { font-size: 16px; }
+}

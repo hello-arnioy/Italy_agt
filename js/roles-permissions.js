@@ -41,6 +41,11 @@
   bookingSystem.replaceChildren(...bookingSystems.map(group => new Option(group.name, group.id)));
   const assignment = $("#role-assignment");
   const assignmentForm = $("#role-assignment-form");
+  const assignmentInput = $("#role-assignment-query");
+  const assignmentPicker = mountSearchableSelect(assignmentInput, assignmentForm.elements.namedItem("username"), {
+    emptyMessage: "No matching users.",
+    invalidMessage: "Select a user from the list.",
+  });
   const selectAll = $("#select-role-members");
   const selection = new Set();
   let currentName = "Super Admin";
@@ -419,20 +424,32 @@
     returnToRoles(name);
   });
 
+  function availableRoleUsers() {
+    return listDemoUsers().filter(user => user.agency === DEMO_AGENCY_NAME && user.role !== currentName);
+  }
+
   $("#assign-role").addEventListener("click", event => {
     picker.close();
-    const select = assignmentForm.elements.namedItem("username");
-    const users = listDemoUsers().filter(user => user.role !== currentName);
-    select.replaceChildren(new Option(flightText("Select a user"), ""), ...users.map(user =>
-      new Option(`${user.name} · ${user.username}`, user.username)));
+    assignmentInput.placeholder = flightText("Search by name or username");
+    const collator = new Intl.Collator(flightLocale());
+    const users = availableRoleUsers().sort((first, second) => collator.compare(first.name, second.name));
+    assignmentPicker.reset(users.map(user => ({
+      label: `${user.name} · ${user.username}`,
+      value: user.username,
+    })));
     errorFor(assignmentForm).textContent = "";
     event.currentTarget.focus({ preventScroll: true });
     assignment.showModal();
   });
+  assignmentInput.addEventListener("input", () => { errorFor(assignmentForm).textContent = ""; });
   assignmentForm.addEventListener("submit", event => {
     event.preventDefault();
     const username = assignmentForm.elements.namedItem("username").value;
-    if (!listDemoUsers().some(user => user.username === username)) return;
+    if (!availableRoleUsers().some(user => user.username === username)) {
+      errorFor(assignmentForm).textContent = flightText("Select an eligible user from the list.");
+      assignmentInput.focus();
+      return;
+    }
     try { saveAssignments([username], currentName); }
     catch {
       errorFor(assignmentForm).textContent = flightText("Could not save role changes in this browser.");

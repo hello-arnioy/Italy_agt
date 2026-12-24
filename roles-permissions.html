@@ -8,16 +8,18 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=shared-controls">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=shared-controls">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
+  <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=confirm-required-access" defer></script>
+  <script src="js/flight-language.js?v=searchable-pickers" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=user-views" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
-  <script src="js/roles-permissions.js?v=confirm-required-access" defer></script>
+  <script src="js/searchable-select.js" defer></script>
+  <script src="js/roles-permissions.js?v=searchable-pickers" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -135,10 +137,13 @@
       <p id="role-assignment-message" data-i18n>Assign an existing user to this role. Their previous role will be replaced.</p>
     </header>
     <form id="role-assignment-form">
-      <label class="role-assignment-field">
-        <span data-i18n>User</span>
-        <select name="username" required aria-describedby="role-assignment-help"></select>
-      </label>
+      <div class="searchable-select role-assignment-field">
+        <label for="role-assignment-query" data-i18n>User</label>
+        <input id="role-assignment-query" role="combobox" aria-autocomplete="list" aria-controls="role-assignment-options" aria-expanded="false" autocomplete="off" aria-describedby="role-assignment-help" required>
+        <input name="username" type="hidden">
+        <div id="role-assignment-options" class="searchable-options" role="listbox" aria-label="Users" data-i18n-aria hidden></div>
+        <p class="searchable-status" role="status" hidden></p>
+      </div>
       <p id="role-assignment-help">
         <span data-i18n>Please ensure the user is added to your user list.</span>
         <a href="users.html#new-user" data-i18n>Create new user</a>
