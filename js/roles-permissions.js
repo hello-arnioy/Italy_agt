@@ -79,9 +79,14 @@
     return flightText("{hours}h {minutes}min ago", { hours, minutes });
   }
 
+  function agencyRoleUsers(users = listDemoUsers()) {
+    return users.filter(user => user.agency === DEMO_AGENCY_NAME);
+  }
+
   function render() {
-    const users = listDemoUsers();
-    const roles = listDemoRoles(users);
+    const allUsers = listDemoUsers();
+    const roles = listDemoRoles(allUsers);
+    const users = agencyRoleUsers(allUsers);
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
     members = users.filter(user => user.role === current.name);
@@ -425,7 +430,7 @@
   });
 
   function availableRoleUsers() {
-    return listDemoUsers().filter(user => user.agency === DEMO_AGENCY_NAME && user.role !== currentName);
+    return agencyRoleUsers().filter(user => user.role !== currentName);
   }
 
   $("#assign-role").addEventListener("click", event => {

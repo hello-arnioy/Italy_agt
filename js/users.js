@@ -14,28 +14,6 @@
   const rows = $("#user-rows");
   const pagination = $("#user-pages");
   const exportButton = $("#export-users");
-  const dialog = $("#add-user-dialog");
-  const addButton = $("#add-user");
-  const form = $("#add-user-form");
-  const feedback = $("#user-form-feedback");
-  const agencyInput = $("#new-user-agency-query");
-  const agencyPicker = mountSearchableSelect(agencyInput, form.elements.namedItem("agency"), {
-    emptyMessage: "No matching agencies.",
-    invalidMessage: "Select an agency from the list.",
-  });
-  const saveButton = form.querySelector('[type="submit"]');
-  const callingCode = form.elements.namedItem("callingCode");
-  const phoneFlag = $(".user-phone-flag");
-  const imageFeedback = $("#user-image-feedback");
-  const imageUpload = setupRecordImageUpload({
-    input: $("#user-image-file"),
-    trigger: $("#user-image-upload"),
-    filename: $("#user-image-filename"),
-    feedback: imageFeedback,
-    saveButton,
-    invalidMessage: "Choose one JPEG image no larger than 2 MB.",
-  });
-  let formRevision = 0;
   const headers = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
   let status = "";
   let sorting = "ascending";
@@ -154,95 +132,111 @@
   bindOptions(sizeButton, "Per page", [10, 25, 50, 100].map(value => [value, String(value)]),
     () => pageSize, value => { pageSize = value; });
 
-  function updatePhoneFlag() {
-    const flags = { "+39": "🇮🇹", "+44": "🇬🇧", "+1": "🇺🇸" };
-    phoneFlag.toggleAttribute("data-bangladesh", callingCode.value === "+880");
-    phoneFlag.textContent = flags[callingCode.value] ?? "";
-  }
+  function mountAddUser() {
+    const dialog = $("#add-user-dialog");
+    const addButton = $("#add-user");
+    const form = $("#add-user-form");
+    const feedback = $("#user-form-feedback");
+    const saveButton = form.querySelector('[type="submit"]');
+    const callingCode = form.elements.namedItem("callingCode");
+    const phoneFlag = $(".user-phone-flag");
+    const imageFeedback = $("#user-image-feedback");
+    const imageUpload = setupRecordImageUpload({
+      input: $("#user-image-file"),
+      trigger: $("#user-image-upload"),
+      filename: $("#user-image-filename"),
+      feedback: imageFeedback,
+      saveButton,
+      invalidMessage: "Choose one JPEG image no larger than 2 MB.",
+    });
+    let formRevision = 0;
 
-  callingCode.addEventListener("change", updatePhoneFlag);
-  addButton.addEventListener("click", () => {
-    picker.close();
-    formRevision++;
-    const users = listDemoUsers();
-    form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
-      .map(role => new Option(flightText(role.name), role.name)));
-    form.reset();
-    if (showAllAgencies) {
-      const agencies = [...new Set(users.map(user => user.agency).filter(Boolean))];
-      agencies.sort(new Intl.Collator(flightLocale()).compare);
-      agencyInput.placeholder = flightText("Search agencies");
-      agencyPicker.reset(agencies.map(agency => ({ label: agency, value: agency })), DEMO_AGENCY_NAME);
+    function updatePhoneFlag() {
+      const flags = { "+39": "🇮🇹", "+44": "🇬🇧", "+1": "🇺🇸" };
+      phoneFlag.toggleAttribute("data-bangladesh", callingCode.value === "+880");
+      phoneFlag.textContent = flags[callingCode.value] ?? "";
     }
-    saveButton.disabled = false;
-    form.elements.namedItem("role").value = "Sales Executive";
-    updatePhoneFlag();
-    imageUpload.reset();
-    feedback.textContent = "";
-    addButton.focus({ preventScroll: true });
-    dialog.showModal();
-    form.querySelector(".record-drawer-body").scrollTop = 0;
-  });
-  form.addEventListener("input", () => { feedback.textContent = ""; });
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (saveButton.disabled) return;
-    const { firstName, lastName, callingCode, mobile, agency, ...fields } = Object.fromEntries(
-      [...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-    if (!firstName || !lastName) {
-      feedback.textContent = flightText("Enter a first name and last name.");
-      form.elements.namedItem(firstName ? "lastName" : "firstName").focus();
-      return;
-    }
-    const user = {
-      ...fields,
-      name: firstName + " " + lastName,
-      agency: showAllAgencies ? agency : DEMO_AGENCY_NAME,
-      email: "",
-      mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
-      status: "Pending",
-    };
-    const file = imageUpload.file;
-    if (file) {
-      const revision = formRevision;
-      saveButton.disabled = true;
-      try {
-        user.imageData = await readRecordImage(file);
-        user.imageName = file.name;
-      } catch {
-        if (revision === formRevision && dialog.open) {
-          imageFeedback.textContent = flightText("Could not read the image. Choose a valid JPEG image.");
-          $("#user-image-upload").focus();
-        }
+
+    callingCode.addEventListener("change", updatePhoneFlag);
+    addButton.addEventListener("click", () => {
+      picker.close();
+      formRevision++;
+      const users = listDemoUsers();
+      form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
+        .map(role => new Option(flightText(role.name), role.name)));
+      form.reset();
+      saveButton.disabled = false;
+      form.elements.namedItem("role").value = "Sales Executive";
+      updatePhoneFlag();
+      imageUpload.reset();
+      feedback.textContent = "";
+      addButton.focus({ preventScroll: true });
+      dialog.showModal();
+      form.querySelector(".record-drawer-body").scrollTop = 0;
+    });
+    form.addEventListener("input", () => { feedback.textContent = ""; });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (saveButton.disabled) return;
+      const { firstName, lastName, callingCode, mobile, ...fields } = Object.fromEntries(
+        [...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+      if (!firstName || !lastName) {
+        feedback.textContent = flightText("Enter a first name and last name.");
+        form.elements.namedItem(firstName ? "lastName" : "firstName").focus();
         return;
-      } finally {
-        if (revision === formRevision) saveButton.disabled = false;
       }
-      if (revision !== formRevision || !dialog.open) return;
-    }
-    const saved = savedDemoUsers();
-    const users = listDemoUsers();
-    if (users.some(existing => existing.username.toLowerCase() === user.username.toLowerCase())) {
-      feedback.textContent = flightText("This username is already in use.");
-      form.elements.namedItem("username").focus();
-      return;
-    }
-    try {
-      localStorage.setItem(DEMO_USERS_KEY, JSON.stringify([...saved, user]));
-    } catch {
-      feedback.textContent = flightText("Could not save the user in this browser.");
-      return;
-    }
-    dialog.close();
-    query.value = status = "";
-    page = 1 + Math.floor(matchingUsers([...users, user]).indexOf(user) / pageSize);
-    render();
-    const name = rows.querySelector(`[data-username="${CSS.escape(user.username)}"] td`);
-    if (name) {
-      name.tabIndex = -1;
-      name.focus();
-    }
-  });
+      const user = {
+        ...fields,
+        name: firstName + " " + lastName,
+        agency: DEMO_AGENCY_NAME,
+        email: "",
+        mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
+        status: "Pending",
+      };
+      const file = imageUpload.file;
+      if (file) {
+        const revision = formRevision;
+        saveButton.disabled = true;
+        try {
+          user.imageData = await readRecordImage(file);
+          user.imageName = file.name;
+        } catch {
+          if (revision === formRevision && dialog.open) {
+            imageFeedback.textContent = flightText("Could not read the image. Choose a valid JPEG image.");
+            $("#user-image-upload").focus();
+          }
+          return;
+        } finally {
+          if (revision === formRevision) saveButton.disabled = false;
+        }
+        if (revision !== formRevision || !dialog.open) return;
+      }
+      const saved = savedDemoUsers();
+      const users = listDemoUsers();
+      if (users.some(existing => existing.username.toLowerCase() === user.username.toLowerCase())) {
+        feedback.textContent = flightText("This username is already in use.");
+        form.elements.namedItem("username").focus();
+        return;
+      }
+      try {
+        localStorage.setItem(DEMO_USERS_KEY, JSON.stringify([...saved, user]));
+      } catch {
+        feedback.textContent = flightText("Could not save the user in this browser.");
+        return;
+      }
+      dialog.close();
+      query.value = status = "";
+      page = 1 + Math.floor(matchingUsers([...users, user]).indexOf(user) / pageSize);
+      render();
+      const name = rows.querySelector(`[data-username="${CSS.escape(user.username)}"] td`);
+      if (name) {
+        name.tabIndex = -1;
+        name.focus();
+      }
+    });
+    addButton.hidden = false;
+    if (location.hash === "#new-user") addButton.click();
+  }
 
   $("#user-filters").addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
   query.addEventListener("input", applyFilters);
@@ -252,11 +246,11 @@
   window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   if (showAllAgencies) {
-    agencyInput.disabled = false;
-    $("#new-user-agency-field").hidden = false;
+    $("#add-user").remove();
+    $("#add-user-dialog").remove();
     $("#users-scope").textContent = "Configuration";
     $("#users-description").textContent = "View and manage users across all agencies.";
   }
   setupFlightWorkspace(picker, { title: "Users | Popular Travels & Tours", onLanguageChange: render });
-  if (location.hash === "#new-user") addButton.click();
+  if (!showAllAgencies) mountAddUser();
 })();
