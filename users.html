@@ -8,15 +8,16 @@
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=configuration-catalog">
+  <link rel="stylesheet" href="css/users.css?v=record-drawers">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=roles" defer></script>
+  <script src="js/flight-language.js?v=record-drawers" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=configuration-catalog" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
-  <script src="js/users.js?v=new-user-link" defer></script>
+  <script src="js/record-image-upload.js" defer></script>
+  <script src="js/users.js?v=record-drawers" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -89,24 +90,77 @@
     <div id="picker-body"></div>
   </div>
 
-  <dialog id="add-user-dialog" aria-labelledby="add-user-title">
-    <div class="dialog-heading"><h2 id="add-user-title" data-i18n>Add New User</h2>
-      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
-    </div>
-    <form id="add-user-form">
-      <p class="user-form-note" data-i18n>New users are saved in this browser for the demo.</p>
-      <div class="user-form-fields">
-        <label class="dialog-field"><span data-i18n>Full Name</span><input name="name" required autofocus maxlength="80" autocomplete="off"></label>
-        <label class="dialog-field"><span data-i18n>Username</span><input name="username" required pattern="[A-Za-z0-9._\-]+" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
-        <label class="dialog-field"><span data-i18n>Email</span><input name="email" type="email" required maxlength="120" autocomplete="off"></label>
-        <label class="dialog-field"><span data-i18n>Mobile</span><input name="mobile" type="tel" maxlength="32" autocomplete="off"></label>
-        <label class="dialog-field"><span data-i18n>Agency Name</span><input name="agency" required maxlength="100" value="Sky Air Travels"></label>
-        <label class="dialog-field"><span data-i18n>Role</span><select name="role" required></select></label>
+  <dialog class="record-drawer" id="add-user-dialog" aria-labelledby="add-user-title" aria-describedby="add-user-description">
+    <header class="record-drawer-heading">
+      <div class="record-drawer-heading-copy">
+        <h2 id="add-user-title" tabindex="-1" autofocus data-i18n>Add New User</h2>
+        <p id="add-user-description" data-i18n>Enter the user details to add to your platform.</p>
       </div>
-      <p id="user-form-feedback" role="alert"></p>
-      <div class="user-actions">
-        <button class="primary" type="submit" data-i18n>Add New User</button>
+      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </header>
+    <form class="record-drawer-form" id="add-user-form">
+      <div class="record-drawer-body user-form-fields">
+        <div class="catalog-field">
+          <label for="new-user-username" data-i18n>Username</label>
+          <input id="new-user-username" name="username" required pattern="[A-Za-z0-9._\-]+" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="e.g. phillip.schleifer">
+        </div>
+        <div class="user-name-fields">
+          <div class="catalog-field">
+            <label for="new-user-first-name" data-i18n>First Name</label>
+            <input id="new-user-first-name" name="firstName" required maxlength="80" autocomplete="off" placeholder="e.g. Phillip">
+          </div>
+          <div class="catalog-field">
+            <label for="new-user-last-name" data-i18n>Last Name</label>
+            <input id="new-user-last-name" name="lastName" required maxlength="80" autocomplete="off" placeholder="e.g. Schleifer">
+          </div>
+        </div>
+        <div class="catalog-field">
+          <label for="new-user-phone" class="record-muted-label" data-i18n>Phone Number</label>
+          <div class="user-phone-field">
+            <span class="user-phone-flag" aria-hidden="true"></span>
+            <select name="callingCode" aria-label="Calling code" data-i18n-aria>
+              <option value="+880">+880</option>
+              <option value="+39">+39</option>
+              <option value="+44">+44</option>
+              <option value="+1">+1</option>
+              <option value="" data-i18n>Other</option>
+            </select>
+            <input id="new-user-phone" name="mobile" type="tel" maxlength="32" autocomplete="off" placeholder="1303 373938">
+          </div>
+        </div>
+        <section class="record-image-upload" aria-labelledby="user-image-title">
+          <h3 id="user-image-title" data-i18n>Upload Image</h3>
+          <input id="user-image-file" type="file" accept="image/jpeg,.jpg,.jpeg" hidden>
+          <button id="user-image-upload" class="record-image-trigger" type="button" aria-describedby="user-image-types user-image-size">
+            <span data-i18n>Click to upload or drag and drop</span>
+            <span id="user-image-filename" class="record-image-filename" hidden></span>
+          </button>
+          <div class="record-image-help">
+            <p id="user-image-types"><span data-i18n>Supported files</span> <strong>JPG, JPEG</strong></p>
+            <p id="user-image-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
+          </div>
+          <p id="user-image-feedback" class="record-image-feedback" role="alert"></p>
+        </section>
+        <div class="catalog-field">
+          <label for="new-user-role" class="record-muted-label" data-i18n>Select Designation</label>
+          <select id="new-user-role" name="role" required></select>
+        </div>
+        <details class="user-additional-details">
+          <summary data-i18n>Additional details</summary>
+          <div class="catalog-field">
+            <label for="new-user-email" data-i18n>Email</label>
+            <input id="new-user-email" name="email" type="email" maxlength="120" autocomplete="off">
+          </div>
+          <div class="catalog-field">
+            <label for="new-user-agency" data-i18n>Agency Name</label>
+            <input id="new-user-agency" name="agency" maxlength="100" value="Sky Air Travels">
+          </div>
+        </details>
+        <p id="user-form-feedback" role="alert"></p>
+      </div>
+      <div class="record-drawer-actions">
         <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
+        <button class="primary" type="submit" data-i18n>Save</button>
       </div>
     </form>
   </dialog>

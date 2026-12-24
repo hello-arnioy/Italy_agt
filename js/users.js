@@ -17,6 +17,20 @@
   const addButton = $("#add-user");
   const form = $("#add-user-form");
   const feedback = $("#user-form-feedback");
+  const saveButton = form.querySelector('[type="submit"]');
+  const details = form.querySelector("details");
+  const callingCode = form.elements.namedItem("callingCode");
+  const phoneFlag = $(".user-phone-flag");
+  const imageFeedback = $("#user-image-feedback");
+  const imageUpload = setupRecordImageUpload({
+    input: $("#user-image-file"),
+    trigger: $("#user-image-upload"),
+    filename: $("#user-image-filename"),
+    feedback: imageFeedback,
+    saveButton,
+    invalidMessage: "Choose one JPEG image no larger than 2 MB.",
+  });
+  let formRevision = 0;
   const headers = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
   let status = "";
   let sorting = "ascending";
@@ -133,32 +147,73 @@
   bindOptions(sizeButton, "Per page", [10, 25, 50, 100].map(value => [value, String(value)]),
     () => pageSize, value => { pageSize = value; });
 
+  function updatePhoneFlag() {
+    const flags = { "+39": "🇮🇹", "+44": "🇬🇧", "+1": "🇺🇸" };
+    phoneFlag.toggleAttribute("data-bangladesh", callingCode.value === "+880");
+    phoneFlag.textContent = flags[callingCode.value] ?? "";
+  }
+
+  callingCode.addEventListener("change", updatePhoneFlag);
+  details.addEventListener("invalid", () => { details.open = true; }, true);
   addButton.addEventListener("click", () => {
     picker.close();
+    formRevision++;
     const users = listDemoUsers();
     form.elements.namedItem("role").replaceChildren(...listDemoRoles(users)
       .map(role => new Option(flightText(role.name), role.name)));
     form.reset();
+    saveButton.disabled = false;
     form.elements.namedItem("role").value = "Sales Executive";
+    details.open = false;
+    updatePhoneFlag();
+    imageUpload.reset();
     feedback.textContent = "";
     addButton.focus({ preventScroll: true });
     dialog.showModal();
+    form.querySelector(".record-drawer-body").scrollTop = 0;
   });
   form.addEventListener("input", () => { feedback.textContent = ""; });
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const user = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-    user.status = "Pending";
-    const saved = savedDemoUsers();
-    const users = listDemoUsers();
-    if (!user.name || !user.agency) {
-      feedback.textContent = flightText("Enter a full name and agency name.");
-      form.elements.namedItem(user.name ? "agency" : "name").focus();
+    if (saveButton.disabled) return;
+    const { firstName, lastName, callingCode, mobile, ...fields } = Object.fromEntries(
+      [...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    if (!firstName || !lastName) {
+      feedback.textContent = flightText("Enter a first name and last name.");
+      form.elements.namedItem(firstName ? "lastName" : "firstName").focus();
       return;
     }
+    const user = {
+      ...fields,
+      name: firstName + " " + lastName,
+      agency: fields.agency || form.elements.namedItem("agency").defaultValue,
+      mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
+      status: "Pending",
+    };
+    const file = imageUpload.file;
+    if (file) {
+      const revision = formRevision;
+      saveButton.disabled = true;
+      try {
+        user.imageData = await readRecordImage(file);
+        user.imageName = file.name;
+      } catch {
+        if (revision === formRevision && dialog.open) {
+          imageFeedback.textContent = flightText("Could not read the image. Choose a valid JPEG image.");
+          $("#user-image-upload").focus();
+        }
+        return;
+      } finally {
+        if (revision === formRevision) saveButton.disabled = false;
+      }
+      if (revision !== formRevision || !dialog.open) return;
+    }
+    const saved = savedDemoUsers();
+    const users = listDemoUsers();
     for (const [field, error] of [["username", "This username is already in use."], ["email", "This email is already in use."]]) {
-      if (users.some(existing => existing[field].toLowerCase() === user[field].toLowerCase())) {
+      if (user[field] && users.some(existing => existing[field]?.toLowerCase() === user[field].toLowerCase())) {
         feedback.textContent = flightText(error);
+        if (field === "email") details.open = true;
         form.elements.namedItem(field).focus();
         return;
       }

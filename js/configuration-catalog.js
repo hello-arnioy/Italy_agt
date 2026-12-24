@@ -21,9 +21,15 @@
   const entryDialog = $("#catalog-record-dialog");
   const entryForm = $("#catalog-record-form");
   const saveButton = entryForm.querySelector('[type="submit"]');
-  const logoInput = $("#catalog-logo-file");
-  const logoUpload = $("#catalog-logo-upload");
   const logoFeedback = $("#catalog-logo-feedback");
+  const logoUpload = isAirlines ? setupRecordImageUpload({
+    input: $("#catalog-logo-file"),
+    trigger: $("#catalog-logo-upload"),
+    filename: $("#catalog-logo-filename"),
+    feedback: logoFeedback,
+    saveButton,
+    invalidMessage: "Choose one PNG or JPEG logo no larger than 2 MB.",
+  }) : null;
   const deleteDialog = $("#catalog-delete-dialog");
   const pagination = $("#catalog-pages");
   const exportButton = $("#export-catalog");
@@ -47,7 +53,6 @@
   let page = 1;
   let filtered = [];
   let editing = null;
-  let logoFile = null;
   let entryRevision = 0;
   let deleting = null;
 
@@ -190,7 +195,6 @@
   function openEntry(record) {
     entryRevision++;
     editing = record;
-    logoFile = null;
     entryForm.reset();
     saveButton.disabled = false;
     feedback.textContent = "";
@@ -202,61 +206,10 @@
         if (field) field.value = record[dataset.field] ?? "";
       }
     }
-    if (isAirlines) {
-      logoUpload.classList.remove("is-dragging");
-      logoFeedback.textContent = "";
-      showLogoFilename(record?.logo);
-    } else $("#catalog-station").checked = record?.trainStation === true;
+    if (isAirlines) logoUpload.reset(record?.logo);
+    else $("#catalog-station").checked = record?.trainStation === true;
     entryDialog.showModal();
-  }
-
-  function showLogoFilename(name) {
-    const filename = $("#catalog-logo-filename");
-    filename.textContent = name ?? "";
-    filename.hidden = !name;
-  }
-
-  function selectLogo(files) {
-    if (!files.length || saveButton.disabled) return;
-    const [file] = files;
-    if (files.length !== 1 || !["image/png", "image/jpeg"].includes(file.type) || file.size > 2 * 1024 * 1024) {
-      logoFeedback.textContent = flightText("Choose one PNG or JPEG logo no larger than 2 MB.");
-      return;
-    }
-    logoFeedback.textContent = "";
-    logoFile = file;
-    showLogoFilename(file.name);
-  }
-
-  if (logoUpload) {
-    logoUpload.addEventListener("click", () => { if (!saveButton.disabled) logoInput.click(); });
-    logoInput.addEventListener("change", () => {
-      selectLogo(logoInput.files);
-      logoInput.value = "";
-    });
-    logoUpload.addEventListener("dragover", event => {
-      event.preventDefault();
-      if (!saveButton.disabled) logoUpload.classList.add("is-dragging");
-    });
-    logoUpload.addEventListener("dragleave", () => logoUpload.classList.remove("is-dragging"));
-    logoUpload.addEventListener("drop", event => {
-      event.preventDefault();
-      logoUpload.classList.remove("is-dragging");
-      selectLogo(event.dataTransfer.files);
-    });
-  }
-
-  async function readLogo(file) {
-    const data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.addEventListener("load", () => resolve(reader.result), { once: true });
-      reader.addEventListener("error", reject, { once: true });
-      reader.readAsDataURL(file);
-    });
-    const image = new Image();
-    image.src = data;
-    await image.decode();
-    return data;
+    entryForm.querySelector(".record-drawer-body").scrollTop = 0;
   }
 
   function focusRecord(code) {
@@ -274,12 +227,13 @@
       return;
     }
     if (isAirlines) {
+      const logoFile = logoUpload.file;
       record.logo = logoFile?.name ?? editing?.logo ?? "";
       if (logoFile) {
         const revision = entryRevision;
         saveButton.disabled = true;
         try {
-          record.logoData = await readLogo(logoFile);
+          record.logoData = await readRecordImage(logoFile);
         } catch {
           if (revision === entryRevision && entryDialog.open) {
             logoFeedback.textContent = flightText("Could not read the logo. Choose a valid PNG or JPEG image.");
