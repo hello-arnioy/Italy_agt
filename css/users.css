@@ -321,3 +321,17 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   #catalog-table table { min-width: 34rem; }
 }
+
+.catalog-page[data-catalog="banners"] #catalog-table th:first-child { width: auto; }
+.catalog-page[data-catalog="banners"] #catalog-table th:nth-child(2) { width: 13%; }
+.catalog-page[data-catalog="banners"] #catalog-table th:nth-child(3) { width: 17%; }
+.catalog-page[data-catalog="banners"] #catalog-table td:nth-child(n+2):nth-child(-n+4) { font-family: var(--mono); }
+.banner-date-filter { display: flex; min-width: 0; }
+.banner-date-filter .user-select { flex: 1; }
+.banner-date-filter .user-select::after { display: none; }
+.banner-date-filter img { flex: none; width: var(--icon-control); }
+.banner-date-filter .symbol-action { border: 1px solid var(--line); border-inline-start: 0; background: var(--paper); }
+.banner-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
+.banner-form-fields .record-image-trigger { min-height: clamp(5rem, 11.7dvh, 8rem); }
+.banner-image-dimensions { margin-top: .85rem; font-size: .8rem; }
+#banner-storage-error { margin-top: 1rem; color: var(--accent-text); }

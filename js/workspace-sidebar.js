@@ -235,7 +235,9 @@ function mountWorkspaceSidebar(picker, showInfo) {
           { label: "Users", href: configurationUsers, current: onAllUsers && "page" },
           { label: "Airlines", href: "airlines.html", current: page === "airlines.html" && "page" },
           { label: "Airports", href: "airports.html", current: page === "airports.html" && "page" },
-          "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },
+          "Mass Permission", "Forms of Payment",
+          { label: "Banners", href: "banners.html", current: page === "banners.html" && "page" },
+          "Search Control"] },
       { label: "Activity Log", id: "activity-log-submenu",
         icon: "history", items: [
           { label: "Backend", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },

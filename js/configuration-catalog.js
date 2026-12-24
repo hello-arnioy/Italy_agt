@@ -4,13 +4,18 @@
   const $ = selector => document.querySelector(selector);
   const kind = document.body.dataset.catalog;
   const isAirlines = kind === "airlines";
-  const title = isAirlines ? "Airlines" : "Airports";
-  const addLabel = isAirlines ? "Add Airline" : "Add Airport";
-  const editLabel = isAirlines ? "Edit Airline" : "Edit Airport";
+  const isBanners = kind === "banners";
+  const { title, addLabel, editLabel } = {
+    airlines: { title: "Airlines", addLabel: "Add Airline", editLabel: "Edit Airline" },
+    airports: { title: "Airports", addLabel: "Add Airport", editLabel: "Edit Airport" },
+    banners: { title: "Banners", addLabel: "Add Banner", editLabel: "Edit Banner" },
+  }[kind];
   const storageKey = "popular.configuration." + kind;
   const query = $("#catalog-query");
   const placeholder = query.placeholder;
   const sortButton = $("#catalog-sort");
+  const expirationButton = $("#catalog-expiration");
+  const clearExpiration = $("#clear-catalog-expiration");
   const cappingButton = $("#catalog-capping");
   const sizeButton = $("#catalog-page-size");
   const viewport = $("#catalog-table");
@@ -30,6 +35,20 @@
     saveButton,
     invalidMessage: "Choose one PNG or JPEG logo no larger than 2 MB.",
   }) : null;
+  const bannerUploads = [...document.querySelectorAll("[data-banner-image]")].map(section => {
+    const field = section.dataset.bannerImage;
+    const feedback = section.querySelector(".record-image-feedback");
+    const trigger = section.querySelector("button");
+    const upload = setupRecordImageUpload({
+      input: section.querySelector("input"),
+      filename: section.querySelector(".record-image-filename"),
+      trigger,
+      feedback,
+      saveButton,
+      invalidMessage: "Choose one PNG or JPEG image no larger than 2 MB.",
+    });
+    return { field, trigger, feedback, upload };
+  });
   const deleteDialog = $("#catalog-delete-dialog");
   const pagination = $("#catalog-pages");
   const exportButton = $("#export-catalog");
@@ -40,7 +59,7 @@
   const cappingOptions = { "": "Capping (all)", true: "True", false: "False" };
   const airlines = { ...AIRLINES, SQ: "Singapore Airlines", JL: "Japan Airlines", QF: "Qantas",
     LH: "Lufthansa", UA: "United Airlines", DL: "Delta Air Lines", AC: "Air Canada" };
-  const defaultRecords = new Map(isAirlines
+  const defaultRecords = new Map(isBanners ? DEFAULT_BANNERS : isAirlines
     ? Object.entries(airlines).map(([code, name]) => [code, {
       code, name, capping: code !== "BA" ? "true" : "false",
       logo: AIRLINE_LOGOS[code] ? "assets/airlines/" + AIRLINE_LOGOS[code] : "",
@@ -49,6 +68,8 @@
       [code, { code, name, city, country, countryCode }]));
   let sorting = "ascending";
   let capping = "";
+  let expiration = "";
+  let savedBanners = {};
   let pageSize = 10;
   let page = 1;
   let filtered = [];
@@ -56,7 +77,7 @@
   let entryRevision = 0;
   let deleting = null;
 
-  function catalogRecords(overrides = readPreference(storageKey, {})) {
+  function catalogRecords(overrides = isBanners ? savedBanners : readPreference(storageKey, {})) {
     const records = new Map(defaultRecords);
     for (const [code, record] of Object.entries(overrides)) {
       if (record) records.set(code, record);
@@ -65,7 +86,13 @@
     return records;
   }
 
+  function displayDate(value) {
+    return new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric" })
+      .format(FlightSearchPicker.dateObject(value));
+  }
+
   function displayValue(record, key) {
+    if (key === "expiration") return record.expiration ? displayDate(record.expiration) : "";
     if (key === "capping") return flightText(cappingOptions[record.capping]);
     if (key === "country") return flightCountry(record.country, record.countryCode);
     if (key === "city") return flightText(record.city);
@@ -80,10 +107,14 @@
     const terms = searchable(query.value).trim().split(/\s+/).filter(Boolean);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
     const direction = sorting === "ascending" ? 1 : -1;
-    filtered = [...catalogRecords().values()].filter(record => (!capping || record.capping === capping)
-      && terms.every(term => [record.code, record.name, record.city, record.country,
-        isAirlines ? "" : displayValue(record, "city"), isAirlines ? "" : displayValue(record, "country")]
-        .some(value => searchable(value).includes(term))))
+    filtered = [...catalogRecords().values()]
+      .filter(record => (!capping || record.capping === capping) && (!expiration || record.expiration === expiration))
+      .filter(record => {
+        const values = isBanners ? [record.name] : [record.code, record.name, record.city, record.country,
+          isAirlines ? "" : displayValue(record, "city"), isAirlines ? "" : displayValue(record, "country")];
+        const text = values.map(searchable);
+        return terms.every(term => text.some(value => value.includes(term)));
+      })
       .sort((a, b) => direction * collator.compare(a.name, b.name) || collator.compare(a.code, b.code));
 
     const pageCount = Math.ceil(filtered.length / pageSize);
@@ -99,7 +130,13 @@
     query.placeholder = flightText(placeholder);
     if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
     sortButton.textContent = flightText(sortOptions[sorting]);
-    headers[1].setAttribute("aria-sort", sorting);
+    headers.find(header => header.dataset.field === "name").setAttribute("aria-sort", sorting);
+    if (expirationButton) {
+      expirationButton.querySelector("span").textContent = expiration ? displayDate(expiration) : flightText("Expire Date");
+      expirationButton.setAttribute("aria-label", expiration
+        ? flightText("Expire Date") + ", " + displayDate(expiration) : flightText("Expire Date"));
+      clearExpiration.hidden = !expiration;
+    }
     sizeButton.textContent = String(pageSize);
     pagination.replaceChildren();
     pagination.hidden = pageCount < 2;
@@ -132,7 +169,17 @@
   function makeRow(record) {
     const row = document.createElement("tr");
     row.dataset.code = record.code;
-    for (const { dataset } of headers) row.insertCell().textContent = displayValue(record, dataset.field) || "—";
+    for (const { dataset: { field } } of headers) {
+      const cell = row.insertCell();
+      const text = displayValue(record, field) || "—";
+      const image = isBanners && record[field + "Data"];
+      if (image) {
+        const link = flightElement("a", text);
+        link.href = image;
+        link.download = text;
+        cell.append(link);
+      } else cell.textContent = text;
+    }
     const label = flightText("Actions for {name}", { name: record.name });
     const button = flightElement("button", "", "catalog-row-action");
     button.type = "button";
@@ -151,7 +198,8 @@
         if (value === "Edit") openEntry(record);
         else {
           deleting = record;
-          $("#catalog-delete-message").textContent = flightText("Delete {name} ({code}) from this catalog?", record);
+          $("#catalog-delete-message").textContent = flightText(
+            isBanners ? "Delete the banner “{name}”?" : "Delete {name} ({code}) from this catalog?", record);
           deleteDialog.showModal();
         }
       });
@@ -192,6 +240,30 @@
   bindOptions(sortButton, "Sort by name", sortOptions, () => sorting, value => { sorting = value; });
   bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => { pageSize = Number(value); });
 
+  if (expirationButton) {
+    expirationButton.addEventListener("click", () => {
+      if (picker.anchor === expirationButton) {
+        picker.close(true);
+        return;
+      }
+      picker.calendar(expirationButton, {
+        title: flightText("Expire Date"),
+        value: expiration,
+        singleMonth: true,
+        onSelect(value) {
+          expiration = value;
+          picker.close(true);
+          applyFilters();
+        },
+      });
+    });
+    clearExpiration.addEventListener("click", () => {
+      expiration = "";
+      applyFilters();
+      expirationButton.focus();
+    });
+  }
+
   function openEntry(record) {
     entryRevision++;
     editing = record;
@@ -206,7 +278,10 @@
         if (field) field.value = record[dataset.field] ?? "";
       }
     }
-    if (isAirlines) logoUpload.reset(record?.logo);
+    if (isBanners) {
+      entryForm.elements.namedItem("description").value = record?.description ?? "";
+      for (const { field, upload } of bannerUploads) upload.reset(record?.[field]);
+    } else if (isAirlines) logoUpload.reset(record?.logo);
     else $("#catalog-station").checked = record?.trainStation === true;
     entryDialog.showModal();
     entryForm.querySelector(".record-drawer-body").scrollTop = 0;
@@ -217,10 +292,70 @@
     (control ?? $("#catalog-record")).focus({ preventScroll: true });
   }
 
+  async function writeBanner(record) {
+    for (const { field, trigger, feedback, upload } of bannerUploads) {
+      const file = upload.file;
+      record[field] = file?.name ?? editing?.[field] ?? "";
+      if (!record[field]) {
+        feedback.textContent = flightText("Choose a banner image.");
+        trigger.focus();
+        return;
+      }
+      if (editing?.[field + "Data"]) record[field + "Data"] = editing[field + "Data"];
+    }
+
+    const revision = entryRevision;
+    saveButton.disabled = true;
+    try {
+      for (const { field, trigger, feedback, upload } of bannerUploads) {
+        if (!upload.file) continue;
+        try {
+          record[field + "Data"] = await readRecordImage(upload.file);
+        } catch {
+          if (revision === entryRevision && entryDialog.open) {
+            feedback.textContent = flightText("Could not read the image. Choose a valid PNG or JPEG image.");
+            trigger.focus();
+          }
+          return;
+        }
+        if (revision !== entryRevision || !entryDialog.open) return;
+      }
+      savedBanners = await bannerOverrides({ code: record.code, record });
+      render();
+      return revision === entryRevision && entryDialog.open;
+    } catch {
+      if (revision === entryRevision && entryDialog.open) {
+        feedback.textContent = flightText("Could not save changes in this browser.");
+      }
+    } finally {
+      if (revision === entryRevision) saveButton.disabled = false;
+    }
+  }
+
+  function finishEntry(record) {
+    entryDialog.close();
+    query.value = capping = expiration = "";
+    render();
+    page = Math.floor(filtered.findIndex(item => item.code === record.code) / pageSize) + 1;
+    viewport.scrollTop = 0;
+    render();
+    focusRecord(record.code);
+  }
+
   entryForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (saveButton.disabled) return;
     const record = Object.fromEntries([...new FormData(entryForm)].map(([key, value]) => [key, value.trim()]));
+    if (isBanners) {
+      if (!record.name) {
+        feedback.textContent = flightText("Fill in all required fields.");
+        entryForm.elements.namedItem("name").focus();
+        return;
+      }
+      record.code = editing?.code ?? crypto.randomUUID();
+      if (await writeBanner(record)) finishEntry(record);
+      return;
+    }
     record.code = record.code.toUpperCase();
     if (!record.name || (!isAirlines && (!record.city || !record.country))) {
       feedback.textContent = flightText("Fill in all required fields.");
@@ -260,30 +395,34 @@
       feedback.textContent = flightText("Could not save changes in this browser.");
       return;
     }
-    entryDialog.close();
-    query.value = capping = "";
-    render();
-    page = Math.floor(filtered.findIndex(item => item.code === record.code) / pageSize) + 1;
-    viewport.scrollTop = 0;
-    render();
-    focusRecord(record.code);
+    finishEntry(record);
   });
 
-  deleteDialog.querySelector("form").addEventListener("submit", event => {
+  deleteDialog.querySelector("form").addEventListener("submit", async event => {
     if (event.submitter?.value !== "delete" || !deleting) return;
-    const overrides = readPreference(storageKey, {});
-    overrides[deleting.code] = null;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(overrides));
-    } catch {
-      event.preventDefault();
-      $("#catalog-delete-message").textContent = flightText("Could not save changes in this browser.");
-      return;
-    }
-    const index = filtered.findIndex(item => item.code === deleting.code);
-    deleting = null;
     event.preventDefault();
+    const record = deleting;
+    try {
+      if (isBanners) {
+        event.submitter.disabled = true;
+        savedBanners = await bannerOverrides({ code: record.code, record: null });
+      } else {
+        const overrides = readPreference(storageKey, {});
+        overrides[record.code] = null;
+        localStorage.setItem(storageKey, JSON.stringify(overrides));
+      }
+    } catch {
+      if (deleting === record) {
+        $("#catalog-delete-message").textContent = flightText("Could not save changes in this browser.");
+      }
+      return;
+    } finally {
+      event.submitter.disabled = false;
+    }
+    const index = filtered.findIndex(item => item.code === record.code);
     render();
+    if (deleting !== record || !deleteDialog.open) return;
+    deleting = null;
     deleteDialog.close();
     focusRecord(filtered[Math.min(index, filtered.length - 1)]?.code ?? "");
   });
@@ -291,7 +430,7 @@
   $("#catalog-record").addEventListener("click", () => openEntry(null));
   $("#catalog-filters").addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
   query.addEventListener("input", applyFilters);
-  $("#reset-catalog-filters").addEventListener("click", () => { query.value = capping = ""; applyFilters(); query.focus(); });
+  $("#reset-catalog-filters").addEventListener("click", () => { query.value = capping = expiration = ""; applyFilters(); query.focus(); });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv(kind + ".csv", [
     labels.map(label => flightText(label)),
     ...filtered.map(record => headers.map(header => displayValue(record, header.dataset.field))),
@@ -300,6 +439,23 @@
   resizeObserver.observe(viewport);
   resizeObserver.observe(table);
   window.addEventListener("storage", event => { if (event.key === storageKey) render(); });
-  window.addEventListener("pageshow", event => { if (event.persisted) render(); });
+  async function loadBanners() {
+    const error = $("#banner-storage-error");
+    try {
+      savedBanners = await bannerOverrides();
+      error.hidden = true;
+      $("#catalog-record").disabled = false;
+      render();
+    } catch {
+      error.hidden = false;
+    }
+  }
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      if (isBanners) loadBanners();
+      else render();
+    }
+  });
   setupFlightWorkspace(picker, { title: title + " | Popular Travels & Tours", onLanguageChange: render });
+  if (isBanners) loadBanners();
 })();
