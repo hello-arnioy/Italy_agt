@@ -74,7 +74,6 @@
 }
 .pnr-retrieval-fields :is(input, select):focus { border-color: var(--focus-ring); }
 .pnr-retrieval-fields :is(input, select)[aria-invalid="true"] { border-color: var(--accent-text); }
-.pnr-retrieval-fields :is(input, select):focus-visible { outline-offset: -2px; }
 #pnr-retrieval-hint, #pnr-retrieval-feedback { font-size: .8rem; line-height: 1.5; }
 #pnr-retrieval-hint { margin-top: .65rem; color: var(--muted); }
 #pnr-retrieval-feedback { color: var(--accent-text); }
@@ -170,6 +169,7 @@
 }
 #booking-list-search .booking-list-select::after { width: var(--icon-control); height: var(--icon-control); }
 #booking-list-search .booking-list-select:is(:hover, [aria-expanded="true"]) { border-color: var(--focus-ring); }
+.booking-list-select:focus-visible { outline-offset: -2px; }
 #booking-sort[aria-expanded="true"]::after { transform: none; }
 #search-picker[data-picker="booking-filter"] {
   width: var(--picker-anchor-width, 16rem);

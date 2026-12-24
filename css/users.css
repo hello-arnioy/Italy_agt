@@ -53,6 +53,7 @@
 .user-search input:focus { outline: 0; }
 .user-search input::placeholder { color: var(--muted); text-overflow: ellipsis; }
 .user-select { justify-content: space-between; text-align: start; }
+.user-select:focus-visible { outline-offset: -2px; }
 .user-select::after, #user-pages [data-direction]::after {
   content: "";
   flex: none;

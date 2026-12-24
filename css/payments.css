@@ -87,7 +87,7 @@
 .payment-date img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .payment-date .clear-payment-date { display: grid; flex: none; place-items: center; width: 28px; min-height: 40px; }
 .payment-date .clear-payment-date img { width: var(--icon-small); height: var(--icon-small); }
-.payment-date button:focus-visible { outline-offset: -2px; }
+:is(.payment-select, .payment-date button):focus-visible { outline-offset: -2px; }
 .payments-page:has(.payment-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] {
   width: var(--picker-anchor-width, 16rem);
   border-top: 1px solid var(--line);

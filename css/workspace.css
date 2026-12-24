@@ -86,6 +86,13 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
+  outline-offset: -2px;
+}
+:where(.sidebar-pnr, .booking-list-query, .payment-search, .user-search):has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
 .visually-hidden, .skip-link:not(:focus) {
   position: absolute;
   width: 1px;
