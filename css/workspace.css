@@ -288,7 +288,7 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
   font-weight: 600;
 }
-.navigation :is(a, button) {
+.navigation :is(a, button):not(.agency-menu-option) {
   width: 100%;
   display: flex;
   align-items: center;
@@ -302,50 +302,28 @@ img { display: block; max-width: 100%; }
   font-weight: 500;
 }
 .navigation-icon { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); background: currentColor; mask: var(--navigation-icon) center / contain no-repeat; }
-.navigation :is([aria-current], a:hover, button:hover) { background: var(--selected); }
-.navigation [aria-current] { color: var(--accent-text); font-weight: 600; }
-.nav-submenu {
-  --submenu-line-inset: 1.3rem;
-  --submenu-line-gap: calc(var(--nav-icon-size) + var(--nav-label-gap) - var(--submenu-line-inset));
-  list-style: none;
-  margin: var(--nav-row-gap) 0 0;
-  margin-inline-start: var(--submenu-line-inset);
-  padding: 0;
-  padding-inline-start: var(--submenu-line-gap);
+.navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
+.navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
+.nav-submenu { padding-block: 16px; }
+.nav-submenu-heading {
+  padding: 0 8px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 650;
 }
-.nav-submenu > li { position: relative; }
-.nav-submenu > li + li { margin-block-start: var(--nav-row-gap); }
-.nav-submenu > li::before {
+.nav-submenu-trigger::after {
   content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(-1 * var(--submenu-line-gap));
-  width: 1px;
-  background: var(--line);
+  flex: none;
+  width: var(--icon-small);
+  height: var(--icon-small);
+  margin-inline-start: auto;
+  background: currentColor;
+  mask: var(--symbol-chevron) center / contain no-repeat;
 }
-.nav-submenu > li:first-child::before { inset-block-start: 50%; }
-.nav-submenu > li + li::before { inset-block-start: calc(-1 * var(--nav-row-gap)); }
-.nav-submenu > li:last-child::before { inset-block-end: 50%; }
-.navigation .nav-submenu :is(a, button) {
-  position: relative;
-  min-height: 2.15rem;
-}
-.nav-submenu :is(a, button)::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(-1 * var(--submenu-line-gap) - 2.5px);
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--muted);
-  border-radius: 50%;
-  background: var(--paper);
-  pointer-events: none;
-}
-.nav-submenu :is(a, button):is([aria-current], :hover, :focus-visible)::before {
-  border-color: var(--accent-text);
-  background: var(--accent-text);
+.navigation .nav-submenu-trigger:is([aria-expanded="true"], .has-current-submenu) {
+  background: var(--selected);
+  color: var(--accent-text);
 }
 .navigation > :is(a, button, .nav-submenu) + :is(a, button) { margin-block-start: var(--nav-row-gap); }
 @media (min-width: 801px) {
@@ -391,8 +369,8 @@ img { display: block; max-width: 100%; }
 .is-collapsed .sidebar { padding-inline: .65rem; }
 .is-collapsed .brand-row { justify-content: center; }
 .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation-label) { display: none; }
-.is-collapsed .navigation :is(a, button) { justify-content: center; padding-inline: 0; }
-.is-collapsed .nav-submenu { display: none; }
+.is-collapsed .navigation :is(a, button):not(.agency-menu-option) { justify-content: center; padding-inline: 0; }
+.is-collapsed .nav-submenu-trigger::after { display: none; }
 .is-collapsed .collapse img { transform: scaleX(-1); }
 [data-theme="dark"] .ink-icon { filter: invert(1); }
 
@@ -417,8 +395,7 @@ img { display: block; max-width: 100%; }
   .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation-label) { display: revert; }
   .is-collapsed .brand { display: grid; }
   .is-collapsed .agency { display: grid; }
-  .is-collapsed .navigation :is(a, button) { justify-content: flex-start; padding-inline: .75rem; }
-  .is-collapsed .nav-submenu { display: block; }
+  .is-collapsed .navigation :is(a, button):not(.agency-menu-option) { justify-content: flex-start; padding-inline: .75rem; }
   .mobile-menu { display: grid; margin-right: .35rem; }
   .toolbar { gap: .8rem; }
 }

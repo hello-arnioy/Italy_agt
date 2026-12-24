@@ -18,7 +18,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const agencyLogo = `assets/${onRetrieve ? "retrieve" : "images"}/agency.png`;
   const agencyEmail = "support@skyairtravels.it";
   const mobile = matchMedia("(max-width: 800px)");
-  const submenus = [];
+  const sideMenus = [];
 
   sidebar.setAttribute("aria-label", "Workspace navigation");
   sidebar.setAttribute("data-i18n-aria", "");
@@ -93,7 +93,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
     agencyMenu.append(item);
     if (href) continue;
     item.addEventListener("click", () => {
-      closeAgencyMenu();
+      closeSideMenu(agencyMenu);
       agencyTrigger.focus({ preventScroll: true });
       let content;
       if (label === "Agency Settings") {
@@ -108,35 +108,49 @@ function mountWorkspaceSidebar(picker, showInfo) {
     });
   }
 
-  function closeAgencyMenu() {
-    if (agencyMenu.matches(":popover-open")) agencyMenu.hidePopover();
+  function closeSideMenu(menu) {
+    if (menu.matches(":popover-open")) menu.hidePopover();
   }
 
-  function positionAgencyMenu() {
-    if (!agencyMenu.matches(":popover-open")) return;
-    const card = agencyCard.getBoundingClientRect();
-    const viewport = document.documentElement;
-    const gap = 8;
-    const width = agencyMenu.offsetWidth;
-    const besideCard = card.right + gap + width <= viewport.clientWidth - gap;
-    const left = besideCard ? card.right + gap : card.left;
-    const top = besideCard ? card.top : card.bottom + gap;
-    agencyMenu.style.left = `${Math.max(gap, Math.min(left, viewport.clientWidth - width - gap))}px`;
-    agencyMenu.style.top = `${Math.max(gap, Math.min(top, viewport.clientHeight - agencyMenu.offsetHeight - gap))}px`;
-  }
+  function bindSideMenu(trigger, menu, anchor, edge = anchor) {
+    sideMenus.push(menu);
+    trigger.setAttribute("popovertarget", menu.id);
+    trigger.setAttribute("aria-controls", menu.id);
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", () => picker.close());
 
-  agencyMenu.addEventListener("toggle", positionAgencyMenu);
-  agencyTrigger.addEventListener("click", () => picker.close());
-  for (const target of [agencyTrigger, agencyMenu]) {
-    target.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !agencyMenu.matches(":popover-open")) return;
-      event.preventDefault();
-      closeAgencyMenu();
-      agencyTrigger.focus({ preventScroll: true });
+    function position() {
+      if (!menu.matches(":popover-open")) return;
+      const bounds = anchor.getBoundingClientRect();
+      const viewport = document.documentElement;
+      const gap = 8;
+      const right = edge.getBoundingClientRect().right + gap;
+      const fitsBeside = right + menu.offsetWidth <= viewport.clientWidth - gap;
+      const left = fitsBeside ? right : bounds.left;
+      const top = fitsBeside ? bounds.top : bounds.bottom + gap;
+      menu.style.left = `${Math.max(gap, Math.min(left, viewport.clientWidth - menu.offsetWidth - gap))}px`;
+      menu.style.top = `${Math.max(gap, Math.min(top, viewport.clientHeight - menu.offsetHeight - gap))}px`;
+    }
+
+    menu.addEventListener("toggle", () => {
+      trigger.setAttribute("aria-expanded", String(menu.matches(":popover-open")));
+      position();
     });
+    window.addEventListener("resize", position);
+    for (const target of [trigger, menu]) {
+      target.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !menu.matches(":popover-open")) return;
+        event.preventDefault();
+        closeSideMenu(menu);
+        trigger.focus({ preventScroll: true });
+      });
+    }
   }
-  window.addEventListener("resize", positionAgencyMenu);
-  sidebar.addEventListener("scroll", closeAgencyMenu, { passive: true });
+
+  function closeSideMenus() { sideMenus.forEach(closeSideMenu); }
+
+  bindSideMenu(agencyTrigger, agencyMenu, agencyCard);
+  sidebar.addEventListener("scroll", closeSideMenus, { passive: true });
 
   const pnrInput = sidebar.querySelector('.sidebar-pnr input[name="q"]');
   const pnrSubmit = sidebar.querySelector('.sidebar-pnr button');
@@ -159,57 +173,58 @@ function mountWorkspaceSidebar(picker, showInfo) {
   mobileMenu.append(mobileIcon);
   workspace.querySelector(".breadcrumb").prepend(mobileMenu);
 
-  function setSubmenu({ trigger, menu }, open) {
-    trigger.setAttribute("aria-expanded", String(open));
-    menu.hidden = !open;
-  }
-
-  function showSubmenus(browsed) {
-    for (const submenu of submenus) {
-      const selected = Boolean(submenu.menu.querySelector("[aria-current]"));
-      setSubmenu(submenu, submenu === browsed || selected);
-    }
-  }
-
-  function showUnavailableItem(item, label) {
-    sidebar.querySelector(".nav-submenu [aria-current], .navigation > [aria-current='true']")?.removeAttribute("aria-current");
-    item.setAttribute("aria-current", "true");
-    showSubmenus();
+  function showUnavailableItem(label) {
     showInfo(label, flightElement("p", flightText("This page is not available in this release.")));
   }
 
-  function addSubmenu(trigger, id, items) {
-    const menu = flightElement("ul", "", "nav-submenu");
+  const submenuIcons = {
+    Profiles: "account-circle", Templates: "agreement", Drafts: "edit-outline", Signed: "check",
+    "Search List": "search", "Request List": "agreement", "Login Report": "account-circle",
+    "Daily Report": "clock", "Sales Reports": "reports", Ledger: "ledger",
+    Offices: "storefront", Users: "account-circle", Airlines: "flight", Airports: "takeoff",
+    "Mass Permission": "shield", "Forms of Payment": "payments", Banners: "dashboard",
+    "Search Control": "search", Backend: "configuration", "Search Engine": "search",
+  };
+
+  function addSubmenu(trigger, id, label, icon, items) {
+    const menu = flightElement("div", "", "agency-menu nav-submenu");
     menu.id = id;
-    const submenu = { trigger, menu };
-    submenus.push(submenu);
-    trigger.classList.add("nav-submenu-trigger");
-    trigger.setAttribute("aria-controls", id);
-    trigger.addEventListener("click", () => {
-      const collapsed = !mobile.matches && workspace.classList.contains("is-collapsed");
-      if (collapsed) setSidebar(true);
-      if (!menu.hidden && menu.querySelector("[aria-current]")) return;
-      showSubmenus(collapsed || menu.hidden ? submenu : null);
-    });
+    menu.setAttribute("popover", "auto");
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", label);
+    menu.setAttribute("data-i18n-aria", "");
+    const heading = flightElement("p", label, "nav-submenu-heading");
+    heading.setAttribute("data-i18n", "");
+    menu.append(heading);
 
     for (const item of items) {
-      const entry = document.createElement("li");
-      const option = typeof item === "string"
-        ? flightElement("button", item)
-        : flightElement("a", item.label);
-      option.setAttribute("data-i18n", "");
-      if (typeof item === "string") {
-        option.type = "button";
-        option.addEventListener("click", () => showUnavailableItem(option, item));
+      const entry = typeof item === "string" ? { label: item } : item;
+      const option = flightElement(entry.href ? "a" : "button", "", "agency-menu-option");
+      const symbol = flightElement("span", "", "agency-menu-icon");
+      symbol.setAttribute("aria-hidden", "true");
+      symbol.style.setProperty("--agency-option-icon", `var(--symbol-${submenuIcons[entry.label] ?? icon})`);
+      const caption = flightElement("span", entry.label);
+      caption.setAttribute("data-i18n", "");
+      option.append(symbol, caption);
+      if (entry.href) {
+        option.href = entry.href;
+        if (entry.current) {
+          option.setAttribute("aria-current", entry.current);
+          trigger.classList.add("has-current-submenu");
+        }
       } else {
-        option.href = item.href;
-        if (item.current) option.setAttribute("aria-current", item.current);
+        option.type = "button";
+        option.addEventListener("click", () => {
+          closeSideMenu(menu);
+          trigger.focus({ preventScroll: true });
+          showUnavailableItem(entry.label);
+        });
       }
-      entry.append(option);
-      menu.append(entry);
+      menu.append(option);
     }
-    setSubmenu(submenu, Boolean(menu.querySelector("[aria-current]")));
+    trigger.classList.add("nav-submenu-trigger");
     trigger.after(menu);
+    bindSideMenu(trigger, menu, trigger, sidebar);
   }
 
   const nav = [
@@ -267,31 +282,29 @@ function mountWorkspaceSidebar(picker, showInfo) {
       caption.setAttribute("data-i18n", "");
       control.append(image, caption);
       group.append(control);
-      if (children) addSubmenu(control, id, children);
-      else if (!href) control.addEventListener("click", () => showUnavailableItem(control, label));
+      if (children) addSubmenu(control, id, label, icon, children);
+      else if (!href) control.addEventListener("click", () => showUnavailableItem(label));
     }
     sidebar.querySelector(".balance").before(group);
   }
 
   function setSidebar(active) {
-    if (!active) closeAgencyMenu();
+    if (!active) closeSideMenus();
     if (mobile.matches) {
       workspace.classList.toggle("is-menu-open", active);
       mobileMenu.setAttribute("aria-expanded", String(active));
       collapse.setAttribute("aria-expanded", String(active));
       collapse.setAttribute("aria-label", flightText("Close sidebar"));
-      for (const { trigger, menu } of submenus) trigger.setAttribute("aria-expanded", String(!menu.hidden));
       return;
     }
     workspace.classList.toggle("is-collapsed", !active);
-    for (const { trigger, menu } of submenus) trigger.setAttribute("aria-expanded", String(active && !menu.hidden));
     collapse.setAttribute("aria-expanded", String(active));
     collapse.setAttribute("aria-label", flightText(active ? "Collapse sidebar" : "Expand sidebar"));
   }
 
   function focusPnrSearch() {
     picker.close();
-    closeAgencyMenu();
+    closeSideMenus();
     setSidebar(true);
     pnrInput.focus();
     pnrInput.select();
@@ -321,6 +334,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
     if (next) collapse.focus();
   });
   mobile.addEventListener("change", () => {
+    closeSideMenus();
     workspace.classList.remove("is-menu-open");
     mobileMenu.setAttribute("aria-expanded", "false");
     setSidebar(!mobile.matches && !workspace.classList.contains("is-collapsed"));
