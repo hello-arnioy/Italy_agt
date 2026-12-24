@@ -7,6 +7,9 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const params = new URLSearchParams(location.search);
   const preview = params.get("demo") === "1";
   const demoSuffix = preview ? "?demo=1" : "";
+  const onUsers = page === "users.html";
+  const onAllUsers = onUsers && params.get("view") === "all";
+  const configurationUsers = "users.html?view=all" + (preview ? "&demo=1" : "");
   const onDashboard = page === "dashboard.html";
   const onFlightSearch = page === "flight-search.html";
   const onRetrieve = page === "booking-retrieve.html";
@@ -73,7 +76,7 @@ function mountWorkspaceSidebar(picker, showInfo) {
     const item = flightElement(href ? "a" : "button", "", "agency-menu-option");
     if (href) {
       item.href = href;
-      if (href.split("?")[0] === page) item.setAttribute("aria-current", "page");
+      if (href.split("?")[0] === page && !onAllUsers) item.setAttribute("aria-current", "page");
     } else item.type = "button";
     const icon = flightElement("span", "", "agency-menu-icon");
     icon.setAttribute("aria-hidden", "true");
@@ -228,7 +231,8 @@ function mountWorkspaceSidebar(picker, showInfo) {
         icon: "reports",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
       { label: "Configuration", id: "configuration-submenu", icon: "configuration",
-        items: ["Offices", "Users",
+        items: ["Offices",
+          { label: "Users", href: configurationUsers, current: onAllUsers && "page" },
           { label: "Airlines", href: "airlines.html", current: page === "airlines.html" && "page" },
           { label: "Airports", href: "airports.html", current: page === "airports.html" && "page" },
           "Mass Permission", "Forms of Payment", "Banners", "Search Control"] },

@@ -1,5 +1,6 @@
 "use strict";
 
+const DEMO_AGENCY_NAME = "Sky Air Travels";
 const DEMO_USERS_KEY = "popular.demoUsers";
 const DEMO_ROLES_KEY = "popular.demoRoles";
 const DEMO_ROLE_ASSIGNMENTS_KEY = "popular.demoRoleAssignments";
@@ -28,7 +29,7 @@ function sampleDemoUsers() {
     "Paolo Esposito", "Rita Bellini", "Sara Colombo", "Sofia Rinaldi", "Teresa Giordano", "Vera Mancini",
     "Viola Ferrari", "Zoe Bianchi",
   ];
-  const agencies = ["Sky Air Travels", "Adriatic Travel Services", "Roma Travel Partners", "Milano Travel Office"];
+  const agencies = [DEMO_AGENCY_NAME, "Adriatic Travel Services", "Roma Travel Partners", "Milano Travel Office"];
   return sampleNames.map((name, index) => {
     const username = name.toLowerCase().replaceAll(" ", ".");
     return { name, username, email: username + "@example.com", agency: agencies[index % agencies.length],
