@@ -203,9 +203,9 @@ img { display: block; max-width: 100%; }
   text-align: start;
   text-decoration: none;
 }
+.agency-menu > .agency-menu-option + .agency-menu-option { margin-block-start: 4px; }
 .agency-menu :is(.agency-menu-help, .agency-menu-invite) {
   min-height: 48px;
-  margin-top: 4px;
   border-top: 1px solid var(--line);
 }
 .agency-menu .agency-menu-invite {
@@ -305,7 +305,6 @@ img { display: block; max-width: 100%; }
 .navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
 .navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
 .nav-submenu { padding-block: 16px; }
-.nav-submenu > .agency-menu-option + .agency-menu-option { margin-block-start: var(--nav-row-gap); }
 .nav-submenu-heading {
   padding: 0 8px 12px;
   margin-bottom: 4px;
