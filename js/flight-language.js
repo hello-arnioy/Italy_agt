@@ -757,6 +757,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Use an internal banner name to identify and manage this banner easily.": "Usa un nome interno per identificare e gestire questo banner.",
   "Expiry Date": "Data di scadenza",
   "Upload Banner Image": "Carica l’immagine del banner",
+  "For the best display quality, use an image with a 1:1 aspect ratio.": "Per una visualizzazione ottimale, usa un’immagine con proporzioni 1:1.",
   "For the best display quality, use an image with a 3:1 aspect ratio.": "Per una visualizzazione ottimale, usa un’immagine con proporzioni 3:1.",
   "Supported formats: PNG, JPEG": "Formati supportati: PNG, JPEG",
   "Maximum file size: 2 MB": "Dimensione massima del file: 2 MB",

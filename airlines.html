@@ -8,10 +8,10 @@
   <title>Airlines | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=row-menu-alignment">
+  <link rel="stylesheet" href="css/users.css?v=drawer-upload-designs">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=record-drawers" defer></script>
+  <script src="js/flight-language.js?v=drawer-upload-designs" defer></script>
   <script src="js/search-picker.js?v=row-menu-alignment" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
@@ -104,6 +104,13 @@
             <p id="catalog-code-help" class="catalog-field-help" data-i18n>Enter the 2-character IATA airline code.</p>
           </div>
           <div class="catalog-field">
+            <label for="catalog-entry-capping" class="record-muted-label" data-i18n>Capping</label>
+            <select id="catalog-entry-capping" name="capping" aria-describedby="catalog-capping-help">
+              <option value="true" data-i18n>True</option><option value="false" data-i18n>False</option>
+            </select>
+            <p id="catalog-capping-help" class="catalog-field-help" data-i18n>Enable this option if capping applies to this airline.</p>
+          </div>
+          <div class="catalog-field">
             <label for="catalog-name" data-i18n>Airline Name</label>
             <input id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Biman Bangladesh Airlines" aria-describedby="catalog-name-help">
             <p id="catalog-name-help" class="catalog-field-help" data-i18n>Enter the full official name of the airline.</p>
@@ -112,23 +119,17 @@
         <section class="record-image-upload" aria-labelledby="catalog-logo-title">
           <h3 id="catalog-logo-title" data-i18n>Upload Logo</h3>
           <input id="catalog-logo-file" type="file" accept="image/png,image/jpeg" hidden>
-          <button id="catalog-logo-upload" class="record-image-trigger" type="button" aria-describedby="catalog-logo-types catalog-logo-size">
+          <button id="catalog-logo-upload" class="record-image-trigger" type="button" aria-describedby="catalog-logo-ratio catalog-logo-types catalog-logo-size">
             <span data-i18n>Click to upload or drag and drop</span>
             <span id="catalog-logo-filename" class="record-image-filename" hidden></span>
           </button>
-          <div class="record-image-help">
-            <p id="catalog-logo-types"><span data-i18n>Supported files</span> <strong>PNG, JPEG</strong></p>
-            <p id="catalog-logo-size"><span data-i18n>Max file size</span> <strong>2 MB</strong></p>
-          </div>
+          <p id="catalog-logo-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 1:1 aspect ratio.</p>
+          <ul class="record-image-specs">
+            <li id="catalog-logo-types" data-i18n>Supported formats: PNG, JPEG</li>
+            <li id="catalog-logo-size" data-i18n>Maximum file size: 2 MB</li>
+          </ul>
           <p id="catalog-logo-feedback" class="record-image-feedback" role="alert"></p>
         </section>
-        <div class="catalog-field catalog-capping-field">
-          <label for="catalog-entry-capping" data-i18n>Capping</label>
-          <select id="catalog-entry-capping" name="capping" aria-describedby="catalog-capping-help">
-            <option value="true" data-i18n>True</option><option value="false" data-i18n>False</option>
-          </select>
-          <p id="catalog-capping-help" class="catalog-field-help" data-i18n>Enable this option if capping applies to this airline.</p>
-        </div>
         <p id="catalog-form-feedback" role="alert"></p>
       </div>
       <div class="record-drawer-actions">

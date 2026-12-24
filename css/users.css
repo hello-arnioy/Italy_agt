@@ -276,7 +276,7 @@ body:has(.record-drawer[open]) { overflow: hidden; }
   justify-items: center;
   gap: .5rem;
   width: 100%;
-  min-height: clamp(5rem, 15.6dvh, 10rem);
+  min-height: clamp(5rem, 11.7dvh, 8rem);
   margin-top: .75rem;
   padding: .75rem;
   border: 1px dashed var(--line);
@@ -286,7 +286,11 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .record-image-trigger:is(:hover, .is-dragging) { background: var(--selected); }
 .record-image-trigger:focus-visible { outline-offset: -2px; }
 .record-image-filename { color: var(--ink); font-size: .8rem; font-weight: 400; overflow-wrap: anywhere; }
-.record-image-help { display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-top: .85rem; font-size: .8rem; }
+.record-image-trigger > [data-i18n] { text-decoration: underline; text-underline-offset: .17em; }
+.record-image-ratio, .record-image-specs { font-size: .875rem; line-height: 1.5; }
+.record-image-ratio { margin-top: .95rem; }
+.record-image-specs { margin: .25rem 0 0; padding-inline-start: 1.15rem; }
+.record-image-specs li + li { margin-top: .25rem; }
 .catalog-station-field { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.25rem; background: var(--soft); }
 .catalog-station-field label { font-weight: 600; font-size: 1rem; }
 .catalog-station-field p { margin-top: .55rem; }
@@ -335,11 +339,6 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .catalog-page[data-catalog="banners"] #search-picker[data-picker="calendar"] { width: 22rem; }
 .catalog-page[data-catalog="banners"] .calendar-months { grid-template-columns: minmax(0, 1fr); }
 .banner-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
-.banner-form-fields .record-image-trigger { min-height: clamp(5rem, 11.7dvh, 8rem); }
-.banner-image-ratio, .banner-image-specs { font-size: .875rem; line-height: 1.5; }
-.banner-image-ratio { margin-top: .95rem; }
-.banner-image-specs { margin: .25rem 0 0; padding-inline-start: 1.15rem; }
-.banner-image-specs li + li { margin-top: .25rem; }
 .banner-expiry-display { display: none; }
 @supports selector(input::-webkit-datetime-edit) {
   .banner-expiry-field { position: relative; }

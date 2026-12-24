@@ -147,7 +147,7 @@
       filename: $("#user-image-filename"),
       feedback: imageFeedback,
       saveButton,
-      invalidMessage: "Choose one JPEG image no larger than 2 MB.",
+      invalidMessage: "Choose one PNG or JPEG image no larger than 2 MB.",
     });
     let formRevision = 0;
 
@@ -202,7 +202,7 @@
           user.imageName = file.name;
         } catch {
           if (revision === formRevision && dialog.open) {
-            imageFeedback.textContent = flightText("Could not read the image. Choose a valid JPEG image.");
+            imageFeedback.textContent = flightText("Could not read the image. Choose a valid PNG or JPEG image.");
             $("#user-image-upload").focus();
           }
           return;
