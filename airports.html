@@ -6,9 +6,9 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Airports | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
+  <link rel="stylesheet" href="css/workspace.css?v=shared-controls">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=record-drawers">
+  <link rel="stylesheet" href="css/users.css?v=shared-controls">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=record-drawers" defer></script>
@@ -43,7 +43,7 @@
           </div>
           <div class="user-actions">
             <button class="user-outline" id="export-catalog" type="button" disabled><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
-            <button class="primary" id="catalog-record" type="button" aria-haspopup="dialog" aria-controls="catalog-record-dialog" data-i18n>Add Airport</button>
+            <button class="primary action-with-icon" id="catalog-record" type="button" aria-haspopup="dialog" aria-controls="catalog-record-dialog"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add Airport</span></button>
           </div>
         </header>
         <form id="catalog-filters" role="search">
@@ -120,7 +120,7 @@
             <label for="catalog-station" data-i18n>Train Station</label>
             <p id="catalog-station-help" class="catalog-field-help" data-i18n>Enable this if the location is a railway station rather than an airport.</p>
           </div>
-          <input id="catalog-station" name="trainStation" type="checkbox" role="switch" aria-describedby="catalog-station-help">
+          <input id="catalog-station" name="trainStation" class="permission-switch" type="checkbox" role="switch" aria-describedby="catalog-station-help">
         </div>
         <p id="catalog-form-feedback" role="alert"></p>
       </div>
@@ -130,10 +130,15 @@
       </div>
     </form>
   </dialog>
-  <dialog id="catalog-delete-dialog" aria-labelledby="catalog-delete-title">
-    <div class="dialog-heading"><h2 id="catalog-delete-title" data-i18n>Delete record?</h2></div>
-    <p id="catalog-delete-message"></p>
-    <form method="dialog" class="user-actions">
+  <dialog class="catalog-confirmation" id="catalog-delete-dialog" aria-labelledby="catalog-delete-title" aria-describedby="catalog-delete-message">
+    <header class="catalog-confirmation-heading">
+      <div class="record-drawer-heading-copy">
+        <h2 id="catalog-delete-title" data-i18n>Delete record?</h2>
+        <p id="catalog-delete-message"></p>
+      </div>
+      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </header>
+    <form method="dialog" class="catalog-confirmation-actions">
       <button class="user-outline" type="submit" value="cancel" autofocus data-i18n>Cancel</button>
       <button class="primary" type="submit" value="delete" data-i18n>Delete</button>
     </form>

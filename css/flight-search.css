@@ -160,6 +160,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
   padding: 1.2rem 1.25rem 1.05rem;
   background: var(--soft);
   text-align: left;
+  text-decoration: none;
 }
 .history-card:hover { background: var(--selected); }
 .history-card strong { font-weight: 600; padding-inline-end: 2rem; overflow-wrap: anywhere; text-transform: uppercase; font-size: clamp(1rem, 1.4vw, 1.15rem); }
@@ -167,7 +168,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .history-route { display: flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 500; letter-spacing: .19em; }
 .history-route img { width: 1.05rem; height: 1.05rem; }
 .history-card small { margin-top: .78rem; color: var(--muted); font-size: .78rem; }
-#history-empty { color: var(--muted); }
+.history-empty { color: var(--muted); }
 @container (max-width: 45rem) {
   .history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

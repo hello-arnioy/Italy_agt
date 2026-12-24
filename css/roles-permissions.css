@@ -213,23 +213,6 @@
 .permission-row + .permission-row { border-top: 1px solid var(--line); }
 .permission-name { font: 500 max(12px, .8rem)/1.45 var(--mono); overflow-wrap: anywhere; }
 #role-form .permission-row select { width: min(16.25rem, 43%); flex: none; }
-.permission-switch {
-  appearance: none;
-  display: grid;
-  align-items: center;
-  width: 2rem;
-  height: 1.17rem;
-  margin: 0;
-  padding: .125rem;
-  border: 0;
-  border-radius: 1rem;
-  background: var(--muted);
-  cursor: pointer;
-  flex: none;
-}
-.permission-switch::before { content: ""; width: .92rem; height: .92rem; border-radius: 50%; background: #fff; }
-.permission-switch:checked { justify-items: end; background: var(--red); }
-.permission-switch:disabled { opacity: .6; cursor: default; }
 @media (min-width: 801px) {
   .role-editor-details {
     position: sticky;

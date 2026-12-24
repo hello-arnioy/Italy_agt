@@ -6,9 +6,9 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Users | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
+  <link rel="stylesheet" href="css/workspace.css?v=shared-controls">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=record-drawers">
+  <link rel="stylesheet" href="css/users.css?v=shared-controls">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=record-drawers" defer></script>
@@ -17,7 +17,7 @@
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
   <script src="js/record-image-upload.js" defer></script>
-  <script src="js/users.js?v=record-drawers" defer></script>
+  <script src="js/users.js?v=shared-controls" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -45,7 +45,7 @@
           </div>
           <div class="user-actions">
             <button class="user-outline" id="export-users" type="button" disabled><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
-            <button class="primary" id="add-user" type="button" aria-haspopup="dialog" aria-controls="add-user-dialog" data-i18n>Add New User</button>
+            <button class="primary action-with-icon" id="add-user" type="button" aria-haspopup="dialog" aria-controls="add-user-dialog"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add New User</span></button>
           </div>
         </header>
         <form id="user-filters" role="search">
@@ -145,17 +145,6 @@
           <label for="new-user-role" class="record-muted-label" data-i18n>Select Designation</label>
           <select id="new-user-role" name="role" required></select>
         </div>
-        <details class="user-additional-details">
-          <summary data-i18n>Additional details</summary>
-          <div class="catalog-field">
-            <label for="new-user-email" data-i18n>Email</label>
-            <input id="new-user-email" name="email" type="email" maxlength="120" autocomplete="off">
-          </div>
-          <div class="catalog-field">
-            <label for="new-user-agency" data-i18n>Agency Name</label>
-            <input id="new-user-agency" name="agency" maxlength="100" value="Sky Air Travels">
-          </div>
-        </details>
         <p id="user-form-feedback" role="alert"></p>
       </div>
       <div class="record-drawer-actions">

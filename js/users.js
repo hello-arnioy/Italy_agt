@@ -18,7 +18,6 @@
   const form = $("#add-user-form");
   const feedback = $("#user-form-feedback");
   const saveButton = form.querySelector('[type="submit"]');
-  const details = form.querySelector("details");
   const callingCode = form.elements.namedItem("callingCode");
   const phoneFlag = $(".user-phone-flag");
   const imageFeedback = $("#user-image-feedback");
@@ -154,7 +153,6 @@
   }
 
   callingCode.addEventListener("change", updatePhoneFlag);
-  details.addEventListener("invalid", () => { details.open = true; }, true);
   addButton.addEventListener("click", () => {
     picker.close();
     formRevision++;
@@ -164,7 +162,6 @@
     form.reset();
     saveButton.disabled = false;
     form.elements.namedItem("role").value = "Sales Executive";
-    details.open = false;
     updatePhoneFlag();
     imageUpload.reset();
     feedback.textContent = "";
@@ -186,7 +183,8 @@
     const user = {
       ...fields,
       name: firstName + " " + lastName,
-      agency: fields.agency || form.elements.namedItem("agency").defaultValue,
+      agency: "Sky Air Travels",
+      email: "",
       mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
       status: "Pending",
     };
@@ -210,13 +208,10 @@
     }
     const saved = savedDemoUsers();
     const users = listDemoUsers();
-    for (const [field, error] of [["username", "This username is already in use."], ["email", "This email is already in use."]]) {
-      if (user[field] && users.some(existing => existing[field]?.toLowerCase() === user[field].toLowerCase())) {
-        feedback.textContent = flightText(error);
-        if (field === "email") details.open = true;
-        form.elements.namedItem(field).focus();
-        return;
-      }
+    if (users.some(existing => existing.username.toLowerCase() === user.username.toLowerCase())) {
+      feedback.textContent = flightText("This username is already in use.");
+      form.elements.namedItem("username").focus();
+      return;
     }
     try {
       localStorage.setItem(DEMO_USERS_KEY, JSON.stringify([...saved, user]));

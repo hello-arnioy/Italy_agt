@@ -194,7 +194,6 @@
   padding: .35rem .75rem;
   outline-offset: -2px;
 }
-#catalog-delete-message { margin-bottom: 1rem; color: var(--muted); }
 body:has(.record-drawer[open]) { overflow: hidden; }
 .record-drawer {
   --drawer-inset: clamp(1rem, 2.22vw, 2.5rem);
@@ -242,9 +241,6 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .record-drawer-actions button { min-width: 0; min-height: 44px; }
 .catalog-form-fields, .user-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
 .user-name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-.user-additional-details { color: var(--muted); font-size: .85rem; }
-.user-additional-details summary { cursor: pointer; }
-.user-additional-details .catalog-field { margin-top: 1rem; color: var(--ink); }
 .catalog-field { display: grid; align-content: start; gap: .55rem; min-width: 0; }
 .catalog-field label, .record-image-upload h3, .catalog-station-field label { font-size: .95rem; font-weight: 500; }
 .catalog-field :is(input, select) {
@@ -293,23 +289,28 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .catalog-station-field { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.25rem; background: var(--soft); }
 .catalog-station-field label { font-weight: 600; font-size: 1rem; }
 .catalog-station-field p { margin-top: .55rem; }
-#catalog-station {
-  appearance: none;
-  display: grid;
-  align-items: center;
-  flex: none;
-  width: 2rem;
-  height: 1.17rem;
-  margin: 0;
-  padding: .125rem;
+.catalog-confirmation {
+  width: min(30rem, calc(100% - 2rem));
+  padding: clamp(1rem, 3vw, 1.75rem);
   border: 0;
-  border-radius: 1rem;
-  background: var(--line);
-  box-shadow: inset 0 0 0 1px var(--muted);
-  cursor: pointer;
 }
-#catalog-station::before { content: ""; width: .92rem; height: .92rem; border-radius: 50%; background: #fff; }
-#catalog-station:checked { justify-items: end; background: var(--red); box-shadow: none; }
+.catalog-confirmation::backdrop { background: rgb(0 0 0 / 40%); }
+.catalog-confirmation-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.catalog-confirmation-heading h2 { font-weight: 600; font-size: 1.25rem; }
+.catalog-confirmation-heading p { margin-top: .5rem; color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
+.catalog-confirmation-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.92fr);
+  gap: .5rem;
+  padding-top: 1.25rem;
+}
 :is(#user-form-feedback, #catalog-form-feedback, .record-image-feedback) { color: var(--accent-text); font-size: .8rem; }
 :is(#user-form-feedback, #catalog-form-feedback):empty { display: none; }
 #catalog-form-feedback:not(:empty), .record-image-feedback:not(:empty) { margin-top: .65rem; }

@@ -7,19 +7,19 @@
   <meta name="theme-color" content="#ffffff">
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/dashboard.css?v=neutral-focus">
+  <link rel="stylesheet" href="css/flight-search.css?v=recent-searches">
+  <link rel="stylesheet" href="css/dashboard.css?v=recent-searches">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=manage-bookings" defer></script>
   <script src="js/search-picker.js?v=sidebar-child-date" defer></script>
   <script src="js/workspace-sidebar.js?v=configuration-catalog" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/flight-search.js?v=dashboard" defer></script>
+  <script src="js/flight-search.js?v=recent-searches" defer></script>
   <script src="js/booking-records.js?v=dashboard" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/dashboard-sample.js?v=dashboard-review" defer></script>
-  <script src="js/dashboard.js?v=dashboard-review" defer></script>
+  <script src="js/dashboard.js?v=recent-searches" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -107,12 +107,15 @@
               <a href="flight-search.html" data-i18n>Flight Search</a>
             </div>
           </section>
-          <section class="dashboard-section" aria-labelledby="recent-searches">
-            <div class="dashboard-section-heading"><h2 id="recent-searches" data-i18n>Recent Searches</h2></div>
-            <div id="dashboard-searches"></div>
-            <p id="dashboard-search-empty" class="dashboard-empty" data-i18n>Recent searches will appear here.</p>
-          </section>
         </div>
+        <section class="dashboard-section recent" aria-labelledby="recent-searches">
+          <div class="section-heading">
+            <h2 id="recent-searches" data-i18n>Recent searches</h2>
+            <button type="button" class="text-link" data-i18n>Clear history</button>
+          </div>
+          <div id="dashboard-searches" class="history"></div>
+          <p id="dashboard-search-empty" class="history-empty" hidden data-i18n>Recent searches will appear here.</p>
+        </section>
       </main>
     </div>
   </div>

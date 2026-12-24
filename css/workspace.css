@@ -431,6 +431,27 @@ img { display: block; max-width: 100%; }
   .toolbar .avatar img { width: 1.9rem; height: 1.9rem; }
   .toolbar .icon-button:not(.avatar) img, .navbar-guide img { width: var(--icon-control); height: var(--icon-control); }
 }
+.action-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
+.action-with-icon img { flex: none; width: var(--icon-control); height: var(--icon-control); }
+.action-with-icon.primary img { filter: invert(1); }
+
+.permission-switch {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: 2rem;
+  height: 1.17rem;
+  margin: 0;
+  padding: .125rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--muted);
+  cursor: pointer;
+  flex: none;
+}
+.permission-switch::before { content: ""; width: .92rem; height: .92rem; border-radius: 50%; background: #fff; }
+.permission-switch:checked { justify-items: end; background: var(--red); }
+.permission-switch:disabled { opacity: .6; cursor: default; }
 .symbol-action { display: inline-grid; place-items: center; min-width: var(--icon-large); min-height: var(--icon-large); }
 .symbol-action img { width: var(--icon-control); height: var(--icon-control); }
 

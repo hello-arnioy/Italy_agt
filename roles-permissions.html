@@ -6,9 +6,9 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
+  <link rel="stylesheet" href="css/workspace.css?v=shared-controls">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=confirm-required-access">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=shared-controls">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=confirm-required-access" defer></script>
@@ -52,13 +52,13 @@
             <nav class="roles-list" aria-label="Roles" data-i18n-aria>
               <section class="navigation" aria-labelledby="default-roles"><h2 id="default-roles" data-i18n>Default roles</h2><div id="default-role-items"></div></section>
               <section class="navigation" aria-labelledby="custom-roles"><h2 id="custom-roles" data-i18n>Custom roles</h2><div id="custom-role-items"></div></section>
-              <button id="create-role" class="primary role-action" type="button" data-i18n>Create custom roles</button>
+              <button id="create-role" class="primary role-action action-with-icon" type="button"><img src="assets/icons/add.svg" alt=""><span data-i18n>Create custom roles</span></button>
             </nav>
             <section class="role-detail" aria-labelledby="role-name">
               <header class="role-heading">
                 <div><h2 id="role-name"></h2><p id="role-description"></p></div>
                 <div class="role-actions">
-                  <button id="assign-role" class="yellow-action role-action" type="button" aria-haspopup="dialog" aria-controls="role-assignment" data-i18n>Add user</button>
+                  <button id="assign-role" class="yellow-action role-action action-with-icon" type="button" aria-haspopup="dialog" aria-controls="role-assignment"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add user</span></button>
                   <button id="role-settings" class="role-outline role-icon-button" type="button" aria-label="Role settings" data-i18n-aria>
                     <img class="ink-icon" src="assets/icons/configuration.svg" alt="">
                   </button>

@@ -479,6 +479,60 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   };
 }
 
+function mountRecentFlightSearches(section, restoreSearch) {
+  const heading = section.querySelector("h2");
+  const container = section.querySelector(".history");
+  const empty = section.querySelector(".history-empty");
+  const clear = section.querySelector(".text-link");
+
+  function historyDate(value) {
+    return new Date(`${value}T12:00:00`).toLocaleDateString(flightLocale(), { day: "2-digit", month: "short" });
+  }
+
+  function render() {
+    const history = readFlightHistory();
+    container.replaceChildren();
+    empty.hidden = history.length > 0;
+    clear.hidden = history.length === 0;
+
+    for (const item of history) {
+      const first = item.legs[0];
+      const last = item.legs.at(-1);
+      const end = item.displayEnd || (item.trip === "round" ? item.returnDate : item.trip === "multi" ? last.date : "");
+      const mode = item.trip === "round" ? "round-trip" : "one-way";
+      const card = flightElement(restoreSearch ? "button" : "a", "", "history-card");
+      if (restoreSearch) {
+        card.type = "button";
+        card.addEventListener("click", () => restoreSearch(item));
+      } else card.href = flightSearchUrl("flight-search.html", item);
+      const route = flightElement("span", first.from, "history-route");
+      route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
+      const dates = end ? `${historyDate(first.date)} – ${historyDate(end)}` : historyDate(first.date);
+      const count = travelerCount(item.travelers);
+      const travelers = flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
+      card.append(
+        flightElement("strong", flightText(AIRPORTS[last.to][0])),
+        flightIcon("open", "open-icon ink-icon"),
+        route,
+        flightElement("small", `${dates} · ${travelers.toLowerCase()}`),
+      );
+      container.append(card);
+    }
+  }
+
+  clear.addEventListener("click", () => {
+    savePreference(FLIGHT_HISTORY_KEY, []);
+    render();
+    heading.tabIndex = -1;
+    heading.focus();
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === FLIGHT_HISTORY_KEY || event.key === null) render();
+  });
+  window.addEventListener("pageshow", event => { if (event.persisted) render(); });
+  return render;
+}
+
 (() => {
   const historyList = document.querySelector("#history");
   if (!historyList) return;
@@ -494,53 +548,9 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       location.assign(flightSearchUrl("flight-loading.html", request));
     },
   });
-  let history = readFlightHistory();
-
-  function historyDate(value) {
-    return new Date(`${value}T12:00:00`).toLocaleDateString(flightLocale(), { day: "2-digit", month: "short" });
-  }
-
-  function historyTravelers(travelers) {
-    const count = travelerCount(travelers);
-    return flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
-  }
-
-  function renderHistory() {
-    const container = $("#history");
-    container.replaceChildren();
-    $("#history-empty").hidden = history.length > 0;
-    $("#clear-history").hidden = history.length === 0;
-
-    for (const item of history) {
-      const first = item.legs[0];
-      const last = item.legs.at(-1);
-      const end = item.displayEnd || (item.trip === "round" ? item.returnDate : item.trip === "multi" ? last.date : "");
-      const mode = item.trip === "round" ? "round-trip" : "one-way";
-      const button = flightElement("button", "", "history-card");
-      button.type = "button";
-      const route = flightElement("span", first.from, "history-route");
-      route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
-      const dates = end ? `${historyDate(first.date)} – ${historyDate(end)}` : historyDate(first.date);
-      button.append(
-        flightElement("strong", flightText(AIRPORTS[last.to][0])),
-        flightIcon("open", "open-icon ink-icon"),
-        route,
-        flightElement("small", `${dates} · ${historyTravelers(item.travelers).toLowerCase()}`),
-      );
-      button.addEventListener("click", () => {
-        searchForm.setSearch(item);
-        $("[data-airport='from']").focus();
-      });
-      container.append(button);
-    }
-  }
-
-  $("#clear-history").addEventListener("click", () => {
-    history = [];
-    savePreference(FLIGHT_HISTORY_KEY, history);
-    renderHistory();
-    $("#recent-heading").tabIndex = -1;
-    $("#recent-heading").focus();
+  const renderHistory = mountRecentFlightSearches(historyList.closest(".recent"), item => {
+    searchForm.setSearch(item);
+    $("[data-airport='from']").focus();
   });
 
   setupFlightWorkspace(picker, {

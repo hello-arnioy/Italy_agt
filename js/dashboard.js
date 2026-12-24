@@ -7,7 +7,7 @@
   const make = flightElement;
   const list = $("#dashboard-bookings");
   const attention = $("#dashboard-attention");
-  const searches = $("#dashboard-searches");
+  const renderSearches = mountRecentFlightSearches($("#dashboard-searches").closest(".recent"));
   const preview = $("#dashboard-preview");
   let renderedDay;
   preview.hidden = !BOOKING_DEMO_PREVIEW;
@@ -163,18 +163,7 @@
     renderDailyBookings(records, now, number);
     renderBookingStatus(records, number);
 
-    const history = readFlightHistory(BOOKING_DEMO_PREVIEW ? INITIAL_HISTORY : []);
-    searches.replaceChildren(...history.map(request => {
-      const link = make("a", "", "dashboard-search");
-      link.href = flightSearchUrl("flight-search.html", request);
-      link.append(
-        make("strong", activityRoute(request)),
-        make("small", dateLabel(request.legs[0].date)),
-        flightIcon("open", "ink-icon"),
-      );
-      return link;
-    }));
-    $("#dashboard-search-empty").hidden = Boolean(history.length);
+    renderSearches();
   }
 
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
