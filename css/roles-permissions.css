@@ -126,16 +126,18 @@
 #role-form {
   display: grid;
   grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-  gap: 2rem;
 }
-.role-editor-details { border-inline-end: 1px solid var(--line); padding-inline-end: 2rem; }
+.role-editor-details { min-width: 0; padding-inline-end: 2rem; }
+.role-permissions { min-width: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 2rem; }
 .role-editor-heading { margin: 0; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.role-editor-heading h1 { font-size: clamp(22px, 1.8vw, 28px); }
+.role-editor-heading p { line-height: 1.5; }
 .role-editor-heading h1:focus, #roles-title:focus { outline: none; }
 .role-basics { padding-block: 2rem; border-bottom: 1px solid var(--line); }
 .role-basics h2, .role-permissions h2 { font-size: clamp(18px, 1.55vw, 23px); font-weight: 600; }
 .role-basics > p, .role-permissions > p { margin-top: .55rem; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .role-basics-fields { display: grid; gap: 1.5rem; margin-top: 2rem; }
-.role-basics-fields label { display: grid; gap: .55rem; font-size: .9rem; font-weight: 500; }
+.role-basics-fields label { display: grid; gap: .55rem; font-size: 14px; font-weight: 500; }
 .role-basics-fields :is(input, textarea) {
   width: 100%;
   min-height: 3rem;
@@ -145,11 +147,13 @@
   color: inherit;
   background: transparent;
   font: inherit;
+  font-weight: 400;
 }
 .role-basics-fields textarea { field-sizing: content; resize: vertical; }
 #role-name-help { font-size: .8rem; }
 .role-basics > .role-error { color: var(--accent-text); }
 .role-editor-actions { margin-top: 2rem; flex-wrap: wrap; }
+.role-editor-actions .role-action { font-weight: 600; }
 #save-role { min-inline-size: 7.5rem; }
 .permission-toolbar {
   display: flex;
@@ -164,7 +168,8 @@
   min-height: 2.5rem;
   padding: .45rem 1.5rem;
   background: var(--table-head);
-  font-size: .8rem;
+  font-size: 14px;
+  font-weight: 500;
 }
 .permission-tabs button:hover { background: var(--selected); }
 .permission-tabs button[aria-pressed="true"] { background: #ffcc14; color: #000; font-weight: 600; }
@@ -176,7 +181,7 @@
   padding: .35rem 2rem .35rem .7rem;
   border: 1px solid var(--line);
   background: var(--paper) var(--select-icon-image) right .65rem center / var(--icon-small) no-repeat;
-  font-size: .8rem;
+  font-size: 14px;
   text-overflow: ellipsis;
 }
 #role-form #role-booking-system { width: min(12.5rem, 100%); min-height: 2.5rem; font-weight: 600; }
@@ -200,7 +205,7 @@
   padding-block: .45rem;
 }
 .permission-row + .permission-row { border-top: 1px solid var(--line); }
-.permission-name { font: 700 .8rem/1.45 var(--mono); overflow-wrap: anywhere; }
+.permission-name { font: 600 max(12px, .8rem)/1.45 var(--mono); overflow-wrap: anywhere; }
 #role-form .permission-row select { width: min(16.25rem, 43%); flex: none; }
 .permission-switch {
   appearance: none;
@@ -219,14 +224,26 @@
 .permission-switch::before { content: ""; width: .92rem; height: .92rem; border-radius: 50%; background: #fff; }
 .permission-switch:checked { justify-items: end; background: var(--red); }
 .permission-switch:disabled { opacity: .6; cursor: default; }
+@media (min-width: 801px) {
+  .role-editor-details {
+    position: sticky;
+    inset-block-start: 6.25rem;
+    align-self: start;
+    max-height: calc(100dvh - 7.75rem);
+    overflow: auto;
+    padding: 4px 2rem 4px 4px;
+    margin: -4px 0 -4px -4px;
+  }
+}
 @media (max-width: 800px) {
   .roles-layout { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.5rem; }
   .roles-list { padding: 0 0 1rem; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .roles-list .navigation { margin-block: 0 .85rem; padding-bottom: .75rem; }
   .role-heading { margin-bottom: 1.25rem; }
   #role-feedback:not(:empty) { margin-top: 0; }
-  #role-form { grid-template-columns: minmax(0, 1fr); }
-  .role-editor-details { padding-inline-end: 0; border-inline-end: 0; }
+  #role-form { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .role-editor-details { padding-inline-end: 0; }
+  .role-permissions { border-inline-start: 0; padding-inline-start: 0; }
 }
 @media (max-width: 550px) {
   .roles-page .breadcrumb > strong { display: none; }
