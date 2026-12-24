@@ -331,6 +331,8 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .banner-date-filter .user-select::after { display: none; }
 .banner-date-filter img { flex: none; width: var(--icon-control); }
 .banner-date-filter .symbol-action { border: 1px solid var(--line); border-inline-start: 0; background: var(--paper); }
+.catalog-page[data-catalog="banners"] #search-picker[data-picker="calendar"] { width: 22rem; }
+.catalog-page[data-catalog="banners"] .calendar-months { grid-template-columns: minmax(0, 1fr); }
 .banner-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
 .banner-form-fields .record-image-trigger { min-height: clamp(5rem, 11.7dvh, 8rem); }
 .banner-image-ratio, .banner-image-specs { font-size: .875rem; line-height: 1.5; }
