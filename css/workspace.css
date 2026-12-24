@@ -312,15 +312,6 @@ img { display: block; max-width: 100%; }
   font-size: 14px;
   font-weight: 650;
 }
-.nav-submenu-trigger::after {
-  content: "";
-  flex: none;
-  width: var(--icon-small);
-  height: var(--icon-small);
-  margin-inline-start: auto;
-  background: currentColor;
-  mask: var(--symbol-chevron) center / contain no-repeat;
-}
 .navigation .nav-submenu-trigger:is([aria-expanded="true"], .has-current-submenu) {
   background: var(--selected);
   color: var(--accent-text);
@@ -370,7 +361,6 @@ img { display: block; max-width: 100%; }
 .is-collapsed .brand-row { justify-content: center; }
 .is-collapsed :is(.brand, .agency, .balance, .navigation h2, .navigation-label) { display: none; }
 .is-collapsed .navigation :is(a, button):not(.agency-menu-option) { justify-content: center; padding-inline: 0; }
-.is-collapsed .nav-submenu-trigger::after { display: none; }
 .is-collapsed .collapse img { transform: scaleX(-1); }
 [data-theme="dark"] .ink-icon { filter: invert(1); }
 
