@@ -11,12 +11,13 @@
   <link rel="stylesheet" href="css/roles-permissions.css?v=neutral-focus">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=grouped-permissions" defer></script>
+  <script src="js/flight-language.js?v=mass-permission" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
-  <script src="js/roles-permissions.js?v=grouped-permissions" defer></script>
+  <script src="js/role-permission-catalog.js?v=mass-permission" defer></script>
+  <script src="js/roles-permissions.js?v=mass-permission" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -113,9 +114,7 @@
                 <button type="button" data-scope="general" data-i18n>General</button>
                 <button type="button" data-scope="sensitive" data-i18n>Sensitive</button>
               </div>
-              <select id="role-booking-system" name="bookingSystem" aria-label="Booking system" data-i18n-aria>
-                <option>Amadeus</option><option>Farelogix</option><option>TKConnect</option><option>Flydubai</option><option>AirArabia</option>
-              </select>
+              <select id="role-booking-system" name="bookingSystem" aria-label="Booking system" data-i18n-aria></select>
             </div>
             <div id="permission-options"></div>
           </section>

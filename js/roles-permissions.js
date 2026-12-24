@@ -6,26 +6,17 @@
   const roleForm = $("#role-form");
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
-  const gdsCategories = {
-    "Search & Book": ["Book a flight", "Fare calendar", "Read fare rules", "See higher fare options"],
-    "Manage the booking": ["Search the booking list", ["Retrieve a booking", "Open a booking"],
-      "Edit passenger details", "Get a new price for a booking", "Split a booking",
-      ["Change a booking", "Change flights before ticketing"], "Cancel a booking"],
-    "Issue the ticket": [["Issue tickets", "Issue a ticket"], "Pay by card (Nexi) and issue"],
-    "After ticketing": ["Cancel a ticket the same day (void)", ["Reissue tickets", "Change a ticket (reissue)"],
-      ["Refund tickets", "Refund a ticket"]],
-    "Reports & invoices": [["View reports", "Sales report"], "View invoices"],
+  const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
+  const legacyProviderNames = { TK: "TKConnect", G9: "AirArabia" };
+  const legacyPermissionKeys = {
+    "Open a booking": "Retrieve a booking",
+    "Change flights before ticketing": "Change a booking",
+    "Issue a ticket": "Issue tickets",
+    "Change a ticket (reissue)": "Reissue tickets",
+    "Refund a ticket": "Refund tickets",
+    "Sales report": "View reports",
   };
-  const accessLevels = {
-    "Book a flight": [["search", "Search Flight"], ["allow", "Allow booking"]],
-    "Change a booking": [["allow", "All steps"]],
-    "Issue tickets": [["price", "See the ticket price"], ["allow", "Issue a ticket"]],
-    "Reissue tickets": [["check", "Check if a ticket can be changed"], ["allow", "Change a ticket (reissue)"]],
-  };
-  const permissionGroups = {
-    general: { General: ["Manage bookings", "View payments"] },
-    sensitive: { Sensitive: ["Manage users", "Manage roles"] },
-  };
+  bookingSystem.replaceChildren(...bookingSystems.map(group => new Option(group.name, group.id)));
   const assignment = $("#role-assignment");
   const assignmentForm = $("#role-assignment-form");
   const selectAll = $("#select-role-members");
@@ -33,8 +24,7 @@
   let currentName = "Super Admin";
   let editing = null;
   let scope = "gds";
-  let permissions;
-  let gdsPermissions;
+  let permissionCodes;
   let members = [];
 
   function checkbox(label, checked = false) {
@@ -153,8 +143,7 @@
     editing = role ?? null;
     scope = "gds";
     bookingSystem.selectedIndex = 0;
-    permissions = new Set(role?.permissions);
-    gdsPermissions = structuredClone(role?.gdsPermissions ?? {});
+    permissionCodes = new Set(role?.permissionCodes ?? legacyPermissionCodes(role));
     roleForm.elements.namedItem("name").value = role ? roleLabel(role) : "";
     roleForm.elements.namedItem("name").readOnly = Boolean(role);
     roleForm.elements.namedItem("description").value = role?.description ?? "";
@@ -163,6 +152,31 @@
     $("#role-form-error").textContent = "";
     renderEditor();
     $("#role-editor-title").focus();
+  }
+
+  function legacyPermissionCodes(role) {
+    const codes = new Set();
+    if (!role) return codes;
+    const legacy = new Set(role.permissions);
+    if (legacy.has("Manage users")) ["USER_LIST", "USER_VIEW"].forEach(code => codes.add(code));
+    if (legacy.has("Manage roles")) ["PERMISSION_LIST", "PERMISSION_VIEW"].forEach(code => codes.add(code));
+    if (legacy.has("View payments")) ["PAYMENTSLIP_LIST", "PAYMENTSLIP_VIEW"].forEach(code => codes.add(code));
+
+    for (const system of bookingSystems) {
+      const saved = role.gdsPermissions?.[legacyProviderNames[system.id] ?? system.name] ?? {};
+      for (const { name, code, steps } of Object.values(system.groups).flat()) {
+        const previous = saved[legacyPermissionKeys[name] ?? name];
+        if (steps) {
+          const count = previous === "allow" || previous === true ? steps.length
+            : ["search", "price", "check"].includes(previous) ? 1 : 0;
+          steps.slice(0, count).forEach(([step]) => codes.add(step));
+        } else if (previous === true || previous === "allow" || (previous === undefined && legacy.has("Manage bookings")
+          && ["Open a booking", "Search the booking list"].includes(name))) {
+          codes.add(code);
+        }
+      }
+    }
+    return codes;
   }
 
   function renderEditor() {
@@ -176,48 +190,54 @@
     $("#role-booking-system").hidden = scope !== "gds";
     for (const button of permissionScopes) button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
 
-    const isGds = scope === "gds";
-    const provider = bookingSystem.value;
-    const gds = gdsPermissions[provider] ?? {};
+    const groups = scope === "gds"
+      ? [bookingSystems.find(system => system.id === bookingSystem.value)]
+      : ROLE_PERMISSION_CATALOG.filter(group => group.scope === scope);
     const fullAccess = editing?.name === "Super Admin";
-    const setGdsPermission = (permission, value) => {
-      gds[permission] = value;
-      gdsPermissions[provider] = gds;
-    };
-
-    $("#permission-options").replaceChildren(...Object.entries(isGds ? gdsCategories : permissionGroups[scope])
-      .map(([heading, rows]) => {
-        const section = flightElement("section", "", "permission-group");
-        section.append(flightElement("h3", flightText(heading)));
-        for (const entry of rows) {
-          const [key, name] = typeof entry === "string" ? [entry, entry] : entry;
-          const label = flightElement("label", "", "permission-row");
-          const text = flightElement("span", flightText(name), "permission-name");
-          if (Object.hasOwn(accessLevels, key)) {
-            const select = document.createElement("select");
-            select.append(new Option(flightText("No access"), "none"),
-              ...accessLevels[key].map(([value, title]) => new Option(flightText(title), value)));
-            const stored = gds[key] ?? fullAccess;
-            select.value = typeof stored === "boolean" ? (stored ? "allow" : "none") : stored;
-            select.disabled = fixed;
-            select.addEventListener("change", () => setGdsPermission(key, select.value));
-            label.append(text, select);
-          } else {
-            const input = checkbox(flightText(name), isGds ? gds[key] ?? fullAccess : permissions.has(key));
-            input.className = "permission-switch";
-            input.setAttribute("role", "switch");
-            input.disabled = fixed;
-            input.addEventListener("change", () => {
-              if (isGds) setGdsPermission(key, input.checked);
-              else if (input.checked) permissions.add(key);
-              else permissions.delete(key);
+    const flowControls = [];
+    const sections = groups.flatMap(group => Object.entries(group.groups).map(([heading, rows]) => {
+      const section = flightElement("section", "", "permission-group");
+      section.append(flightElement("h3", flightText(heading)));
+      for (const row of rows) {
+        const label = flightElement("label", "", "permission-row");
+        const text = flightElement("span", flightText(row.name), "permission-name");
+        if (row.steps) {
+          const select = document.createElement("select");
+          select.append(new Option(flightText("No access"), "0"), ...row.steps.map(([, step], index) =>
+            new Option(flightText(index + 1 === row.steps.length ? "All steps" : step), String(index + 1))));
+          const sync = () => {
+            const firstMissing = row.steps.findIndex(([code]) => !permissionCodes.has(code));
+            select.value = String(fullAccess || firstMissing === -1 ? row.steps.length : firstMissing);
+          };
+          flowControls.push(sync);
+          sync();
+          select.disabled = fixed;
+          select.addEventListener("change", () => {
+            row.steps.forEach(([code], index) => {
+              if (index < Number(select.value)) permissionCodes.add(code);
+              else permissionCodes.delete(code);
             });
-            label.append(text, input);
-          }
-          section.append(label);
+            flowControls.forEach(update => update());
+          });
+          label.append(text, select);
+        } else {
+          const input = checkbox(flightText("{group}: {name}", {
+            group: flightText(heading), name: flightText(row.name),
+          }), fullAccess || permissionCodes.has(row.code));
+          input.className = "permission-switch";
+          input.setAttribute("role", "switch");
+          input.disabled = fixed;
+          input.addEventListener("change", () => {
+            if (input.checked) permissionCodes.add(row.code);
+            else permissionCodes.delete(row.code);
+          });
+          label.append(text, input);
         }
-        return section;
-      }));
+        section.append(label);
+      }
+      return section;
+    }));
+    $("#permission-options").replaceChildren(...sections);
   }
 
   function showRoleRoute() {
@@ -273,7 +293,7 @@
       roleForm.elements.namedItem("name").focus();
       return;
     }
-    const role = { name, description: values.get("description").trim(), permissions: [...permissions], gdsPermissions };
+    const role = { ...editing, name, description: values.get("description").trim(), permissionCodes: [...permissionCodes] };
     try {
       localStorage.setItem(DEMO_ROLES_KEY, JSON.stringify([...demoRoleSettings().filter(item => item.name !== name), role]));
     } catch {
