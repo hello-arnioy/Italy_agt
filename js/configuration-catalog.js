@@ -20,10 +20,16 @@
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const entryDialog = $("#catalog-record-dialog");
   const entryForm = $("#catalog-record-form");
+  const saveButton = entryForm.querySelector('[type="submit"]');
+  const logoInput = $("#catalog-logo-file");
+  const logoUpload = $("#catalog-logo-upload");
+  const logoFeedback = $("#catalog-logo-feedback");
   const deleteDialog = $("#catalog-delete-dialog");
   const pagination = $("#catalog-pages");
   const exportButton = $("#export-catalog");
   const feedback = $("#catalog-form-feedback");
+  const entryDescription = $("#catalog-record-description");
+  const addDescription = entryDescription.textContent;
   const sortOptions = { ascending: "Sort by Name (A–Z)", descending: "Sort by Name (Z–A)" };
   const cappingOptions = { "": "Capping (all)", true: "True", false: "False" };
   const airlines = { ...AIRLINES, SQ: "Singapore Airlines", JL: "Japan Airlines", QF: "Qantas",
@@ -41,6 +47,8 @@
   let page = 1;
   let filtered = [];
   let editing = null;
+  let logoFile = null;
+  let entryRevision = 0;
   let deleting = null;
 
   function catalogRecords(overrides = readPreference(storageKey, {})) {
@@ -180,14 +188,75 @@
   bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => { pageSize = Number(value); });
 
   function openEntry(record) {
+    entryRevision++;
     editing = record;
+    logoFile = null;
     entryForm.reset();
+    saveButton.disabled = false;
     feedback.textContent = "";
     $("#catalog-record-title").textContent = flightText(record ? editLabel : addLabel);
-    for (const { dataset } of headers) {
-      if (record) entryForm.elements.namedItem(dataset.field).value = record[dataset.field] ?? "";
+    entryDescription.textContent = flightText(record ? "Update the details for this catalog entry." : addDescription);
+    if (record) {
+      for (const { dataset } of headers) {
+        const field = entryForm.elements.namedItem(dataset.field);
+        if (field) field.value = record[dataset.field] ?? "";
+      }
     }
+    if (isAirlines) {
+      logoUpload.classList.remove("is-dragging");
+      logoFeedback.textContent = "";
+      showLogoFilename(record?.logo);
+    } else $("#catalog-station").checked = record?.trainStation === true;
     entryDialog.showModal();
+  }
+
+  function showLogoFilename(name) {
+    const filename = $("#catalog-logo-filename");
+    filename.textContent = name ?? "";
+    filename.hidden = !name;
+  }
+
+  function selectLogo(files) {
+    if (!files.length || saveButton.disabled) return;
+    const [file] = files;
+    if (files.length !== 1 || !["image/png", "image/jpeg"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      logoFeedback.textContent = flightText("Choose one PNG or JPEG logo no larger than 2 MB.");
+      return;
+    }
+    logoFeedback.textContent = "";
+    logoFile = file;
+    showLogoFilename(file.name);
+  }
+
+  if (logoUpload) {
+    logoUpload.addEventListener("click", () => { if (!saveButton.disabled) logoInput.click(); });
+    logoInput.addEventListener("change", () => {
+      selectLogo(logoInput.files);
+      logoInput.value = "";
+    });
+    logoUpload.addEventListener("dragover", event => {
+      event.preventDefault();
+      if (!saveButton.disabled) logoUpload.classList.add("is-dragging");
+    });
+    logoUpload.addEventListener("dragleave", () => logoUpload.classList.remove("is-dragging"));
+    logoUpload.addEventListener("drop", event => {
+      event.preventDefault();
+      logoUpload.classList.remove("is-dragging");
+      selectLogo(event.dataTransfer.files);
+    });
+  }
+
+  async function readLogo(file) {
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => resolve(reader.result), { once: true });
+      reader.addEventListener("error", reject, { once: true });
+      reader.readAsDataURL(file);
+    });
+    const image = new Image();
+    image.src = data;
+    await image.decode();
+    return data;
   }
 
   function focusRecord(code) {
@@ -195,14 +264,33 @@
     (control ?? $("#catalog-record")).focus({ preventScroll: true });
   }
 
-  entryForm.addEventListener("submit", event => {
+  entryForm.addEventListener("submit", async event => {
     event.preventDefault();
+    if (saveButton.disabled) return;
     const record = Object.fromEntries([...new FormData(entryForm)].map(([key, value]) => [key, value.trim()]));
     record.code = record.code.toUpperCase();
     if (!record.name || (!isAirlines && (!record.city || !record.country))) {
       feedback.textContent = flightText("Fill in all required fields.");
       return;
     }
+    if (isAirlines) {
+      record.logo = logoFile?.name ?? editing?.logo ?? "";
+      if (logoFile) {
+        const revision = entryRevision;
+        saveButton.disabled = true;
+        try {
+          record.logoData = await readLogo(logoFile);
+        } catch {
+          if (revision === entryRevision && entryDialog.open) {
+            logoFeedback.textContent = flightText("Could not read the logo. Choose a valid PNG or JPEG image.");
+          }
+          return;
+        } finally {
+          if (revision === entryRevision) saveButton.disabled = false;
+        }
+        if (revision !== entryRevision || !entryDialog.open) return;
+      } else if (editing?.logoData) record.logoData = editing.logoData;
+    } else record.trainStation = $("#catalog-station").checked;
     const overrides = readPreference(storageKey, {});
     if (record.code !== editing?.code && catalogRecords(overrides).has(record.code)) {
       feedback.textContent = flightText("This code is already in use.");

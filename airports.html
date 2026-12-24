@@ -8,14 +8,14 @@
   <title>Airports | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=configuration-catalog">
+  <link rel="stylesheet" href="css/users.css?v=catalog-dialogs">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=configuration-catalog" defer></script>
+  <script src="js/flight-language.js?v=catalog-dialogs" defer></script>
   <script src="js/search-picker.js?v=payment-calendar" defer></script>
   <script src="js/workspace-sidebar.js?v=configuration-catalog" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/configuration-catalog.js?v=configuration-catalog" defer></script>
+  <script src="js/configuration-catalog.js?v=catalog-dialogs" defer></script>
 </head>
 <body class="catalog-page" data-catalog="airports">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -85,17 +85,38 @@
     <div id="picker-body"></div>
   </div>
 
-  <dialog id="catalog-record-dialog" aria-labelledby="catalog-record-title">
-    <div class="dialog-heading"><h2 id="catalog-record-title" data-i18n>Add Airport</h2>
-      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
-    </div>
+  <dialog id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
+    <header class="catalog-dialog-heading">
+      <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Airport</h2>
+      <p id="catalog-record-description" data-i18n>Enter the airport details to add it to your platform.</p>
+    </header>
     <form id="catalog-record-form">
-      <p class="user-form-note" data-i18n>Changes are saved in this browser for the demo.</p>
-      <div class="user-form-fields">
-        <label class="dialog-field"><span data-i18n>Code</span><input name="code" required autofocus maxlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters"></label>
-        <label class="dialog-field"><span data-i18n>Name</span><input name="name" required maxlength="120"></label>
-        <label class="dialog-field"><span data-i18n>City</span><input name="city" required maxlength="90"></label>
-        <label class="dialog-field"><span data-i18n>Country</span><input name="country" required maxlength="90"></label>
+      <div class="catalog-form-fields">
+        <div class="catalog-field">
+          <label for="catalog-code" data-i18n>Airport Code</label>
+          <input id="catalog-code" name="code" required maxlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters" placeholder="e.g. DAC" aria-describedby="catalog-code-help">
+          <p id="catalog-code-help" class="catalog-field-help" data-i18n>Enter the 3-character IATA airport code.</p>
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-name" data-i18n>Airport Name</label>
+          <input id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Hazrat Shahjalal International Airport" aria-describedby="catalog-name-help">
+          <p id="catalog-name-help" class="catalog-field-help" data-i18n>Enter the full official name of the airport.</p>
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-city" data-i18n>City Name</label>
+          <input id="catalog-city" name="city" required maxlength="90" placeholder="e.g. Dhaka">
+        </div>
+        <div class="catalog-field">
+          <label for="catalog-country" data-i18n>Country Name</label>
+          <input id="catalog-country" name="country" required maxlength="90" placeholder="e.g. Bangladesh">
+        </div>
+      </div>
+      <div class="catalog-station-field">
+        <div>
+          <label for="catalog-station" data-i18n>Train Station</label>
+          <p id="catalog-station-help" class="catalog-field-help" data-i18n>Enable this if the location is a railway station rather than an airport.</p>
+        </div>
+        <input id="catalog-station" name="trainStation" type="checkbox" role="switch" aria-describedby="catalog-station-help">
       </div>
       <p id="catalog-form-feedback" role="alert"></p>
       <div class="user-actions">
