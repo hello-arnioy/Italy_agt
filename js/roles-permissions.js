@@ -4,6 +4,7 @@
   const $ = selector => document.querySelector(selector);
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const roleForm = $("#role-form");
+  const removalDialog = $("#linked-permission-dialog");
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
@@ -15,9 +16,17 @@
     }
   }
   const flowCounts = new Map();
-  for (const { groups } of bookingSystems) {
-    for (const row of Object.values(groups).flat()) {
-      for (const [code] of row.steps ?? []) flowCounts.set(code, (flowCounts.get(code) ?? 0) + 1);
+  const permissionLabels = new Map();
+  for (const { groups, name, scope } of ROLE_PERMISSION_CATALOG) {
+    for (const [heading, rows] of Object.entries(groups)) {
+      const group = scope === "gds" ? name : heading;
+      for (const row of rows) {
+        if (row.code) permissionLabels.set(row.code, { group, name: row.name });
+        for (const [code, step] of row.steps ?? []) {
+          flowCounts.set(code, (flowCounts.get(code) ?? 0) + 1);
+          if (!permissionLabels.has(code)) permissionLabels.set(code, { group, name: step, flow: row.name });
+        }
+      }
     }
   }
   const legacyProviderNames = { TK: "TKConnect", G9: "AirArabia" };
@@ -38,6 +47,7 @@
   let editing = null;
   let scope = "gds";
   let permissionCodes;
+  let pendingRemoval;
   let members = [];
 
   function checkbox(label, checked = false) {
@@ -204,27 +214,62 @@
     return linked;
   }
 
-  function enablePermission(code) {
+  function enablePermission(draft, code) {
     for (const required of linkedPermissionCodes(code, key => ROLE_PERMISSION_REQUIREMENTS[key] ?? [])) {
-      permissionCodes.add(required);
+      draft.add(required);
     }
   }
 
-  function disablePermission(code, linked = linkedPermissionCodes(code, key => permissionDependents.get(key) ?? [])) {
-    for (const dependent of linked) permissionCodes.delete(dependent);
+  function disablePermission(draft, code, linked = linkedPermissionCodes(code, key => permissionDependents.get(key) ?? [])) {
+    for (const dependent of linked) draft.delete(dependent);
   }
 
-  function changePermissionLevel(steps, level) {
+  function changePermissionLevel(draft, steps, level) {
     const codes = steps.map(([code]) => code);
     for (const code of codes.slice(level).reverse()) {
-      if (!permissionCodes.has(code)) continue;
+      if (!draft.has(code)) continue;
       const linked = linkedPermissionCodes(code, key => permissionDependents.get(key) ?? []);
       const usedByAnotherFlow = flowCounts.get(code) > 1 && [...linked].some(dependent =>
-        !codes.includes(dependent) && flowCounts.has(dependent) && permissionCodes.has(dependent));
-      if (!usedByAnotherFlow) disablePermission(code, linked);
+        !codes.includes(dependent) && flowCounts.has(dependent) && draft.has(dependent));
+      if (!usedByAnotherFlow) disablePermission(draft, code, linked);
     }
-    codes.slice(0, level).forEach(enablePermission);
+    codes.slice(0, level).forEach(code => enablePermission(draft, code));
   }
+
+  function applyPermissionChange(control, directCodes, change, sync) {
+    const draft = new Set(permissionCodes);
+    change(draft);
+    const linked = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
+    if (!linked.length) {
+      permissionCodes = draft;
+      sync();
+      return;
+    }
+
+    const names = linked.map(code => {
+      const permission = permissionLabels.get(code);
+      if (!permission) return code;
+      const name = permission.flow
+        ? flightText("{group}: {name}", { group: flightText(permission.flow), name: flightText(permission.name) })
+        : flightText(permission.name);
+      return flightText("{group}: {name}", { group: flightText(permission.group), name });
+    });
+    $("#linked-permission-list").replaceChildren(...names.sort((a, b) => a.localeCompare(b, flightLocale()))
+      .map(name => flightElement("li", name)));
+    pendingRemoval = () => {
+      permissionCodes = draft;
+      sync();
+    };
+    sync();
+    control.focus({ preventScroll: true });
+    removalDialog.showModal();
+  }
+
+  removalDialog.querySelector("form").addEventListener("submit", event => {
+    if (event.submitter?.value === "remove") pendingRemoval?.();
+    pendingRemoval = null;
+  });
+  removalDialog.addEventListener("cancel", () => { pendingRemoval = null; });
 
   function renderEditor() {
     const fixed = Boolean(editing?.fixed);
@@ -261,8 +306,9 @@
           sync();
           select.disabled = fixed;
           select.addEventListener("change", () => {
-            changePermissionLevel(row.steps, Number(select.value));
-            syncPermissions();
+            const level = Number(select.value);
+            applyPermissionChange(select, row.steps.map(([code]) => code),
+              draft => changePermissionLevel(draft, row.steps, level), syncPermissions);
           });
           label.append(text, select);
         } else {
@@ -274,9 +320,8 @@
           input.disabled = fixed;
           syncControls.push(() => { input.checked = fullAccess || permissionCodes.has(row.code); });
           input.addEventListener("change", () => {
-            if (input.checked) enablePermission(row.code);
-            else disablePermission(row.code);
-            syncPermissions();
+            const change = input.checked ? enablePermission : disablePermission;
+            applyPermissionChange(input, [row.code], draft => change(draft, row.code), syncPermissions);
           });
           label.append(text, input);
         }
@@ -288,6 +333,10 @@
   }
 
   function showRoleRoute() {
+    if (removalDialog.open) {
+      pendingRemoval = null;
+      removalDialog.close();
+    }
     const params = new URLSearchParams(location.hash.slice(1));
     const roles = listDemoRoles(listDemoUsers());
     const role = roles.find(item => item.name === params.get("edit"));

@@ -121,6 +121,11 @@
 #role-assignment .role-actions button { min-height: 2.75rem; font-size: .95rem; }
 #role-assignment .primary { min-width: 10rem; }
 #role-assignment .role-outline { min-width: 6.25rem; }
+#linked-permission-dialog { width: min(34rem, calc(100% - 2rem)); }
+#linked-permission-list { margin: .75rem 0 1.25rem; padding-inline-start: 1.3rem; font-size: .875rem; }
+#linked-permission-list li { padding-block: .35rem; overflow-wrap: anywhere; }
+#linked-permission-list li + li { border-top: 1px solid var(--line); }
+#linked-permission-dialog .role-actions { flex-wrap: wrap; }
 .role-error { color: var(--accent-text); font-size: .85rem; }
 .role-error:empty { display: none; }
 #role-form {
