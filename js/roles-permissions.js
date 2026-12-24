@@ -7,6 +7,19 @@
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
+  const permissionDependents = new Map();
+  for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
+    for (const requirement of requirements) {
+      if (!permissionDependents.has(requirement)) permissionDependents.set(requirement, []);
+      permissionDependents.get(requirement).push(code);
+    }
+  }
+  const flowCounts = new Map();
+  for (const { groups } of bookingSystems) {
+    for (const row of Object.values(groups).flat()) {
+      for (const [code] of row.steps ?? []) flowCounts.set(code, (flowCounts.get(code) ?? 0) + 1);
+    }
+  }
   const legacyProviderNames = { TK: "TKConnect", G9: "AirArabia" };
   const legacyPermissionKeys = {
     "Open a booking": "Retrieve a booking",
@@ -179,6 +192,40 @@
     return codes;
   }
 
+  function linkedPermissionCodes(code, links) {
+    const linked = new Set();
+    const pending = [code];
+    while (pending.length) {
+      const next = pending.pop();
+      if (linked.has(next)) continue;
+      linked.add(next);
+      pending.push(...links(next));
+    }
+    return linked;
+  }
+
+  function enablePermission(code) {
+    for (const required of linkedPermissionCodes(code, key => ROLE_PERMISSION_REQUIREMENTS[key] ?? [])) {
+      permissionCodes.add(required);
+    }
+  }
+
+  function disablePermission(code, linked = linkedPermissionCodes(code, key => permissionDependents.get(key) ?? [])) {
+    for (const dependent of linked) permissionCodes.delete(dependent);
+  }
+
+  function changePermissionLevel(steps, level) {
+    const codes = steps.map(([code]) => code);
+    for (const code of codes.slice(level).reverse()) {
+      if (!permissionCodes.has(code)) continue;
+      const linked = linkedPermissionCodes(code, key => permissionDependents.get(key) ?? []);
+      const usedByAnotherFlow = flowCounts.get(code) > 1 && [...linked].some(dependent =>
+        !codes.includes(dependent) && flowCounts.has(dependent) && permissionCodes.has(dependent));
+      if (!usedByAnotherFlow) disablePermission(code, linked);
+    }
+    codes.slice(0, level).forEach(enablePermission);
+  }
+
   function renderEditor() {
     const fixed = Boolean(editing?.fixed);
     const title = flightText(fixed ? "Role settings" : editing ? "Edit Custom Role" : "Create Custom Role");
@@ -194,7 +241,8 @@
       ? [bookingSystems.find(system => system.id === bookingSystem.value)]
       : ROLE_PERMISSION_CATALOG.filter(group => group.scope === scope);
     const fullAccess = editing?.name === "Super Admin";
-    const flowControls = [];
+    const syncControls = [];
+    const syncPermissions = () => syncControls.forEach(sync => sync());
     const sections = groups.flatMap(group => Object.entries(group.groups).map(([heading, rows]) => {
       const section = flightElement("section", "", "permission-group");
       section.append(flightElement("h3", flightText(heading)));
@@ -209,15 +257,12 @@
             const firstMissing = row.steps.findIndex(([code]) => !permissionCodes.has(code));
             select.value = String(fullAccess || firstMissing === -1 ? row.steps.length : firstMissing);
           };
-          flowControls.push(sync);
+          syncControls.push(sync);
           sync();
           select.disabled = fixed;
           select.addEventListener("change", () => {
-            row.steps.forEach(([code], index) => {
-              if (index < Number(select.value)) permissionCodes.add(code);
-              else permissionCodes.delete(code);
-            });
-            flowControls.forEach(update => update());
+            changePermissionLevel(row.steps, Number(select.value));
+            syncPermissions();
           });
           label.append(text, select);
         } else {
@@ -227,9 +272,11 @@
           input.className = "permission-switch";
           input.setAttribute("role", "switch");
           input.disabled = fixed;
+          syncControls.push(() => { input.checked = fullAccess || permissionCodes.has(row.code); });
           input.addEventListener("change", () => {
-            if (input.checked) permissionCodes.add(row.code);
-            else permissionCodes.delete(row.code);
+            if (input.checked) enablePermission(row.code);
+            else disablePermission(row.code);
+            syncPermissions();
           });
           label.append(text, input);
         }
