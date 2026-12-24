@@ -176,25 +176,28 @@
 .catalog-page[data-catalog="airlines"] #catalog-table th:nth-child(4) { width: 25%; }
 #catalog-table { position: relative; }
 #catalog-table td:nth-child(4) { font-family: var(--mono); }
-#catalog-table tr > :last-child { width: 3rem; padding: .25rem; text-align: center; }
-.catalog-row-action { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; }
-.catalog-row-action img { width: var(--icon-control); height: var(--icon-control); }
-.catalog-row-action:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
-.catalog-row-action:focus-visible { outline-offset: -2px; }
-.catalog-page:has(.catalog-row-action[aria-expanded="true"]) #search-picker:popover-open {
+:is(#catalog-table tr > :last-child, #users-table [data-user-actions]) { width: 3rem; padding: .25rem; text-align: center; }
+:is(.catalog-row-action, .user-row-action) { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; }
+:is(.catalog-row-action, .user-row-action) img { width: var(--icon-control); height: var(--icon-control); }
+:is(.catalog-row-action, .user-row-action):is(:hover, [aria-expanded="true"]) { background: var(--selected); }
+:is(.catalog-row-action, .user-row-action):focus-visible { outline-offset: -2px; }
+:is(.catalog-page, .users-page):has(:is(.catalog-row-action, .user-row-action)[aria-expanded="true"]) #search-picker:popover-open {
   --picker-align: end;
   width: 12rem;
   border-top: 1px solid var(--line);
   grid-template-rows: minmax(0, 1fr);
 }
-.catalog-page:has(.catalog-row-action[aria-expanded="true"]) .picker-header { display: none; }
-.catalog-page:has(.catalog-row-action[aria-expanded="true"]) .preference-options { gap: 0; padding: .25rem 0; }
-.catalog-page:has(.catalog-row-action[aria-expanded="true"]) .preference-option {
+:is(.catalog-page, .users-page):has(:is(.catalog-row-action, .user-row-action)[aria-expanded="true"]) .picker-header { display: none; }
+:is(.catalog-page, .users-page):has(:is(.catalog-row-action, .user-row-action)[aria-expanded="true"]) .preference-options { gap: 0; padding: .25rem 0; }
+:is(.catalog-page, .users-page):has(:is(.catalog-row-action, .user-row-action)[aria-expanded="true"]) .preference-option {
   min-height: 2.25rem;
   border: 0;
   padding: .35rem .75rem;
   outline-offset: -2px;
 }
+.user-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem 1rem; }
+.user-details dt { color: var(--muted); }
+.user-details dd { overflow-wrap: anywhere; }
 body:has(.record-drawer[open]) { overflow: hidden; }
 .record-drawer {
   --drawer-inset: clamp(1rem, 2.22vw, 2.5rem);

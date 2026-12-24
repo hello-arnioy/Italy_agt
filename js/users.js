@@ -14,7 +14,7 @@
   const rows = $("#user-rows");
   const pagination = $("#user-pages");
   const exportButton = $("#export-users");
-  const headers = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
+  const headers = [...viewport.querySelectorAll("th:not([data-user-actions])")].map(cell => cell.textContent);
   let status = "";
   let sorting = "ascending";
   let pageSize = 10;
@@ -35,6 +35,40 @@
 
   function rowValues(user) {
     return [user.name, user.username, user.agency, flightText(user.role), user.mobile || "—", flightText(user.status)];
+  }
+
+  function viewUser(user) {
+    const details = flightElement("dl", "", "user-details");
+    const values = [...rowValues(user), user.email || "—"];
+    [...headers, "Email"].forEach((label, index) => {
+      details.append(flightElement("dt", flightText(label)), flightElement("dd", values[index]));
+    });
+    $("#info-title").textContent = flightText("User details");
+    $("#info-body").replaceChildren(details);
+    $("#info-dialog").showModal();
+  }
+
+  function rowAction(user) {
+    const button = flightElement("button", "", "user-row-action");
+    button.type = "button";
+    const label = flightText("Actions for {name}", { name: user.name });
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "search-picker");
+    button.append(flightIcon("more-vert", "ink-icon"));
+    button.addEventListener("click", () => {
+      if (picker.anchor === button) {
+        picker.close(true);
+        return;
+      }
+      picker.preferences(button, label, [{ value: "details", label: flightText("View details") }], "", () => {
+        picker.close(true);
+        viewUser(user);
+      });
+      picker.body.querySelector("button")?.focus({ preventScroll: true });
+    });
+    return button;
   }
 
   function pageButton(target, label, pageCount, direction) {
@@ -65,6 +99,7 @@
   observer.observe(viewport.querySelector("table"));
 
   function render() {
+    if (rows.contains(picker.anchor)) picker.close();
     filtered = matchingUsers(listDemoUsers());
     const pageCount = Math.ceil(filtered.length / pageSize);
     page = Math.min(page, Math.max(1, pageCount));
@@ -78,6 +113,11 @@
       const badge = flightElement("span", values.at(-1), "user-status");
       badge.dataset.status = user.status;
       row.insertCell().append(badge);
+      if (!showAllAgencies) {
+        const actions = row.insertCell();
+        actions.setAttribute("data-user-actions", "");
+        actions.append(rowAction(user));
+      }
       return row;
     }));
 
@@ -246,11 +286,12 @@
   window.addEventListener("storage", event => { if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render(); });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   if (showAllAgencies) {
+    $("[data-user-actions]").remove();
     $("#add-user").remove();
     $("#add-user-dialog").remove();
     $("#users-scope").textContent = "Configuration";
     $("#users-description").textContent = "View and manage users across all agencies.";
-  }
+  } else $("[data-user-actions]").hidden = false;
   setupFlightWorkspace(picker, { title: "Users | Popular Travels & Tours", onLanguageChange: render });
   if (!showAllAgencies) mountAddUser();
 })();
