@@ -307,9 +307,10 @@ img { display: block; max-width: 100%; }
 .nav-submenu {
   --submenu-indent: 1.55rem;
   --submenu-branch-width: 1rem;
-  --submenu-tip-size: 5px;
+  --submenu-tip-width: 6px;
+  --submenu-stroke: 2px;
   --submenu-bend: 6px;
-  --submenu-line: color-mix(in srgb, var(--muted) 60%, var(--paper));
+  --submenu-line: var(--muted);
   display: grid;
   gap: var(--nav-row-gap);
   margin: var(--nav-row-gap) 0 0;
@@ -330,8 +331,8 @@ img { display: block; max-width: 100%; }
   inset-block-end: 50%;
   inset-inline-start: 0;
   width: var(--submenu-branch-width);
-  border-inline-start: 1px solid var(--submenu-connector);
-  border-block-end: 1px solid var(--submenu-connector);
+  border-inline-start: var(--submenu-stroke) solid var(--submenu-connector);
+  border-block-end: var(--submenu-stroke) solid var(--submenu-connector);
   border-end-start-radius: var(--submenu-bend);
   pointer-events: none;
 }
@@ -341,12 +342,12 @@ img { display: block; max-width: 100%; }
   inset-block-start: 0;
   inset-block-end: calc(-1 * var(--nav-row-gap));
   inset-inline-start: 0;
-  width: 1px;
+  width: var(--submenu-stroke);
   background: var(--submenu-trunk);
   pointer-events: none;
 }
 .nav-submenu li:last-child::after {
-  inset-block-end: calc(50% + var(--submenu-bend) - 1px);
+  inset-block-end: calc(50% + var(--submenu-bend) - var(--submenu-stroke));
 }
 .nav-submenu li:is(.is-current, :has(~ .is-current)) {
   --submenu-trunk: var(--accent-text);
@@ -355,7 +356,7 @@ img { display: block; max-width: 100%; }
   --submenu-connector: var(--accent-text);
 }
 .nav-submenu li.is-current:not(:last-child)::after {
-  --submenu-branch-point: calc((100% - var(--nav-row-gap)) / 2 - var(--submenu-bend) + 1px);
+  --submenu-branch-point: calc((100% - var(--nav-row-gap)) / 2 - var(--submenu-bend) + var(--submenu-stroke));
   background: linear-gradient(to bottom, var(--accent-text) var(--submenu-branch-point), var(--submenu-line) var(--submenu-branch-point));
 }
 .navigation .nav-submenu :is(a, button) {
@@ -367,12 +368,12 @@ img { display: block; max-width: 100%; }
 .nav-submenu :is(a, button)::before {
   content: "";
   position: absolute;
-  inset-block-start: calc(50% - .5px);
-  inset-inline-start: calc(var(--submenu-branch-width) - var(--submenu-indent) - var(--submenu-tip-size));
-  width: var(--submenu-tip-size);
-  height: 7px;
+  inset-block-start: calc(50% - var(--submenu-stroke) / 2);
+  inset-inline-start: calc(var(--submenu-branch-width) - var(--submenu-indent) - var(--submenu-tip-width));
+  width: var(--submenu-tip-width);
+  height: 9px;
   background: var(--submenu-connector);
-  clip-path: polygon(0 0, 1.4px 0, 100% 50%, 1.4px 100%, 0 100%, calc(100% - 1.4px) 50%);
+  clip-path: polygon(0 0, 2.5px 0, 100% 50%, 2.5px 100%, 0 100%, calc(100% - 2.5px) 50%);
   transform: translateY(-50%);
   pointer-events: none;
 }
