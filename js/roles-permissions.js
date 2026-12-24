@@ -4,8 +4,7 @@
   const $ = selector => document.querySelector(selector);
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const roleForm = $("#role-form");
-  const removalDialog = $("#linked-permission-dialog");
-  const permissionNotice = $("#permission-notice");
+  const permissionDialog = $("#linked-permission-dialog");
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
@@ -48,8 +47,7 @@
   let editing = null;
   let scope = "gds";
   let permissionCodes;
-  let pendingRemoval;
-  let permissionNoticeTimer;
+  let pendingPermissionChange;
   let members = [];
 
   function checkbox(label, checked = false) {
@@ -249,44 +247,47 @@
     }).sort((a, b) => a.localeCompare(b, flightLocale())).map(name => flightElement("li", name));
   }
 
-  function clearPermissionNotice() {
-    clearTimeout(permissionNoticeTimer);
-    permissionNotice.replaceChildren();
-  }
-
   function applyPermissionChange(control, directCodes, change, sync) {
-    clearPermissionNotice();
     const draft = new Set(permissionCodes);
     change(draft);
-    const linked = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
+    const removed = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
     const added = [...draft].filter(code => !permissionCodes.has(code) && !directCodes.includes(code));
     const apply = () => {
       permissionCodes = draft;
       sync();
-      if (added.length) {
-        const list = flightElement("ul");
-        list.append(...linkedPermissionItems(added));
-        permissionNotice.append(flightElement("strong", flightText("Required access added")), list);
-        permissionNoticeTimer = setTimeout(clearPermissionNotice, 8000);
-      }
     };
-    if (!linked.length) {
+    if (!added.length && !removed.length) {
       apply();
       return;
     }
 
-    $("#linked-permission-list").replaceChildren(...linkedPermissionItems(linked));
-    pendingRemoval = apply;
+    const both = added.length > 0 && removed.length > 0;
+    const title = both ? "Change linked access?" : added.length ? "Add required access?" : "Remove linked access?";
+    const message = both ? "This change will turn on required permissions and turn off permissions that depend on the access being removed."
+      : added.length ? "These permissions are required and will also be turned on."
+        : "These permissions depend on the access you’re removing and will also be turned off.";
+    $("#linked-permission-title").textContent = flightText(title);
+    $("#linked-permission-message").textContent = flightText(message);
+    $("#linked-permission-cancel").textContent = flightText(added.length ? "Cancel" : "Keep access");
+    $("#linked-permission-confirm").textContent = flightText(both ? "Apply changes"
+      : added.length ? "Add required access" : "Remove linked access");
+    $("#required-permission-list").replaceChildren(...linkedPermissionItems(added));
+    $("#linked-permission-list").replaceChildren(...linkedPermissionItems(removed));
+    $("#required-permission-group").hidden = !added.length;
+    $("#removed-permission-group").hidden = !removed.length;
+    $("#required-permission-heading").hidden = !both;
+    $("#removed-permission-heading").hidden = !both;
+    pendingPermissionChange = apply;
     sync();
     control.focus({ preventScroll: true });
-    removalDialog.showModal();
+    permissionDialog.showModal();
   }
 
-  removalDialog.querySelector("form").addEventListener("submit", event => {
-    if (event.submitter?.value === "remove") pendingRemoval?.();
-    pendingRemoval = null;
+  permissionDialog.querySelector("form").addEventListener("submit", event => {
+    if (event.submitter?.value === "confirm") pendingPermissionChange?.();
+    pendingPermissionChange = null;
   });
-  removalDialog.addEventListener("cancel", () => { pendingRemoval = null; });
+  permissionDialog.addEventListener("cancel", () => { pendingPermissionChange = null; });
 
   function renderEditor() {
     const fixed = Boolean(editing?.fixed);
@@ -350,10 +351,9 @@
   }
 
   function showRoleRoute() {
-    clearPermissionNotice();
-    if (removalDialog.open) {
-      pendingRemoval = null;
-      removalDialog.close();
+    if (permissionDialog.open) {
+      pendingPermissionChange = null;
+      permissionDialog.close();
     }
     const params = new URLSearchParams(location.hash.slice(1));
     const roles = listDemoRoles(listDemoUsers());

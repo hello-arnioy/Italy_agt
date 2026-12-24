@@ -8,16 +8,16 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=required-access">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=confirm-required-access">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=required-access" defer></script>
+  <script src="js/flight-language.js?v=confirm-required-access" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
   <script src="js/workspace-sidebar.js?v=roles" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/demo-users.js?v=roles" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
-  <script src="js/roles-permissions.js?v=required-access" defer></script>
+  <script src="js/roles-permissions.js?v=confirm-required-access" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -119,7 +119,6 @@
             <div id="permission-options"></div>
           </section>
         </form>
-        <div id="permission-notice" role="status" aria-atomic="true"></div>
       </main>
     </div>
   </div>
@@ -154,13 +153,20 @@
   </dialog>
   <dialog id="linked-permission-dialog" aria-labelledby="linked-permission-title" aria-describedby="linked-permission-message">
     <header class="role-assignment-heading">
-      <h2 id="linked-permission-title" data-i18n>Remove linked access?</h2>
-      <p id="linked-permission-message" data-i18n>These permissions depend on the access you’re removing and will also be turned off.</p>
+      <h2 id="linked-permission-title"></h2>
+      <p id="linked-permission-message"></p>
     </header>
-    <ul id="linked-permission-list"></ul>
+    <div id="required-permission-group">
+      <h3 id="required-permission-heading" data-i18n>Permissions to add</h3>
+      <ul id="required-permission-list"></ul>
+    </div>
+    <div id="removed-permission-group">
+      <h3 id="removed-permission-heading" data-i18n>Permissions to remove</h3>
+      <ul id="linked-permission-list"></ul>
+    </div>
     <form class="role-actions" method="dialog">
-      <button class="role-outline role-action" type="submit" value="keep" autofocus data-i18n>Keep access</button>
-      <button class="primary role-action" type="submit" value="remove" data-i18n>Remove linked access</button>
+      <button id="linked-permission-cancel" class="role-outline role-action" type="submit" value="cancel" autofocus></button>
+      <button id="linked-permission-confirm" class="primary role-action" type="submit" value="confirm"></button>
     </form>
   </dialog>
   <dialog id="info-dialog" aria-labelledby="info-title">
