@@ -11,7 +11,6 @@ main.mass-permission {
   line-height: 1.5;
 }
 [data-theme="dark"] main.mass-permission { --amber: #fbbf24; }
-[data-theme="dark"] .mass-permission .updated img { filter: invert(1); }
 [data-theme="dark"] .mass-permission .check:not(:checked):not(:indeterminate) {
   background-image: none;
   border: 1px solid var(--muted);
@@ -21,14 +20,6 @@ main.mass-permission {
 }
 
 @scope (.mass-permission) {
-  .mass-page-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-  .mass-page-heading h1 { font-size: clamp(1.55rem, 2.4vw, 2rem); font-weight: 650; }
   h2 { font-size: 1.15rem; font-weight: 650; }
   h3 { font-size: .95rem; font-weight: 650; }
   p { color: var(--muted); }
@@ -72,9 +63,9 @@ main.mass-permission {
     gap: 20px;
   }
   .permission-library {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 16px;
+    align-self: start;
+    border-inline-end: 1px solid var(--line);
+    padding-inline-end: 16px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -143,64 +134,14 @@ main.mass-permission {
     width: 100%;
     font-weight: 600;
   }
-  .menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .menu button {
-    min-height: 40px;
-    text-align: left;
-    padding: 10px 12px;
-  }
-  .menu button.active {
-    background: var(--pink);
-    color: var(--red);
-    font-weight: 600;
-  }
-  .help {
-    background: var(--bg);
-    padding: 16px;
-  }
-  .help h3 {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .help p {
-    font-size: 11px;
-    color: #667085;
-    margin-bottom: 16px;
-  }
-  .help h3 img {
-    width: 20px;
-    height: 20px;
-  }
   .permission-content {
     display: flex;
     flex-direction: column;
     gap: 16px;
     min-width: 0;
   }
-  .pageheading {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
+  .pageheading h1 { font-size: 1.15rem; font-weight: 650; }
   .pageheading p { margin-top: 4px; }
-  .updated {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted);
-  }
-  .updated img {
-    width: 20px;
-    height: 20px;
-  }
   .card {
     min-width: 0;
     border: 1px solid var(--line);
@@ -614,18 +555,6 @@ main.mass-permission {
   .mobilemenu {
     display: none;
   }
-  .demofoot {
-    margin-top: 14px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .demofoot button {
-    color: var(--muted);
-    text-decoration: underline;
-  }
-
   .menu-group-label {
     font-size: 10px;
     text-transform: uppercase;
@@ -685,24 +614,20 @@ main.mass-permission {
     max-height: 420px;
     overflow: auto;
     flex-shrink: 1;
+    padding-inline-end: 4px;
   }
-  #unusedToggle {
-    font-size: 11px;
-    text-align: left;
-  }
-
   @media (max-width: 1100px) {
     .permission-layout { grid-template-columns: minmax(0, 1fr); }
-    .mobilemenu { display: inline-flex; }
+    .mobilemenu { display: inline-flex; justify-self: start; }
     .permission-library { display: none; }
-    .permission-library.open { display: flex; }
+    .permission-library.open { display: flex; border-inline-end: 0; border-block-end: 1px solid var(--line); padding: 0 0 16px; }
     #menu { max-height: 260px; }
   }
   @media (max-width: 550px) {
     .filters, .pagination, .savebar { padding: 12px; }
     .filters .search { max-width: none; flex-basis: 100%; }
     .pagination { height: auto; flex-wrap: wrap; }
-    .bulkbar, .savebar, .demofoot { flex-wrap: wrap; }
+    .bulkbar, .savebar { flex-wrap: wrap; }
     .savebar { bottom: 0; gap: 8px; }
     .saveactions { flex-wrap: wrap; }
     .modalhead, .modalfoot { padding: 16px; }

@@ -1,58 +1,34 @@
 "use strict";
+function permissionSubmenu(groupId, views) {
+  return '<ul class="nav-submenu">' + views.map((item) => {
+    const current = groupId === group && item.key === view;
+    return `<li${current ? ' class="is-current"' : ""}>
+      <button type="button" data-target-group="${esc(groupId)}" data-view="${esc(item.key)}"${current ? ' aria-current="page"' : ""}>${esc(item.name)}</button>
+    </li>`;
+  }).join("") + "</ul>";
+}
+
 function renderMenu() {
-  let q = $("permissionSearch").value.trim().toLowerCase();
-  const gs = groupsFor();
-  $("systemWrap").hidden = false;
+  const query = $("permissionSearch").value.trim().toLowerCase();
   document.querySelector('label[for="system"]').textContent =
     cat === "gds" ? "Booking system" : "Permission group";
-  $("system").innerHTML = gs
-    .map(
-      (g) => `<option value="${g.id}" ${g.id === group ? "selected" : ""}>${esc(g.name)}</option>`,
-    )
-    .join("");
-  $("menu").innerHTML =
-    (q
-      ? gs
-          .map((g) => {
-            const hits = pagesFor(g.id).filter((v) =>
-              [
-                v.name,
-                ...v.items.flatMap((it) => [
-                  it.desc,
-                  ...it.perms.map((p) => p + " " + label(p).name),
-                ]),
-              ]
-                .join(" ")
-                .toLowerCase()
-                .includes(q),
-            );
-            return hits.length
-              ? '<p class="menu-group-label">' +
-                  esc(g.name) +
-                  "</p>" +
-                  hits
-                    .map(
-                      (v) =>
-                        `<button data-target-group="${g.id}" data-view="${esc(v.key)}" class="${g.id === group && v.key === view ? "active" : ""}">${esc(v.name)}</button>`,
-                    )
-                    .join("")
-              : "";
-          })
-          .join("")
-      : pagesFor(group)
-          .map(
-            (v) =>
-              `<button data-view="${esc(v.key)}" class="${v.key === view ? "active" : ""}" ${v.key === view ? 'aria-current="page"' : ""}>${esc(v.name)}</button>`,
-          )
-          .join("")) || "<p>No matching permissions.</p>";
-  $("unusedToggle").textContent = showUnused
-    ? "Hide unused permissions"
-    : "Show unused permissions";
-  $("unusedToggle").hidden = !GROUPS.some((g) => g.sec === cat && g.hidden);
-  document.querySelectorAll("[data-cat]").forEach((b) => {
-    let on = b.dataset.cat === cat;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", on);
+  $("system").replaceChildren(...groupsFor().map((item) =>
+    new Option(item.name, item.id, false, item.id === group),
+  ));
+  $("menu").innerHTML = query ? groupsFor(true).map((item) => {
+    const hits = pagesFor(item.id).filter((page) =>
+      [item.name, page.name, ...page.items.flatMap((permission) => [
+        permission.desc,
+        ...permission.perms.map((code) => code + " " + label(code).name),
+      ])].join(" ").toLowerCase().includes(query),
+    );
+    return hits.length ? `<p class="menu-group-label">${esc(item.name)}</p>${permissionSubmenu(item.id, hits)}` : "";
+  }).join("") || "<p>No matching permissions.</p>" : permissionSubmenu(group, pagesFor(group));
+
+  document.querySelectorAll("[data-cat]").forEach((button) => {
+    const current = button.dataset.cat === cat;
+    button.classList.toggle("active", current);
+    button.setAttribute("aria-selected", current);
   });
 }
 

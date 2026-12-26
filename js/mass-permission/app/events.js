@@ -13,8 +13,8 @@ $("main").addEventListener("click", (e) => {
     changeView(cat, b.dataset.targetGroup || group, b.dataset.view);
     if ($("permission-library").classList.contains("open") && $("permission-library-toggle").getClientRects().length) {
       $("permission-library-toggle").click();
-      $("permission-title").focus();
-    }
+      $("permission-title").focus({ preventScroll: true });
+    } else $("menu").querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
   } else if (b.dataset.perm) {
     changeSingle(+b.dataset.id, b.dataset.perm);
   } else if (b.dataset.help) {
@@ -57,14 +57,6 @@ $("accessFilter").onchange = () => {
 
 $("system").onchange = () => changeView(cat, $("system").value);
 
-$("unusedToggle").onclick = () => {
-  showUnused = !showUnused;
-  if (!showUnused && GROUPS.find((g) => g.id === group).hidden) {
-    const g = GROUPS.find((g) => g.sec === cat && !g.hidden);
-    changeView(cat, g.id);
-  } else renderMenu();
-};
-
 $("clearSelection").onclick = () => {
   selected.clear();
   render();
@@ -76,7 +68,6 @@ $("review").onclick = () => review();
 
 $("discard").onclick = discard;
 
-$("guide").onclick = guide;
 $("mass-permission-guide").onclick = guide;
 
 $("closeModal").onclick = close;
@@ -101,43 +92,6 @@ $("permission-library-toggle").onclick = () => {
   const open = $("permission-library").classList.toggle("open");
   $("permission-library-toggle").setAttribute("aria-expanded", String(open));
 };
-
-$("refresh").onclick = () => {
-  render();
-  toast("View refreshed. Pending edits are retained.");
-};
-
-$("reset").onclick = () =>
-  openModal(
-    "Restore the supplied data?",
-    "This clears all preview edits and local saves.",
-    "<p>All 24 people and their original permission assignments will be restored exactly.</p>",
-    [
-      { label: "Cancel", action: close },
-      {
-        label: "Restore original",
-        primary: true,
-        action: () => {
-          const original = Object.fromEntries(PEOPLE.map((p) => [p.id, new Set(ORIGINAL[p.id])]));
-          const touched = Object.fromEntries(PEOPLE.map((p) => [p.id, new Set()]));
-          if (!persist({ base: original, draft: original, touched, timestamps: {} })) return;
-          for (const { id } of PEOPLE) {
-            BASE[id] = original[id];
-            DRAFT[id] = new Set(original[id]);
-            TOUCHED[id] = touched[id];
-          }
-          savedAt = {};
-          lastSaved = false;
-          showUnused = false;
-          $("peopleSearch").value = "";
-          $("sort").value = "az";
-          close();
-          changeView("gds", "1A", "stage:search");
-          toast("Original data restored.");
-        },
-      },
-    ],
-  );
 
 window.addEventListener("beforeunload", (e) => {
   if (changedPeople().length) {

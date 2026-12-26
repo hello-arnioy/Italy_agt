@@ -63,7 +63,6 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
               lastSaved = true;
               close();
               render();
-              $("updated").textContent = "Saved just now";
               toast(
                 `Permissions saved for ${ids.length} ${ids.length === 1 ? "person" : "people"}.`,
               );

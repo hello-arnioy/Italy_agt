@@ -6,15 +6,12 @@ const $ = (id) => document.getElementById(id),
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
 
-const ORIGINAL = Object.fromEntries(PEOPLE.map((p) => [p.id, [...BASE[p.id]]]));
-
 const STORAGE = "popular-exact-source-permissions-v1";
 
 let cat = "gds",
   group = "1A",
   view = "stage:search",
   page = 1,
-  showUnused = false,
   lastSaved = false,
   selected = new Set(),
   savedAt = {};
@@ -202,6 +199,6 @@ function audience() {
   );
 }
 
-function groupsFor() {
-  return GROUPS.filter((g) => g.sec === cat && (!g.hidden || showUnused));
+function groupsFor(includeUnused = false) {
+  return GROUPS.filter((g) => g.sec === cat && (!g.hidden || g.id === group || includeUnused));
 }

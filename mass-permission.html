@@ -8,7 +8,7 @@
   <title>Mass Permission | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
-  <link rel="stylesheet" href="css/mass-permission.css">
+  <link rel="stylesheet" href="css/mass-permission.css?v=library-submenu">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=mass-permission" defer></script>
@@ -21,16 +21,16 @@
   <script src="js/mass-permission/data/permission-items.js" defer></script>
   <script src="js/mass-permission/data/people.js" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js" defer></script>
-  <script src="js/mass-permission/app/state.js" defer></script>
-  <script src="js/mass-permission/ui/render.js" defer></script>
+  <script src="js/mass-permission/app/state.js?v=library-submenu" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=library-submenu" defer></script>
   <script src="js/mass-permission/ui/dialogs.js" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js" defer></script>
-  <script src="js/mass-permission/ui/review.js" defer></script>
+  <script src="js/mass-permission/ui/review.js?v=library-submenu" defer></script>
   <script src="js/mass-permission/ui/dependency-repair.js" defer></script>
   <script src="js/mass-permission/ui/help.js" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js" defer></script>
+  <script src="js/mass-permission/app/events.js?v=library-submenu" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -50,11 +50,8 @@
           <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
         </div>
       </header>
-      <main id="main" class="mass-permission" aria-labelledby="mass-permission-title">
-        <header class="mass-page-heading">
-          <h1 id="mass-permission-title" data-i18n>Mass Permission</h1>
-          <button type="button" class="btn mobilemenu" id="permission-library-toggle" aria-controls="permission-library" aria-expanded="false">Permission library</button>
-        </header>
+      <main id="main" class="mass-permission" aria-labelledby="permission-title">
+        <button type="button" class="btn mobilemenu" id="permission-library-toggle" aria-controls="permission-library" aria-expanded="false">Permission library</button>
         <div class="permission-layout">
           <aside id="permission-library" class="permission-library" aria-labelledby="permission-library-title">
             <div>
@@ -82,26 +79,13 @@
                 <option>Air Arabia</option>
               </select>
             </div>
-            <nav class="menu" id="menu" aria-label="Permission groups"></nav>
-            <button class="link" id="unusedToggle">Show unused permissions</button>
-            <div class="help">
-              <h3><img src="assets/icons/support.svg" alt="" />Need help?</h3>
-              <p>Set the right access for your team.</p>
-              <button class="link" id="guide">How permissions work</button>
-            </div>
+            <nav class="navigation" id="menu" aria-label="Permission groups"></nav>
           </aside>
           <section class="permission-content" aria-labelledby="permission-title">
-            <div class="pageheading">
-              <div>
-              <h2 id="permission-title" tabindex="-1">Search &amp; book</h2>
-                <p id="description">Manage each person’s booking and fare access.</p>
-              </div>
-              <button class="updated" id="refresh">
-                <img src="assets/mass-permission/refresh.svg" alt="" /><span id="updated"
-                  >Original source data</span
-                >
-              </button>
-            </div>
+            <header class="pageheading">
+              <h1 id="permission-title" tabindex="-1">Search &amp; book</h1>
+              <p id="description">Manage each person’s booking and fare access.</p>
+            </header>
             <section class="card" aria-label="People permissions">
               <div class="filters">
                 <label class="search"
@@ -182,10 +166,6 @@
                 ><button class="btn primary" id="review">Review changes</button>
               </div>
             </section>
-            <div class="demofoot">
-              <span>Interactive preview · Changes save in this browser only.</span
-              ><button id="reset">Reset example</button>
-            </div>
           </section>
         </div>
         <dialog id="modal" aria-labelledby="modalTitle">
