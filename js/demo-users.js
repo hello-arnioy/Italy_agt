@@ -4,6 +4,8 @@ const DEMO_AGENCY_NAME = "Sky Air Travels";
 const DEMO_USERS_KEY = "popular.demoUsers";
 const DEMO_ROLES_KEY = "popular.demoRoles";
 const DEMO_ROLE_ASSIGNMENTS_KEY = "popular.demoRoleAssignments";
+const COMPANY_ROLES_KEY = `${DEMO_ROLES_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
+const COMPANY_ROLE_ASSIGNMENTS_KEY = `${DEMO_ROLE_ASSIGNMENTS_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
 const DEMO_PERMISSIONS = ["Manage users", "Manage roles", "Manage bookings", "View payments"];
 const DEFAULT_DEMO_ROLES = [
   { name: "Super Admin", description: "Full control over system settings and user management.", permissions: DEMO_PERMISSIONS, fixed: true },
@@ -51,6 +53,13 @@ function demoRoleAssignments(storageKey = DEMO_ROLE_ASSIGNMENTS_KEY) {
 function listDemoUsers(users = [...sampleDemoUsers(), ...savedDemoUsers()], assignmentKey = DEMO_ROLE_ASSIGNMENTS_KEY) {
   const assignments = demoRoleAssignments(assignmentKey);
   return users.map(user => Object.hasOwn(assignments, user.username) ? { ...user, role: assignments[user.username] } : user);
+}
+
+function listCompanyUsers() {
+  const { name, username, role } = POPULAR_TRAVELS_ACCOUNT;
+  const account = { name, username, agency: name, role, email: "", mobile: "", status: "Active", loginMinutes: 0 };
+  const team = savedDemoUsers().filter(user => user.agency === name);
+  return [account, ...listDemoUsers(team, COMPANY_ROLE_ASSIGNMENTS_KEY)];
 }
 
 function demoRoleSettings(storageKey = DEMO_ROLES_KEY) {

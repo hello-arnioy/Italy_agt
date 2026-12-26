@@ -474,7 +474,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Users | Popular Travels & Tours": "Utenti | Popular Travels & Tours",
   "Agency Profile": "Profilo agenzia",
   "Skip to users": "Vai agli utenti",
-  "View and manage users at Sky Air Travels.": "Visualizza e gestisci gli utenti di Sky Air Travels.",
+  "View and manage users at Popular Travels.": "Visualizza e gestisci gli utenti di Popular Travels.",
   "View and manage users across all agencies.": "Visualizza e gestisci gli utenti di tutte le agenzie.",
   "User details": "Dettagli utente",
   "View details": "Visualizza dettagli",

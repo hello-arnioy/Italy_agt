@@ -15,8 +15,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const onRetrieve = page === "booking-retrieve.html";
   const assets = onRetrieve ? "assets/retrieve/" : "assets/icons/";
   const sidebarIcon = assets + (onRetrieve ? "sidebar-close.svg" : "sidebar.svg");
-  const agencyLogo = `assets/${onRetrieve ? "retrieve" : "images"}/agency.png`;
-  const agencyEmail = "support@skyairtravels.it";
   const mobile = matchMedia("(max-width: 800px)");
   const submenus = [];
   let expandedSubmenu;
@@ -34,14 +32,14 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       </button>
     </div>
     <div class="agency">
-      <img src="${agencyLogo}" alt="">
-      <span><strong>Sky Air Travels</strong><small data-i18n>Travel agency</small></span>
+      <img alt="">
+      <span><strong></strong><small data-i18n></small></span>
       <button class="agency-menu-trigger" type="button" popovertarget="agency-menu" aria-label="Agency options" data-i18n-aria></button>
     </div>
     <div id="agency-menu" class="agency-menu" popover="auto" role="group" aria-label="Agency options" data-i18n-aria>
       <div class="agency-menu-profile">
-        <img src="${agencyLogo}" alt="">
-        <span><strong>Sky Air Travels</strong><small>${agencyEmail}</small></span>
+        <img alt="">
+        <span><strong></strong><small></small></span>
       </div>
     </div>
     <form class="sidebar-pnr" action="booking-retrieve.html" method="get" role="search" aria-label="Search PNR" data-i18n-aria>
@@ -64,20 +62,18 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const agencyCard = sidebar.querySelector(".agency");
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
-  const companyOffice = organization?.officeType === "company";
+  const companyOffice = organization.officeType === "company";
   const settingsLabel = companyOffice ? "Company settings" : "Agency Settings";
-  if (organization) {
-    agencyCard.querySelector("strong").textContent = organization.name;
-    agencyCard.querySelector("small").textContent = organization.type;
-    agencyCard.querySelector("img").src = organization.logo;
-    if (companyOffice) {
-      agencyTrigger.setAttribute("aria-label", "Company options");
-      agencyMenu.setAttribute("aria-label", "Company options");
-    }
-    agencyMenu.querySelector(".agency-menu-profile img").src = organization.logo;
-    agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
-    agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
+  agencyCard.querySelector("strong").textContent = organization.name;
+  agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
+  agencyCard.querySelector("img").src = organization.logo;
+  if (companyOffice) {
+    agencyTrigger.setAttribute("aria-label", "Company options");
+    agencyMenu.setAttribute("aria-label", "Company options");
   }
+  agencyMenu.querySelector(".agency-menu-profile img").src = organization.logo;
+  agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
+  agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
   const agencyOptions = [
     [settingsLabel, "storefront"],
     ...(organization?.usersHref === null ? [] : [["Users", "account-circle", organization?.usersHref ?? "users.html" + demoSuffix]]),
@@ -113,9 +109,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       let content;
       if (label === settingsLabel) {
         content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
-      } else if (label === "Help and support" && !organization) {
-        content = flightElement("a", agencyEmail, "agency-support-link");
-        content.href = `mailto:${agencyEmail}`;
       } else {
         content = flightElement("p", flightText("This page is not available in this release."));
       }

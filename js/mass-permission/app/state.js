@@ -7,13 +7,9 @@ const $ = (id) => document.getElementById(id),
     );
 
 const MASS_PERMISSION_PREVIEW = {
-  name: "Popular Travels",
-  type: "Company office",
-  role: "Company administrator",
+  ...POPULAR_TRAVELS_ACCOUNT,
   office: MY_OFFICE,
-  officeType: "company",
-  logo: "assets/icons/favicon.png",
-  permissions: closureOf("PERMISSION_UPDATE"),
+  permissions: new Set(ALLSET),
 };
 
 function hasMassPermission(code, actor = MASS_PERMISSION_PREVIEW) {

@@ -1,5 +1,15 @@
 "use strict";
 
+const POPULAR_TRAVELS_ACCOUNT = Object.freeze({
+  name: "Popular Travels",
+  username: "popular.admin",
+  type: "Company office",
+  role: "Super Admin",
+  office: "Popular Travels · Roma",
+  officeType: "company",
+  logo: "assets/icons/favicon.png",
+});
+
 function readPreference(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -56,7 +66,7 @@ function sampleCurrencyFormatter(currency) {
   return euros => format.format(euros * rate);
 }
 
-function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization }) {
+function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization = POPULAR_TRAVELS_ACCOUNT }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const sidebar = mountWorkspaceSidebar(picker, showInfo, organization);
@@ -82,7 +92,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       "Search for flights by route, dates, and travelers. Compare fares and baggage allowances before selecting a flight.",
       "Find an existing reservation with Search PNR in the sidebar."],
     notifications: ["Notifications", "You have no new notifications."],
-    profile: organization ? [organization.name, organization.role, organization.office] : ["Sky Air Travels", "Travel agency"],
+    profile: [organization.name, organization.role, organization.office],
   };
 
   for (const button of $$("[data-info]")) {
@@ -93,7 +103,6 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       if (button.dataset.info === "profile" && organization?.usersHref !== null) {
         const users = flightElement("a", flightText("Users"));
         const params = new URLSearchParams();
-        if (organization?.officeType === "company") params.set("view", "all");
         if (new URLSearchParams(location.search).get("demo") === "1") params.set("demo", "1");
         users.href = organization?.usersHref ?? (params.size ? `users.html?${params}` : "users.html");
         const link = document.createElement("p");

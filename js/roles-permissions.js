@@ -11,15 +11,17 @@
   const requestedAgency = new URLSearchParams(location.search).get("agency");
   const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency" && person.office === requestedAgency);
   const createdAgency = readCreatedAgencies().find(record => record.name === requestedAgency);
-  const scopedAgency = agencyPeople.length > 0 || Boolean(createdAgency);
-  const agency = scopedAgency ? requestedAgency : DEMO_AGENCY_NAME;
-  const rolesKey = scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : DEMO_ROLES_KEY;
-  const assignmentsKey = scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : DEMO_ROLE_ASSIGNMENTS_KEY;
+  const legacyAgency = requestedAgency === DEMO_AGENCY_NAME;
+  const scopedAgency = legacyAgency || agencyPeople.length > 0 || Boolean(createdAgency);
+  const agency = scopedAgency ? requestedAgency : POPULAR_TRAVELS_ACCOUNT.name;
+  const rolesKey = legacyAgency ? DEMO_ROLES_KEY : scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : COMPANY_ROLES_KEY;
+  const assignmentsKey = legacyAgency ? DEMO_ROLE_ASSIGNMENTS_KEY
+    : scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : COMPANY_ROLE_ASSIGNMENTS_KEY;
   const agencyUsers = agencyPeople.map(({ name, username }) => ({ name, username, agency, role: "Unassigned" }));
   if (createdAgency) {
     agencyUsers.push({ name: createdAgency.owner, username: createdAgency.username, agency, role: "Admin" });
   }
-  if (scopedAgency) $("#role-agency-crumb").textContent = agency;
+  $("#role-agency-crumb").textContent = agency;
   const permissionDependents = new Map();
   for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
     for (const requirement of requirements) {
@@ -67,6 +69,10 @@
   let pendingPermissionChange;
   let members = [];
 
+  function canReassign(user) {
+    return scopedAgency || user.username !== POPULAR_TRAVELS_ACCOUNT.username;
+  }
+
   function checkbox(label, checked = false) {
     const input = flightElement("input", "", "selection-box");
     input.type = "checkbox";
@@ -76,7 +82,9 @@
   }
 
   function updateSelection() {
-    selectAll.checked = members.length > 0 && selection.size === members.length;
+    const reassignable = members.filter(canReassign).length;
+    selectAll.disabled = reassignable === 0;
+    selectAll.checked = reassignable > 0 && selection.size === reassignable;
     selectAll.indeterminate = selection.size > 0 && !selectAll.checked;
     $("#role-bulk").hidden = selection.size === 0;
     $("#role-selection-count").textContent = flightText("{count} selected", { count: selection.size });
@@ -92,7 +100,9 @@
   }
 
   function roleUsers() {
-    return scopedAgency ? listDemoUsers(agencyUsers, assignmentsKey) : listDemoUsers();
+    if (!scopedAgency) return listCompanyUsers();
+    if (legacyAgency) return listDemoUsers().filter(user => user.agency === agency);
+    return listDemoUsers(agencyUsers, assignmentsKey);
   }
 
   function agencyRoleUsers(users = roleUsers()) {
@@ -106,7 +116,9 @@
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
     members = users.filter(user => user.role === current.name);
-    for (const username of selection) if (!members.some(user => user.username === username)) selection.delete(username);
+    for (const username of selection) {
+      if (!members.some(user => user.username === username && canReassign(user))) selection.delete(username);
+    }
     for (const [fixed, target] of [[true, "#default-role-items"], [false, "#custom-role-items"]]) {
       $(target).replaceChildren(...roles.filter(role => Boolean(role.fixed) === fixed).map(role => {
         const button = flightElement("button", "", "role-list-choice");
@@ -131,6 +143,7 @@
     $("#role-members").replaceChildren(...members.map(user => {
       const row = document.createElement("tr");
       const check = checkbox(flightText("Select {name}", { name: user.name }), selection.has(user.username));
+      check.disabled = !canReassign(user);
       check.addEventListener("change", () => {
         if (check.checked) selection.add(user.username);
         else selection.delete(user.username);
@@ -140,6 +153,8 @@
       for (const value of [user.name, user.username, user.mobile || "—", formatLastLogin(user.loginMinutes)]) {
         row.insertCell().textContent = value;
       }
+      const actionsCell = row.insertCell();
+      if (!canReassign(user)) return row;
       const actions = flightElement("button", "", "role-icon-button role-row-menu");
       actions.type = "button";
       actions.setAttribute("aria-label", flightText("Actions for {name}", { name: user.name }));
@@ -159,7 +174,7 @@
             $("#assign-role").focus();
           });
       });
-      row.insertCell().append(actions);
+      actionsCell.append(actions);
       return row;
     }));
     $("#role-table").hidden = !members.length;
@@ -490,7 +505,7 @@
   });
 
   function availableRoleUsers() {
-    return agencyRoleUsers().filter(user => user.role !== currentName);
+    return agencyRoleUsers().filter(user => user.role !== currentName && canReassign(user));
   }
 
   $("#assign-role").addEventListener("click", event => {
@@ -526,7 +541,7 @@
   });
   selectAll.addEventListener("change", () => {
     selection.clear();
-    if (selectAll.checked) for (const user of members) selection.add(user.username);
+    if (selectAll.checked) for (const user of members.filter(canReassign)) selection.add(user.username);
     render();
   });
   $("#remove-selected-members").addEventListener("click", () => {

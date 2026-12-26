@@ -36,10 +36,10 @@
     ["Adriatic Travel Services", "Amelia Costa"],
     ["Roma Travel Partners", "Andrea Riva"],
     ["Milano Travel Office", "Arianna Greco"],
-    ["Sky Air Travels", "Bruno Marino"],
+    ["Sky Air Travels", "Bruno Marino", true],
   ];
-  const samples = [...seedAgencies.values(), ...sampleAgencies.map(([name, owner]) =>
-    ({ name, owner, username: owner.toLowerCase().replace(" ", ".") }))].map((record, index) => ({
+  const samples = [...seedAgencies.values(), ...sampleAgencies.map(([name, owner, roles]) =>
+    ({ name, owner, roles, username: owner.toLowerCase().replace(" ", ".") }))].map((record, index) => ({
     ...record,
     email: record.username.toLowerCase() + "@example.com",
     validity: sampleDates[index % sampleDates.length],
