@@ -210,7 +210,7 @@
       imageUpload.reset();
       feedback.textContent = "";
       addButton.focus({ preventScroll: true });
-      openWorkspaceRecord(dialog, form, true);
+      openWorkspaceRecord(dialog);
     });
     form.addEventListener("input", () => { feedback.textContent = ""; });
     form.addEventListener("submit", async event => {

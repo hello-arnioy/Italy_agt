@@ -8,17 +8,17 @@
   <title>Banners | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
-  <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
-  <link rel="stylesheet" href="css/workspace-setup.css">
+  <link rel="stylesheet" href="css/users.css?v=edit-layout">
+  <link rel="stylesheet" href="css/workspace-setup.css?v=edit-layout">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=shared-setup" defer></script>
   <script src="js/search-picker.js?v=date-field-errors" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
-  <script src="js/flight-workspace.js?v=shared-setup" defer></script>
+  <script src="js/flight-workspace.js?v=edit-layout" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=shared-setup" defer></script>
+  <script src="js/configuration-catalog.js?v=edit-layout" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -95,70 +95,66 @@
     <div id="picker-body"></div>
   </div>
 
-  <dialog class="record-drawer" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
-    <header class="workspace-setup-header" hidden>
-      <h2 id="catalog-record-title-setup" tabindex="-1" data-i18n>Add Banner</h2>
-    </header>
-    <header class="record-drawer-heading workspace-setup-content workspace-setup-heading">
-      <div class="record-drawer-heading-copy">
-        <div class="record-drawer-title-row">
-          <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Banner</h2>
-          <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+  <dialog class="workspace-setup workspace-record-setup" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
+    <form class="workspace-setup-shell" id="catalog-record-form">
+      <header class="workspace-setup-header">
+        <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Banner</h2>
+        <div class="workspace-setup-actions">
+          <button class="user-outline" type="button" data-close data-i18n>Close</button>
+          <button class="primary" type="submit" data-i18n>Save</button>
         </div>
-        <h3 class="workspace-setup-title" hidden data-i18n>Banner Details</h3>
-        <p class="workspace-setup-description" id="catalog-record-description" data-i18n>Create a promotional banner to highlight offers or announcements across your platform.</p>
-      </div>
-    </header>
-    <form class="record-drawer-form" id="catalog-record-form">
-      <div class="record-drawer-body workspace-setup-content banner-form-fields">
-        <div class="catalog-field">
-          <label class="workspace-setup-field-label" for="banner-name" data-i18n>Banner Name</label>
-          <input class="workspace-setup-input" id="banner-name" name="name" required maxlength="120" placeholder="e.g. Winter Travel Sale" aria-describedby="banner-name-help">
-          <p id="banner-name-help" class="catalog-field-help" data-i18n>Use an internal banner name to identify and manage this banner easily.</p>
-        </div>
-        <div class="catalog-field">
-          <label class="workspace-setup-field-label" for="banner-description" data-i18n>Description</label>
-          <input class="workspace-setup-input" id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
-        </div>
-        <div class="catalog-field">
-          <label class="record-muted-label workspace-setup-field-label" for="banner-expiration" data-i18n>Expiry Date</label>
-          <div class="banner-expiry-field">
-            <input class="workspace-setup-input" id="banner-expiration" name="expiration">
+      </header>
+      <div class="workspace-setup-content">
+        <header class="workspace-setup-heading">
+          <h3 class="workspace-setup-title" data-i18n>Banner Details</h3>
+          <p class="workspace-setup-description" id="catalog-record-description" data-i18n>Create a promotional banner to highlight offers or announcements across your platform.</p>
+        </header>
+        <div class="workspace-record-fields">
+          <div class="catalog-field">
+            <label class="workspace-setup-field-label" for="banner-name" data-i18n>Banner Name</label>
+            <input class="workspace-setup-input" id="banner-name" name="name" required maxlength="120" placeholder="e.g. Winter Travel Sale" aria-describedby="banner-name-help">
+            <p id="banner-name-help" class="catalog-field-help" data-i18n>Use an internal banner name to identify and manage this banner easily.</p>
           </div>
-        </div>
-        <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
-          <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
-          <input type="file" accept="image/png,image/jpeg" hidden>
-          <div class="record-image-dropzone">
-            <span class="record-image-upload-icon" aria-hidden="true"></span>
-            <p data-i18n>Drag and drop an image here</p>
-            <p id="banner-image-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
-            <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-formats banner-image-ratio banner-image-platforms" data-i18n>Browse Files</button>
+          <div class="catalog-field">
+            <label class="workspace-setup-field-label" for="banner-description" data-i18n>Description</label>
+            <input class="workspace-setup-input" id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
           </div>
-          <p id="banner-image-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 3:1 aspect ratio.</p>
-          <p id="banner-image-platforms" class="visually-hidden" data-i18n>The same image is used for web and mobile.</p>
-          <div class="record-image-file" hidden>
-            <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
-            <div class="record-image-file-details">
-              <span class="record-image-filename" role="status"></span>
-              <small class="record-image-size" hidden></small>
+          <div class="catalog-field">
+            <label class="record-muted-label workspace-setup-field-label" for="banner-expiration" data-i18n>Expiry Date</label>
+            <div class="banner-expiry-field">
+              <input class="workspace-setup-input" id="banner-expiration" name="expiration">
             </div>
-            <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
-            <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
           </div>
-          <p class="record-image-feedback" role="alert"></p>
-        </section>
-        <p id="catalog-form-feedback" role="alert"></p>
-      </div>
-      <div class="record-drawer-actions">
-        <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
-        <button class="primary" type="submit" form="catalog-record-form" data-i18n>Save</button>
+          <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
+            <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
+            <input type="file" accept="image/png,image/jpeg" hidden>
+            <div class="record-image-dropzone">
+              <span class="record-image-upload-icon" aria-hidden="true"></span>
+              <p data-i18n>Drag and drop an image here</p>
+              <p id="banner-image-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
+              <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-formats banner-image-ratio banner-image-platforms" data-i18n>Browse Files</button>
+            </div>
+            <p id="banner-image-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 3:1 aspect ratio.</p>
+            <p id="banner-image-platforms" class="visually-hidden" data-i18n>The same image is used for web and mobile.</p>
+            <div class="record-image-file" hidden>
+              <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
+              <div class="record-image-file-details">
+                <span class="record-image-filename" role="status"></span>
+                <small class="record-image-size" hidden></small>
+              </div>
+              <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
+              <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            </div>
+            <p class="record-image-feedback" role="alert"></p>
+          </section>
+          <p id="catalog-form-feedback" role="alert"></p>
+        </div>
       </div>
     </form>
   </dialog>
   <dialog class="catalog-confirmation" id="catalog-delete-dialog" aria-labelledby="catalog-delete-title" aria-describedby="catalog-delete-message">
     <header class="catalog-confirmation-heading">
-      <div class="record-drawer-heading-copy">
+      <div class="catalog-confirmation-copy">
         <h2 id="catalog-delete-title" data-i18n>Delete record?</h2>
         <p id="catalog-delete-message"></p>
       </div>

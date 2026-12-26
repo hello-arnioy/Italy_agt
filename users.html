@@ -8,17 +8,17 @@
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
-  <link rel="stylesheet" href="css/workspace-setup.css">
+  <link rel="stylesheet" href="css/users.css?v=edit-layout">
+  <link rel="stylesheet" href="css/workspace-setup.css?v=edit-layout">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=shared-setup" defer></script>
   <script src="js/search-picker.js?v=user-row-actions" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
-  <script src="js/flight-workspace.js?v=shared-setup" defer></script>
-  <script src="js/demo-users.js?v=company-super-admin" defer></script>
+  <script src="js/flight-workspace.js?v=edit-layout" defer></script>
+  <script src="js/demo-users.js?v=edit-layout" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
-  <script src="js/users.js?v=shared-setup" defer></script>
+  <script src="js/users.js?v=edit-layout" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -92,80 +92,76 @@
     <div id="picker-body"></div>
   </div>
 
-  <dialog class="record-drawer" id="add-user-dialog" aria-labelledby="add-user-title" aria-describedby="add-user-description">
-    <header class="workspace-setup-header" hidden>
-      <h2 id="add-user-title-setup" tabindex="-1" data-i18n>Add New User</h2>
-    </header>
-    <header class="record-drawer-heading workspace-setup-content workspace-setup-heading">
-      <div class="record-drawer-heading-copy">
-        <div class="record-drawer-title-row">
-          <h2 id="add-user-title" tabindex="-1" autofocus data-i18n>Add New User</h2>
-          <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+  <dialog class="workspace-setup workspace-record-setup" id="add-user-dialog" aria-labelledby="add-user-title" aria-describedby="add-user-description">
+    <form class="workspace-setup-shell" id="add-user-form">
+      <header class="workspace-setup-header">
+        <h2 id="add-user-title" tabindex="-1" autofocus data-i18n>Add New User</h2>
+        <div class="workspace-setup-actions">
+          <button class="user-outline" type="button" data-close data-i18n>Close</button>
+          <button class="primary" type="submit" data-i18n>Save</button>
         </div>
-        <h3 class="workspace-setup-title" hidden data-i18n>User Details</h3>
-        <p class="workspace-setup-description" id="add-user-description" data-i18n>Enter the user details to add to your platform.</p>
-      </div>
-    </header>
-    <form class="record-drawer-form" id="add-user-form">
-      <div class="record-drawer-body workspace-setup-content user-form-fields">
-        <div class="catalog-field">
-          <label class="workspace-setup-field-label" for="new-user-username" data-i18n>Username</label>
-          <input class="workspace-setup-input" id="new-user-username" name="username" required pattern="[A-Za-z0-9._\-]+" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="e.g. phillip.schleifer">
-        </div>
-        <div class="user-name-fields">
+      </header>
+      <div class="workspace-setup-content">
+        <header class="workspace-setup-heading">
+          <h3 class="workspace-setup-title" data-i18n>User Details</h3>
+          <p class="workspace-setup-description" id="add-user-description" data-i18n>Enter the user details to add to your platform.</p>
+        </header>
+        <div class="workspace-record-fields">
           <div class="catalog-field">
-            <label class="workspace-setup-field-label" for="new-user-first-name" data-i18n>First Name</label>
-            <input class="workspace-setup-input" id="new-user-first-name" name="firstName" required maxlength="80" autocomplete="off" placeholder="e.g. Phillip">
+            <label class="workspace-setup-field-label" for="new-user-username" data-i18n>Username</label>
+            <input class="workspace-setup-input" id="new-user-username" name="username" required pattern="[A-Za-z0-9._\-]+" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="e.g. phillip.schleifer">
           </div>
-          <div class="catalog-field">
-            <label class="workspace-setup-field-label" for="new-user-last-name" data-i18n>Last Name</label>
-            <input class="workspace-setup-input" id="new-user-last-name" name="lastName" required maxlength="80" autocomplete="off" placeholder="e.g. Schleifer">
-          </div>
-        </div>
-        <div class="catalog-field">
-          <label for="new-user-phone" class="record-muted-label workspace-setup-field-label" data-i18n>Phone Number</label>
-          <div class="user-phone-field">
-            <span class="user-phone-flag" aria-hidden="true"></span>
-            <select class="workspace-setup-input" name="callingCode" aria-label="Calling code" data-i18n-aria>
-              <option value="+880">+880</option>
-              <option value="+39">+39</option>
-              <option value="+44">+44</option>
-              <option value="+1">+1</option>
-              <option value="" data-i18n>Other</option>
-            </select>
-            <input class="workspace-setup-input" id="new-user-phone" name="mobile" type="tel" maxlength="32" autocomplete="off" placeholder="1303 373938">
-          </div>
-        </div>
-        <div class="catalog-field">
-          <label for="new-user-role" class="record-muted-label workspace-setup-field-label" data-i18n>Select Designation</label>
-          <select class="workspace-setup-input" id="new-user-role" name="role" required></select>
-        </div>
-        <section class="record-image-upload" aria-labelledby="user-image-title">
-          <h3 id="user-image-title" data-i18n>Upload Image</h3>
-          <input id="user-image-file" type="file" accept="image/png,image/jpeg" hidden>
-          <div class="record-image-dropzone">
-            <span class="record-image-upload-icon" aria-hidden="true"></span>
-            <p data-i18n>Drag and drop an image here</p>
-            <p id="user-image-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
-            <button id="user-image-upload" class="record-image-trigger" type="button" aria-describedby="user-image-title user-image-formats user-image-ratio" data-i18n>Browse Files</button>
-          </div>
-          <p id="user-image-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 1:1 aspect ratio.</p>
-          <div class="record-image-file" hidden>
-            <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
-            <div class="record-image-file-details">
-              <span id="user-image-filename" class="record-image-filename" role="status"></span>
-              <small class="record-image-size" hidden></small>
+          <div class="user-name-fields">
+            <div class="catalog-field">
+              <label class="workspace-setup-field-label" for="new-user-first-name" data-i18n>First Name</label>
+              <input class="workspace-setup-input" id="new-user-first-name" name="firstName" required maxlength="80" autocomplete="off" placeholder="e.g. Phillip">
             </div>
-            <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
-            <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            <div class="catalog-field">
+              <label class="workspace-setup-field-label" for="new-user-last-name" data-i18n>Last Name</label>
+              <input class="workspace-setup-input" id="new-user-last-name" name="lastName" required maxlength="80" autocomplete="off" placeholder="e.g. Schleifer">
+            </div>
           </div>
-          <p id="user-image-feedback" class="record-image-feedback" role="alert"></p>
-        </section>
-        <p id="user-form-feedback" role="alert"></p>
-      </div>
-      <div class="record-drawer-actions">
-        <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
-        <button class="primary" type="submit" form="add-user-form" data-i18n>Save</button>
+          <div class="catalog-field">
+            <label for="new-user-phone" class="record-muted-label workspace-setup-field-label" data-i18n>Phone Number</label>
+            <div class="user-phone-field">
+              <span class="user-phone-flag" aria-hidden="true"></span>
+              <select class="workspace-setup-input" name="callingCode" aria-label="Calling code" data-i18n-aria>
+                <option value="+880">+880</option>
+                <option value="+39">+39</option>
+                <option value="+44">+44</option>
+                <option value="+1">+1</option>
+                <option value="" data-i18n>Other</option>
+              </select>
+              <input class="workspace-setup-input" id="new-user-phone" name="mobile" type="tel" maxlength="32" autocomplete="off" placeholder="1303 373938">
+            </div>
+          </div>
+          <div class="catalog-field">
+            <label for="new-user-role" class="record-muted-label workspace-setup-field-label" data-i18n>Select Designation</label>
+            <select class="workspace-setup-input" id="new-user-role" name="role" required></select>
+          </div>
+          <section class="record-image-upload" aria-labelledby="user-image-title">
+            <h3 id="user-image-title" data-i18n>Upload Image</h3>
+            <input id="user-image-file" type="file" accept="image/png,image/jpeg" hidden>
+            <div class="record-image-dropzone">
+              <span class="record-image-upload-icon" aria-hidden="true"></span>
+              <p data-i18n>Drag and drop an image here</p>
+              <p id="user-image-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
+              <button id="user-image-upload" class="record-image-trigger" type="button" aria-describedby="user-image-title user-image-formats user-image-ratio" data-i18n>Browse Files</button>
+            </div>
+            <p id="user-image-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 1:1 aspect ratio.</p>
+            <div class="record-image-file" hidden>
+              <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
+              <div class="record-image-file-details">
+                <span id="user-image-filename" class="record-image-filename" role="status"></span>
+                <small class="record-image-size" hidden></small>
+              </div>
+              <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
+              <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            </div>
+            <p id="user-image-feedback" class="record-image-feedback" role="alert"></p>
+          </section>
+          <p id="user-form-feedback" role="alert"></p>
+        </div>
       </div>
     </form>
   </dialog>
