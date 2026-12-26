@@ -4,7 +4,9 @@ $("main").addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.page) {
     page = +b.dataset.page;
+    $("permission-table").scrollTop = 0;
     render();
+    $("permission-pages").querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
   } else if (b.dataset.cat) {
     const c = b.dataset.cat,
       g = GROUPS.find((g) => g.sec === c && !g.hidden);
@@ -14,7 +16,7 @@ $("main").addEventListener("click", (e) => {
     if ($("permission-library").classList.contains("open") && $("permission-library-toggle").getClientRects().length) {
       $("permission-library-toggle").click();
       $("permission-title").focus({ preventScroll: true });
-    } else $("menu").querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+    } else $("menu").querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
   } else if (b.dataset.perm) {
     changeSingle(+b.dataset.id, b.dataset.perm);
   } else if (b.dataset.help) {
@@ -36,23 +38,26 @@ $("main").addEventListener("change", (e) => {
   }
 });
 
-$("peopleSearch").oninput = () => {
+function applyPermissionFilters() {
   page = 1;
+  $("permission-table").scrollTop = 0;
   render();
-};
+}
+
+$("permission-filters").addEventListener("submit", (event) => {
+  event.preventDefault();
+  applyPermissionFilters();
+});
+$("peopleSearch").oninput = applyPermissionFilters;
 
 $("permissionSearch").oninput = renderMenu;
 
 for (const id of ["peopleFilter", "sort", "perPage"])
-  $(id).onchange = () => {
-    page = 1;
-    render();
-  };
+  $(id).onchange = applyPermissionFilters;
 
 $("accessFilter").onchange = () => {
   currentAccessFilter = $("accessFilter").value;
-  page = 1;
-  render();
+  applyPermissionFilters();
 };
 
 $("system").onchange = () => changeView(cat, $("system").value);
@@ -84,8 +89,8 @@ $("clearFilters").onclick = () => {
   $("peopleSearch").value = "";
   $("peopleFilter").value = "all";
   currentAccessFilter = "all";
-  page = 1;
-  render();
+  applyPermissionFilters();
+  $("peopleSearch").focus();
 };
 
 $("permission-library-toggle").onclick = () => {
@@ -101,6 +106,29 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 const massPermissionPicker = new FlightSearchPicker($("search-picker"), {});
+for (const button of document.querySelectorAll("[data-permission-select]")) {
+  const select = $(button.dataset.permissionSelect);
+  button.addEventListener("click", () => {
+    if (massPermissionPicker.anchor === button) {
+      massPermissionPicker.close(true);
+      return;
+    }
+    const options = [...select.options].map((option) => ({
+      value: option.value,
+      label: flightText(option.textContent),
+    }));
+    const title = button.dataset.filterLabel ?? "Per page";
+    massPermissionPicker.preferences(button, flightText(title), options, select.value, (value) => {
+      massPermissionPicker.close(true);
+      select.value = value;
+      select.dispatchEvent(new Event("change"));
+    });
+    massPermissionPicker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
+}
+const permissionTableObserver = new ResizeObserver(updatePermissionTableHint);
+permissionTableObserver.observe($("permission-table"));
+permissionTableObserver.observe($("permission-table").querySelector("table"));
 setupFlightWorkspace(massPermissionPicker, {
   title: "Mass Permission | Popular Travels & Tours",
   onLanguageChange: render,

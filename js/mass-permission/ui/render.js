@@ -1,11 +1,9 @@
 "use strict";
-function permissionSubmenu(groupId, views) {
-  return '<ul class="nav-submenu">' + views.map((item) => {
+function permissionChoices(groupId, views, heading = "") {
+  return '<div class="navigation">' + (heading ? `<h2>${esc(heading)}</h2>` : "") + views.map((item) => {
     const current = groupId === group && item.key === view;
-    return `<li${current ? ' class="is-current"' : ""}>
-      <button type="button" data-target-group="${esc(groupId)}" data-view="${esc(item.key)}"${current ? ' aria-current="page"' : ""}>${esc(item.name)}</button>
-    </li>`;
-  }).join("") + "</ul>";
+    return `<button type="button" class="role-list-choice" data-target-group="${esc(groupId)}" data-view="${esc(item.key)}"${current ? ' aria-current="true"' : ""}>${esc(item.name)}</button>`;
+  }).join("") + "</div>";
 }
 
 function renderMenu() {
@@ -22,14 +20,23 @@ function renderMenu() {
         ...permission.perms.map((code) => code + " " + label(code).name),
       ])].join(" ").toLowerCase().includes(query),
     );
-    return hits.length ? `<p class="menu-group-label">${esc(item.name)}</p>${permissionSubmenu(item.id, hits)}` : "";
-  }).join("") || "<p>No matching permissions.</p>" : permissionSubmenu(group, pagesFor(group));
+    return hits.length ? permissionChoices(item.id, hits, item.name) : "";
+  }).join("") || "<p>No matching permissions.</p>" : permissionChoices(group, pagesFor(group));
 
   document.querySelectorAll("[data-cat]").forEach((button) => {
     const current = button.dataset.cat === cat;
     button.classList.toggle("active", current);
     button.setAttribute("aria-selected", current);
   });
+}
+
+function updatePermissionTableHint() {
+  const table = $("permission-table");
+  const hint = $("permission-table-hint");
+  const overflow = !table.hidden && table.scrollWidth > table.clientWidth;
+  hint.hidden = !overflow;
+  if (overflow) table.setAttribute("aria-describedby", hint.id);
+  else table.removeAttribute("aria-describedby");
 }
 
 function render() {
@@ -53,7 +60,7 @@ function render() {
         " · " +
         (vp.items.length === 1 ? vp.items[0].desc : "Set access for each person.");
   const flow = cs.find((c) => c.it.type === "flow");
-  $("accessFilter").hidden = !flow;
+  $("permission-access-filter").hidden = !flow;
   $("accessFilter").innerHTML =
     '<option value="all">' +
     (flow?.it.flow.id.endsWith("_book") ? "Booking access: All" : "Access: All") +
@@ -66,6 +73,13 @@ function render() {
       : "");
   if (currentAccessFilter !== "all" && !flow) currentAccessFilter = "all";
   $("accessFilter").value = currentAccessFilter;
+  for (const button of document.querySelectorAll("[data-permission-select]")) {
+    const selectedLabel = flightText($(button.dataset.permissionSelect).selectedOptions[0].textContent);
+    button.firstElementChild.textContent = selectedLabel;
+    if (button.dataset.filterLabel) {
+      button.setAttribute("aria-label", `${flightText(button.dataset.filterLabel)}, ${selectedLabel}`);
+    }
+  }
   const list = audience(),
     size = +$("perPage").value,
     np = Math.max(1, Math.ceil(list.length / size));
@@ -85,14 +99,14 @@ function render() {
   $("rows").closest("table").style.minWidth =
     (compact ? 760 : 380 + cs.reduce((s, c) => s + (c.it.type === "flow" ? 210 : 140), 0)) + "px";
   $("tablehead").innerHTML =
-    '<tr><th><div class="personhead"><input type="checkbox" class="check" id="selectPage" aria-label="Select this page"><span>Person / office</span></div></th>' +
+    '<tr><th scope="col"><div class="personhead"><input type="checkbox" class="check" id="selectPage" aria-label="Select this page"><span>Person / office</span></div></th>' +
     cs
       .map(
         (c) =>
-          `<th class="${c.it.type === "flow" ? "" : "center"}"><button data-help="${esc(c.key)}" title="${esc(c.desc)}">${esc(c.name)}</button></th>`,
+          `<th scope="col" class="${c.it.type === "flow" ? "" : "center"}"><button data-help="${esc(c.key)}" title="${esc(c.desc)}">${esc(c.name)}</button></th>`,
       )
       .join("") +
-    "<th>Status / last saved</th></tr>";
+    '<th scope="col">Status / last saved</th></tr>';
   $("rows").innerHTML = rows
     .map(
       (p) =>
@@ -100,6 +114,7 @@ function render() {
     )
     .join("");
   $("empty").hidden = !!list.length;
+  $("permission-table").hidden = !list.length;
   $("selectPage").checked = !!rows.length && rows.every((p) => selected.has(p.id));
   $("selectPage").indeterminate = rows.some((p) => selected.has(p.id)) && !$("selectPage").checked;
   $("selectPage").onchange = (e) => {
@@ -109,14 +124,14 @@ function render() {
   $("resultCount").textContent = list.length
     ? `Showing ${(page - 1) * size + 1}–${Math.min(page * size, list.length)} of ${list.length} people`
     : "0 people";
-  $("pages").innerHTML =
-    `<button data-page="${page - 1}" aria-label="Previous page" ${page === 1 ? "disabled" : ""}><img src="assets/mass-permission/previous.svg" alt=""></button>` +
-    Array.from(
-      { length: np },
-      (_, i) =>
-        `<button data-page="${i + 1}" ${page === i + 1 ? 'class="active" aria-current="page"' : ""}>${i + 1}</button>`,
+  const pages = $("permission-pages");
+  pages.hidden = np < 2;
+  pages.innerHTML =
+    `<button type="button" data-page="${page - 1}" data-direction="previous" aria-label="${esc(flightText("Previous page"))}" ${page === 1 ? "disabled" : ""}></button>` +
+    Array.from({ length: np }, (_, i) =>
+      `<button type="button" data-page="${i + 1}" aria-label="${esc(flightText("Page {page}", { page: i + 1 }))}" ${page === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</button>`,
     ).join("") +
-    `<button class="next" data-page="${page + 1}" aria-label="Next page" ${page === np ? "disabled" : ""}><img src="assets/mass-permission/previous.svg" alt=""></button>`;
+    `<button type="button" data-page="${page + 1}" data-direction="next" aria-label="${esc(flightText("Next page"))}" ${page === np ? "disabled" : ""}></button>`;
   $("bulkbar").hidden = !selected.size;
   $("selectionCount").textContent = selected.size + " people selected";
   const n = changedPeople().length,
@@ -137,6 +152,7 @@ function render() {
   $("review").disabled = !n || !!errors.length;
   $("review").textContent = "Review changes" + (n ? " (" + n + ")" : "");
   $("discard").disabled = !n;
+  updatePermissionTableHint();
   if (restore) document.querySelector(restore)?.focus({ preventScroll: true });
 }
 

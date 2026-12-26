@@ -8,7 +8,9 @@
   <title>Mass Permission | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
-  <link rel="stylesheet" href="css/mass-permission.css?v=library-submenu">
+  <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
+  <link rel="stylesheet" href="css/mass-permission.css?v=shared-controls">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=mass-permission" defer></script>
@@ -22,7 +24,7 @@
   <script src="js/mass-permission/data/people.js" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js" defer></script>
   <script src="js/mass-permission/app/state.js?v=library-submenu" defer></script>
-  <script src="js/mass-permission/ui/render.js?v=library-submenu" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=shared-controls" defer></script>
   <script src="js/mass-permission/ui/dialogs.js" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js" defer></script>
   <script src="js/mass-permission/ui/review.js?v=library-submenu" defer></script>
@@ -30,9 +32,9 @@
   <script src="js/mass-permission/ui/help.js" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=library-submenu" defer></script>
+  <script src="js/mass-permission/app/events.js?v=shared-controls" defer></script>
 </head>
-<body>
+<body class="mass-permission-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
   <div class="workspace">
     <aside id="sidebar" class="sidebar"></aside>
@@ -79,82 +81,73 @@
                 <option>Air Arabia</option>
               </select>
             </div>
-            <nav class="navigation" id="menu" aria-label="Permission groups"></nav>
+            <nav class="roles-list" id="menu" aria-label="Permission groups"></nav>
           </aside>
           <section class="permission-content" aria-labelledby="permission-title">
             <header class="pageheading">
               <h1 id="permission-title" tabindex="-1">Search &amp; book</h1>
               <p id="description">Manage each person’s booking and fare access.</p>
             </header>
-            <section class="card" aria-label="People permissions">
-              <div class="filters">
-                <label class="search"
-                  ><img src="assets/icons/search.svg" alt="" /><input
-                    id="peopleSearch"
-                    type="search"
-                    placeholder="Search people or offices..."
-                    aria-label="Search people or offices"
-                /></label>
-                <div class="filtergroup">
-                  <select id="peopleFilter" class="field" aria-label="Filter people">
-                    <option value="all">Everyone</option>
-                    <option value="edited">Edited people</option>
-                    <option value="attention">Needs attention</option>
-                    <option value="restricted">Restricted access</option>
-                    <optgroup label="Office">
-                      <option value="office">My office</option>
-                      <option value="company">Company offices</option>
-                      <option value="agency">Agency offices</option>
-                    </optgroup></select
-                  ><select id="accessFilter" class="field" aria-label="Filter booking access">
-                    <option value="all">Booking access: All</option>
-                    <option value="0">No access</option>
-                    <option value="1">Search flights</option>
-                    <option value="2">Search + Confirm details</option>
-                    <option value="3">Full booking</option>
-                  </select>
-                  <div class="sortfield">
-                    <select id="sort" class="field" aria-label="Sort people">
-                      <option value="az">Sort: Name A–Z</option>
-                      <option value="za">Sort: Name Z–A</option>
-                      <option value="office">Sort: Office</option>
-                      <option value="attention">Needs attention first</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
+            <section class="permission-results" aria-label="People permissions">
+              <form id="permission-filters" role="search">
+                <label class="user-search">
+                  <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                  <span class="visually-hidden">Search people or offices</span>
+                  <input id="peopleSearch" type="search" autocomplete="off" placeholder="Search people or offices…">
+                </label>
+                <button id="permission-people-filter" class="user-select" type="button" data-permission-select="peopleFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter people"><span>Everyone</span></button>
+                <select id="peopleFilter" hidden>
+                  <option value="all">Everyone</option>
+                  <option value="edited">Edited people</option>
+                  <option value="attention">Needs attention</option>
+                  <option value="restricted">Restricted access</option>
+                  <optgroup label="Office">
+                    <option value="office">My office</option>
+                    <option value="company">Company offices</option>
+                    <option value="agency">Agency offices</option>
+                  </optgroup>
+                </select>
+                <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
+                <select id="accessFilter" hidden></select>
+                <button id="permission-sort" class="user-select" type="button" data-permission-select="sort" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Sort people"><span>Sort by Name (A–Z)</span></button>
+                <select id="sort" hidden>
+                  <option value="az">Sort by Name (A–Z)</option>
+                  <option value="za">Sort by Name (Z–A)</option>
+                  <option value="office">Sort by office</option>
+                  <option value="attention">Needs attention first</option>
+                </select>
+              </form>
               <div class="bulkbar" id="bulkbar" hidden>
-                <b id="selectionCount"></b><button class="btn" id="bulkEdit">Edit access</button
-                ><button class="link" id="clearSelection">Clear selection</button>
+                <b id="selectionCount"></b>
+                <button class="user-outline" id="bulkEdit" type="button">Edit access</button>
+                <button class="link" id="clearSelection" type="button">Clear selection</button>
               </div>
-              <div
-                class="tablewrap"
-                tabindex="0"
-                role="region"
-                aria-label="Permission table. Scroll horizontally on smaller screens."
-              >
+              <p id="permission-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+              <div id="permission-table" tabindex="0" role="region" aria-label="Permission table">
                 <table>
                   <colgroup id="cols"></colgroup>
                   <thead id="tablehead"></thead>
                   <tbody id="rows"></tbody>
                 </table>
               </div>
-              <div class="empty" id="empty" hidden>
-                <h3>No people found</h3>
+              <div class="users-empty" id="empty" hidden>
+                <h2>No people found</h2>
                 <p>Try a different name, office or filter.</p>
-                <button class="btn" id="clearFilters">Clear filters</button>
+                <button class="user-outline" id="clearFilters" type="button">Clear filters</button>
               </div>
-              <div class="pagination">
-                <span id="resultCount"></span>
-                <div class="pages" id="pages"></div>
-                <label class="perpage"
-                  >Per page<select class="field" id="perPage" aria-label="People per page">
+              <footer class="users-footer">
+                <p id="resultCount" role="status"></p>
+                <nav id="permission-pages" aria-label="Permission pages"></nav>
+                <div class="users-per-page">
+                  <span id="permission-page-size-label" data-i18n>Per page</span>
+                  <button id="permission-page-size" class="user-select" type="button" data-permission-select="perPage" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="permission-page-size-label permission-page-size"><span>8</span></button>
+                  <select id="perPage" hidden>
                     <option>8</option>
                     <option>16</option>
                     <option>24</option>
-                  </select></label
-                >
-              </div>
+                  </select>
+                </div>
+              </footer>
             </section>
             <section class="savebar" aria-label="Pending changes">
               <div>
