@@ -1,6 +1,7 @@
 :root:has(.mass-permission-page) {
   --permission-controls-bottom: max(16px, env(safe-area-inset-bottom));
   --permission-controls-clearance: 16px;
+  --permission-pagination-height: 52px;
   --permission-controls-space: calc(var(--permission-controls-height, 128px) + var(--permission-controls-bottom) + var(--permission-controls-clearance));
   scroll-padding-block-end: var(--permission-controls-space);
 }
@@ -103,7 +104,7 @@ main.mass-permission {
   .permission-library::after {
     content: "";
     position: absolute;
-    inset-block: 0 calc(-1 * var(--permission-controls-clearance));
+    inset-block: 0 calc(-1 * (var(--permission-controls-clearance) + var(--permission-pagination-height)));
     inset-inline-end: 0;
     border-inline-end: 1px solid var(--line);
     pointer-events: none;
@@ -130,14 +131,7 @@ main.mass-permission {
     height: 24px;
   }
   .search input {
-    border: 0;
-    outline: none;
-    width: 100%;
-    min-width: 0;
-    font-size: 12px;
-  }
-  .search input::placeholder {
-    color: #999;
+    min-height: 0;
   }
   .tabs {
     display: flex;
@@ -362,16 +356,21 @@ main.mass-permission {
   .permission-bottom-controls {
     position: fixed;
     inset-block-end: var(--permission-controls-bottom);
-    inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter) + var(--permission-library-offset));
+    inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter));
     inset-inline-end: var(--gutter);
     z-index: 2;
     display: grid;
     gap: 8px;
-    background: var(--surface);
+    background: linear-gradient(
+      transparent var(--permission-pagination-height),
+      var(--surface) var(--permission-pagination-height)
+    );
   }
   #permission-pagination {
     margin: 0;
+    margin-inline-start: var(--permission-library-offset);
     padding-block: 8px;
+    background: var(--surface);
   }
   .savebar {
     display: flex;

@@ -133,10 +133,18 @@ const permissionLibraryObserver = new ResizeObserver(([entry]) => {
   $("main").style.setProperty("--permission-library-width", `${entry.target.getBoundingClientRect().width}px`);
 });
 permissionLibraryObserver.observe($("permission-library"), { box: "border-box" });
-const permissionControlsObserver = new ResizeObserver(([entry]) => {
-  document.documentElement.style.setProperty("--permission-controls-height", `${entry.target.offsetHeight}px`);
+const permissionBottomSections = {
+  "--permission-controls-height": $("permission-bottom-controls"),
+  "--permission-pagination-height": $("permission-pagination"),
+};
+const permissionControlsObserver = new ResizeObserver(() => {
+  for (const [property, element] of Object.entries(permissionBottomSections)) {
+    document.documentElement.style.setProperty(property, `${element.getBoundingClientRect().height}px`);
+  }
 });
-permissionControlsObserver.observe($("permission-bottom-controls"), { box: "border-box" });
+for (const element of Object.values(permissionBottomSections)) {
+  permissionControlsObserver.observe(element, { box: "border-box" });
+}
 setupFlightWorkspace(massPermissionPicker, {
   title: "Mass Permission | Popular Travels & Tours",
   organization: MASS_PERMISSION_PREVIEW,

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
   <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
-  <link rel="stylesheet" href="css/mass-permission.css?v=agency-permission-sync">
+  <link rel="stylesheet" href="css/mass-permission.css?v=full-width-actions">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=agency-permission-sync" defer></script>
@@ -34,7 +34,7 @@
   <script src="js/mass-permission/ui/help.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=company-preview" defer></script>
+  <script src="js/mass-permission/app/events.js?v=full-width-actions" defer></script>
 </head>
 <body class="mass-permission-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -61,8 +61,8 @@
           <aside id="permission-library" class="permission-library" aria-labelledby="permission-library-title">
             <div class="permission-library-intro">
               <h2 class="side-title" id="permission-library-title">Permission library</h2>
-              <label class="search">
-                <img src="assets/icons/search.svg" alt="">
+              <label class="search user-search">
+                <img class="ink-icon" src="assets/icons/search.svg" alt="">
                 <input id="permissionSearch" placeholder="Find a permission..." aria-label="Find a permission">
               </label>
             </div>
