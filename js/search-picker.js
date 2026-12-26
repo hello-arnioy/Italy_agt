@@ -461,6 +461,9 @@ class FlightSearchPicker {
     calendarOptions = () => ({}), validateDate = () => "", onDate, onPick,
   }) {
     const { make, dateKey, parseTypedDate, formatTypedDate } = FlightSearchPicker;
+    const maxDigits = 8;
+    const exceedsDigitLimit = value => value.replace(/\D/g, "").length > maxDigits;
+    let previousText = input.value;
     const control = FlightSearchPicker.button("", "date-calendar-trigger");
     control.disabled = Boolean(input.min && input.max && input.min > input.max);
     control.setAttribute("aria-expanded", "false");
@@ -468,6 +471,7 @@ class FlightSearchPicker {
     input.type = "text";
     input.inputMode = "numeric";
     input.autocomplete = "off";
+    input.maxLength = maxDigits + 2;
     field.classList.add("styled-date-field");
     field.dataset.calendarAnchor = "";
     const region = inline ? make("div", "", "inline-date-calendar") : null;
@@ -510,6 +514,7 @@ class FlightSearchPicker {
 
     function write(date) {
       input.value = formatTypedDate(date);
+      previousText = input.value;
       validate();
     }
 
@@ -525,9 +530,20 @@ class FlightSearchPicker {
     };
 
     input.addEventListener("focus", translate);
+    input.addEventListener("beforeinput", event => {
+      const text = event.data ?? event.dataTransfer?.getData("text/plain");
+      if (!text) return;
+      const replacement = input.value.slice(0, input.selectionStart) + text + input.value.slice(input.selectionEnd);
+      if (exceedsDigitLimit(replacement)) event.preventDefault();
+    });
     input.addEventListener("input", event => {
+      if (exceedsDigitLimit(input.value)) {
+        input.value = previousText;
+        return;
+      }
       if (event.isComposing) return;
       FlightSearchPicker.insertDateSeparators(input, event);
+      previousText = input.value;
       const date = validate();
       if (input.validity.valid) onDate?.(date);
     });
@@ -535,6 +551,7 @@ class FlightSearchPicker {
       translate();
       const date = validate();
       if (date && input.validity.valid) input.value = formatTypedDate(date);
+      previousText = input.value;
     });
     control.addEventListener("click", () => {
       if (this.anchor === control || (region && !region.hidden)) {
@@ -741,7 +758,6 @@ class FlightSearchPicker {
     }
 
     const digits = raw.replaceAll("/", "");
-    if (digits.length > 8) return;
     const deleting = event.inputType?.startsWith("delete");
     const parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean);
     let formatted = parts.join("/");
