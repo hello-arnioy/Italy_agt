@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
+  <meta name="theme-color" content="#ffffff">
+  <title>Agency | Popular Travels &amp; Tours</title>
+  <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
+  <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
+  <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
+  <script src="js/airport-catalog.js" defer></script>
+  <script src="js/flight-data.js?v=navbar-guide" defer></script>
+  <script src="js/flight-language.js?v=agency-directory" defer></script>
+  <script src="js/search-picker.js?v=date-field-errors" defer></script>
+  <script src="js/workspace-sidebar.js?v=agency-directory" defer></script>
+  <script src="js/flight-workspace.js?v=manage-users" defer></script>
+  <link rel="stylesheet" href="css/agency.css">
+  <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
+  <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
+  <script src="js/agency-permission-policy.js?v=agency-directory" defer></script>
+  <script src="js/agency.js" defer></script>
+</head>
+<body class="catalog-page agency-page" data-catalog="agency">
+  <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="work-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span data-i18n>Administration</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><span data-i18n>Configuration</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><strong data-i18n>Agency</strong>
+        </div>
+        <div class="toolbar">
+          <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+          <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+          <button class="navbar-guide" type="button" data-info="guide" aria-label="How it works" data-i18n-aria><img class="ink-icon" src="assets/icons/open-in-new.svg" alt=""><span data-i18n>How it works</span></button>
+          <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+          <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+          <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
+        </div>
+      </header>
+      <main id="main" aria-labelledby="catalog-title">
+        <header class="users-heading">
+          <div>
+            <h1 id="catalog-title" data-i18n>Agency</h1>
+            <p data-i18n>View, track, and manage all agencies in one place.</p>
+          </div>
+          <div class="user-actions">
+            <button class="user-outline" id="export-catalog" type="button" disabled><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
+            <button class="primary action-with-icon" id="catalog-record" type="button" aria-haspopup="dialog" aria-controls="agency-setup"><span data-i18n>Create Agency</span></button>
+          </div>
+        </header>
+        <form id="catalog-filters" role="search">
+          <label class="user-search">
+            <img class="ink-icon" src="assets/icons/search.svg" alt="">
+            <span class="visually-hidden" data-i18n>Search by agency or email</span>
+            <input id="catalog-query" type="search" autocomplete="off" placeholder="Search by agency or email…">
+          </label>
+          <button id="agency-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+          <div class="filter-date">
+            <div class="banner-date-filter">
+              <div class="filter-date-entry"><input id="agency-validity" aria-label="Validity Date" data-date-placeholder="Validity Date"></div>
+              <button id="clear-agency-validity" class="symbol-action" type="button" aria-label="Clear validity date" hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            </div>
+          </div>
+          <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+        </form>
+        <p id="catalog-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+        <div id="catalog-table" role="region" aria-label="Agency" data-i18n-aria tabindex="0" hidden>
+          <table>
+            <thead><tr>
+              <th scope="col" data-field="name" data-i18n>Agency Name</th>
+              <th scope="col" data-field="owner" data-i18n>Owner Name</th>
+              <th scope="col" data-field="username" data-i18n>Username</th>
+              <th scope="col" data-field="email" data-i18n>Email</th>
+              <th scope="col" data-field="validity" data-i18n>Validity</th>
+              <th scope="col" data-field="verification" data-i18n>Verification</th>
+              <th scope="col" data-field="status" data-i18n>Status</th>
+            </tr></thead>
+            <tbody id="catalog-rows"></tbody>
+          </table>
+        </div>
+        <p id="agency-feedback" role="status"></p>
+        <div class="users-empty" id="catalog-empty" hidden>
+          <h2 data-i18n>No records match your filters.</h2>
+          <button id="reset-catalog-filters" type="button" class="user-outline" data-i18n>Clear filters</button>
+        </div>
+        <footer class="users-footer">
+          <p id="catalog-count" role="status"></p>
+          <nav id="catalog-pages" aria-label="Pages" data-i18n-aria hidden></nav>
+          <div class="users-per-page"><span id="catalog-page-size-label" data-i18n>Per page</span>
+            <button id="catalog-page-size" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="catalog-page-size-label catalog-page-size"></button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
+
+
+  <dialog id="agency-setup" aria-labelledby="agency-setup-title">
+    <div class="agency-setup-shell">
+      <header class="agency-setup-header">
+        <h2 id="agency-setup-title">Create a new agency</h2>
+        <div class="agency-setup-actions">
+          <button id="agency-back" class="user-outline" type="button" hidden>← Back</button>
+          <button id="agency-close" class="user-outline" type="button">Close</button>
+          <button id="agency-next" class="primary" type="submit" form="agency-form">Next →</button>
+        </div>
+      </header>
+      <ol class="agency-progress" aria-label="Setup progress">
+        <li aria-current="step"><span class="visually-hidden">Company details</span></li>
+        <li><span class="visually-hidden">Admin information</span></li>
+        <li><span class="visually-hidden">Manage permissions</span></li>
+      </ol>
+      <form id="agency-form">
+        <section data-agency-step aria-labelledby="agency-company-title">
+          <p class="agency-step-label">Company setup</p>
+          <h3 id="agency-company-title" tabindex="-1">Company Details</h3>
+          <p class="agency-step-description">Enter the company’s details to set up its agency account.</p>
+          <div class="agency-form-fields">
+            <label>Company Name<input name="name" autocomplete="organization" maxlength="120" required placeholder="Enter Company Name"></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Enter Email address"></label>
+            <label>Address<input name="address" autocomplete="street-address" maxlength="180" required placeholder="Enter Address"></label>
+            <label class="agency-half-field">Country<select name="country" autocomplete="country" required><option value="">Select Country</option></select></label>
+            <label class="agency-half-field">City<input name="city" autocomplete="address-level2" maxlength="100" required placeholder="Enter City"></label>
+            <label class="agency-half-field">Zip/Postal Code<input name="postalCode" autocomplete="postal-code" maxlength="32" placeholder="Zip/Postal Code"></label>
+            <label class="agency-half-field">State/Province<input name="province" autocomplete="address-level1" maxlength="100" placeholder="State/Province"></label>
+          </div>
+        </section>
+        <section data-agency-step aria-labelledby="agency-admin-title" hidden>
+          <p class="agency-step-label">Admin setup</p>
+          <h3 id="agency-admin-title" tabindex="-1">Admin Information</h3>
+          <p class="agency-step-description">Enter the administrator’s details to set up the agency profile.</p>
+          <div class="agency-form-fields">
+            <label>Username<input name="username" autocomplete="off" maxlength="80" required placeholder="Enter Username"></label>
+            <label class="agency-half-field">First Name<input name="firstName" autocomplete="given-name" maxlength="80" required placeholder="First Name"></label>
+            <label class="agency-half-field">Last Name<input name="lastName" autocomplete="family-name" maxlength="80" required placeholder="Last Name"></label>
+            <label>Phone Number<input name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="e.g. +39 06 1234 5678"></label>
+            <label>Authorized Person Name<input name="authorizedPerson" maxlength="160" placeholder="Enter Authorized Person Name"></label>
+            <label>VAT Number/CF<input name="taxNumber" maxlength="40" placeholder="Enter VAT Number/CF"></label>
+          </div>
+        </section>
+        <section data-agency-step aria-labelledby="agency-permissions-title" hidden>
+          <p class="agency-step-label">Permission setup</p>
+          <h3 id="agency-permissions-title" tabindex="-1">Manage Permissions</h3>
+          <p class="agency-step-description">Choose which permissions this agency can use in Roles &amp; Permissions.</p>
+          <div class="agency-permission-controls">
+            <div class="agency-permission-categories" role="group" aria-label="Permission category">
+              <button type="button" data-scope="gds" aria-pressed="true">GDS</button>
+              <button type="button" data-scope="general" aria-pressed="false">General</button>
+              <button type="button" data-scope="sensitive" aria-pressed="false">Sensitive</button>
+            </div>
+            <select id="agency-system" class="user-select" aria-label="Booking system"></select>
+          </div>
+          <div id="agency-permission-groups"></div>
+        </section>
+        <p id="agency-setup-error" role="alert"></p>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+    <div id="info-body"></div>
+  </dialog>
+</body>
+</html>

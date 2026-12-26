@@ -10,11 +10,15 @@
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
   const requestedAgency = new URLSearchParams(location.search).get("agency");
   const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency" && person.office === requestedAgency);
-  const scopedAgency = agencyPeople.length > 0;
+  const createdAgency = readCreatedAgencies().find(record => record.name === requestedAgency);
+  const scopedAgency = agencyPeople.length > 0 || Boolean(createdAgency);
   const agency = scopedAgency ? requestedAgency : DEMO_AGENCY_NAME;
   const rolesKey = scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : DEMO_ROLES_KEY;
   const assignmentsKey = scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : DEMO_ROLE_ASSIGNMENTS_KEY;
   const agencyUsers = agencyPeople.map(({ name, username }) => ({ name, username, agency, role: "Unassigned" }));
+  if (createdAgency) {
+    agencyUsers.push({ name: createdAgency.owner, username: createdAgency.username, agency, role: "Admin" });
+  }
   if (scopedAgency) $("#role-agency-crumb").textContent = agency;
   const permissionDependents = new Map();
   for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
@@ -242,7 +246,9 @@
   }
 
   function currentAgencyPolicy() {
-    return readAgencyPermissionPolicies()[agency] ?? {};
+    const initialPolicy = createdAgency?.permissions ?? {};
+    const companyPolicy = readAgencyPermissionPolicies()[agency] ?? {};
+    return { ...initialPolicy, ...companyPolicy };
   }
 
   function availablePermissionGroups(system) {

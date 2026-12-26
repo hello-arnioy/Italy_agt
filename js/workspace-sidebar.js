@@ -261,7 +261,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         icon: "reports",
         items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
       { label: "Configuration", id: "configuration-submenu", icon: "configuration",
-        items: ["Offices",
+        items: [{ label: "Agency", href: "agency.html" + demoSuffix, current: page === "agency.html" && "page" },
           { label: "Users", href: configurationUsers, current: onAllUsers && "page" },
           { label: "Airlines", href: "airlines.html", current: page === "airlines.html" && "page" },
           { label: "Airports", href: "airports.html", current: page === "airports.html" && "page" },

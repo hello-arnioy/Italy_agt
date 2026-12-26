@@ -468,6 +468,7 @@ const ITALIAN_FLIGHT_TEXT = {
   Agreement: "Accordo",
   "Configuration": "Configurazione",
   "Mass Permission": "Autorizzazioni in blocco",
+  Agency: "Agenzia",
   Offices: "Uffici",
   Users: "Utenti",
   "Users | Popular Travels & Tours": "Utenti | Popular Travels & Tours",

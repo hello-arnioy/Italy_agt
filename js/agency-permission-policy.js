@@ -11,3 +11,10 @@ function readAgencyPermissionPolicies() {
   const policy = record?.version === 1 ? record.agencyAvailability : null;
   return policy && typeof policy === "object" && !Array.isArray(policy) ? policy : {};
 }
+
+const AGENCY_DIRECTORY_KEY = "popular.configuration.agencies";
+
+function readCreatedAgencies() {
+  const records = readPreference(AGENCY_DIRECTORY_KEY, []);
+  return Array.isArray(records) ? records : [];
+}
