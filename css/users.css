@@ -278,9 +278,8 @@ body:has(.record-drawer[open]) { overflow: hidden; }
   justify-items: center;
   align-content: center;
   gap: .35rem;
-  min-height: 11rem;
   margin-top: .75rem;
-  padding: 1.15rem .75rem;
+  padding: 28px .75rem;
   border: 1px dashed var(--muted);
   border-radius: .75rem;
   text-align: center;
@@ -289,33 +288,33 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .record-image-upload-icon {
   position: relative;
   display: inline-block;
-  width: 2rem;
-  height: 2rem;
+  width: 32px;
+  height: 32px;
   margin-bottom: .3rem;
   border: 1px solid var(--line);
   border-radius: .55rem;
-  color: var(--muted);
-  background: linear-gradient(currentColor, currentColor) center .48rem / 1px .63rem no-repeat;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) center 8px / 2px 11px no-repeat;
 }
 .record-image-upload-icon::before {
   content: "";
   position: absolute;
-  top: .48rem;
-  left: calc(50% - .18rem);
-  width: .36rem;
-  height: .36rem;
-  border-top: 1px solid;
-  border-left: 1px solid;
+  top: 8px;
+  left: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid;
+  border-left: 2px solid;
   transform: rotate(45deg);
 }
 .record-image-upload-icon::after {
   content: "";
   position: absolute;
-  inset: auto .45rem .42rem;
-  height: .35rem;
-  border: 1px solid;
+  inset: auto 7px 6px;
+  height: 6px;
+  border: 2px solid;
   border-top: 0;
-  border-radius: 0 0 .15rem .15rem;
+  border-radius: 0 0 3px 3px;
 }
 .record-image-formats { font-size: .8rem; color: var(--muted); }
 .record-image-trigger {
