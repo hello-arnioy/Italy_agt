@@ -7,17 +7,17 @@
   <meta name="theme-color" content="#ffffff">
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
-  <link rel="stylesheet" href="css/flight-search.css?v=typed-dates">
+  <link rel="stylesheet" href="css/flight-search.css?v=direct-date-entry">
   <link rel="stylesheet" href="css/flight-result.css?v=neutral-focus">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=typed-dates" defer></script>
-  <script src="js/search-picker.js?v=typed-dates" defer></script>
+  <script src="js/flight-language.js?v=direct-date-entry" defer></script>
+  <script src="js/search-picker.js?v=direct-date-entry" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
   <script src="js/flight-results-data.js?v=emirates-fares" defer></script>
-  <script src="js/flight-search.js?v=multi-city-child-validation" defer></script>
+  <script src="js/flight-search.js?v=direct-date-entry" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/flight-result.js?v=emirates-select-yellow" defer></script>
@@ -184,13 +184,13 @@
                 </button>
               </div>
               <div class="date-pair">
-                <button class="search-field date-field" type="button" data-date="departure" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                  <span class="field-label" data-i18n>Departure</span><strong>20 Dec ‘26</strong><small>Sunday</small>
-                </button>
+                <div class="search-field date-field" data-date="departure">
+                  <span class="field-label" data-i18n>Departure</span><small></small>
+                </div>
                 <span id="date-separator" class="date-separator" aria-hidden="true">—</span>
-                <button id="return-field" class="search-field date-field" type="button" data-date="return" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-                  <span class="field-label" data-i18n>Return</span><strong>10 Feb ‘27</strong><small>Wednesday</small>
-                </button>
+                <div id="return-field" class="search-field date-field" data-date="return">
+                  <span class="field-label" data-i18n>Return</span><small></small>
+                </div>
               </div>
               <button id="travelers" class="search-field travelers" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
                 <span class="field-label" data-i18n>Traveler</span><strong>4 Travelers</strong><small>4 adults</small>

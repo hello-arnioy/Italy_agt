@@ -14,7 +14,7 @@
   const query = $("#catalog-query");
   const placeholder = query.placeholder;
   const sortButton = $("#catalog-sort");
-  const expirationButton = $("#catalog-expiration");
+  const expirationInput = $("#catalog-expiration");
   const clearExpiration = $("#clear-catalog-expiration");
   const cappingButton = $("#catalog-capping");
   const sizeButton = $("#catalog-page-size");
@@ -133,11 +133,9 @@
     if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
     sortButton.textContent = flightText(sortOptions[sorting]);
     headers.find(header => header.dataset.field === "name").setAttribute("aria-sort", sorting);
-    if (expirationButton) {
-      expirationButton.querySelector("span").textContent = expiration ? displayDate(expiration) : flightText("Expire Date");
-      expirationButton.setAttribute("aria-label", expiration
-        ? flightText("Expire Date") + ", " + displayDate(expiration) : flightText("Expire Date"));
-      clearExpiration.hidden = !expiration;
+    if (expirationInput) {
+      expirationControl.translate();
+      clearExpiration.hidden = !expirationInput.value;
     }
     sizeButton.textContent = String(pageSize);
     pagination.replaceChildren();
@@ -242,48 +240,28 @@
   bindOptions(sortButton, "Sort by name", sortOptions, () => sorting, value => { sorting = value; });
   bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => { pageSize = Number(value); });
 
-  if (expirationButton) {
-    expirationButton.addEventListener("click", () => {
-      if (picker.anchor === expirationButton) {
-        picker.close(true);
-        return;
-      }
-      picker.calendar(expirationButton, {
-        title: flightText("Expire Date"),
-        value: expiration,
-        singleMonth: true,
-        onSelect(value) {
-          expiration = value;
-          picker.close(true);
-          applyFilters();
-        },
-      });
-    });
-    clearExpiration.addEventListener("click", () => {
-      expiration = "";
+  const expirationControl = expirationInput && picker.dateField(expirationInput, expirationInput.parentElement, {
+    title: "Expire Date",
+    onDate(value) {
+      expiration = value;
       applyFilters();
-      expirationButton.focus();
-    });
-  }
-
-  function updateBannerExpiry() {
-    const value = bannerExpiry.value;
-    const locale = document.documentElement.lang === "en" ? "en-US" : flightLocale();
-    bannerExpiry.toggleAttribute("data-has-date", Boolean(value));
-    bannerExpiry.nextElementSibling.textContent = value
-      ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(FlightSearchPicker.dateObject(value))
-      : flightText("Select date");
-  }
-
-  bannerExpiry?.addEventListener("input", updateBannerExpiry);
-  const closeBannerCalendar = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
-    title: "Expiry Date", inline: true, quick: false,
+    },
+  });
+  expirationInput?.addEventListener("input", () => { clearExpiration.hidden = !expirationInput.value; });
+  clearExpiration?.addEventListener("click", () => {
+    expirationControl.write("");
+    expiration = "";
+    applyFilters();
+    expirationInput.focus();
+  });
+  const bannerDate = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
+    title: "Expiry Date", inline: true,
   });
 
   function openEntry(record) {
     entryRevision++;
     editing = record;
-    closeBannerCalendar?.();
+    bannerDate?.close();
     entryForm.reset();
     saveButton.disabled = false;
     feedback.textContent = "";
@@ -297,7 +275,7 @@
     }
     if (isBanners) {
       entryForm.elements.namedItem("description").value = record?.description ?? "";
-      updateBannerExpiry();
+      bannerDate.write(record?.expiration);
       const savedNames = [...new Set([record?.web, record?.mobile].filter(Boolean))];
       const imageUrl = record?.imageData ?? (savedNames.length === 1 ? record?.webData ?? record?.mobileData : undefined);
       bannerUpload.reset(record?.image ?? savedNames.join(" · "), imageUrl);
@@ -357,6 +335,7 @@
   function finishEntry(record) {
     entryDialog.close();
     query.value = capping = expiration = "";
+    expirationControl?.write("");
     render();
     page = Math.floor(filtered.findIndex(item => item.code === record.code) / pageSize) + 1;
     viewport.scrollTop = 0;
@@ -374,6 +353,7 @@
         entryForm.elements.namedItem("name").focus();
         return;
       }
+      record.expiration = FlightSearchPicker.parseTypedDate(record.expiration);
       record.code = editing?.code ?? crypto.randomUUID();
       if (await writeBanner(record)) finishEntry(record);
       return;
@@ -452,7 +432,12 @@
   $("#catalog-record").addEventListener("click", () => openEntry(null));
   $("#catalog-filters").addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
   query.addEventListener("input", applyFilters);
-  $("#reset-catalog-filters").addEventListener("click", () => { query.value = capping = expiration = ""; applyFilters(); query.focus(); });
+  $("#reset-catalog-filters").addEventListener("click", () => {
+    query.value = capping = expiration = "";
+    expirationControl?.write("");
+    applyFilters();
+    query.focus();
+  });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv(kind + ".csv", [
     labels.map(label => flightText(label)),
     ...filtered.map(record => headers.map(header => displayValue(record, header.dataset.field))),
@@ -478,6 +463,12 @@
       else render();
     }
   });
-  setupFlightWorkspace(picker, { title: title + " | Popular Travels & Tours", onLanguageChange: render });
+  setupFlightWorkspace(picker, {
+    title: title + " | Popular Travels & Tours",
+    onLanguageChange() {
+      bannerDate?.translate();
+      render();
+    },
+  });
   if (isBanners) loadBanners();
 })();

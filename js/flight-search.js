@@ -38,13 +38,10 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   let childBirthDates = readFlightChildBirthDates(search);
   let automaticReturn = !search.returnDate;
   let currentError = ["", {}];
+  const dateFields = new WeakMap();
 
   function localDate(value) {
     return new Date(`${value}T12:00:00`);
-  }
-
-  function shortDate(value) {
-    return localDate(value).toLocaleDateString(flightLocale(), { day: "2-digit", month: "short" });
   }
 
   function airportName(code) {
@@ -56,23 +53,86 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     return flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
   }
 
-  function renderDates() {
+  function dateInputFor(field) {
+    if (dateFields.has(field)) return dateFields.get(field);
+    const index = Number(field.dataset.leg || 0);
+    const returning = field.dataset.date === "return";
+    const title = returning ? "Return" : "Departure";
+    const input = flightElement("input", "", "search-date-input");
+    const entry = flightElement("span", "", "search-date-entry");
+    entry.append(input);
+    $("small", field).before(entry);
+    const control = picker.dateField(input, entry, {
+      title, singleMonth: false,
+      calendarOptions() {
+        const today = FlightSearchPicker.dateKey(new Date());
+        const preceding = returning ? search.legs[0].date : search.legs.slice(0, index).findLast(flight => flight.date)?.date;
+        const roundTrip = search.trip === "round";
+        return {
+          title: flightText(returning ? "Select return date" : "Select departure date"),
+          min: preceding && preceding > today ? preceding : today,
+          start: roundTrip ? search.legs[0].date : "",
+          end: roundTrip ? search.returnDate : "",
+        };
+      },
+      onDate(date) {
+        if (!date) return;
+        if (returning) {
+          const wasOneWay = search.trip === "one";
+          search.returnDate = date;
+          automaticReturn = false;
+          search.trip = "round";
+          if (wasOneWay) renderTrip();
+        } else {
+          search.legs[index].date = date;
+          syncRoundTripReturn();
+          if (search.trip === "multi") {
+            for (const following of search.legs.slice(index + 1)) {
+              if (following.date < date) following.date = "";
+            }
+          }
+        }
+        renderDates();
+        showError();
+      },
+      onPick() {
+        if (returning) return;
+        if (search.trip === "round") {
+          focusDate("#return-field");
+        } else if (search.trip === "multi" && index + 1 < search.legs.length) {
+          advanceTo(legSelector("airport", "from", index + 1));
+        } else {
+          advanceTo("#travelers");
+        }
+      },
+    });
+    const dateField = { control, input, renderedDate: null };
+    dateFields.set(field, dateField);
+    return dateField;
+  }
+
+  function renderDates(reset = false) {
     for (const field of $$("[data-date]", form)) {
       const index = Number(field.dataset.leg || 0);
       const returning = field.dataset.date === "return";
-      const optional = returning && search.trip === "one";
+      const optional = returning && search.trip !== "round";
       const date = returning ? (optional ? "" : search.returnDate) : search.legs[index].date;
-      const emptyLegDate = !date && !returning && search.trip === "multi";
-      const placeholder = optional ? "Add a return flight to save more!" : emptyLegDate ? "Pick a date" : "Select date";
-      const value = date ? `${shortDate(date)} ‘${date.slice(2, 4)}` : flightText(placeholder);
-      field.classList.toggle("optional-return", optional);
-      field.classList.toggle("empty-leg-date", emptyLegDate);
+      const { input, control } = dateInputFor(field);
+      const dateField = dateFields.get(field);
+      input.required = !optional;
+      input.setAttribute("aria-label", flightText(returning ? "Return" : "Departure"));
+      control.translate();
+      if (reset || (date !== dateField.renderedDate && document.activeElement !== input)) control.write(date);
+      else control.validate();
+      dateField.renderedDate = date;
       field.classList.toggle("empty-field", !date);
-      $("strong", field).textContent = value;
-      const weekday = $("small", field);
-      if (weekday) weekday.textContent = date ? localDate(date).toLocaleDateString(flightLocale(), { weekday: "long" }) : "";
+      $("small", field).textContent = date ? localDate(date).toLocaleDateString(flightLocale(), { weekday: "long" }) : "";
     }
     renderChildBirthWarning();
+  }
+
+  function focusDate(selector) {
+    dateInputFor($(selector)).input.focus();
   }
 
   function renderAirports() {
@@ -159,7 +219,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   function renderForm() {
     controls.flexible.checked = search.flexible;
     controls.directOnly.checked = search.directOnly;
-    renderTrip();
+    renderTrip(true);
     renderTravelers();
     renderAirlineLabel();
   }
@@ -173,7 +233,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     automaticReturn = true;
   }
 
-  function renderTrip() {
+  function renderTrip(resetDates = false) {
     syncRoundTripReturn();
     const multiCity = search.trip === "multi";
     controls.trip.value = search.trip;
@@ -184,7 +244,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     if (multiCity && search.legs.length === 1) appendLeg();
     renderAdditionalFlights();
     renderAirports();
-    renderDates();
+    renderDates(resetDates);
   }
 
   function appendLeg() {
@@ -218,8 +278,10 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       airports.append(from, swap, to);
 
       const dates = flightElement("div", "", "date-pair");
-      const date = legTrigger(index, "Departure");
+      const date = flightElement("div", "", "search-field date-field leg-field");
+      date.dataset.leg = index;
       date.dataset.date = "departure";
+      date.append(flightElement("span", flightText("Departure"), "field-label"), flightElement("small", ""));
       dates.append(date);
       row.append(airports, dates);
       container.append(row);
@@ -270,55 +332,10 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
           leg[key] = code;
           renderAirports();
           showError();
-          advanceTo(from ? legSelector("airport", "to", index) : legSelector("date", "departure", index));
-        },
-      });
-      return;
-    }
-
-    if (button.dataset.date) {
-      const returning = button.dataset.date === "return";
-      const today = FlightSearchPicker.dateKey(new Date());
-      const preceding = returning ? search.legs[0].date : search.legs.slice(0, index).findLast(flight => flight.date)?.date;
-      const min = preceding && preceding > today ? preceding : today;
-      if (returning && search.trip === "one") {
-        automaticReturn = true;
-        search.trip = "round";
-        renderTrip();
-        showError();
-      }
-      const roundTrip = search.trip === "round";
-      const returnDate = roundTrip ? search.returnDate : "";
-      picker.calendar(button, {
-        title: flightText(returning ? "Select return date" : "Select departure date"),
-        value: returning ? returnDate : leg.date,
-        start: roundTrip ? search.legs[0].date : "",
-        end: returnDate,
-        min,
-        onSelect(date) {
-          if (returning) {
-            search.returnDate = date;
-            automaticReturn = false;
-          } else {
-            leg.date = date;
-            syncRoundTripReturn();
-            if (search.trip === "multi") {
-              for (const following of search.legs.slice(index + 1)) {
-                if (following.date < date) following.date = "";
-              }
-            }
-          }
-          renderDates();
-          showError();
-
-          if (returning) {
-            picker.close(true);
-          } else if (roundTrip) {
-            advanceTo("#return-field");
-          } else if (search.trip === "multi" && index + 1 < search.legs.length) {
-            advanceTo(legSelector("airport", "from", index + 1));
-          } else {
-            advanceTo("#travelers");
+          if (from) advanceTo(legSelector("airport", "to", index));
+          else {
+            picker.close();
+            focusDate(legSelector("date", "departure", index));
           }
         },
       });
@@ -384,12 +401,12 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     const invalidDate = request.legs.findIndex((leg, index) => !leg.date || leg.date < (request.legs[index - 1]?.date ?? ""));
     if (invalidDate !== -1) {
       showError("Choose a valid departure date for flight {number}.", { number: invalidDate + 1 });
-      $(legSelector("date", "departure", invalidDate), form).focus();
+      focusDate(legSelector("date", "departure", invalidDate));
       return;
     }
     if (request.trip === "round" && (!request.returnDate || request.returnDate < request.legs[0].date)) {
       showError("Choose a return date on or after departure.");
-      $("#return-field").focus();
+      focusDate("#return-field");
       return;
     }
     if (renderChildBirthWarning()) {
@@ -408,7 +425,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     if (event.target.name === "trip") {
       picker.close();
       search.trip = controls.trip.value;
-      renderTrip();
+      renderTrip(true);
     }
   });
 
@@ -423,7 +440,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   });
 
   form.addEventListener("click", event => {
-    const button = event.target.closest(".swap, [data-airport], [data-date], #travelers, #cabin-select, #airline-select");
+    const button = event.target.closest(".swap, [data-airport], #travelers, #cabin-select, #airline-select");
     if (!button) return;
     if (button.classList.contains("swap")) {
       const leg = search.legs[Number(button.dataset.leg || 0)];

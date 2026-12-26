@@ -29,7 +29,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-fields, .leg-row {
   --field-inset: 1.25rem;
   display: grid;
-  grid-template-columns: minmax(0, 53.7fr) minmax(0, 30fr) minmax(0, 16.3fr);
+  grid-template-columns: minmax(0, 53.7fr) minmax(22rem, 30fr) minmax(0, 16.3fr);
   align-items: center;
   min-height: 7.55rem;
   border-bottom: 1px solid var(--line);
@@ -66,18 +66,20 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-fields[data-trip="round"] .date-field small { min-block-size: 1lh; }
 .search-field.empty-field .field-label { color: var(--ink); }
 .search-field.empty-field strong { color: var(--muted); }
-.search-field:is(.optional-return, .empty-leg-date) {
-  min-height: 4.65rem;
-  align-content: start;
+.search-date-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 600;
 }
-.search-field:is(.optional-return, .empty-leg-date) strong {
-  color: var(--muted);
-  font-size: .8rem;
-  font-weight: 400;
-  line-height: 1.55;
-  white-space: normal;
-}
-.optional-return strong { max-width: 8rem; }
+.search-date-input::placeholder { color: var(--muted); font-weight: 400; }
+.search-date-entry.styled-date-field { display: grid; grid-template-columns: minmax(0, 1fr) 30px; }
+.search-date-entry.styled-date-field > input { padding: 0; }
+.search-date-entry .date-calendar-trigger { position: static; width: 100%; }
 .search-field[aria-expanded="true"]:not(.empty-field) :is(.field-label, strong) { color: var(--accent-text); }
 .date-separator { color: #ccc; font-size: 1.55rem; }
 .travelers { position: relative; padding-inline-start: var(--field-inset); }
@@ -263,6 +265,7 @@ dialog::backdrop { background: #0007; }
     grid-template-columns: minmax(0, 1fr);
   }
   .date-pair { padding: 0; }
+  .search-date-input { font-size: .9rem; }
   .travelers::before { display: none; }
   .leg-actions { border-inline-start: 0; }
   .remove-leg { min-height: 2.75rem; }
@@ -463,27 +466,8 @@ dialog::backdrop { background: #0007; }
 .calendar-picker {
   --calendar-header-height: 2.25rem;
   --calendar-title-gutter: 12px;
-  padding: var(--selection-inset);
+  padding: 0 var(--selection-inset) var(--selection-inset);
 }
-.calendar-date-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .5rem;
-}
-.calendar-date-entry :is(.calendar-date-input, .calendar-date-submit) {
-  min-height: 40px;
-  padding: .4rem .65rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-}
-.calendar-date-entry .calendar-date-input { min-width: 0; font-size: 1rem; }
-.calendar-date-input::placeholder { color: var(--muted); }
-.calendar-date-entry .calendar-date-input[aria-invalid="true"] { border-color: var(--accent-text); }
-.calendar-date-submit { font-size: .85rem; }
-.calendar-date-entry .calendar-date-submit:hover { background: var(--selected); }
-.calendar-date-error { grid-column: 1 / -1; color: var(--accent-text); font-size: .8rem; }
-.calendar-date-error:empty { display: none; }
 .calendar-grid {
   position: relative;
 }
@@ -553,7 +537,7 @@ dialog::backdrop { background: #0007; }
   pointer-events: auto;
 }
 .calendar-single-month .calendar-months, .calendar-quick .calendar-months { grid-template-columns: minmax(0, 1fr); }
-.calendar-quick .calendar-grid { margin-top: .75rem; }
+.calendar-quick { padding: var(--selection-inset); }
 .calendar-jump { display: flex; flex: 1; justify-content: center; gap: .35rem; min-width: 0; }
 .calendar-jump select {
   appearance: none;
@@ -567,8 +551,21 @@ dialog::backdrop { background: #0007; }
   font-size: .8rem;
 }
 .styled-date-field { position: relative; display: block; min-width: 0; }
-.styled-date-field input[type="date"] { padding-inline-end: 44px; }
-.styled-date-field input::-webkit-calendar-picker-indicator { display: none; }
+.styled-date-field > input { padding-inline-end: 44px; }
+.styled-date-field > input:user-invalid { outline: 1px solid var(--accent-text); outline-offset: -1px; }
+.filter-date-entry { flex: 1; }
+.filter-date-entry.styled-date-field > input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 0 0 .65rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.filter-date-entry.styled-date-field { display: grid; grid-template-columns: minmax(0, 1fr) 36px; }
+.filter-date-entry input::placeholder { color: var(--muted); text-overflow: ellipsis; }
+.filter-date-entry .date-calendar-trigger { position: static; width: 100%; }
 .date-calendar-trigger {
   position: absolute;
   inset-block: 1px;
@@ -673,19 +670,7 @@ dialog::backdrop { background: #0007; }
   color: var(--ink);
   font-size: 16px;
 }
-.child-birth-fields input:not(:focus) { color: transparent; }
-.child-birth-display {
-  position: absolute;
-  inset: 0 2.35rem 0 .85rem;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  font-size: 16px;
-  font-weight: 400;
-  pointer-events: none;
-}
-.child-birth-fields input:valid + .child-birth-display { color: var(--ink); }
-.child-birth-fields input:focus + .child-birth-display { visibility: hidden; }
+.child-birth-control.styled-date-field > input { padding-inline-end: 44px; }
 .child-birth-hint { margin-top: .65rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .child-birth-feedback { color: var(--accent-text); font-size: .8rem; line-height: 1.45; }
 .child-birth-control input[aria-invalid="true"] { border-color: var(--accent-text); }

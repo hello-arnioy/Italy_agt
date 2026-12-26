@@ -839,7 +839,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Select date": "Seleziona data",
   "DD/MM/YYYY": "GG/MM/AAAA",
   "Type a date ({format})": "Digita una data ({format})",
-  "Use date": "Usa data",
   "Enter a valid date in {format} format.": "Inserisci una data valida nel formato {format}.",
   "Enter a date on or after {date}.": "Inserisci una data a partire dal {date}.",
   "Enter a date on or before {date}.": "Inserisci una data entro il {date}.",

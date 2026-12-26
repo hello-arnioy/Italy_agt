@@ -385,26 +385,21 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(2) { width: 13%; }
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(3) { width: 30%; }
 .catalog-page[data-catalog="banners"] #catalog-table td:nth-child(n+2):nth-child(-n+3) { font-family: var(--mono); }
-.banner-date-filter { display: flex; min-width: 0; }
-.banner-date-filter .user-select { flex: 1; }
-.banner-date-filter .user-select::after { display: none; }
+.banner-date-filter {
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14px;
+}
+.banner-date-filter:focus-within { border-color: var(--focus-ring); }
+@media (max-width: 370px) {
+  .banner-date-filter { grid-column: 1 / -1; }
+}
 .banner-date-filter img { flex: none; width: var(--icon-control); }
-.banner-date-filter .symbol-action { border: 1px solid var(--line); border-inline-start: 0; background: var(--paper); }
+.banner-date-filter .symbol-action { border-inline-start: 1px solid var(--line); background: var(--paper); }
 .catalog-page[data-catalog="banners"] #search-picker[data-picker="calendar"] { width: 22rem; }
 .catalog-page[data-catalog="banners"] .calendar-months { grid-template-columns: minmax(0, 1fr); }
 .banner-form-fields { display: grid; align-content: start; gap: var(--drawer-spacing); }
-.banner-expiry-display { display: none; }
-@supports selector(input::-webkit-datetime-edit) {
-  .banner-expiry-field { position: relative; }
-  .banner-expiry-field input:not(:focus)::-webkit-datetime-edit { opacity: 0; }
-  .banner-expiry-field input:not(:focus) + .banner-expiry-display {
-    display: flex;
-    align-items: center;
-    position: absolute;
-    inset: 0 3rem 1px .875rem;
-    pointer-events: none;
-    color: var(--ink);
-  }
-  .banner-expiry-field input:not(:focus):not([data-has-date]) + .banner-expiry-display { color: var(--muted); }
-}
+.banner-expiry-field.styled-date-field > input { padding-inline-end: 44px; }
 #banner-storage-error { margin-top: 1rem; color: var(--accent-text); }

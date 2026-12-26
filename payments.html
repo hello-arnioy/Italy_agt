@@ -7,15 +7,15 @@
   <meta name="theme-color" content="#ffffff">
   <title>Payments | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
-  <link rel="stylesheet" href="css/flight-search.css?v=typed-dates">
-  <link rel="stylesheet" href="css/payments.css?v=field-focus-audit">
+  <link rel="stylesheet" href="css/flight-search.css?v=direct-date-entry">
+  <link rel="stylesheet" href="css/payments.css?v=direct-date-entry">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=typed-dates" defer></script>
-  <script src="js/search-picker.js?v=typed-dates" defer></script>
+  <script src="js/flight-language.js?v=direct-date-entry" defer></script>
+  <script src="js/search-picker.js?v=direct-date-entry" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/payments.js?v=payment-calendar" defer></script>
+  <script src="js/payments.js?v=direct-date-entry" defer></script>
 </head>
 <body class="payments-page">
   <a class="skip-link" href="#main" data-i18n>Skip to payments</a>
@@ -53,15 +53,11 @@
           </label>
           <button id="payment-status" class="payment-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-label="Payment status (all)"></button>
           <div class="payment-date">
-            <button id="payment-date" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-              <span data-i18n>Payment Date</span><img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
-            </button>
+            <div class="filter-date-entry"><input id="payment-date" aria-label="Payment Date" data-i18n-aria data-date-placeholder="Payment Date"></div>
             <button class="clear-payment-date" type="button" aria-label="Clear payment date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
           </div>
           <div class="payment-date">
-            <button id="receiving-date" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-              <span data-i18n>Receiving Date</span><img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
-            </button>
+            <div class="filter-date-entry"><input id="receiving-date" aria-label="Receiving Date" data-i18n-aria data-date-placeholder="Receiving Date"></div>
             <button class="clear-payment-date" type="button" aria-label="Clear receiving date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
           </div>
         </form>

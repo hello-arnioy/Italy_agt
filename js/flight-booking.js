@@ -72,25 +72,34 @@
       passportToggle.setAttribute("aria-checked", String(visible));
     }
     passportToggle.addEventListener("click", () => revealPassport(passportBody.hidden));
-    const entry = { card, fields, type, index, passportBody, revealPassport };
+    const dateControls = {};
+    const entry = { card, fields, type, index, passportBody, revealPassport, dateControls };
     card.open = index === 1;
     $(".person-icon", card).dataset.type = type.toLowerCase();
     fields.expiry.min = lastDay;
     const today = new Date().toLocaleDateString("sv-SE");
     fields.birth.max = travelDay < today ? travelDay : today;
-    fields.birth.value = birthDate ?? "";
     const dateBounds = {
       expiry: { title: "Passport Expiry Date", max: (Number(lastDay.slice(0, 4)) + 30) + "-12-31" },
       birth: { title: "Date of Birth", min: (Number(today.slice(0, 4)) - 120) + "-01-01",
-        viewDate: (Number(travelDay.slice(0, 4)) - { Adult: 30, Child: 7, Infant: 1 }[type]) + "-01-01" },
+        viewDate: (Number(travelDay.slice(0, 4)) - { Adult: 30, Child: 7, Infant: 1 }[type]) + "-01-01",
+        validateDate(date) {
+          const age = flightPassengerAge(date, travelDay);
+          if ((type === "Adult" && age < 12) || (type === "Child" && (age < 2 || age > 11)) || (type === "Infant" && (age < 0 || age > 1))) {
+            return flightText("Check the date of birth for this passenger type.");
+          }
+          return "";
+        },
+      },
     };
     for (const [key, bounds] of Object.entries(dateBounds)) {
       const input = fields[key];
       input.id = "passenger-" + index + "-" + key;
       const field = input.closest(".passport-date");
       field.previousElementSibling.htmlFor = input.id;
-      picker.dateField(input, field, bounds);
+      dateControls[key] = picker.dateField(input, field, { ...bounds, quick: true });
     }
+    dateControls.birth.write(birthDate);
     function singleName() {
       fields.given.required = !single.checked;
       fields.given.disabled = single.checked;
@@ -110,7 +119,9 @@
         if (!scanned) throw new Error();
         if (!offerActive()) return;
         for (const [key, value] of Object.entries(scanned)) {
-          if (value && !fields[key].value) fields[key].value = value;
+          if (!value || fields[key].value) continue;
+          if (dateControls[key]) dateControls[key].write(value);
+          else fields[key].value = value;
         }
         if (!scanned.given && !fields.given.value) { single.checked = true; singleName(); }
         revealPassport(true);
@@ -127,24 +138,10 @@
     cards.push(entry);
   }
 
-  function validatePassenger({ fields, type }) {
-    const dateFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "long", timeZone: "UTC" });
-    for (const input of [fields.expiry, fields.birth]) {
-      input.toggleAttribute("data-empty", !input.value);
-      input.nextElementSibling.textContent = input.value ? dateFormat.format(new Date(input.value)) : flightText("Select date");
-    }
+  function validatePassenger({ fields }) {
     for (const input of [fields.given, fields.surname]) {
       input.setCustomValidity(input.required && !input.value.trim() ? flightText("Enter the name shown on the passport.") : "");
     }
-    let ageMessage = "";
-    if (fields.birth.value) {
-      const birth = fields.birth.value;
-      const age = flightPassengerAge(birth, travelDay);
-      if ((type === "Adult" && age < 12) || (type === "Child" && (age < 2 || age > 11)) || (type === "Infant" && (age < 0 || age > 1))) {
-        ageMessage = flightText("Check the date of birth for this passenger type.");
-      }
-    }
-    fields.birth.setCustomValidity(ageMessage);
     return Object.values(fields).every(input => !input.willValidate || input.validity.valid);
   }
   function updateProgress() {
@@ -276,8 +273,9 @@
       created: Date.now(), expires, status: "Booked", request, fare, segments,
       pricing: bookingPricing(request.travelers, fare.price, $("#currency-button").textContent),
       contact: { email: $("#contact-email").value.trim(), phone: number },
-      passengers: cards.map(({ fields, type }) => {
+      passengers: cards.map(({ fields, type, dateControls }) => {
         const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.disabled ? "" : input.value.trim()]));
+        for (const key of Object.keys(dateControls)) values[key] = FlightSearchPicker.parseTypedDate(values[key]);
         return { ...values, type, preferences: {} };
       }),
     };
@@ -309,9 +307,11 @@
       for (const input of form.querySelectorAll("[data-placeholder]")) {
         input.placeholder = flightText(input.dataset.placeholder);
       }
-      for (const control of form.querySelectorAll(".date-calendar-trigger")) {
-        const field = control.parentElement.previousElementSibling.textContent;
-        control.setAttribute("aria-label", flightText("Open calendar for {field}", { field }));
+      for (const { dateControls } of cards) {
+        for (const control of Object.values(dateControls)) {
+          control.translate();
+          control.validate();
+        }
       }
       renderRegions();
       renderSegments();

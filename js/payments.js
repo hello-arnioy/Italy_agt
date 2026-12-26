@@ -18,8 +18,8 @@
   const resetButton = $("#clear-payment-filters");
   const columns = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
   const dates = [
-    { key: "paid", label: "Payment Date", button: $("#payment-date"), value: "" },
-    { key: "received", label: "Receiving Date", button: $("#receiving-date"), value: "" },
+    { key: "paid", label: "Payment Date", input: $("#payment-date"), value: "" },
+    { key: "received", label: "Receiving Date", input: $("#receiving-date"), value: "" },
   ];
   let status = "";
   let pageSize = pageSizes[0];
@@ -187,15 +187,13 @@
       ? flightText("Payment status ({status})", { status: flightText(status) })
       : statusButton.textContent);
     sizeButton.textContent = String(pageSize);
-    for (const { button, label, value } of dates) {
-      button.querySelector("span").textContent = value ? formatDate(value) : flightText(label);
-      button.setAttribute("aria-label", value
-        ? flightText("{label}, {date}", { label: flightText(label), date: formatDate(value) }) : flightText(label));
-      button.nextElementSibling.hidden = !value;
+    for (const { control, clear, input } of dates) {
+      control.translate();
+      clear.hidden = !input.value;
     }
     exportButton.disabled = viewport.hidden = !total;
     $("#payments-empty").hidden = Boolean(total);
-    resetButton.hidden = !status && !terms.length && !dates.some(({ value }) => value);
+    resetButton.hidden = !status && !terms.length && !dates.some(({ input }) => input.value);
     $("#payment-count").textContent = total
       ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
       : flightText("0 payments");
@@ -240,28 +238,26 @@
     () => pageSize, value => { pageSize = value; });
 
   for (const filter of dates) {
-    const { button, label } = filter;
-    button.addEventListener("click", () => {
-      if (picker.anchor === button) {
-        picker.close(true);
-        return;
-      }
-      picker.calendar(button, {
-        title: flightText(label),
-        value: filter.value,
-        singleMonth: true,
-        openOnToday: true,
-        onSelect(value) {
-          filter.value = value;
-          picker.close(true);
-          applyFilters();
-        },
-      });
+    const { input, label } = filter;
+    const field = input.parentElement;
+    filter.clear = field.nextElementSibling;
+    filter.control = picker.dateField(input, field, {
+      title: label,
+      calendarOptions: () => ({ openOnToday: !filter.value }),
+      onDate(value) {
+        filter.value = value;
+        applyFilters();
+      },
     });
-    button.nextElementSibling.addEventListener("click", () => {
+    input.addEventListener("input", () => {
+      filter.clear.hidden = !input.value;
+      if (input.value) resetButton.hidden = false;
+    });
+    filter.clear.addEventListener("click", () => {
+      filter.control.write("");
       filter.value = "";
       applyFilters();
-      button.focus();
+      input.focus();
     });
   }
 
@@ -273,7 +269,10 @@
   resetButton.addEventListener("click", () => {
     form.reset();
     status = "";
-    for (const filter of dates) filter.value = "";
+    for (const filter of dates) {
+      filter.value = "";
+      filter.control.write("");
+    }
     applyFilters();
     query.focus();
   });
