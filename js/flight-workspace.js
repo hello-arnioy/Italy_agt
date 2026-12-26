@@ -66,6 +66,25 @@ function sampleCurrencyFormatter(currency) {
   return euros => format.format(euros * rate);
 }
 
+function openWorkspaceRecord(dialog, form, fullPage) {
+  const setupHeader = dialog.querySelector(".workspace-setup-header");
+  const setupTitle = setupHeader.querySelector("h2");
+  const drawerTitle = dialog.querySelector(".record-drawer-title-row h2");
+  const actions = dialog.querySelector(".record-drawer-actions");
+  dialog.classList.toggle("workspace-setup", fullPage);
+  setupHeader.hidden = !fullPage;
+  drawerTitle.closest(".record-drawer-title-row").hidden = fullPage;
+  dialog.querySelector(".workspace-setup-title").hidden = !fullPage;
+  actions.classList.toggle("workspace-setup-actions", fullPage);
+  actions.querySelector("[data-close]").textContent = flightText(fullPage ? "Close" : "Cancel");
+  (fullPage ? setupHeader : form).append(actions);
+  const title = fullPage ? setupTitle : drawerTitle;
+  dialog.setAttribute("aria-labelledby", title.id);
+  dialog.showModal();
+  title.focus({ preventScroll: true });
+  (fullPage ? dialog : form.querySelector(".record-drawer-body")).scrollTop = 0;
+}
+
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization = POPULAR_TRAVELS_ACCOUNT }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

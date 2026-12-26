@@ -9,14 +9,15 @@
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
+  <link rel="stylesheet" href="css/workspace-setup.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=company-super-admin" defer></script>
+  <script src="js/flight-language.js?v=shared-setup" defer></script>
   <script src="js/search-picker.js?v=row-menu-alignment" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
-  <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
+  <script src="js/flight-workspace.js?v=shared-setup" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
-  <script src="js/configuration-catalog.js?v=upload-dropzone" defer></script>
+  <script src="js/configuration-catalog.js?v=shared-setup" defer></script>
 </head>
 <body class="catalog-page" data-catalog="airlines">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -88,33 +89,37 @@
   </div>
 
   <dialog class="record-drawer" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
-    <header class="record-drawer-heading">
+    <header class="workspace-setup-header" hidden>
+      <h2 id="catalog-record-title-setup" tabindex="-1" data-i18n>Add Airline</h2>
+    </header>
+    <header class="record-drawer-heading workspace-setup-content workspace-setup-heading">
       <div class="record-drawer-heading-copy">
         <div class="record-drawer-title-row">
           <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Airline</h2>
           <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
         </div>
-        <p id="catalog-record-description" data-i18n>Enter the airline details to add it to your platform.</p>
+        <h3 class="workspace-setup-title" hidden data-i18n>Airline Details</h3>
+        <p class="workspace-setup-description" id="catalog-record-description" data-i18n>Enter the airline details to add it to your platform.</p>
       </div>
     </header>
     <form class="record-drawer-form" id="catalog-record-form">
-      <div class="record-drawer-body">
+      <div class="record-drawer-body workspace-setup-content">
         <div class="catalog-form-fields">
           <div class="catalog-field">
-            <label for="catalog-code" data-i18n>Code</label>
-            <input id="catalog-code" name="code" required maxlength="2" pattern="[A-Za-z0-9]{2}" autocapitalize="characters" placeholder="e.g. BG" aria-describedby="catalog-code-help">
+            <label class="workspace-setup-field-label" for="catalog-code" data-i18n>Code</label>
+            <input class="workspace-setup-input" id="catalog-code" name="code" required maxlength="2" pattern="[A-Za-z0-9]{2}" autocapitalize="characters" placeholder="e.g. BG" aria-describedby="catalog-code-help">
             <p id="catalog-code-help" class="catalog-field-help" data-i18n>Enter the 2-character IATA airline code.</p>
           </div>
           <div class="catalog-field">
-            <label for="catalog-entry-capping" class="record-muted-label" data-i18n>Capping</label>
-            <select id="catalog-entry-capping" name="capping" aria-describedby="catalog-capping-help">
+            <label for="catalog-entry-capping" class="record-muted-label workspace-setup-field-label" data-i18n>Capping</label>
+            <select class="workspace-setup-input" id="catalog-entry-capping" name="capping" aria-describedby="catalog-capping-help">
               <option value="true" data-i18n>True</option><option value="false" data-i18n>False</option>
             </select>
             <p id="catalog-capping-help" class="catalog-field-help" data-i18n>Enable this option if capping applies to this airline.</p>
           </div>
           <div class="catalog-field">
-            <label for="catalog-name" data-i18n>Airline Name</label>
-            <input id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Biman Bangladesh Airlines" aria-describedby="catalog-name-help">
+            <label class="workspace-setup-field-label" for="catalog-name" data-i18n>Airline Name</label>
+            <input class="workspace-setup-input" id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Biman Bangladesh Airlines" aria-describedby="catalog-name-help">
             <p id="catalog-name-help" class="catalog-field-help" data-i18n>Enter the full official name of the airline.</p>
           </div>
         </div>
@@ -143,7 +148,7 @@
       </div>
       <div class="record-drawer-actions">
         <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
-        <button class="primary" type="submit" data-i18n>Save</button>
+        <button class="primary" type="submit" form="catalog-record-form" data-i18n>Save</button>
       </div>
     </form>
   </dialog>

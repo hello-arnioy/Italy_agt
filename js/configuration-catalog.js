@@ -284,8 +284,7 @@
       const logoUrl = record?.logoData ?? (record?.logo?.startsWith("assets/") ? record.logo : undefined);
       logoUpload.reset(record?.logo, logoUrl);
     } else $("#catalog-station").checked = record?.trainStation === true;
-    entryDialog.showModal();
-    entryForm.querySelector(".record-drawer-body").scrollTop = 0;
+    openWorkspaceRecord(entryDialog, entryForm, !record);
   }
 
   function focusRecord(code) {

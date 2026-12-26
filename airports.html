@@ -9,13 +9,14 @@
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
+  <link rel="stylesheet" href="css/workspace-setup.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=company-super-admin" defer></script>
+  <script src="js/flight-language.js?v=shared-setup" defer></script>
   <script src="js/search-picker.js?v=row-menu-alignment" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
-  <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/configuration-catalog.js?v=banners" defer></script>
+  <script src="js/flight-workspace.js?v=shared-setup" defer></script>
+  <script src="js/configuration-catalog.js?v=shared-setup" defer></script>
 </head>
 <body class="catalog-page" data-catalog="airports">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -86,40 +87,44 @@
   </div>
 
   <dialog class="record-drawer" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
-    <header class="record-drawer-heading">
+    <header class="workspace-setup-header" hidden>
+      <h2 id="catalog-record-title-setup" tabindex="-1" data-i18n>Add Airport</h2>
+    </header>
+    <header class="record-drawer-heading workspace-setup-content workspace-setup-heading">
       <div class="record-drawer-heading-copy">
         <div class="record-drawer-title-row">
           <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Airport</h2>
           <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
         </div>
-        <p id="catalog-record-description" data-i18n>Enter the airport details to add it to your platform.</p>
+        <h3 class="workspace-setup-title" hidden data-i18n>Airport Details</h3>
+        <p class="workspace-setup-description" id="catalog-record-description" data-i18n>Enter the airport details to add it to your platform.</p>
       </div>
     </header>
     <form class="record-drawer-form" id="catalog-record-form">
-      <div class="record-drawer-body">
+      <div class="record-drawer-body workspace-setup-content">
         <div class="catalog-form-fields">
           <div class="catalog-field">
-            <label for="catalog-code" data-i18n>Airport Code</label>
-            <input id="catalog-code" name="code" required maxlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters" placeholder="e.g. DAC" aria-describedby="catalog-code-help">
+            <label class="workspace-setup-field-label" for="catalog-code" data-i18n>Airport Code</label>
+            <input class="workspace-setup-input" id="catalog-code" name="code" required maxlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters" placeholder="e.g. DAC" aria-describedby="catalog-code-help">
             <p id="catalog-code-help" class="catalog-field-help" data-i18n>Enter the 3-character IATA airport code.</p>
           </div>
           <div class="catalog-field">
-            <label for="catalog-name" data-i18n>Airport Name</label>
-            <input id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Hazrat Shahjalal International Airport" aria-describedby="catalog-name-help">
+            <label class="workspace-setup-field-label" for="catalog-name" data-i18n>Airport Name</label>
+            <input class="workspace-setup-input" id="catalog-name" name="name" required maxlength="120" placeholder="e.g. Hazrat Shahjalal International Airport" aria-describedby="catalog-name-help">
             <p id="catalog-name-help" class="catalog-field-help" data-i18n>Enter the full official name of the airport.</p>
           </div>
           <div class="catalog-field">
-            <label for="catalog-city" data-i18n>City Name</label>
-            <input id="catalog-city" name="city" required maxlength="90" placeholder="e.g. Dhaka">
+            <label class="workspace-setup-field-label" for="catalog-city" data-i18n>City Name</label>
+            <input class="workspace-setup-input" id="catalog-city" name="city" required maxlength="90" placeholder="e.g. Dhaka">
           </div>
           <div class="catalog-field">
-            <label for="catalog-country" data-i18n>Country Name</label>
-            <input id="catalog-country" name="country" required maxlength="90" placeholder="e.g. Bangladesh">
+            <label class="workspace-setup-field-label" for="catalog-country" data-i18n>Country Name</label>
+            <input class="workspace-setup-input" id="catalog-country" name="country" required maxlength="90" placeholder="e.g. Bangladesh">
           </div>
         </div>
         <div class="catalog-station-field">
           <div>
-            <label for="catalog-station" data-i18n>Train Station</label>
+            <label class="workspace-setup-field-label" for="catalog-station" data-i18n>Train Station</label>
             <p id="catalog-station-help" class="catalog-field-help" data-i18n>Enable this if the location is a railway station rather than an airport.</p>
           </div>
           <input id="catalog-station" name="trainStation" class="permission-switch" type="checkbox" role="switch" aria-describedby="catalog-station-help">
@@ -128,7 +133,7 @@
       </div>
       <div class="record-drawer-actions">
         <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
-        <button class="primary" type="submit" data-i18n>Save</button>
+        <button class="primary" type="submit" form="catalog-record-form" data-i18n>Save</button>
       </div>
     </form>
   </dialog>

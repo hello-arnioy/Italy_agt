@@ -9,15 +9,16 @@
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
+  <link rel="stylesheet" href="css/workspace-setup.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=company-super-admin" defer></script>
+  <script src="js/flight-language.js?v=shared-setup" defer></script>
   <script src="js/search-picker.js?v=date-field-errors" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
-  <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
+  <script src="js/flight-workspace.js?v=shared-setup" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=date-field-errors" defer></script>
+  <script src="js/configuration-catalog.js?v=shared-setup" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -95,30 +96,34 @@
   </div>
 
   <dialog class="record-drawer" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
-    <header class="record-drawer-heading">
+    <header class="workspace-setup-header" hidden>
+      <h2 id="catalog-record-title-setup" tabindex="-1" data-i18n>Add Banner</h2>
+    </header>
+    <header class="record-drawer-heading workspace-setup-content workspace-setup-heading">
       <div class="record-drawer-heading-copy">
         <div class="record-drawer-title-row">
           <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Banner</h2>
           <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
         </div>
-        <p id="catalog-record-description" data-i18n>Create a promotional banner to highlight offers or announcements across your platform.</p>
+        <h3 class="workspace-setup-title" hidden data-i18n>Banner Details</h3>
+        <p class="workspace-setup-description" id="catalog-record-description" data-i18n>Create a promotional banner to highlight offers or announcements across your platform.</p>
       </div>
     </header>
     <form class="record-drawer-form" id="catalog-record-form">
-      <div class="record-drawer-body banner-form-fields">
+      <div class="record-drawer-body workspace-setup-content banner-form-fields">
         <div class="catalog-field">
-          <label for="banner-name" data-i18n>Banner Name</label>
-          <input id="banner-name" name="name" required maxlength="120" placeholder="e.g. Winter Travel Sale" aria-describedby="banner-name-help">
+          <label class="workspace-setup-field-label" for="banner-name" data-i18n>Banner Name</label>
+          <input class="workspace-setup-input" id="banner-name" name="name" required maxlength="120" placeholder="e.g. Winter Travel Sale" aria-describedby="banner-name-help">
           <p id="banner-name-help" class="catalog-field-help" data-i18n>Use an internal banner name to identify and manage this banner easily.</p>
         </div>
         <div class="catalog-field">
-          <label for="banner-description" data-i18n>Description</label>
-          <input id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
+          <label class="workspace-setup-field-label" for="banner-description" data-i18n>Description</label>
+          <input class="workspace-setup-input" id="banner-description" name="description" maxlength="240" placeholder="e.g. Book your next trip at a special discounted fare">
         </div>
         <div class="catalog-field">
-          <label class="record-muted-label" for="banner-expiration" data-i18n>Expiry Date</label>
+          <label class="record-muted-label workspace-setup-field-label" for="banner-expiration" data-i18n>Expiry Date</label>
           <div class="banner-expiry-field">
-            <input id="banner-expiration" name="expiration">
+            <input class="workspace-setup-input" id="banner-expiration" name="expiration">
           </div>
         </div>
         <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
@@ -147,7 +152,7 @@
       </div>
       <div class="record-drawer-actions">
         <button class="user-outline" type="button" data-close data-i18n>Cancel</button>
-        <button class="primary" type="submit" data-i18n>Save</button>
+        <button class="primary" type="submit" form="catalog-record-form" data-i18n>Save</button>
       </div>
     </form>
   </dialog>

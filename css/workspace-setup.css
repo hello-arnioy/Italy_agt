@@ -1,0 +1,141 @@
+.workspace-setup {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.workspace-setup-shell {
+  --setup-gutter: clamp(1rem, 4.45vw, 4rem);
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  padding-bottom: 4rem;
+}
+.workspace-setup-shell::before, .record-drawer.workspace-setup::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .035;
+  background-color: currentColor;
+  mask-image: url("../assets/icons/flight.svg"), url("../assets/icons/route-flight.svg");
+  mask-size: 43px 43px, 36px 36px;
+  mask-position: 20px 34px, 90px 104px;
+  mask-repeat: space;
+}
+.workspace-setup-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  padding: 1.25rem var(--setup-gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.workspace-setup-header h2 { font-size: clamp(18px, 2vw, 22px); font-weight: 700; }
+.workspace-setup-actions { display: flex; gap: .75rem; }
+.workspace-setup-actions button { padding-inline: clamp(.75rem, 2.5vw, 2.5rem); }
+.workspace-setup .workspace-setup-content {
+  width: min(47rem, max(50%, min(32rem, 100% - 2 * var(--setup-gutter))));
+  margin: clamp(2rem, 4.55vw, 4.5rem) auto 0;
+}
+.workspace-setup .workspace-setup-heading { margin-bottom: 2rem; }
+.workspace-setup-label {
+  margin-bottom: .625rem;
+  color: var(--red);
+  font: 700 .6875rem/1.5 var(--mono);
+  text-transform: uppercase;
+}
+.workspace-setup-heading .workspace-setup-title { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.workspace-setup .workspace-setup-description { margin-top: .5rem; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+
+.workspace-setup .workspace-setup-field-label {
+  font-size: .9375rem;
+  font-weight: 500;
+}
+.workspace-setup .workspace-setup-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: .6rem .75rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.workspace-setup .workspace-setup-input::placeholder { color: var(--muted); }
+
+.record-drawer.workspace-setup[open] {
+  display: block;
+  isolation: isolate;
+  --drawer-spacing: 1.625rem;
+  --setup-gutter: clamp(1rem, 4.45vw, 4rem);
+}
+.record-drawer.workspace-setup::before {
+  position: fixed;
+}
+.record-drawer.workspace-setup .record-drawer-form { display: block; }
+.record-drawer.workspace-setup .record-drawer-body {
+  margin-block-start: 0;
+  padding: 0 0 4rem;
+  overflow: visible;
+}
+.record-drawer.workspace-setup .record-drawer-heading {
+  padding: 0;
+  border: 0;
+}
+.record-drawer.workspace-setup .record-drawer-heading-copy {
+  padding: 0;
+  border: 0;
+}
+.record-drawer.workspace-setup .workspace-setup-title { margin: 0; }
+.record-drawer.workspace-setup .workspace-setup-description {
+  margin-top: .5rem;
+  font-size: .875rem;
+}
+.record-drawer.workspace-setup .record-drawer-title-row { display: none; }
+.record-drawer.workspace-setup .workspace-setup-actions {
+  display: flex;
+  border: 0;
+  padding: 0;
+}
+.record-drawer.workspace-setup .record-muted-label { color: var(--ink); }
+.record-drawer.workspace-setup .catalog-field { gap: .5rem; }
+.record-drawer.workspace-setup input:not([type="checkbox"], [type="file"]), .record-drawer.workspace-setup select {
+  background-color: transparent;
+}
+.record-drawer.workspace-setup .user-phone-field { padding-inline-start: .75rem; }
+.record-drawer.workspace-setup .user-phone-field :is(input, select) { border: 0; }
+.record-drawer.workspace-setup .user-phone-field input { padding-inline-start: 0; }
+.record-drawer.workspace-setup .user-phone-field select { width: 4.2rem; padding-inline: .45rem; color: var(--muted); }
+.record-drawer.workspace-setup .catalog-field select:not([name="callingCode"]) {
+  padding-inline-end: 3rem;
+  background-image: var(--select-icon-image);
+  background-position: right .875rem center;
+  background-size: 1.5rem;
+  background-repeat: no-repeat;
+}
+.record-drawer.workspace-setup .banner-expiry-field.styled-date-field > input { padding-inline-end: 3rem; }
+.record-drawer.workspace-setup .banner-expiry-field .date-calendar-trigger:not(:hover, [aria-expanded="true"]) {
+  background-color: transparent;
+}
+@media (max-width: 550px) {
+  .workspace-setup-header { padding-block: .75rem; }
+  .record-drawer.workspace-setup .user-name-fields { grid-template-columns: minmax(0, 1fr); }
+}
