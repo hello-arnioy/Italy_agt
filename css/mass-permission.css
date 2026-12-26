@@ -1,6 +1,7 @@
 :root:has(.mass-permission-page) {
   --permission-controls-bottom: max(16px, env(safe-area-inset-bottom));
-  --permission-controls-space: calc(var(--permission-controls-height, 128px) + var(--permission-controls-bottom) + 16px);
+  --permission-controls-clearance: 16px;
+  --permission-controls-space: calc(var(--permission-controls-height, 128px) + var(--permission-controls-bottom) + var(--permission-controls-clearance));
   scroll-padding-block-end: var(--permission-controls-space);
 }
 main.mass-permission {
@@ -9,7 +10,7 @@ main.mass-permission {
   --bg: var(--soft);
   --pink: var(--selected);
   --amber: #975b00;
-  --permission-library-width: 220px;
+  --permission-library-width: 236px;
   --permission-library-gap: 32px;
   --permission-library-offset: calc(var(--permission-library-width) + var(--permission-library-gap));
   --permission-sidebar-offset: var(--sidebar-width);
@@ -95,11 +96,19 @@ main.mass-permission {
     gap: 20px var(--permission-library-gap);
   }
   .permission-library {
-    border-inline-end: 1px solid var(--line);
-    padding-inline-end: 16px;
+    position: relative;
+    padding-inline-end: calc(var(--permission-library-gap) + 1px);
     display: flex;
     flex-direction: column;
     gap: 34px;
+  }
+  .permission-library::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 calc(-1 * var(--permission-controls-clearance));
+    inset-inline-end: 0;
+    border-inline-end: 1px solid var(--line);
+    pointer-events: none;
   }
   .side-title {
     font-size: 16px;
@@ -543,7 +552,8 @@ main.mass-permission {
     .permission-layout { grid-template-columns: minmax(0, 1fr); }
     .mobilemenu { display: inline-flex; justify-self: start; }
     .permission-library { display: none; }
-    .permission-library.open { display: flex; gap: 24px; border-inline-end: 0; border-block-end: 1px solid var(--line); padding: 0 0 16px; }
+    .permission-library.open { display: flex; gap: 24px; border-block-end: 1px solid var(--line); padding: 0 0 16px; }
+    .permission-library::after { content: none; }
     #menu { max-height: 260px; }
   }
   @media (max-width: 550px) {
