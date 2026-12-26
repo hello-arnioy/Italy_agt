@@ -87,5 +87,3 @@ function dependentsIn(S, p) {
   }
   return o;
 }
-const allowed = (p, person) => !(COMPANY_ONLY.has(p) && person.officeType !== "company");
-const canHave = (p, person) => [...closureOf(p)].every((x) => allowed(x, person));

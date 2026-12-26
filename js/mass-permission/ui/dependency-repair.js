@@ -34,15 +34,12 @@ function repair(id) {
             items
               .flatMap((it) => it.perms)
               .filter((x) => S.has(x))
-              .forEach((x) => {
-                if (canHave(x, p)) applySingle(S, T, x, true);
-              });
+              .forEach((x) => applySingle(S, T, x, true));
             items
               .filter((it) => it.type === "flow" && flowBroken(S, it.flow))
               .forEach((it) => {
                 let highest = Math.max(0, ...it.flow.steps.map((x, k) => (S.has(x) ? k + 1 : 0)));
-                if (it.flow.steps.slice(0, highest).every((x) => canHave(x, p)))
-                  applyLevel(S, T, it.flow, highest);
+                applyLevel(S, T, it.flow, highest);
               });
           });
         },

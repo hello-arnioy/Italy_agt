@@ -1,4 +1,22 @@
 "use strict";
+function agencyChangeSummary(ids) {
+  const saved = readAgencyPermissionPolicies();
+  const summaries = [];
+  for (const [agency, changes] of agencyChangesFor(ids)) {
+    const available = [];
+    const hidden = [];
+    for (const [code, enabled] of changes) {
+      if (enabled && saved[agency]?.[code] === false) available.push(code);
+      if (!enabled && saved[agency]?.[code] !== false) hidden.push(code);
+    }
+    if (!available.length && !hidden.length) continue;
+    summaries.push(`<div class="reviewperson"><h3>${esc(agency)}</h3>
+      ${available.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>Available</b></div>`).join("")}
+      ${hidden.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>Hidden</b></div>`).join("")}</div>`);
+  }
+  return summaries.length ? '<h3 class="agency-review-heading">Agency role options</h3>' + summaries.join("") : "";
+}
+
 function review(ids = changedPeople().map((p) => p.id), single = false) {
   const sens = ids.some((id) => {
     const d = diffOf(id);
@@ -21,7 +39,7 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
   openModal(
     single ? "Pending changes" : "Review changes",
     `${ids.length} ${ids.length === 1 ? "person" : "people"} · All booking systems and groups`,
-    body +
+    (single ? "" : agencyChangeSummary(ids)) + body +
       (!single && sens
         ? '<label class="sensitive-confirm"><input type="checkbox" class="check" id="sensOk">I understand these changes include money or permission access.</label>'
         : ""),
@@ -57,7 +75,7 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
                 touched[id] = new Set();
                 timestamps[id] = true;
               }
-              if (!persist({ base, touched, timestamps })) {
+              if (!persist({ base, touched, timestamps, agencyChanges: agencyChangesFor(ids) })) {
                 $("modalSubtitle").textContent = "Could not save changes in this browser. Your draft is still open.";
                 return;
               }

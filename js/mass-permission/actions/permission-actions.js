@@ -75,12 +75,12 @@ function act(p, fn, directPerms) {
 function changeFlow(id, key, L) {
   const p = person(id),
     it = ITEMS.find((i) => i.key === key);
-  if (!it.flow.steps.slice(0, L).every((x) => canHave(x, p))) return;
+  if (!p || !it?.flow || !Number.isInteger(L) || L < 0 || L > it.flow.steps.length) return;
   act(p, (S, T) => applyLevel(S, T, it.flow, L), it.perms);
 }
 
 function changeSingle(id, perm) {
   const p = person(id);
-  if (!canHave(perm, p)) return;
+  if (!p || !cur().perms.includes(perm)) return;
   act(p, (S, T) => applySingle(S, T, perm, !S.has(perm)), [perm]);
 }

@@ -64,21 +64,24 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const agencyCard = sidebar.querySelector(".agency");
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
-  const settingsLabel = organization ? "Company settings" : "Agency Settings";
+  const companyOffice = organization?.officeType === "company";
+  const settingsLabel = companyOffice ? "Company settings" : "Agency Settings";
   if (organization) {
     agencyCard.querySelector("strong").textContent = organization.name;
     agencyCard.querySelector("small").textContent = organization.type;
     agencyCard.querySelector("img").src = organization.logo;
-    agencyTrigger.setAttribute("aria-label", "Company options");
-    agencyMenu.setAttribute("aria-label", "Company options");
+    if (companyOffice) {
+      agencyTrigger.setAttribute("aria-label", "Company options");
+      agencyMenu.setAttribute("aria-label", "Company options");
+    }
     agencyMenu.querySelector(".agency-menu-profile img").src = organization.logo;
     agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
     agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
   }
   const agencyOptions = [
     [settingsLabel, "storefront"],
-    ["Users", "account-circle", "users.html" + demoSuffix],
-    ["Roles & Permissions", "shield", "roles-permissions.html" + demoSuffix],
+    ...(organization?.usersHref === null ? [] : [["Users", "account-circle", organization?.usersHref ?? "users.html" + demoSuffix]]),
+    ["Roles & Permissions", "shield", organization?.rolesHref ?? "roles-permissions.html" + demoSuffix],
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
     ["Invite a team member", "invite-arrow"],

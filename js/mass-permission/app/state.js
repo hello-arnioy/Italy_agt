@@ -6,7 +6,6 @@ const $ = (id) => document.getElementById(id),
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
 
-const STORAGE = "popular-exact-source-permissions-v1";
 const MASS_PERMISSION_PREVIEW = {
   name: "Popular Travels",
   type: "Company office",
@@ -109,20 +108,46 @@ function viewChanged(p) {
 function changeErrors() {
   return changedPeople().filter((p) => {
     let d = diffOf(p.id);
-    return d.add.some((x) => [...closureOf(x)].some((n) => !DRAFT[p.id].has(n) || !allowed(n, p)));
+    return d.add.some((x) => [...closureOf(x)].some((n) => !DRAFT[p.id].has(n)));
   });
 }
 
-function persist({ base = BASE, draft = DRAFT, touched = TOUCHED, timestamps = savedAt } = {}) {
+function agencyChangesFor(ids) {
+  const changes = new Map();
+  for (const id of ids) {
+    const target = person(id);
+    if (target.officeType !== "agency") continue;
+    if (!changes.has(target.office)) changes.set(target.office, new Map());
+    const permissions = changes.get(target.office);
+    const { add, rem } = diffOf(id);
+    // A removal takes precedence if two people at the same agency changed in opposite directions.
+    for (const code of add) if (!permissions.has(code)) permissions.set(code, true);
+    for (const code of rem) permissions.set(code, false);
+  }
+  return changes;
+}
+
+function persist({ base = BASE, draft = DRAFT, touched = TOUCHED, timestamps = savedAt, agencyChanges = new Map() } = {}) {
+  const agencyAvailability = readAgencyPermissionPolicies();
+  for (const [agency, changes] of agencyChanges) {
+    const policy = { ...agencyAvailability[agency] };
+    for (const [code, available] of changes) {
+      if (available) delete policy[code];
+      else policy[code] = false;
+    }
+    if (Object.keys(policy).length) agencyAvailability[agency] = policy;
+    else delete agencyAvailability[agency];
+  }
   try {
     localStorage.setItem(
-      STORAGE,
+      MASS_PERMISSION_STORAGE_KEY,
       JSON.stringify({
         version: 1,
         base: Object.fromEntries(PEOPLE.map((p) => [p.id, [...base[p.id]]])),
         draft: Object.fromEntries(PEOPLE.map((p) => [p.id, [...draft[p.id]]])),
         touched: Object.fromEntries(PEOPLE.map((p) => [p.id, [...touched[p.id]]])),
         savedAt: timestamps,
+        agencyAvailability,
       }),
     );
   } catch (e) {
@@ -133,7 +158,7 @@ function persist({ base = BASE, draft = DRAFT, touched = TOUCHED, timestamps = s
 }
 
 try {
-  const data = JSON.parse(localStorage.getItem(STORAGE));
+  const data = JSON.parse(localStorage.getItem(MASS_PERMISSION_STORAGE_KEY));
   if (
     data?.version === 1 &&
     PEOPLE.every(
@@ -172,15 +197,15 @@ function accessDescription(it, L) {
     : "No access";
 }
 
-function options(it, p, bulkPeople) {
-  const f = it.flow;
-  const candidates = bulkPeople ?? [p];
+function options(it, p, keepExisting = false) {
+  const flow = it.flow;
+  const level = keepExisting ? -1 : levelOf(DRAFT[p.id], flow);
   return (
-    (bulkPeople ? '<option value="keep">Keep existing</option>' : "") +
+    (keepExisting ? '<option value="keep">Keep existing</option>' : "") +
     Array.from(
-      { length: f.steps.length + 1 },
-      (_, L) =>
-        `<option value="${L}" ${!bulkPeople && L === levelOf(DRAFT[p.id], f) ? "selected" : ""} ${!candidates.some((candidate) => f.steps.slice(0, L).every((x) => canHave(x, candidate))) ? "disabled" : ""}>${esc(accessName(it, L))}</option>`,
+      { length: flow.steps.length + 1 },
+      (_, index) =>
+        `<option value="${index}"${index === level ? " selected" : ""}>${esc(accessName(it, index))}</option>`,
     ).join("")
   );
 }
@@ -197,7 +222,6 @@ function audience() {
       (filter === "all" ||
         (filter === "edited" && changed(p)) ||
         (filter === "attention" && visibleBroken(p)) ||
-        (filter === "restricted" && cs.some((c) => c.it.perms.some((x) => !canHave(x, p)))) ||
         (filter === "office" && p.office === MY_OFFICE) ||
         filter === p.officeType) &&
       (af === "all" || (flow && levelOf(DRAFT[p.id], flow.it.flow) === +af)),

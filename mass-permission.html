@@ -10,27 +10,29 @@
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
   <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
-  <link rel="stylesheet" href="css/mass-permission.css?v=roles-library-width">
+  <link rel="stylesheet" href="css/mass-permission.css?v=agency-permission-sync">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=company-preview" defer></script>
+  <script src="js/flight-language.js?v=agency-permission-sync" defer></script>
   <script src="js/search-picker.js?v=fixed-pagination" defer></script>
-  <script src="js/workspace-sidebar.js?v=company-preview" defer></script>
-  <script src="js/flight-workspace.js?v=company-preview" defer></script>
-  <script src="js/mass-permission/data/catalog.js" defer></script>
+  <script src="js/workspace-sidebar.js?v=agency-permission-sync" defer></script>
+  <script src="js/flight-workspace.js?v=agency-permission-sync" defer></script>
+  <script src="js/agency-permission-policy.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/data/catalog.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/data/definitions.js" defer></script>
-  <script src="js/mass-permission/logic/dependencies.js" defer></script>
+  <script src="js/mass-permission/logic/dependencies.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/data/permission-items.js" defer></script>
-  <script src="js/mass-permission/data/people.js" defer></script>
-  <script src="js/mass-permission/logic/permission-engine.js" defer></script>
-  <script src="js/mass-permission/app/state.js?v=company-preview" defer></script>
-  <script src="js/mass-permission/ui/render.js?v=shared-controls" defer></script>
+  <script src="js/mass-permission/data/people.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/logic/permission-engine.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/app/state.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/ui/dialogs.js" defer></script>
-  <script src="js/mass-permission/actions/permission-actions.js" defer></script>
-  <script src="js/mass-permission/ui/review.js?v=company-preview" defer></script>
-  <script src="js/mass-permission/ui/dependency-repair.js" defer></script>
-  <script src="js/mass-permission/ui/help.js?v=company-preview" defer></script>
-  <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
+  <script src="js/mass-permission/actions/permission-actions.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/ui/review.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/ui/dependency-repair.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/ui/help.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/ui/bulk-edit.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
   <script src="js/mass-permission/app/events.js?v=company-preview" defer></script>
 </head>
@@ -98,7 +100,6 @@
                   <option value="all">Everyone</option>
                   <option value="edited">Edited people</option>
                   <option value="attention">Needs attention</option>
-                  <option value="restricted">Restricted access</option>
                   <optgroup label="Office">
                     <option value="office">My office</option>
                     <option value="company">Company offices</option>

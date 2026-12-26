@@ -23,10 +23,6 @@ function applyLevel(S, T, f, L) {
   for (let k = f.steps.length - 1; k >= L; k--) {
     const x = f.steps[k];
     if (!S.has(x)) continue;
-    const otherFlowNeeds = [...dependentsIn(S, x)].some(
-      (d) => !f.steps.includes(d) && flowCount[d],
-    );
-    if (isShared(x) && otherFlowNeeds) continue; // still used by another multi-step permission
     S.delete(x);
     T.add(x);
     dependentsIn(S, x).forEach((d) => S.delete(d));

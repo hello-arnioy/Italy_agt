@@ -12,14 +12,16 @@
   <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=mass-permission" defer></script>
+  <script src="js/flight-language.js?v=agency-permission-sync" defer></script>
   <script src="js/search-picker.js?v=row-menu" defer></script>
-  <script src="js/workspace-sidebar.js?v=mass-permission" defer></script>
-  <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/demo-users.js?v=roles" defer></script>
+  <script src="js/workspace-sidebar.js?v=agency-permission-sync" defer></script>
+  <script src="js/flight-workspace.js?v=agency-permission-sync" defer></script>
+  <script src="js/demo-users.js?v=agency-permission-sync" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/searchable-select.js" defer></script>
-  <script src="js/roles-permissions.js?v=agency-members" defer></script>
+  <script src="js/agency-permission-policy.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
+  <script src="js/roles-permissions.js?v=agency-permission-sync" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -28,7 +30,7 @@
     <div class="work-area">
       <header class="topbar">
         <div class="breadcrumb">
-          <span data-i18n>Agency Profile</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+          <span id="role-agency-crumb" data-i18n>Agency Profile</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
           <strong id="roles-crumb" data-i18n>Roles &amp; Permissions</strong>
           <a id="role-editor-back" href="roles-permissions.html" data-i18n hidden>Roles &amp; Permissions</a>
           <img id="role-editor-chevron" class="ink-icon" src="assets/icons/chevron.svg" alt="" hidden>

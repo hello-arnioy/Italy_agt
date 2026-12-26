@@ -39,6 +39,13 @@ function updatePermissionTableHint() {
   else table.removeAttribute("aria-describedby");
 }
 
+function permissionOffice(person) {
+  const text = esc(person.office + " · " + person.username);
+  if (person.officeType !== "agency") return `<span class="office" title="${text}">${text}</span>`;
+  const label = esc(flightText("Roles & Permissions for {agency}", { agency: person.office }));
+  return `<a class="office office-link" href="${esc(agencyRolesUrl(person.office))}" aria-label="${label}" title="${label}">${text}</a>`;
+}
+
 function render() {
   const focused = document.activeElement;
   let restore = null;
@@ -110,7 +117,7 @@ function render() {
   $("rows").innerHTML = rows
     .map(
       (p) =>
-        `<tr class="${selected.has(p.id) ? "selected " : ""}${visibleBroken(p) ? "invalid" : ""}" data-row="${p.id}"><td><div class="identity"><input type="checkbox" class="check" data-select="${p.id}" aria-label="Select ${esc(p.name)}" ${selected.has(p.id) ? "checked" : ""}><div class="persontext"><span class="name">${esc(p.name)}</span><span class="office" title="${esc(p.office + " · " + p.username)}">${esc(p.office + " · " + p.username)}</span></div></div></td>${cs.map((c) => cell(p, c)).join("")}<td>${visibleBroken(p) ? `<button class="status statusbutton error" data-repair="${p.id}">Needs attention</button>` : changed(p) ? `<button class="status statusbutton unsaved" data-row-review="${p.id}">Unsaved</button>` : `<span class="status">${savedAt[p.id] ? "Saved just now" : "—"}</span>`}</td></tr>`,
+        `<tr class="${selected.has(p.id) ? "selected " : ""}${visibleBroken(p) ? "invalid" : ""}" data-row="${p.id}"><td><div class="identity"><input type="checkbox" class="check" data-select="${p.id}" aria-label="Select ${esc(p.name)}" ${selected.has(p.id) ? "checked" : ""}><div class="persontext"><span class="name">${esc(p.name)}</span>${permissionOffice(p)}</div></div></td>${cs.map((c) => cell(p, c)).join("")}<td>${visibleBroken(p) ? `<button class="status statusbutton error" data-repair="${p.id}">Needs attention</button>` : changed(p) ? `<button class="status statusbutton unsaved" data-row-review="${p.id}">Unsaved</button>` : `<span class="status">${savedAt[p.id] ? "Saved just now" : "—"}</span>`}</td></tr>`,
     )
     .join("");
   $("empty").hidden = !!list.length;
@@ -162,13 +169,11 @@ function cell(p, c) {
   if (c.it.type === "flow") {
     const it = c.it,
       L = levelOf(DRAFT[p.id], it.flow),
-      broken = flowBroken(DRAFT[p.id], it.flow),
-      enabled = it.perms.some((x) => canHave(x, p));
+      broken = flowBroken(DRAFT[p.id], it.flow);
     const missing = blockers(p, it.perms);
-    return `<td><select class="field bookingselect" data-flow="${it.key}" data-id="${p.id}" aria-label="${esc(it.name + " for " + p.name)}" title="${esc(accessDescription(it, L))}" ${!enabled ? "disabled" : ""} ${broken ? 'aria-invalid="true"' : ""}>${options(it, p)}</select>${broken ? `<button class="warning" data-repair="${p.id}">Check required access</button>` : missing.length ? `<button class="warning" data-repair="${p.id}">Requires ${esc(label(missing[0]).name)}</button>` : ""}</td>`;
+    return `<td><select class="field bookingselect" data-flow="${it.key}" data-id="${p.id}" aria-label="${esc(it.name + " for " + p.name)}" title="${esc(accessDescription(it, L))}" ${broken ? 'aria-invalid="true"' : ""}>${options(it, p)}</select>${broken ? `<button class="warning" data-repair="${p.id}">Check required access</button>` : missing.length ? `<button class="warning" data-repair="${p.id}">Requires ${esc(label(missing[0]).name)}</button>` : ""}</td>`;
   }
-  const allowed = canHave(c.perm, p),
-    on = DRAFT[p.id].has(c.perm),
+  const on = DRAFT[p.id].has(c.perm),
     missing = on ? [...closureOf(c.perm)].filter((x) => !DRAFT[p.id].has(x)) : [];
-  return `<td class="center"><button class="switch" role="switch" aria-checked="${on}" data-perm="${c.perm}" data-id="${p.id}" aria-label="${esc(c.name + " for " + p.name)}" title="${esc(!allowed ? "Company office only" : c.desc)}" ${!allowed ? "disabled" : ""}><span aria-hidden="true"></span></button>${!allowed ? '<span class="restricted">Company only</span>' : missing.length ? `<button class="warning" data-repair="${p.id}">Requires ${esc(label(missing[0]).name)}</button>` : ""}</td>`;
+  return `<td class="center"><button class="switch" role="switch" aria-checked="${on}" data-perm="${c.perm}" data-id="${p.id}" aria-label="${esc(c.name + " for " + p.name)}" title="${esc(c.desc)}"><span aria-hidden="true"></span></button>${missing.length ? `<button class="warning" data-repair="${p.id}">Requires ${esc(label(missing[0]).name)}</button>` : ""}</td>`;
 }

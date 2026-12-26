@@ -8,6 +8,14 @@
   const bookingSystem = roleForm.elements.namedItem("bookingSystem");
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
+  const requestedAgency = new URLSearchParams(location.search).get("agency");
+  const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency" && person.office === requestedAgency);
+  const scopedAgency = agencyPeople.length > 0;
+  const agency = scopedAgency ? requestedAgency : DEMO_AGENCY_NAME;
+  const rolesKey = scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : DEMO_ROLES_KEY;
+  const assignmentsKey = scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : DEMO_ROLE_ASSIGNMENTS_KEY;
+  const agencyUsers = agencyPeople.map(({ name, username }) => ({ name, username, agency, role: "Unassigned" }));
+  if (scopedAgency) $("#role-agency-crumb").textContent = agency;
   const permissionDependents = new Map();
   for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
     for (const requirement of requirements) {
@@ -38,7 +46,6 @@
     "Refund a ticket": "Refund tickets",
     "Sales report": "View reports",
   };
-  bookingSystem.replaceChildren(...bookingSystems.map(group => new Option(group.name, group.id)));
   const assignment = $("#role-assignment");
   const assignmentForm = $("#role-assignment-form");
   const assignmentInput = $("#role-assignment-query");
@@ -52,6 +59,7 @@
   let editing = null;
   let scope = "gds";
   let permissionCodes;
+  let agencyPolicy = {};
   let pendingPermissionChange;
   let members = [];
 
@@ -79,13 +87,17 @@
     return flightText("{hours}h {minutes}min ago", { hours, minutes });
   }
 
-  function agencyRoleUsers(users = listDemoUsers()) {
-    return users.filter(user => user.agency === DEMO_AGENCY_NAME);
+  function roleUsers() {
+    return scopedAgency ? listDemoUsers(agencyUsers, assignmentsKey) : listDemoUsers();
+  }
+
+  function agencyRoleUsers(users = roleUsers()) {
+    return users.filter(user => user.agency === agency);
   }
 
   function render() {
-    const allUsers = listDemoUsers();
-    const roles = listDemoRoles(allUsers);
+    const allUsers = roleUsers();
+    const roles = listDemoRoles(allUsers, rolesKey);
     const users = agencyRoleUsers(allUsers);
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
@@ -157,7 +169,7 @@
 
   function saveAssignments(usernames, role) {
     const updates = Object.fromEntries(usernames.map(username => [username, role]));
-    localStorage.setItem(DEMO_ROLE_ASSIGNMENTS_KEY, JSON.stringify({ ...demoRoleAssignments(), ...updates }));
+    localStorage.setItem(assignmentsKey, JSON.stringify({ ...demoRoleAssignments(assignmentsKey), ...updates }));
   }
 
   function removeMembers(usernames) {
@@ -175,7 +187,7 @@
     picker.close();
     editing = role ?? null;
     scope = "gds";
-    bookingSystem.selectedIndex = 0;
+    bookingSystem.value = bookingSystems[0]?.id ?? "";
     permissionCodes = new Set(role?.permissionCodes ?? legacyPermissionCodes(role));
     roleForm.elements.namedItem("name").value = role ? roleLabel(role) : "";
     roleForm.elements.namedItem("name").readOnly = Boolean(role);
@@ -224,6 +236,27 @@
     return linked;
   }
 
+  function isAgencyPermissionAvailable(code, policy = agencyPolicy) {
+    return [...linkedPermissionCodes(code, key => ROLE_PERMISSION_REQUIREMENTS[key] ?? [])]
+      .every(required => policy[required] !== false);
+  }
+
+  function currentAgencyPolicy() {
+    return readAgencyPermissionPolicies()[agency] ?? {};
+  }
+
+  function availablePermissionGroups(system) {
+    return Object.entries(system.groups).map(([heading, rows]) => [
+      heading,
+      rows.flatMap(row => {
+        if (!row.steps) return isAgencyPermissionAvailable(row.code) ? [row] : [];
+        const firstUnavailable = row.steps.findIndex(([code]) => !isAgencyPermissionAvailable(code));
+        const steps = firstUnavailable === -1 ? row.steps : row.steps.slice(0, firstUnavailable);
+        return steps.length ? [{ ...row, steps, fullFlowAvailable: firstUnavailable === -1 }] : [];
+      }),
+    ]).filter(([, rows]) => rows.length);
+  }
+
   function enablePermission(draft, code) {
     for (const required of linkedPermissionCodes(code, key => ROLE_PERMISSION_REQUIREMENTS[key] ?? [])) {
       draft.add(required);
@@ -258,9 +291,14 @@
   }
 
   function applyPermissionChange(control, directCodes, change, sync) {
+    agencyPolicy = currentAgencyPolicy();
+    if (!directCodes.every(code => isAgencyPermissionAvailable(code))) {
+      renderEditor();
+      return;
+    }
     const draft = new Set(permissionCodes);
     change(draft);
-    const removed = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code));
+    const removed = [...permissionCodes].filter(code => !draft.has(code) && !directCodes.includes(code) && isAgencyPermissionAvailable(code));
     const added = [...draft].filter(code => !permissionCodes.has(code) && !directCodes.includes(code));
     const apply = () => {
       permissionCodes = draft;
@@ -307,16 +345,21 @@
     $("#discard-role").textContent = flightText(fixed ? "Back" : "Discard");
     $("#role-form input[name=name]").placeholder = flightText("Enter role name");
     $("#role-form textarea").placeholder = flightText("Describe the purpose of this role");
-    $("#role-booking-system").hidden = scope !== "gds";
+    agencyPolicy = currentAgencyPolicy();
+    const provider = bookingSystem.value;
+    const availableSystems = bookingSystems.filter(system => availablePermissionGroups(system).length);
+    bookingSystem.replaceChildren(...availableSystems.map(system => new Option(system.name, system.id)));
+    if (availableSystems.some(system => system.id === provider)) bookingSystem.value = provider;
+    bookingSystem.hidden = scope !== "gds" || availableSystems.length === 0;
     for (const button of permissionScopes) button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
 
     const groups = scope === "gds"
-      ? [bookingSystems.find(system => system.id === bookingSystem.value)]
+      ? availableSystems.filter(system => system.id === bookingSystem.value)
       : ROLE_PERMISSION_CATALOG.filter(group => group.scope === scope);
     const fullAccess = editing?.name === "Super Admin";
     const syncControls = [];
     const syncPermissions = () => syncControls.forEach(sync => sync());
-    const sections = groups.flatMap(group => Object.entries(group.groups).map(([heading, rows]) => {
+    const sections = groups.flatMap(group => availablePermissionGroups(group).map(([heading, rows]) => {
       const section = flightElement("section", "", "permission-group");
       section.append(flightElement("h3", flightText(heading)));
       for (const row of rows) {
@@ -324,8 +367,9 @@
         const text = flightElement("span", flightText(row.name), "permission-name");
         if (row.steps) {
           const select = document.createElement("select");
+          select.dataset.permissionFlow = row.steps[0][0];
           select.append(new Option(flightText("No access"), "0"), ...row.steps.map(([, step], index) =>
-            new Option(flightText(index + 1 === row.steps.length ? "All steps" : step), String(index + 1))));
+            new Option(flightText(row.fullFlowAvailable && index + 1 === row.steps.length ? "All steps" : step), String(index + 1))));
           const sync = () => {
             const firstMissing = row.steps.findIndex(([code]) => !permissionCodes.has(code));
             select.value = String(fullAccess || firstMissing === -1 ? row.steps.length : firstMissing);
@@ -344,6 +388,7 @@
             group: flightText(heading), name: flightText(row.name),
           }), fullAccess || permissionCodes.has(row.code));
           input.className = "permission-switch";
+          input.dataset.permissionCode = row.code;
           input.setAttribute("role", "switch");
           input.disabled = fixed;
           syncControls.push(() => { input.checked = fullAccess || permissionCodes.has(row.code); });
@@ -357,7 +402,9 @@
       }
       return section;
     }));
-    $("#permission-options").replaceChildren(...sections);
+    $("#permission-options").replaceChildren(...(sections.length ? sections : [
+      flightElement("p", flightText("No permissions are available in this section."), "role-empty"),
+    ]));
   }
 
   function showRoleRoute() {
@@ -366,7 +413,7 @@
       permissionDialog.close();
     }
     const params = new URLSearchParams(location.hash.slice(1));
-    const roles = listDemoRoles(listDemoUsers());
+    const roles = listDemoRoles(roleUsers(), rolesKey);
     const role = roles.find(item => item.name === params.get("edit"));
     const editorOpen = params.has("create") || Boolean(role);
     $("#roles-overview").hidden = editorOpen;
@@ -411,15 +458,22 @@
     if (editing?.fixed) return;
     const values = new FormData(roleForm);
     const name = editing?.name ?? values.get("name").trim();
-    const existing = listDemoRoles(listDemoUsers()).some(role => role.name.toLowerCase() === name.toLowerCase());
+    const existing = listDemoRoles(roleUsers(), rolesKey).some(role => role.name.toLowerCase() === name.toLowerCase());
     if (!name || (!editing && (existing || name.toLowerCase() === "unassigned"))) {
       errorFor(roleForm).textContent = flightText(name ? "This role name is already in use." : "Enter a role name.");
       roleForm.elements.namedItem("name").focus();
       return;
     }
-    const role = { ...editing, name, description: values.get("description").trim(), permissionCodes: [...permissionCodes] };
+    const initialCodes = new Set(editing?.permissionCodes ?? legacyPermissionCodes(editing));
+    const currentPolicy = currentAgencyPolicy();
+    const role = {
+      ...editing,
+      name,
+      description: values.get("description").trim(),
+      permissionCodes: [...permissionCodes].filter(code => initialCodes.has(code) || isAgencyPermissionAvailable(code, currentPolicy)),
+    };
     try {
-      localStorage.setItem(DEMO_ROLES_KEY, JSON.stringify([...demoRoleSettings().filter(item => item.name !== name), role]));
+      localStorage.setItem(rolesKey, JSON.stringify([...demoRoleSettings(rolesKey).filter(item => item.name !== name), role]));
     } catch {
       errorFor(roleForm).textContent = flightText("Could not save role changes in this browser.");
       return;
@@ -473,12 +527,33 @@
     removeMembers([...selection]);
     $("#assign-role").focus();
   });
-  window.addEventListener("pageshow", event => { if (event.persisted) render(); });
+  function refreshAgencyPermissions() {
+    if (roleForm.hidden) return;
+    if (permissionDialog.open) {
+      pendingPermissionChange = null;
+      permissionDialog.close();
+    }
+    renderEditor();
+  }
+
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    render();
+    refreshAgencyPermissions();
+  });
   window.addEventListener("storage", event => {
-    if ([DEMO_USERS_KEY, DEMO_ROLES_KEY, DEMO_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render();
+    if ([DEMO_USERS_KEY, rolesKey, assignmentsKey].includes(event.key)) render();
+    if (event.key === MASS_PERMISSION_STORAGE_KEY || event.key === null) {
+      const policy = currentAgencyPolicy();
+      if (JSON.stringify(policy) !== JSON.stringify(agencyPolicy)) refreshAgencyPermissions();
+    }
   });
   setupFlightWorkspace(picker, {
     title: "Roles & Permissions | Popular Travels & Tours",
+    organization: scopedAgency ? {
+      name: agency, type: "Travel agency", role: "Agency administrator", office: agency,
+      officeType: "agency", logo: "assets/images/agency.png", usersHref: null, rolesHref: agencyRolesUrl(agency),
+    } : undefined,
     onLanguageChange: () => {
       render();
       if (!roleForm.hidden) renderEditor();

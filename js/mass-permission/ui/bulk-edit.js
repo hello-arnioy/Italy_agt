@@ -8,9 +8,9 @@ function bulk() {
     cs
       .map(
         (c, i) =>
-          `<label class="formrow"><span>${esc(c.name)}</span><select class="field" id="bulk-${i}">${c.it.type === "flow" ? options(c.it, null, people) : '<option value="keep">Keep existing</option><option value="on">On</option><option value="off">Off</option>'}</select></label>`,
+          `<label class="formrow"><span>${esc(c.name)}</span><select class="field" id="bulk-${i}">${c.it.type === "flow" ? options(c.it, null, true) : '<option value="keep">Keep existing</option><option value="on">On</option><option value="off">Off</option>'}</select></label>`,
       )
-      .join("") + "<p>Company-only restrictions and required access apply automatically.</p>",
+      .join("") + "<p>Required permissions are added automatically.</p>",
     [
       { label: "Cancel", action: close },
       {
@@ -22,20 +22,14 @@ function bulk() {
             toast("Choose at least one field to change.");
             return;
           }
-          let skipped = 0,
-            sims = [];
+          const sims = [];
           people.forEach((who) => {
             const sim = simulateAction(who, (S, T) =>
               cs.forEach((c, i) => {
                 const v = values[i];
                 if (v === "keep") return;
-                if (c.it.type === "flow") {
-                  const L = +v;
-                  if (c.it.flow.steps.slice(0, L).every((x) => canHave(x, who)))
-                    applyLevel(S, T, c.it.flow, L);
-                  else skipped++;
-                } else if (canHave(c.perm, who)) applySingle(S, T, c.perm, v === "on");
-                else skipped++;
+                if (c.it.type === "flow") applyLevel(S, T, c.it.flow, Number(v));
+                else applySingle(S, T, c.perm, v === "on");
               }),
             );
             const d = simDiff(who, sim);
@@ -50,9 +44,6 @@ function bulk() {
                   `<div class="reviewperson"><h3>${esc(who.name)}</h3>${showChangeList(d.add, d.rem)}</div>`,
               )
               .join("") +
-              (skipped
-                ? `<div class="notice">${skipped} restricted ${skipped === 1 ? "field was" : "fields were"} skipped.</div>`
-                : "") +
               (!sims.length ? "<p>No changes to apply.</p>" : ""),
             [
               { label: "Back", action: bulk },

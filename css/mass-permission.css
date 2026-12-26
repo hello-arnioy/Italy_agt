@@ -250,6 +250,8 @@ main.mass-permission {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .office-link:hover, .office-link:focus-visible { color: var(--accent-text); }
+  .agency-review-heading { margin-block-end: 8px; }
   .check {
     appearance: none;
     width: 18px;
@@ -510,12 +512,6 @@ main.mass-permission {
   }
   .mobilemenu {
     display: none;
-  }
-  .restricted {
-    display: block;
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 14px;
   }
   .codes {
     font: 11px/18px monospace;

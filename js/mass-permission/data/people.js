@@ -1,89 +1,14 @@
 "use strict";
-/* ===== Example people (fake) ===== */
-const first = [
-  "Giulia",
-  "Marco",
-  "Sara",
-  "Luca",
-  "Chiara",
-  "Alessandro",
-  "Francesca",
-  "Davide",
-  "Elena",
-  "Matteo",
-  "Valentina",
-  "Simone",
-  "Laura",
-  "Andrea",
-  "Martina",
-  "Paolo",
-  "Federica",
-  "Stefano",
-  "Anna",
-  "Roberto",
-  "Ilaria",
-  "Tommaso",
-  "Noemi",
-  "Fabio",
-];
-const last = [
-  "Conti",
-  "Ferri",
-  "Galli",
-  "Moretti",
-  "Rinaldi",
-  "Bruno",
-  "Greco",
-  "Marino",
-  "Lombardi",
-  "Costa",
-  "Fontana",
-  "Caruso",
-  "Mariani",
-  "Rizzo",
-  "De Luca",
-  "Testa",
-  "Barbieri",
-  "Villa",
-  "Serra",
-  "Longo",
-  "Gatti",
-  "Pellegrini",
-  "Sala",
-  "Monti",
-];
-const agencies = [
-  "VIAGGI SOLE SRL",
-  "AGENZIA MARE BLU",
-  "ROMA TOUR & TRAVEL",
-  "MILANO VIAGGI",
-  "LAGUNA HOLIDAYS",
-  "NAPOLI EXPRESS TRAVEL",
-];
-const MY_OFFICE = "POPULAR TRAVELS · ROMA";
+
 let seed = 11;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const PEOPLE = [],
+const PEOPLE = MASS_PERMISSION_PEOPLE,
   BASE = {};
 function addAll(S, p) {
   closureOf(p).forEach((x) => S.add(x));
 }
-for (let i = 0; i < 24; i++) {
-  const company = i % 5 === 4;
-  const p = {
-    id: i + 1,
-    first: first[i],
-    last: last[(i * 7) % last.length],
-    office: company
-      ? i % 2
-        ? MY_OFFICE
-        : "POPULAR TRAVELS · MILANO"
-      : agencies[i % agencies.length],
-    officeType: company ? "company" : "agency",
-  };
-  p.username = (p.first[0] + p.last.replace(/\s/g, "")).toUpperCase();
-  p.name = p.first + " " + p.last;
-  PEOPLE.push(p);
+for (const p of PEOPLE) {
+  const company = p.officeType === "company";
   const S = new Set();
   FLOWS.forEach((f) => {
     const n = f.steps.length,
@@ -104,7 +29,8 @@ for (let i = 0; i < 24; i++) {
     f.steps.slice(0, L).forEach((x) => addAll(S, x));
   });
   ALL.filter((x) => !flowCount[x]).forEach((x) => {
-    if (!canHave(x, p) || x.startsWith("ROLE")) return;
+    // Keep the original sample assignments without restricting subsequent edits.
+    if ((!company && [...closureOf(x)].some((code) => SAMPLE_COMPANY_PERMISSIONS.has(code))) || x.startsWith("ROLE")) return;
     if (rand() < (isSensitive(x) ? 0.2 : 0.45)) addAll(S, x);
   });
   BASE[p.id] = S;

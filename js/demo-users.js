@@ -43,23 +43,23 @@ function savedDemoUsers() {
   return Array.isArray(saved) ? saved : [];
 }
 
-function demoRoleAssignments() {
-  const saved = readPreference(DEMO_ROLE_ASSIGNMENTS_KEY, {});
+function demoRoleAssignments(storageKey = DEMO_ROLE_ASSIGNMENTS_KEY) {
+  const saved = readPreference(storageKey, {});
   return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
 }
 
-function listDemoUsers(users = [...sampleDemoUsers(), ...savedDemoUsers()]) {
-  const assignments = demoRoleAssignments();
+function listDemoUsers(users = [...sampleDemoUsers(), ...savedDemoUsers()], assignmentKey = DEMO_ROLE_ASSIGNMENTS_KEY) {
+  const assignments = demoRoleAssignments(assignmentKey);
   return users.map(user => Object.hasOwn(assignments, user.username) ? { ...user, role: assignments[user.username] } : user);
 }
 
-function demoRoleSettings() {
-  const saved = readPreference(DEMO_ROLES_KEY, []);
+function demoRoleSettings(storageKey = DEMO_ROLES_KEY) {
+  const saved = readPreference(storageKey, []);
   return Array.isArray(saved) ? saved : [];
 }
 
-function listDemoRoles(users) {
-  const saved = new Map(demoRoleSettings().map(role => [role.name, role]));
+function listDemoRoles(users, storageKey = DEMO_ROLES_KEY) {
+  const saved = new Map(demoRoleSettings(storageKey).map(role => [role.name, role]));
   const roles = DEFAULT_DEMO_ROLES.map(role => role.fixed ? role : saved.get(role.name) ?? role);
   const names = new Set(roles.map(role => role.name));
   for (const [name, role] of saved) if (!names.has(name)) { roles.push(role); names.add(name); }
