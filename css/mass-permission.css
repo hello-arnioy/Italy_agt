@@ -10,7 +10,7 @@ main.mass-permission {
   --pink: var(--selected);
   --amber: #975b00;
   --permission-library-width: 220px;
-  --permission-library-gap: 20px;
+  --permission-library-gap: 32px;
   --permission-library-offset: calc(var(--permission-library-width) + var(--permission-library-gap));
   --permission-sidebar-offset: var(--sidebar-width);
   display: grid;
@@ -19,6 +19,9 @@ main.mass-permission {
   padding-block-end: var(--permission-controls-space);
   font-size: 13px;
   line-height: 1.5;
+}
+@media (min-width: 1101px) {
+  main.mass-permission { min-height: calc(100dvh - 4.5rem); }
 }
 @media (max-width: 1100px) {
   main.mass-permission { --permission-library-offset: 0px; }
@@ -89,10 +92,9 @@ main.mass-permission {
   .permission-layout {
     display: grid;
     grid-template-columns: var(--permission-library-width) minmax(0, 1fr);
-    gap: var(--permission-library-gap);
+    gap: 20px var(--permission-library-gap);
   }
   .permission-library {
-    align-self: start;
     border-inline-end: 1px solid var(--line);
     padding-inline-end: 16px;
     display: flex;
