@@ -15,7 +15,7 @@
   <script src="js/search-picker.js?v=date-field-errors" defer></script>
   <script src="js/workspace-sidebar.js?v=agency-directory" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <link rel="stylesheet" href="css/agency.css">
+  <link rel="stylesheet" href="css/agency.css?v=company-details-layout">
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/agency-permission-policy.js?v=agency-directory" defer></script>
@@ -120,18 +120,18 @@
         <li><span class="visually-hidden">Manage permissions</span></li>
       </ol>
       <form id="agency-form">
-        <section data-agency-step aria-labelledby="agency-company-title">
+        <section data-agency-step class="agency-company-step" aria-labelledby="agency-company-title">
           <p class="agency-step-label">Company setup</p>
           <h3 id="agency-company-title" tabindex="-1">Company Details</h3>
-          <p class="agency-step-description">Enter the company’s details to set up its agency account.</p>
+          <p class="agency-step-description">Enter your company’s essential details to set up your business account.</p>
           <div class="agency-form-fields">
             <label>Company Name<input name="name" autocomplete="organization" maxlength="120" required placeholder="Enter Company Name"></label>
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Enter Email address"></label>
-            <label>Address<input name="address" autocomplete="street-address" maxlength="180" required placeholder="Enter Address"></label>
-            <label class="agency-half-field">Country<select name="country" autocomplete="country" required><option value="">Select Country</option></select></label>
+            <label class="agency-country-field">Country<select name="country" autocomplete="country" required><option value="">Select Country</option></select></label>
             <label class="agency-half-field">City<input name="city" autocomplete="address-level2" maxlength="100" required placeholder="Enter City"></label>
-            <label class="agency-half-field">Zip/Postal Code<input name="postalCode" autocomplete="postal-code" maxlength="32" placeholder="Zip/Postal Code"></label>
             <label class="agency-half-field">State/Province<input name="province" autocomplete="address-level1" maxlength="100" placeholder="State/Province"></label>
+            <label>Zip/Postal Code<input name="postalCode" autocomplete="postal-code" maxlength="32" placeholder="Zip/Postal Code"></label>
+            <label>Address<input name="address" autocomplete="street-address" maxlength="180" required placeholder="Enter Address"></label>
           </div>
         </section>
         <section data-agency-step aria-labelledby="agency-admin-title" hidden>

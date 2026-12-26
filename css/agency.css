@@ -109,6 +109,21 @@
   font-weight: 400;
 }
 .agency-form-fields input::placeholder, .agency-form-fields select:invalid { color: var(--muted); }
+.agency-company-step .agency-form-fields { row-gap: 1.625rem; }
+.agency-company-step .agency-form-fields label { font-size: .9375rem; font-weight: 500; }
+.agency-country-field { position: relative; }
+.agency-country-field select { appearance: none; padding-inline-end: 3rem; }
+.agency-country-field::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--icon-expand) center / contain no-repeat;
+  pointer-events: none;
+}
 .agency-form-fields select option, .agency-permission-controls select option, .agency-permission-row select option {
   color: var(--ink);
   background: var(--paper);
