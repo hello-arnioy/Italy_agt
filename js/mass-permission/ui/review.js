@@ -44,6 +44,10 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
             label: "Save changes",
             primary: true,
             action: () => {
+              if (!hasMassPermission("PERMISSION_UPDATE")) {
+                $("modalSubtitle").textContent = flightText("Your role does not allow you to save permission changes.");
+                return;
+              }
               if (sens && !$("sensOk").checked) return;
               const base = { ...BASE };
               const touched = { ...TOUCHED };

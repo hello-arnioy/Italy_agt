@@ -139,5 +139,13 @@ const permissionControlsObserver = new ResizeObserver(([entry]) => {
 permissionControlsObserver.observe($("permission-bottom-controls"), { box: "border-box" });
 setupFlightWorkspace(massPermissionPicker, {
   title: "Mass Permission | Popular Travels & Tours",
-  onLanguageChange: render,
+  organization: MASS_PERMISSION_PREVIEW,
+  onLanguageChange() {
+    const canOpen = hasMassPermission("PERMISSION_ASSIGN");
+    $("permission-layout").hidden = !canOpen;
+    $("permission-library-toggle").hidden = !canOpen;
+    $("permission-access-denied").hidden = canOpen;
+    $("main").setAttribute("aria-labelledby", canOpen ? "permission-title" : "permission-access-denied");
+    if (canOpen) render();
+  },
 });

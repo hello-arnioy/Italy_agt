@@ -13,26 +13,26 @@
   <link rel="stylesheet" href="css/mass-permission.css?v=roles-library-width">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=mass-permission" defer></script>
+  <script src="js/flight-language.js?v=company-preview" defer></script>
   <script src="js/search-picker.js?v=fixed-pagination" defer></script>
-  <script src="js/workspace-sidebar.js?v=mass-permission" defer></script>
-  <script src="js/flight-workspace.js?v=manage-users" defer></script>
+  <script src="js/workspace-sidebar.js?v=company-preview" defer></script>
+  <script src="js/flight-workspace.js?v=company-preview" defer></script>
   <script src="js/mass-permission/data/catalog.js" defer></script>
   <script src="js/mass-permission/data/definitions.js" defer></script>
   <script src="js/mass-permission/logic/dependencies.js" defer></script>
   <script src="js/mass-permission/data/permission-items.js" defer></script>
   <script src="js/mass-permission/data/people.js" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js" defer></script>
-  <script src="js/mass-permission/app/state.js?v=library-submenu" defer></script>
+  <script src="js/mass-permission/app/state.js?v=company-preview" defer></script>
   <script src="js/mass-permission/ui/render.js?v=shared-controls" defer></script>
   <script src="js/mass-permission/ui/dialogs.js" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js" defer></script>
-  <script src="js/mass-permission/ui/review.js?v=library-submenu" defer></script>
+  <script src="js/mass-permission/ui/review.js?v=company-preview" defer></script>
   <script src="js/mass-permission/ui/dependency-repair.js" defer></script>
-  <script src="js/mass-permission/ui/help.js" defer></script>
+  <script src="js/mass-permission/ui/help.js?v=company-preview" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=roles-library-width" defer></script>
+  <script src="js/mass-permission/app/events.js?v=company-preview" defer></script>
 </head>
 <body class="mass-permission-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -53,8 +53,9 @@
         </div>
       </header>
       <main id="main" class="mass-permission" aria-labelledby="permission-title">
+        <p id="permission-access-denied" role="status" data-i18n hidden>Your role does not allow you to open Mass Permission.</p>
         <button type="button" class="btn mobilemenu" id="permission-library-toggle" aria-controls="permission-library" aria-expanded="false">Permission library</button>
-        <div class="roles-layout permission-layout">
+        <div id="permission-layout" class="roles-layout permission-layout">
           <aside id="permission-library" class="permission-library" aria-labelledby="permission-library-title">
             <div class="permission-library-intro">
               <h2 class="side-title" id="permission-library-title">Permission library</h2>

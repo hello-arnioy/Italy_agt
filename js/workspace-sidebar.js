@@ -1,6 +1,6 @@
 "use strict";
 
-function mountWorkspaceSidebar(picker, showInfo) {
+function mountWorkspaceSidebar(picker, showInfo, organization) {
   const sidebar = document.querySelector("#sidebar");
   const workspace = sidebar.closest(".workspace");
   const page = location.pathname.split("/").at(-1);
@@ -64,8 +64,19 @@ function mountWorkspaceSidebar(picker, showInfo) {
   const agencyCard = sidebar.querySelector(".agency");
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
+  const settingsLabel = organization ? "Company settings" : "Agency Settings";
+  if (organization) {
+    agencyCard.querySelector("strong").textContent = organization.name;
+    agencyCard.querySelector("small").textContent = organization.type;
+    agencyCard.querySelector("img").src = organization.logo;
+    agencyTrigger.setAttribute("aria-label", "Company options");
+    agencyMenu.setAttribute("aria-label", "Company options");
+    agencyMenu.querySelector(".agency-menu-profile img").src = organization.logo;
+    agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
+    agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
+  }
   const agencyOptions = [
-    ["Agency Settings", "storefront"],
+    [settingsLabel, "storefront"],
     ["Users", "account-circle", "users.html" + demoSuffix],
     ["Roles & Permissions", "shield", "roles-permissions.html" + demoSuffix],
     ["Documents & GDS", "agreement"],
@@ -97,9 +108,9 @@ function mountWorkspaceSidebar(picker, showInfo) {
       closeAgencyMenu();
       agencyTrigger.focus({ preventScroll: true });
       let content;
-      if (label === "Agency Settings") {
+      if (label === settingsLabel) {
         content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
-      } else if (label === "Help and support") {
+      } else if (label === "Help and support" && !organization) {
         content = flightElement("a", agencyEmail, "agency-support-link");
         content.href = `mailto:${agencyEmail}`;
       } else {

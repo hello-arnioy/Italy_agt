@@ -56,10 +56,10 @@ function sampleCurrencyFormatter(currency) {
   return euros => format.format(euros * rate);
 }
 
-function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {} }) {
+function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const sidebar = mountWorkspaceSidebar(picker, showInfo);
+  const sidebar = mountWorkspaceSidebar(picker, showInfo, organization);
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
@@ -82,7 +82,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       "Search for flights by route, dates, and travelers. Compare fares and baggage allowances before selecting a flight.",
       "Find an existing reservation with Search PNR in the sidebar."],
     notifications: ["Notifications", "You have no new notifications."],
-    profile: ["Sky Air Travels", "Travel agency"],
+    profile: organization ? [organization.name, organization.role, organization.office] : ["Sky Air Travels", "Travel agency"],
   };
 
   for (const button of $$("[data-info]")) {
@@ -92,7 +92,10 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       for (const paragraph of paragraphs) content.append(flightElement("p", flightText(paragraph)));
       if (button.dataset.info === "profile") {
         const users = flightElement("a", flightText("Users"));
-        users.href = "users.html" + (new URLSearchParams(location.search).get("demo") === "1" ? "?demo=1" : "");
+        const params = new URLSearchParams();
+        if (organization) params.set("view", "all");
+        if (new URLSearchParams(location.search).get("demo") === "1") params.set("demo", "1");
+        users.href = params.size ? `users.html?${params}` : "users.html";
         const link = document.createElement("p");
         link.append(users);
         content.append(link);

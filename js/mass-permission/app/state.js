@@ -7,6 +7,19 @@ const $ = (id) => document.getElementById(id),
     );
 
 const STORAGE = "popular-exact-source-permissions-v1";
+const MASS_PERMISSION_PREVIEW = {
+  name: "Popular Travels",
+  type: "Company office",
+  role: "Company administrator",
+  office: MY_OFFICE,
+  officeType: "company",
+  logo: "assets/icons/favicon.png",
+  permissions: closureOf("PERMISSION_UPDATE"),
+};
+
+function hasMassPermission(code, actor = MASS_PERMISSION_PREVIEW) {
+  return actor.officeType === "company" && [...closureOf(code)].every((required) => actor.permissions.has(required));
+}
 
 let cat = "gds",
   group = "1A",
