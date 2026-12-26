@@ -463,13 +463,34 @@ dialog::backdrop { background: #0007; }
 .calendar-picker {
   --calendar-header-height: 2.25rem;
   --calendar-title-gutter: 12px;
+  padding: var(--selection-inset);
+}
+.calendar-date-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5rem;
+}
+.calendar-date-entry :is(.calendar-date-input, .calendar-date-submit) {
+  min-height: 40px;
+  padding: .4rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.calendar-date-entry .calendar-date-input { min-width: 0; font-size: 1rem; }
+.calendar-date-input::placeholder { color: var(--muted); }
+.calendar-date-entry .calendar-date-input[aria-invalid="true"] { border-color: var(--accent-text); }
+.calendar-date-submit { font-size: .85rem; }
+.calendar-date-entry .calendar-date-submit:hover { background: var(--selected); }
+.calendar-date-error { grid-column: 1 / -1; color: var(--accent-text); font-size: .8rem; }
+.calendar-date-error:empty { display: none; }
+.calendar-grid {
   position: relative;
-  padding: 0 var(--selection-inset) var(--selection-inset);
 }
 .calendar-navigation {
   position: absolute;
   z-index: 2;
-  inset: var(--calendar-title-gutter) var(--selection-inset) auto;
+  inset: var(--calendar-title-gutter) 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -525,14 +546,14 @@ dialog::backdrop { background: #0007; }
   font-weight: 600;
 }
 .calendar-day.calendar-endpoint:focus-visible { outline-color: #fff; }
-.calendar-quick { padding: var(--selection-inset); }
 .calendar-quick .calendar-navigation {
   position: static;
   margin-bottom: .75rem;
   gap: .45rem;
   pointer-events: auto;
 }
-.calendar-quick .calendar-months { grid-template-columns: minmax(0, 1fr); }
+.calendar-single-month .calendar-months, .calendar-quick .calendar-months { grid-template-columns: minmax(0, 1fr); }
+.calendar-quick .calendar-grid { margin-top: .75rem; }
 .calendar-jump { display: flex; flex: 1; justify-content: center; gap: .35rem; min-width: 0; }
 .calendar-jump select {
   appearance: none;
@@ -562,7 +583,7 @@ dialog::backdrop { background: #0007; }
 .date-calendar-trigger:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
 .date-calendar-trigger:focus-visible { outline-offset: -3px; }
 .inline-date-calendar { margin-top: .4rem; border: 1px solid var(--line); }
-.inline-date-calendar .calendar-quick { padding: .5rem; }
+.inline-date-calendar .calendar-picker { padding: .5rem; }
 
 .traveler-picker {
   --traveler-row-inset: .9rem;

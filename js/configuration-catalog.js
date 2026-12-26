@@ -276,10 +276,14 @@
   }
 
   bannerExpiry?.addEventListener("input", updateBannerExpiry);
+  const closeBannerCalendar = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
+    title: "Expiry Date", inline: true, quick: false,
+  });
 
   function openEntry(record) {
     entryRevision++;
     editing = record;
+    closeBannerCalendar?.();
     entryForm.reset();
     saveButton.disabled = false;
     feedback.textContent = "";

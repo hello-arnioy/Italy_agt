@@ -406,12 +406,5 @@ body:has(.record-drawer[open]) { overflow: hidden; }
     color: var(--ink);
   }
   .banner-expiry-field input:not(:focus):not([data-has-date]) + .banner-expiry-display { color: var(--muted); }
-  .banner-expiry-field input::-webkit-calendar-picker-indicator {
-    width: var(--icon-control);
-    height: var(--icon-control);
-    background: url("../assets/icons/calendar-month.svg") center / contain no-repeat;
-    cursor: pointer;
-  }
-  [data-theme="dark"] .banner-expiry-field input::-webkit-calendar-picker-indicator { filter: invert(1); }
 }
 #banner-storage-error { margin-top: 1rem; color: var(--accent-text); }

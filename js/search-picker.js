@@ -309,10 +309,11 @@ class FlightSearchPicker {
   }
 
   calendar(anchor, options) {
-    const { content, render, focusDay } = this.calendarContent(options);
+    const { content, render, focusDay, focusEntry } = this.calendarContent(options);
     this.show(anchor, options.quick ? "document-calendar" : "calendar", options.title, content);
     render();
-    focusDay();
+    if (options.quick || matchMedia("(pointer: coarse)").matches) focusDay();
+    else focusEntry();
     this.calendarResize = new AbortController();
     this.compact.addEventListener("change", render, { signal: this.calendarResize.signal });
   }
@@ -320,6 +321,7 @@ class FlightSearchPicker {
   calendarContent({ value, start = value, end, min, max, viewDate, quick = false, singleMonth = false, openOnToday = false, onSelect }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
+    const calendar = make("div", "", "calendar-grid");
     const navigation = make("div", "", "calendar-navigation");
     const months = make("div", "", "calendar-months");
     const heading = make("span", "", "visually-hidden");
@@ -339,6 +341,53 @@ class FlightSearchPicker {
     const weekdayLabels = mondayFirst ? ["Lu", "Ma", "Me", "Gi", "Ve", "Sa", "Do"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
     const monthLabel = new Intl.DateTimeFormat(flightLocale(), { month: "long", year: "numeric" });
     const dayLabel = new Intl.DateTimeFormat(flightLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const entry = make("div", "", "calendar-date-entry");
+    const dateInput = make("input", "", "calendar-date-input");
+    const submitDate = button(flightText("Use date"), "calendar-date-submit");
+    const dateError = make("p", "", "calendar-date-error");
+    const format = flightText("DD/MM/YYYY");
+    dateInput.type = "text";
+    dateInput.inputMode = "numeric";
+    dateInput.autocomplete = "off";
+    dateInput.placeholder = format;
+    dateInput.value = value ? value.split("-").reverse().join("/") : "";
+    dateInput.setAttribute("aria-label", flightText("Type a date ({format})", { format }));
+    dateError.id = "calendar-date-error";
+    dateError.setAttribute("aria-live", "polite");
+    dateInput.setAttribute("aria-describedby", dateError.id);
+    entry.append(dateInput, submitDate, dateError);
+
+    const setDateError = message => {
+      dateError.textContent = message;
+      if (message) dateInput.setAttribute("aria-invalid", "true");
+      else dateInput.removeAttribute("aria-invalid");
+      this.position();
+    };
+    const applyDate = () => {
+      const key = FlightSearchPicker.parseTypedDate(dateInput.value);
+      if (key && isAllowed(key)) {
+        onSelect(key);
+        return;
+      }
+      let message = flightText("Enter a valid date in {format} format.", { format });
+      if (key) {
+        const tooEarly = min && key < min;
+        const limit = tooEarly ? min : max;
+        const date = limit.split("-").reverse().join("/");
+        message = flightText(tooEarly ? "Enter a date on or after {date}." : "Enter a date on or before {date}.", { date });
+      }
+      setDateError(message);
+      dateInput.focus({ preventScroll: true });
+    };
+    submitDate.addEventListener("click", applyDate);
+    dateInput.addEventListener("input", () => {
+      if (dateError.textContent) setDateError("");
+    });
+    dateInput.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      applyDate();
+    });
 
     previous.setAttribute("aria-label", flightText("Previous month"));
     next.setAttribute("aria-label", flightText("Next month"));
@@ -358,7 +407,9 @@ class FlightSearchPicker {
       navigation.insertBefore(jump, next);
       jump.addEventListener("change", () => setMonth(new Date(Number(yearSelect.value), Number(monthSelect.value), 1, 12)));
     }
-    content.append(navigation, months);
+    if (singleMonth) content.classList.add("calendar-single-month");
+    calendar.append(navigation, months);
+    content.append(entry, calendar);
 
     const render = () => {
       const monthCount = quick || singleMonth || this.compact.matches ? 1 : 2;
@@ -451,10 +502,14 @@ class FlightSearchPicker {
         target.focus();
       }
     });
-    return { content, render, focusDay };
+    const focusEntry = () => {
+      dateInput.focus({ preventScroll: true });
+      dateInput.select();
+    };
+    return { content, render, focusDay, focusEntry };
   }
 
-  dateField(input, field, { title, min, max, viewDate, inline = false }) {
+  dateField(input, field, { title, min, max, viewDate, inline = false, quick = true }) {
     const { make, dateKey } = FlightSearchPicker;
     const control = FlightSearchPicker.button("", "date-calendar-trigger");
     control.disabled = Boolean(input.min && input.max && input.min > input.max);
@@ -480,7 +535,7 @@ class FlightSearchPicker {
       const value = input.value;
       const options = {
         title: flightText(title), value, min: input.min || min, max: input.max || max,
-        viewDate: value || viewDate || dateKey(new Date()), quick: true,
+        viewDate: value || viewDate || dateKey(new Date()), quick, singleMonth: true,
         onSelect: date => {
           input.value = date;
           input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -502,13 +557,14 @@ class FlightSearchPicker {
       }
       this.inlineDateClose?.();
       this.inlineDateClose = closeInline;
-      const { content, render, focusDay } = this.calendarContent(options);
+      const { content, render, focusDay, focusEntry } = this.calendarContent(options);
       region.replaceChildren(content);
       region.hidden = false;
       control.setAttribute("aria-expanded", "true");
       render();
       region.scrollIntoView({ block: "nearest" });
-      focusDay();
+      if (quick || matchMedia("(pointer: coarse)").matches) focusDay();
+      else focusEntry();
     });
     if (region) region.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
@@ -516,6 +572,7 @@ class FlightSearchPicker {
       closeInline(true);
       this.position();
     });
+    return region ? closeInline : undefined;
   }
 
   travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, lastDate, trip } = {}) {
@@ -659,6 +716,19 @@ class FlightSearchPicker {
 
   static dateObject(date) {
     return new Date(`${date}T12:00:00`);
+  }
+
+  static parseTypedDate(value) {
+    const text = value.trim();
+    let key = text;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      const parts = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/) ?? text.match(/^(\d{2})(\d{2})(\d{4})$/);
+      if (!parts) return "";
+      const [, day, month, year] = parts;
+      key = [year, month.padStart(2, "0"), day.padStart(2, "0")].join("-");
+    }
+    if (key.startsWith("0000-")) return "";
+    return isFlightDate(key) ? key : "";
   }
 
   static make(tag, text, className = "") {
