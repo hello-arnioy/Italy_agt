@@ -2,11 +2,47 @@
 
 function setupRecordImageUpload({ input, trigger, filename, feedback, saveButton, invalidMessage }) {
   const allowedTypes = input.accept.split(",").filter(type => type.startsWith("image/"));
+  const dropzone = trigger.closest(".record-image-dropzone");
+  const fileRow = filename.closest(".record-image-file");
+  const size = fileRow.querySelector(".record-image-size");
+  const download = fileRow.querySelector(".record-image-download");
+  const remove = fileRow.querySelector(".record-image-remove");
+  const dialog = input.closest("dialog");
   let selectedFile = null;
+  let selectedUrl;
+  let savedName;
+  let savedUrl;
 
-  function showFilename(name) {
+  function clearSelection() {
+    if (selectedUrl) URL.revokeObjectURL(selectedUrl);
+    selectedFile = null;
+    selectedUrl = undefined;
+    input.value = "";
+  }
+
+  function renderFile() {
+    const name = selectedFile?.name ?? savedName;
+    const url = selectedUrl ?? savedUrl;
+    fileRow.hidden = !name;
     filename.textContent = name ?? "";
-    filename.hidden = !name;
+    size.hidden = !selectedFile;
+    if (selectedFile) {
+      const bytes = selectedFile.size;
+      const unit = bytes < 1024 ? "byte" : bytes < 1024 * 1024 ? "kilobyte" : "megabyte";
+      const divisor = unit === "byte" ? 1 : unit === "kilobyte" ? 1024 : 1024 * 1024;
+      size.textContent = new Intl.NumberFormat(flightLocale(), {
+        style: "unit", unit, maximumFractionDigits: 1,
+      }).format(bytes / divisor);
+    } else size.textContent = "";
+    download.hidden = !name || !url;
+    if (name && url) {
+      download.href = url;
+      download.download = name.split("/").at(-1);
+    } else {
+      download.removeAttribute("href");
+      download.removeAttribute("download");
+    }
+    remove.hidden = !selectedFile;
   }
 
   function selectFile(files) {
@@ -16,9 +52,11 @@ function setupRecordImageUpload({ input, trigger, filename, feedback, saveButton
       feedback.textContent = flightText(invalidMessage);
       return;
     }
+    clearSelection();
     feedback.textContent = "";
     selectedFile = file;
-    showFilename(file.name);
+    selectedUrl = URL.createObjectURL(file);
+    renderFile();
   }
 
   trigger.addEventListener("click", () => { if (!saveButton.disabled) input.click(); });
@@ -26,25 +64,41 @@ function setupRecordImageUpload({ input, trigger, filename, feedback, saveButton
     selectFile(input.files);
     input.value = "";
   });
-  trigger.addEventListener("dragover", event => {
+  dropzone.addEventListener("dragover", event => {
     event.preventDefault();
-    if (!saveButton.disabled) trigger.classList.add("is-dragging");
+    if (!saveButton.disabled) dropzone.classList.add("is-dragging");
   });
-  trigger.addEventListener("dragleave", () => trigger.classList.remove("is-dragging"));
-  trigger.addEventListener("drop", event => {
+  dropzone.addEventListener("dragleave", event => {
+    if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("is-dragging");
+  });
+  dropzone.addEventListener("drop", event => {
     event.preventDefault();
-    trigger.classList.remove("is-dragging");
+    dropzone.classList.remove("is-dragging");
     selectFile(event.dataTransfer.files);
+  });
+  remove.addEventListener("click", () => {
+    if (saveButton.disabled) return;
+    clearSelection();
+    feedback.textContent = "";
+    renderFile();
+    trigger.focus();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      clearSelection();
+      renderFile();
+    }
   });
 
   return {
     get file() { return selectedFile; },
-    reset(name) {
-      selectedFile = null;
-      input.value = "";
+    reset(name, url) {
+      clearSelection();
+      savedName = name;
+      savedUrl = url;
       feedback.textContent = "";
-      trigger.classList.remove("is-dragging");
-      showFilename(name);
+      dropzone.classList.remove("is-dragging");
+      renderFile();
     },
   };
 }

@@ -8,15 +8,15 @@
   <title>Airlines | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=drawer-upload-designs">
+  <link rel="stylesheet" href="css/users.css?v=upload-dropzone">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=drawer-upload-designs" defer></script>
+  <script src="js/flight-language.js?v=upload-dropzone" defer></script>
   <script src="js/search-picker.js?v=row-menu-alignment" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/record-image-upload.js" defer></script>
-  <script src="js/configuration-catalog.js?v=banners" defer></script>
+  <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
+  <script src="js/configuration-catalog.js?v=upload-dropzone" defer></script>
 </head>
 <body class="catalog-page" data-catalog="airlines">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -119,15 +119,22 @@
         <section class="record-image-upload" aria-labelledby="catalog-logo-title">
           <h3 id="catalog-logo-title" data-i18n>Upload Logo</h3>
           <input id="catalog-logo-file" type="file" accept="image/png,image/jpeg" hidden>
-          <button id="catalog-logo-upload" class="record-image-trigger" type="button" aria-describedby="catalog-logo-ratio catalog-logo-types catalog-logo-size">
-            <span data-i18n>Click to upload or drag and drop</span>
-            <span id="catalog-logo-filename" class="record-image-filename" hidden></span>
-          </button>
+          <div class="record-image-dropzone">
+            <span class="record-image-upload-icon" aria-hidden="true"></span>
+            <p data-i18n>Drag and drop an image here</p>
+            <p id="catalog-logo-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
+            <button id="catalog-logo-upload" class="record-image-trigger" type="button" aria-describedby="catalog-logo-title catalog-logo-formats catalog-logo-ratio" data-i18n>Browse Files</button>
+          </div>
           <p id="catalog-logo-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 1:1 aspect ratio.</p>
-          <ul class="record-image-specs">
-            <li id="catalog-logo-types" data-i18n>Supported formats: PNG, JPEG</li>
-            <li id="catalog-logo-size" data-i18n>Maximum file size: 2 MB</li>
-          </ul>
+          <div class="record-image-file" hidden>
+            <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
+            <div class="record-image-file-details">
+              <span id="catalog-logo-filename" class="record-image-filename" role="status"></span>
+              <small class="record-image-size" hidden></small>
+            </div>
+            <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
+            <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+          </div>
           <p id="catalog-logo-feedback" class="record-image-feedback" role="alert"></p>
         </section>
         <p id="catalog-form-feedback" role="alert"></p>

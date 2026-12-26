@@ -8,16 +8,16 @@
   <title>Banners | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=drawer-upload-designs">
+  <link rel="stylesheet" href="css/users.css?v=upload-dropzone">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=drawer-upload-designs" defer></script>
+  <script src="js/flight-language.js?v=upload-dropzone" defer></script>
   <script src="js/search-picker.js?v=row-menu-alignment" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
-  <script src="js/record-image-upload.js" defer></script>
+  <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=banner-column" defer></script>
+  <script src="js/configuration-catalog.js?v=upload-dropzone" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -123,16 +123,23 @@
         <section class="record-image-upload" id="banner-image-upload" aria-labelledby="banner-image-title">
           <h3 id="banner-image-title" data-i18n>Upload Banner Image</h3>
           <input type="file" accept="image/png,image/jpeg" hidden>
-          <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-ratio banner-image-platforms banner-image-types banner-image-size">
-            <span data-i18n>Click to upload or drag and drop</span>
-            <span class="record-image-filename" hidden></span>
-          </button>
+          <div class="record-image-dropzone">
+            <span class="record-image-upload-icon" aria-hidden="true"></span>
+            <p data-i18n>Drag and drop an image here</p>
+            <p id="banner-image-formats" class="record-image-formats" data-i18n>PNG or JPEG (max. 2 MB)</p>
+            <button class="record-image-trigger" type="button" aria-describedby="banner-image-title banner-image-formats banner-image-ratio banner-image-platforms" data-i18n>Browse Files</button>
+          </div>
           <p id="banner-image-ratio" class="record-image-ratio" data-i18n>For the best display quality, use an image with a 3:1 aspect ratio.</p>
           <p id="banner-image-platforms" class="visually-hidden" data-i18n>The same image is used for web and mobile.</p>
-          <ul class="record-image-specs">
-            <li id="banner-image-types" data-i18n>Supported formats: PNG, JPEG</li>
-            <li id="banner-image-size" data-i18n>Maximum file size: 2 MB</li>
-          </ul>
+          <div class="record-image-file" hidden>
+            <img class="record-image-file-icon ink-icon" src="assets/icons/agreement.svg" alt="">
+            <div class="record-image-file-details">
+              <span class="record-image-filename" role="status"></span>
+              <small class="record-image-size" hidden></small>
+            </div>
+            <a class="symbol-action record-image-download" aria-label="Download image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/download.svg" alt=""></a>
+            <button class="symbol-action record-image-remove" type="button" aria-label="Remove selected image" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+          </div>
           <p class="record-image-feedback" role="alert"></p>
         </section>
         <p id="catalog-form-feedback" role="alert"></p>

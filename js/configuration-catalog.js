@@ -37,7 +37,7 @@
   }) : null;
   const bannerExpiry = $("#banner-expiration");
   const bannerImage = $("#banner-image-upload");
-  const bannerTrigger = bannerImage?.querySelector("button");
+  const bannerTrigger = bannerImage?.querySelector(".record-image-trigger");
   const bannerFeedback = bannerImage?.querySelector(".record-image-feedback");
   const bannerUpload = bannerImage ? setupRecordImageUpload({
     input: bannerImage.querySelector("input"),
@@ -295,9 +295,12 @@
       entryForm.elements.namedItem("description").value = record?.description ?? "";
       updateBannerExpiry();
       const savedNames = [...new Set([record?.web, record?.mobile].filter(Boolean))];
-      bannerUpload.reset(record?.image ?? savedNames.join(" · "));
-    } else if (isAirlines) logoUpload.reset(record?.logo);
-    else $("#catalog-station").checked = record?.trainStation === true;
+      const imageUrl = record?.imageData ?? (savedNames.length === 1 ? record?.webData ?? record?.mobileData : undefined);
+      bannerUpload.reset(record?.image ?? savedNames.join(" · "), imageUrl);
+    } else if (isAirlines) {
+      const logoUrl = record?.logoData ?? (record?.logo?.startsWith("assets/") ? record.logo : undefined);
+      logoUpload.reset(record?.logo, logoUrl);
+    } else $("#catalog-station").checked = record?.trainStation === true;
     entryDialog.showModal();
     entryForm.querySelector(".record-drawer-body").scrollTop = 0;
   }
