@@ -385,6 +385,9 @@ body:has(.record-drawer[open]) { overflow: hidden; }
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(2) { width: 13%; }
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(3) { width: 30%; }
 .catalog-page[data-catalog="banners"] #catalog-table td:nth-child(n+2):nth-child(-n+3) { font-family: var(--mono); }
+.banner-drawer-title-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.banner-drawer-title-row h2 { padding-inline-end: 0; }
+.banner-drawer-title-row .symbol-action { position: static; flex: none; }
 .banner-date-filter { display: flex; min-width: 0; }
 .banner-date-filter .user-select { flex: 1; }
 .banner-date-filter .user-select::after { display: none; }
