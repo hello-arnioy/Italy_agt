@@ -467,6 +467,7 @@ const ITALIAN_FLIGHT_TEXT = {
   Signed: "Firmati",
   Agreement: "Accordo",
   "Configuration": "Configurazione",
+  "Mass Permission": "Autorizzazioni in blocco",
   Offices: "Uffici",
   Users: "Utenti",
   "Users | Popular Travels & Tours": "Utenti | Popular Travels & Tours",
