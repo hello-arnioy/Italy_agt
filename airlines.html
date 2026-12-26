@@ -8,7 +8,7 @@
   <title>Airlines | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
   <link rel="stylesheet" href="css/flight-search.css?v=field-focus-audit">
-  <link rel="stylesheet" href="css/users.css?v=upload-dropzone-padding">
+  <link rel="stylesheet" href="css/users.css?v=drawer-close-alignment">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=upload-dropzone" defer></script>
@@ -90,10 +90,12 @@
   <dialog class="record-drawer" id="catalog-record-dialog" aria-labelledby="catalog-record-title" aria-describedby="catalog-record-description">
     <header class="record-drawer-heading">
       <div class="record-drawer-heading-copy">
-        <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Airline</h2>
+        <div class="record-drawer-title-row">
+          <h2 id="catalog-record-title" tabindex="-1" autofocus data-i18n>Add Airline</h2>
+          <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+        </div>
         <p id="catalog-record-description" data-i18n>Enter the airline details to add it to your platform.</p>
       </div>
-      <button type="button" data-close class="symbol-action" aria-label="Close" data-i18n-aria><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
     </header>
     <form class="record-drawer-form" id="catalog-record-form">
       <div class="record-drawer-body">
