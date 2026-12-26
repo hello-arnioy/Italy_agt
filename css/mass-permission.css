@@ -38,6 +38,16 @@ main.mass-permission {
   background-image: var(--select-icon-image);
 }
 
+.mass-permission-page:has(#permission-people-filter[aria-expanded="true"]) #search-picker[data-picker="preferences"] {
+  width: max-content;
+  min-width: min(var(--picker-anchor-width, 0px), var(--picker-available-width, 100vw));
+}
+.mass-permission-page:has(#permission-people-filter[aria-expanded="true"]) #search-picker .preference-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @scope (.mass-permission) {
   h2 { font-size: 1.15rem; font-weight: 650; }
   h3 { font-size: .95rem; font-weight: 650; }
