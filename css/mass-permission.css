@@ -91,8 +91,6 @@ main.mass-permission {
     padding: 0;
   }
   .permission-layout {
-    display: grid;
-    grid-template-columns: var(--permission-library-width) minmax(0, 1fr);
     gap: 20px var(--permission-library-gap);
   }
   .permission-library {
@@ -113,6 +111,10 @@ main.mass-permission {
   .side-title {
     font-size: 16px;
     font-weight: 600;
+  }
+  .permission-library-intro {
+    display: grid;
+    gap: 24px;
   }
   .search {
     display: flex;
@@ -183,6 +185,11 @@ main.mass-permission {
   .pageheading h1 { font-size: 1.15rem; font-weight: 650; }
   .pageheading p { margin-top: 4px; }
   .permission-library .roles-list { padding: 0; border: 0; }
+  .permission-library .roles-list > .navigation:last-child {
+    margin-block-end: 0;
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
   .permission-library button.role-list-choice {
     min-height: 40px;
     padding-inline: 14px;
@@ -190,7 +197,7 @@ main.mass-permission {
   .permission-results { min-width: 0; container-type: inline-size; }
   #permission-filters .user-select span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (min-width: 1051px) {
-    #permission-filters { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.3fr); }
+    #permission-filters { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.4fr); }
   }
   @container (max-width: 740px) {
     #permission-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

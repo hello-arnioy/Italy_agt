@@ -129,6 +129,10 @@ for (const button of document.querySelectorAll("[data-permission-select]")) {
 const permissionTableObserver = new ResizeObserver(updatePermissionTableHint);
 permissionTableObserver.observe($("permission-table"));
 permissionTableObserver.observe($("permission-table").querySelector("table"));
+const permissionLibraryObserver = new ResizeObserver(([entry]) => {
+  $("main").style.setProperty("--permission-library-width", `${entry.target.getBoundingClientRect().width}px`);
+});
+permissionLibraryObserver.observe($("permission-library"), { box: "border-box" });
 const permissionControlsObserver = new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty("--permission-controls-height", `${entry.target.offsetHeight}px`);
 });
