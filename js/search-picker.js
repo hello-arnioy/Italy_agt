@@ -91,7 +91,8 @@ class FlightSearchPicker {
     const bodyLimit = Number.parseFloat(getComputedStyle(this.body).maxHeight) || Infinity;
     const preferred = this.panel.querySelector(".picker-header").offsetHeight
       + Math.min(this.body.scrollHeight, bodyLimit) + borderHeight;
-    const displayAbove = below < preferred && above > below;
+    const preferAbove = this.anchor.dataset.pickerPlacement === "above";
+    const displayAbove = (preferAbove && above >= preferred) || (below < preferred && above > below);
     const height = Math.min(preferred, displayAbove ? above : below);
 
     this.panel.style.left = `${left}px`;

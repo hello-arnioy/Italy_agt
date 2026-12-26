@@ -1,7 +1,7 @@
 :root:has(.mass-permission-page) {
-  --permission-savebar-bottom: max(16px, env(safe-area-inset-bottom));
-  --permission-savebar-space: calc(var(--permission-savebar-height, 68px) + var(--permission-savebar-bottom) + 16px);
-  scroll-padding-block-end: var(--permission-savebar-space);
+  --permission-controls-bottom: max(16px, env(safe-area-inset-bottom));
+  --permission-controls-space: calc(var(--permission-controls-height, 128px) + var(--permission-controls-bottom) + 16px);
+  scroll-padding-block-end: var(--permission-controls-space);
 }
 main.mass-permission {
   --surface: var(--paper);
@@ -16,7 +16,7 @@ main.mass-permission {
   display: grid;
   gap: 20px;
   min-width: 0;
-  padding-block-end: var(--permission-savebar-space);
+  padding-block-end: var(--permission-controls-space);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -27,7 +27,7 @@ main.mass-permission {
   main.mass-permission { --permission-sidebar-offset: 0px; }
 }
 @media (max-width: 550px) {
-  :root:has(.mass-permission-page) { --permission-savebar-bottom: env(safe-area-inset-bottom); }
+  :root:has(.mass-permission-page) { --permission-controls-bottom: env(safe-area-inset-bottom); }
 }
 [data-theme="dark"] main.mass-permission { --amber: #fbbf24; }
 [data-theme="dark"] .mass-permission .check:not(:checked):not(:indeterminate) {
@@ -325,6 +325,20 @@ main.mass-permission {
   .selected td {
     background: var(--pink);
   }
+  .permission-bottom-controls {
+    position: fixed;
+    inset-block-end: var(--permission-controls-bottom);
+    inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter) + var(--permission-library-offset));
+    inset-inline-end: var(--gutter);
+    z-index: 2;
+    display: grid;
+    gap: 8px;
+    background: var(--surface);
+  }
+  #permission-pagination {
+    margin: 0;
+    padding-block: 8px;
+  }
   .savebar {
     display: flex;
     align-items: center;
@@ -333,11 +347,6 @@ main.mass-permission {
     padding: 12px 20px;
     min-height: 68px;
     gap: 20px;
-    position: fixed;
-    inset-block-end: var(--permission-savebar-bottom);
-    inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter) + var(--permission-library-offset));
-    inset-inline-end: var(--gutter);
-    z-index: 2;
     border: 1px solid var(--line);
   }
   .savebar h3 {

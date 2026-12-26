@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
   <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
-  <link rel="stylesheet" href="css/mass-permission.css?v=fixed-savebar">
+  <link rel="stylesheet" href="css/mass-permission.css?v=fixed-pagination">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=mass-permission" defer></script>
-  <script src="js/search-picker.js?v=date-field-errors" defer></script>
+  <script src="js/search-picker.js?v=fixed-pagination" defer></script>
   <script src="js/workspace-sidebar.js?v=mass-permission" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/mass-permission/data/catalog.js" defer></script>
@@ -32,7 +32,7 @@
   <script src="js/mass-permission/ui/help.js" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=fixed-savebar" defer></script>
+  <script src="js/mass-permission/app/events.js?v=fixed-pagination" defer></script>
 </head>
 <body class="mass-permission-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -135,12 +135,14 @@
                 <p>Try a different name, office or filter.</p>
                 <button class="user-outline" id="clearFilters" type="button">Clear filters</button>
               </div>
-              <footer class="users-footer">
+            </section>
+            <div id="permission-bottom-controls" class="permission-bottom-controls">
+              <footer id="permission-pagination" class="users-footer">
                 <p id="resultCount" role="status"></p>
                 <nav id="permission-pages" aria-label="Permission pages"></nav>
                 <div class="users-per-page">
                   <span id="permission-page-size-label" data-i18n>Per page</span>
-                  <button id="permission-page-size" class="user-select" type="button" data-permission-select="perPage" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="permission-page-size-label permission-page-size"><span>8</span></button>
+                  <button id="permission-page-size" class="user-select" type="button" data-permission-select="perPage" data-picker-placement="above" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="permission-page-size-label permission-page-size"><span>8</span></button>
                   <select id="perPage" hidden>
                     <option>8</option>
                     <option>16</option>
@@ -148,17 +150,17 @@
                   </select>
                 </div>
               </footer>
-            </section>
-            <section id="permission-savebar" class="savebar" aria-label="Pending changes">
-              <div>
-                <h3 id="changeCount" aria-live="polite"></h3>
-                <p id="saveHint"></p>
-              </div>
-              <div class="saveactions">
-                <button class="btn textbtn" id="discard">Discard</button
-                ><button class="btn primary" id="review">Review changes</button>
-              </div>
-            </section>
+              <section id="permission-savebar" class="savebar" aria-label="Pending changes">
+                <div>
+                  <h3 id="changeCount" aria-live="polite"></h3>
+                  <p id="saveHint"></p>
+                </div>
+                <div class="saveactions">
+                  <button class="btn textbtn" id="discard">Discard</button
+                  ><button class="btn primary" id="review">Review changes</button>
+                </div>
+              </section>
+            </div>
           </section>
         </div>
         <dialog id="modal" aria-labelledby="modalTitle">

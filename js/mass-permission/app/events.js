@@ -129,10 +129,10 @@ for (const button of document.querySelectorAll("[data-permission-select]")) {
 const permissionTableObserver = new ResizeObserver(updatePermissionTableHint);
 permissionTableObserver.observe($("permission-table"));
 permissionTableObserver.observe($("permission-table").querySelector("table"));
-const permissionSavebarObserver = new ResizeObserver(([entry]) => {
-  document.documentElement.style.setProperty("--permission-savebar-height", `${entry.target.offsetHeight}px`);
+const permissionControlsObserver = new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty("--permission-controls-height", `${entry.target.offsetHeight}px`);
 });
-permissionSavebarObserver.observe($("permission-savebar"), { box: "border-box" });
+permissionControlsObserver.observe($("permission-bottom-controls"), { box: "border-box" });
 setupFlightWorkspace(massPermissionPicker, {
   title: "Mass Permission | Popular Travels & Tours",
   onLanguageChange: render,
