@@ -525,7 +525,9 @@ class FlightSearchPicker {
     };
 
     input.addEventListener("focus", translate);
-    input.addEventListener("input", () => {
+    input.addEventListener("input", event => {
+      if (event.isComposing) return;
+      FlightSearchPicker.insertDateSeparators(input, event);
       const date = validate();
       if (input.validity.valid) onDate?.(date);
     });
@@ -719,6 +721,43 @@ class FlightSearchPicker {
 
   static formatTypedDate(date) {
     return date ? date.split("-").reverse().join("/") : "";
+  }
+
+  static insertDateSeparators(input, event) {
+    const raw = input.value;
+    const pasted = event.inputType === "insertFromPaste" || event.data?.length > 1;
+    if (pasted || /^\s*\d{4}-\d{2}-\d{2}\s*$/.test(raw)) {
+      const date = FlightSearchPicker.parseTypedDate(raw);
+      if (date) {
+        const formatted = FlightSearchPicker.formatTypedDate(date);
+        if (formatted !== raw) input.value = formatted;
+        return;
+      }
+    }
+    if (!/^[\d/]*$/.test(raw)) return;
+    if (event.data === "/" && input.selectionStart === raw.length && /^(?:\d{2}\/)?\d\/$/.test(raw)) {
+      input.value = raw.slice(0, -2) + "0" + raw.slice(-2);
+      return;
+    }
+
+    const digits = raw.replaceAll("/", "");
+    if (digits.length > 8) return;
+    const deleting = event.inputType?.startsWith("delete");
+    const parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean);
+    let formatted = parts.join("/");
+    if (!deleting && (digits.length === 2 || digits.length === 4)) formatted += "/";
+    if (formatted === raw) return;
+
+    const digitEnds = [...formatted.matchAll(/\d/g)].map(match => match.index + 1);
+    const caret = position => {
+      const count = raw.slice(0, position).replaceAll("/", "").length;
+      const end = digitEnds[count - 1] ?? 0;
+      return formatted[end] === "/" && event.inputType !== "deleteContentBackward" ? end + 1 : end;
+    };
+    const start = caret(input.selectionStart);
+    const end = caret(input.selectionEnd);
+    input.value = formatted;
+    input.setSelectionRange(start, end);
   }
 
   static parseTypedDate(value) {
