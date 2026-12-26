@@ -1,14 +1,33 @@
+:root:has(.mass-permission-page) {
+  --permission-savebar-bottom: max(16px, env(safe-area-inset-bottom));
+  --permission-savebar-space: calc(var(--permission-savebar-height, 68px) + var(--permission-savebar-bottom) + 16px);
+  scroll-padding-block-end: var(--permission-savebar-space);
+}
 main.mass-permission {
   --surface: var(--paper);
   --input: var(--paper);
   --bg: var(--soft);
   --pink: var(--selected);
   --amber: #975b00;
+  --permission-library-width: 220px;
+  --permission-library-gap: 20px;
+  --permission-library-offset: calc(var(--permission-library-width) + var(--permission-library-gap));
+  --permission-sidebar-offset: var(--sidebar-width);
   display: grid;
   gap: 20px;
   min-width: 0;
+  padding-block-end: var(--permission-savebar-space);
   font-size: 13px;
   line-height: 1.5;
+}
+@media (max-width: 1100px) {
+  main.mass-permission { --permission-library-offset: 0px; }
+}
+@media (max-width: 800px) {
+  main.mass-permission { --permission-sidebar-offset: 0px; }
+}
+@media (max-width: 550px) {
+  :root:has(.mass-permission-page) { --permission-savebar-bottom: env(safe-area-inset-bottom); }
 }
 [data-theme="dark"] main.mass-permission { --amber: #fbbf24; }
 [data-theme="dark"] .mass-permission .check:not(:checked):not(:indeterminate) {
@@ -59,8 +78,8 @@ main.mass-permission {
   }
   .permission-layout {
     display: grid;
-    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: var(--permission-library-width) minmax(0, 1fr);
+    gap: var(--permission-library-gap);
   }
   .permission-library {
     align-self: start;
@@ -307,7 +326,6 @@ main.mass-permission {
     background: var(--pink);
   }
   .savebar {
-    margin-top: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -315,8 +333,10 @@ main.mass-permission {
     padding: 12px 20px;
     min-height: 68px;
     gap: 20px;
-    position: sticky;
-    bottom: 16px;
+    position: fixed;
+    inset-block-end: var(--permission-savebar-bottom);
+    inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter) + var(--permission-library-offset));
+    inset-inline-end: var(--gutter);
     z-index: 2;
     border: 1px solid var(--line);
   }
@@ -504,7 +524,7 @@ main.mass-permission {
   @media (max-width: 550px) {
     .savebar { padding: 12px; }
     .bulkbar, .savebar { flex-wrap: wrap; }
-    .savebar { bottom: 0; gap: 8px; }
+    .savebar { gap: 8px; }
     .saveactions { flex-wrap: wrap; }
     .modalhead, .modalfoot { padding: 16px; }
     .modalbody { padding-inline: 16px; }

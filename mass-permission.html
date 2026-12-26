@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
   <link rel="stylesheet" href="css/users.css?v=shared-table-filters">
   <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
-  <link rel="stylesheet" href="css/mass-permission.css?v=shared-controls">
+  <link rel="stylesheet" href="css/mass-permission.css?v=fixed-savebar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=mass-permission" defer></script>
@@ -32,7 +32,7 @@
   <script src="js/mass-permission/ui/help.js" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=shared-controls" defer></script>
+  <script src="js/mass-permission/app/events.js?v=fixed-savebar" defer></script>
 </head>
 <body class="mass-permission-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -149,7 +149,7 @@
                 </div>
               </footer>
             </section>
-            <section class="savebar" aria-label="Pending changes">
+            <section id="permission-savebar" class="savebar" aria-label="Pending changes">
               <div>
                 <h3 id="changeCount" aria-live="polite"></h3>
                 <p id="saveHint"></p>
