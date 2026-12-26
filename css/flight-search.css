@@ -43,6 +43,7 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 }
 .date-pair {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
   justify-items: start;
   column-gap: clamp(.45rem, 1.25vw, 1.25rem);
   padding-inline: var(--field-inset) 1rem;
@@ -81,7 +82,8 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-date-entry.styled-date-field > input { padding: 0; }
 .search-date-entry .date-calendar-trigger { position: static; width: 100%; }
 .search-field[aria-expanded="true"]:not(.empty-field) :is(.field-label, strong) { color: var(--accent-text); }
-.date-separator { color: #ccc; font-size: 1.55rem; }
+.date-separator { align-self: center; color: #ccc; font-size: 1.55rem; }
+.date-pair:has(.date-field-error:not(:empty)) .date-separator { align-self: start; margin-top: 1.8rem; }
 .travelers { position: relative; padding-inline-start: var(--field-inset); }
 .travelers small { white-space: normal; }
 .travelers::before { content: ""; position: absolute; inset-inline-start: 0; top: 12%; bottom: 12%; border-inline-start: 1px solid var(--line); }
@@ -552,7 +554,21 @@ dialog::backdrop { background: #0007; }
 }
 .styled-date-field { position: relative; display: block; min-width: 0; }
 .styled-date-field > input { padding-inline-end: 44px; }
-.styled-date-field > input:user-invalid { outline: 1px solid var(--accent-text); outline-offset: -1px; }
+.styled-date-field > input:is(:user-invalid, [aria-invalid="true"]) { outline: 1px solid var(--accent-text); outline-offset: -1px; }
+.date-field-error {
+  display: block;
+  min-width: 0;
+  color: var(--accent-text);
+  font-size: .8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.date-field-error:empty { position: absolute; }
+.filter-date { min-width: 0; }
+.filter-date > .date-field-error:not(:empty) { margin-top: .3rem; }
+@media (max-width: 370px) {
+  .filter-date { grid-column: 1 / -1; }
+}
 .filter-date-entry { flex: 1; }
 .filter-date-entry.styled-date-field > input {
   width: 100%;
@@ -672,8 +688,6 @@ dialog::backdrop { background: #0007; }
 }
 .child-birth-control.styled-date-field > input { padding-inline-end: 44px; }
 .child-birth-hint { margin-top: .65rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
-.child-birth-feedback { color: var(--accent-text); font-size: .8rem; line-height: 1.45; }
-.child-birth-control input[aria-invalid="true"] { border-color: var(--accent-text); }
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; }
 .yellow-action { background: #FFCC14; color: #000; }

@@ -308,10 +308,7 @@
         input.placeholder = flightText(input.dataset.placeholder);
       }
       for (const { dateControls } of cards) {
-        for (const control of Object.values(dateControls)) {
-          control.translate();
-          control.validate();
-        }
+        for (const control of Object.values(dateControls)) control.translate();
       }
       renderRegions();
       renderSegments();

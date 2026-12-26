@@ -393,9 +393,7 @@ body:has(.record-drawer[open]) { overflow: hidden; }
   font-size: 14px;
 }
 .banner-date-filter:focus-within { border-color: var(--focus-ring); }
-@media (max-width: 370px) {
-  .banner-date-filter { grid-column: 1 / -1; }
-}
+.catalog-page[data-catalog="banners"] #catalog-filters { align-items: start; }
 .banner-date-filter img { flex: none; width: var(--icon-control); }
 .banner-date-filter .symbol-action { border-inline-start: 1px solid var(--line); background: var(--paper); }
 .catalog-page[data-catalog="banners"] #search-picker[data-picker="calendar"] { width: 22rem; }

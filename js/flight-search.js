@@ -123,7 +123,6 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       input.setAttribute("aria-label", flightText(returning ? "Return" : "Departure"));
       control.translate();
       if (reset || (date !== dateField.renderedDate && document.activeElement !== input)) control.write(date);
-      else control.validate();
       dateField.renderedDate = date;
       field.classList.toggle("empty-field", !date);
       $("small", field).textContent = date ? localDate(date).toLocaleDateString(flightLocale(), { weekday: "long" }) : "";

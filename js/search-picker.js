@@ -1,6 +1,8 @@
 "use strict";
 
 class FlightSearchPicker {
+  static dateFeedbackCount = 0;
+
   constructor(panel, airports) {
     this.panel = panel;
     this.heading = panel.querySelector("#picker-heading");
@@ -459,11 +461,15 @@ class FlightSearchPicker {
   dateField(input, field, {
     title, min, max, viewDate, inline = false, quick = false, singleMonth = true,
     calendarOptions = () => ({}), validateDate = () => "", onDate, onPick,
+    feedbackAnchor = field, requiredMessage = "Enter a date.",
   }) {
     const { make, dateKey, parseTypedDate, formatTypedDate } = FlightSearchPicker;
     const maxDigits = 8;
-    const exceedsDigitLimit = value => value.replace(/\D/g, "").length > maxDigits;
+    const digitCount = value => value.replace(/\D/g, "").length;
     let previousText = input.value;
+    let edited = false;
+    let showIncomplete = false;
+    let showMissing = false;
     const control = FlightSearchPicker.button("", "date-calendar-trigger");
     control.disabled = Boolean(input.min && input.max && input.min > input.max);
     control.setAttribute("aria-expanded", "false");
@@ -484,6 +490,11 @@ class FlightSearchPicker {
     }
     control.setAttribute("aria-controls", region?.id ?? this.panel.id);
     field.append(control);
+    const feedback = make("span", "", "date-field-error");
+    feedback.id = `date-field-error-${++FlightSearchPicker.dateFeedbackCount}`;
+    feedback.setAttribute("role", "status");
+    feedbackAnchor.after(feedback);
+    input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), feedback.id].filter(Boolean).join(" "));
 
     function settings() {
       return { min: input.min || min, max: input.max || max, ...calendarOptions() };
@@ -495,26 +506,39 @@ class FlightSearchPicker {
         ? flightText(input.dataset.datePlaceholder) : format;
       input.setAttribute("aria-description", flightText("Type a date ({format})", { format }));
       control.setAttribute("aria-label", flightText("Open calendar for {field}", { field: flightText(title) }));
+      return validate();
     }
 
-    function validate() {
+    const validate = () => {
       const date = parseTypedDate(input.value);
       const { min, max } = settings();
+      const complete = digitCount(input.value) === maxDigits || input.value.length === input.maxLength;
       let message = "";
       if (input.value && !date) {
-        message = flightText("Enter a valid date in {format} format.", { format: flightText("DD/MM/YYYY") });
+        message = complete ? flightText("Enter a valid date.")
+          : flightText("Enter a valid date in {format} format.", { format: flightText("DD/MM/YYYY") });
       } else if (date) {
         message = validateDate(date);
         if (!message && min && date < min) message = flightText("Enter a date on or after {date}.", { date: formatTypedDate(min) });
         if (!message && max && date > max) message = flightText("Enter a date on or before {date}.", { date: formatTypedDate(max) });
       }
       input.setCustomValidity(message);
+      const showError = showIncomplete || (edited && (date || complete));
+      const missingMessage = showMissing && input.validity.valueMissing ? flightText(requiredMessage) : "";
+      const visibleMessage = missingMessage || (showError ? message : "");
+      if (visibleMessage) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      if (feedback.textContent !== visibleMessage) {
+        feedback.textContent = visibleMessage;
+        if (this.panel.contains(feedback)) this.position();
+      }
       return date;
-    }
+    };
 
     function write(date) {
       input.value = formatTypedDate(date);
       previousText = input.value;
+      edited = showIncomplete = showMissing = false;
       validate();
     }
 
@@ -534,24 +558,30 @@ class FlightSearchPicker {
       const text = event.data ?? event.dataTransfer?.getData("text/plain");
       if (!text) return;
       const replacement = input.value.slice(0, input.selectionStart) + text + input.value.slice(input.selectionEnd);
-      if (exceedsDigitLimit(replacement)) event.preventDefault();
+      if (digitCount(replacement) > maxDigits) event.preventDefault();
     });
     input.addEventListener("input", event => {
-      if (exceedsDigitLimit(input.value)) {
+      if (digitCount(input.value) > maxDigits) {
         input.value = previousText;
         return;
       }
       if (event.isComposing) return;
       FlightSearchPicker.insertDateSeparators(input, event);
       previousText = input.value;
+      edited = true;
+      showIncomplete = showMissing = false;
       const date = validate();
       if (input.validity.valid) onDate?.(date);
     });
     input.addEventListener("blur", () => {
-      translate();
-      const date = validate();
+      showIncomplete = true;
+      const date = translate();
       if (date && input.validity.valid) input.value = formatTypedDate(date);
       previousText = input.value;
+    });
+    input.addEventListener("invalid", () => {
+      showIncomplete = showMissing = true;
+      validate();
     });
     control.addEventListener("click", () => {
       if (this.anchor === control || (region && !region.hidden)) {
@@ -592,7 +622,7 @@ class FlightSearchPicker {
       this.position();
     });
     translate();
-    return { write, validate, translate, close };
+    return { write, translate, close };
   }
 
   travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, lastDate, trip } = {}) {
@@ -619,26 +649,16 @@ class FlightSearchPicker {
         const entry = make("div", "", "child-birth-entry");
         const label = make("label", "");
         const control = make("span", "", "child-birth-control");
-        const feedback = make("p", "", "child-birth-feedback");
         const input = document.createElement("input");
         input.id = "child-birth-date-" + (index + 1);
-        feedback.id = input.id + "-feedback";
+        input.setAttribute("aria-describedby", childHint.id);
         label.htmlFor = input.id;
         input.required = true;
         input.min = min;
         input.max = max;
-        function updateDate(showRequired = false) {
-          const message = input.validity.customError ? input.validationMessage
-            : showRequired && !input.value ? flightText("Enter a date of birth.") : "";
-          feedback.textContent = message;
-          feedback.hidden = !message;
-          if (message) input.setAttribute("aria-invalid", "true");
-          else input.removeAttribute("aria-invalid");
-          input.setAttribute("aria-describedby", message ? `${feedback.id} ${childHint.id}` : childHint.id);
-        }
         control.append(input);
         label.append(make("span", flightText("CHILD {number} · Date of Birth", { number: index + 1 })));
-        entry.append(label, control, feedback);
+        entry.append(label, control);
         childFields.append(entry);
         const departureYear = Number(departure.slice(0, 4));
         const dateField = this.dateField(input, control, {
@@ -646,6 +666,7 @@ class FlightSearchPicker {
           viewDate: (departureYear - 6) + departure.slice(4),
           inline: true,
           quick: true,
+          requiredMessage: "Enter a date of birth.",
           validateDate(date) {
             if (!isFlightChildBirthDate(date, departure)) {
               return flightText("Children must be 2–11 years old on the departure date.");
@@ -658,9 +679,7 @@ class FlightSearchPicker {
           },
         });
         dateField.write(initialDates[index]);
-        input.addEventListener("input", () => updateDate());
-        input.addEventListener("invalid", () => updateDate(true));
-        updateDate(focusInvalid);
+        if (focusInvalid) input.checkValidity();
       }
       childSection.hidden = !draft.children;
     };

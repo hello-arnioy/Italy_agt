@@ -242,6 +242,7 @@
 
   const expirationControl = expirationInput && picker.dateField(expirationInput, expirationInput.parentElement, {
     title: "Expire Date",
+    feedbackAnchor: expirationInput.closest(".banner-date-filter"),
     onDate(value) {
       expiration = value;
       applyFilters();

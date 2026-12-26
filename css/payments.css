@@ -34,6 +34,7 @@
 .payment-filters {
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(9rem, 1fr));
+  align-items: start;
   gap: 8px;
   padding: 14px;
   background: var(--soft);
@@ -219,7 +220,4 @@
   .payment-filters { padding: 10px; }
   .payment-search, #payment-status { grid-column: 1 / -1; }
   .payment-search input { font-size: 16px; }
-}
-@media (max-width: 370px) {
-  .payment-date { grid-column: 1 / -1; }
 }

@@ -7,17 +7,17 @@
   <meta name="theme-color" content="#ffffff">
   <title>Banners | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=submenu-icon-weight">
-  <link rel="stylesheet" href="css/flight-search.css?v=direct-date-entry">
-  <link rel="stylesheet" href="css/users.css?v=direct-date-entry">
+  <link rel="stylesheet" href="css/flight-search.css?v=date-field-errors">
+  <link rel="stylesheet" href="css/users.css?v=date-field-errors">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=direct-date-entry" defer></script>
-  <script src="js/search-picker.js?v=date-digit-limit" defer></script>
+  <script src="js/flight-language.js?v=date-field-errors" defer></script>
+  <script src="js/search-picker.js?v=date-field-errors" defer></script>
   <script src="js/workspace-sidebar.js?v=submenu-tree" defer></script>
   <script src="js/flight-workspace.js?v=manage-users" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js" defer></script>
-  <script src="js/configuration-catalog.js?v=direct-date-entry" defer></script>
+  <script src="js/configuration-catalog.js?v=date-field-errors" defer></script>
 </head>
 <body class="catalog-page" data-catalog="banners">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -54,9 +54,11 @@
             <span class="visually-hidden" data-i18n>Search banners</span>
             <input id="catalog-query" type="search" autocomplete="off" placeholder="Search by name…">
           </label>
-          <div class="banner-date-filter">
-            <div class="filter-date-entry"><input id="catalog-expiration" aria-label="Expire Date" data-i18n-aria data-date-placeholder="Expire Date"></div>
-            <button id="clear-catalog-expiration" class="symbol-action" type="button" aria-label="Clear expiration date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+          <div class="filter-date">
+            <div class="banner-date-filter">
+              <div class="filter-date-entry"><input id="catalog-expiration" aria-label="Expire Date" data-i18n-aria data-date-placeholder="Expire Date"></div>
+              <button id="clear-catalog-expiration" class="symbol-action" type="button" aria-label="Clear expiration date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            </div>
           </div>
           <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
         </form>

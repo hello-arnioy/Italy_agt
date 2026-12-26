@@ -243,6 +243,7 @@
     filter.clear = field.nextElementSibling;
     filter.control = picker.dateField(input, field, {
       title: label,
+      feedbackAnchor: field.parentElement,
       calendarOptions: () => ({ openOnToday: !filter.value }),
       onDate(value) {
         filter.value = value;
