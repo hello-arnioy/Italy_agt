@@ -1,6 +1,6 @@
 .dashboard-page .work-area { min-width: 0; background: var(--soft); }
 #dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-end: 2rem; }
-.dashboard-title, .dashboard-section-heading, #dashboard-preview {
+.dashboard-title, .dashboard-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8,7 +8,6 @@
   gap: .75rem 1rem;
 }
 #dashboard h1 { margin: 0; font-size: 2rem; }
-#dashboard-preview { padding: .65rem .85rem; border-inline-start: 2px solid var(--red); background: var(--selected); font-size: .8rem; }
 .dashboard-metrics, .dashboard-charts, .dashboard-reports { display: grid; gap: .9rem; }
 .dashboard-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .dashboard-charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -30,9 +29,8 @@
 .dashboard-metric:is([data-booking-scope="created"], [data-booking-scope="deadlines"]) strong { color: var(--accent-text); }
 .dashboard-metric img { position: absolute; top: 1rem; inset-inline-end: .85rem; width: 1rem; }
 .dashboard-section-heading { margin-bottom: .8rem; }
-.dashboard-section h2, .dashboard-today h2 { margin: 0; font-size: 1.1rem; }
-.dashboard-today h2 { margin-bottom: .8rem; }
-.dashboard-section-heading a, #dashboard-preview a, #dashboard-sample-link { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
+.dashboard-section h2 { margin: 0; font-size: 1.1rem; }
+.dashboard-section-heading a, #dashboard-sample-link { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
 .dashboard-description { margin: -.15rem 0 1rem; color: var(--muted); font-size: .83rem; line-height: 1.5; }
 .dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: .8rem; }
 .dashboard-chart-legend > span { display: inline-flex; align-items: center; gap: .35rem; }

@@ -7,10 +7,9 @@
   const make = flightElement;
   const list = $("#dashboard-bookings");
   const attention = $("#dashboard-attention");
-  const preview = $("#dashboard-preview");
+  const sampleLink = $("#dashboard-sample-link");
   let renderedDay;
-  preview.hidden = !BOOKING_DEMO_PREVIEW;
-  $("#dashboard-sample-link").hidden = BOOKING_DEMO_PREVIEW;
+  if (BOOKING_DEMO_PREVIEW) sampleLink.href = "dashboard.html";
   $("#dashboard-booking-list").href = bookingListUrl();
   $("#dashboard-awaiting").href = bookingListUrl({ scope: "awaiting" });
 
@@ -254,6 +253,7 @@
   }
 
   function render() {
+    sampleLink.textContent = t(BOOKING_DEMO_PREVIEW ? "Exit preview" : "Preview sample data");
     const now = Date.now();
     const today = renderedDay = bookingCalendarDay(now);
     const records = listBookings();

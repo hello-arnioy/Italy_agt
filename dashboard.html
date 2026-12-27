@@ -8,7 +8,7 @@
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/dashboard.css?v=search-report-spacing">
+  <link rel="stylesheet" href="css/dashboard.css?v=inline-preview">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=dashboard-overview" defer></script>
@@ -19,7 +19,7 @@
   <script src="js/booking-records.js?v=dashboard-overview" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/dashboard-sample.js?v=dashboard-overview" defer></script>
-  <script src="js/dashboard.js?v=shared-search-cards" defer></script>
+  <script src="js/dashboard.js?v=inline-preview" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -43,14 +43,9 @@
       <main id="dashboard" tabindex="-1">
         <div class="dashboard-title">
           <h1 data-i18n>Dashboard</h1>
-          <a id="dashboard-sample-link" href="dashboard.html?demo=1" data-i18n>Preview sample data</a>
+          <a id="dashboard-sample-link" href="dashboard.html?demo=1">Preview sample data</a>
         </div>
-        <div id="dashboard-preview" hidden>
-          <span data-i18n>Dashboard sample data</span>
-          <a href="dashboard.html" data-i18n>Exit preview</a>
-        </div>
-        <section class="dashboard-today" aria-labelledby="dashboard-today-title">
-          <h2 id="dashboard-today-title" data-i18n>Today</h2>
+        <section aria-label="Today" data-i18n-aria>
           <div class="dashboard-metrics">
             <a class="dashboard-metric" data-booking-scope="created" href="booking-retrieve.html?scope=created">
               <span data-i18n>PNRs created</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
