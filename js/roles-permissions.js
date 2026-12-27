@@ -14,7 +14,6 @@
   const { rolesKey, assignmentsKey } = roleStorageKeys(agency);
   $("#role-agency-crumb").textContent = agency;
   if (scopedAgency) {
-    $("#agency-roster-title").textContent = agency;
     $("#agency-create-user").href = agencyUsersUrl(agency) + "#new-user";
     $("#role-create-user").href = agencyUsersUrl(agency) + "#new-user";
   }
