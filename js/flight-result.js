@@ -434,10 +434,6 @@
     const position = value => minimum === maximum ? 0 : (value - minimum) / (maximum - minimum) * 100;
     slider.style.setProperty("--range-lower", `${position(lower.valueAsNumber)}%`);
     slider.style.setProperty("--range-upper", `${position(upper.valueAsNumber)}%`);
-    const minLabel = $(`#${id}-min`);
-    const maxLabel = $(`#${id}-max`);
-    if (minLabel) minLabel.textContent = format(minimum);
-    if (maxLabel) maxLabel.textContent = format(maximum);
     $(`#${id}-selected-min`).textContent = lowerLabel;
     $(`#${id}-selected-max`).textContent = upperLabel;
   }
@@ -511,7 +507,11 @@
     const high = prices.length ? Math.ceil(Math.max(...prices) * 100) / 100 : 0;
     const passengers = travelerCount(request.travelers);
     $("#budget-passengers").textContent = flightText(passengers === 1 ? "Maximum for 1 passenger" : "Maximum for all {count} passengers", { count: passengers });
-    const budgetMoney = sampleCurrencyFormatter($("#currency-button").textContent, { currencyDisplay: "code", minimumFractionDigits: 0 });
+    const currency = $("#currency-button").textContent;
+    const budgetMoney = sampleCurrencyFormatter(currency, {
+      currencyDisplay: currency === "EUR" ? "symbol" : "code",
+      minimumFractionDigits: 0,
+    });
     const budget = filters.budget;
     setRange("budget", Math.min(low, budget?.min ?? low, budget?.max ?? low),
       Math.max(high, budget?.min ?? high, budget?.max ?? high), budget, budgetMoney);

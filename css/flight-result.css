@@ -750,15 +750,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   outline-offset: 3px;
 }
 .filter-slider:has(:disabled) { opacity: .45; cursor: default; }
-.filter-range-ends {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .35rem;
-  color: var(--body-ink);
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-}
 .filter-switch {
   appearance: none;
   position: relative;
