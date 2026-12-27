@@ -706,61 +706,46 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .filter-slider {
   --filter-thumb-size: 20px;
   position: relative;
+  height: 44px;
   margin-block: .45rem .25rem;
+  cursor: pointer;
+  touch-action: pan-y;
 }
-.filter-slider::before, .filter-slider::after {
+.filter-slider-track, .filter-thumb {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
   pointer-events: none;
-  content: "";
 }
-.filter-slider::before {
+.filter-slider-track {
   inset-inline: calc(var(--filter-thumb-size) / 2);
   height: 4px;
-  background: linear-gradient(to right, var(--red) var(--filter-progress, 100%), var(--line) 0);
+  transform: translateY(-50%);
+  background: linear-gradient(to right, var(--line) var(--range-lower), var(--red) 0 var(--range-upper), var(--line) 0);
 }
-.filter-slider::after {
-  box-sizing: border-box;
+.filter-thumb {
   width: var(--filter-thumb-size);
   height: var(--filter-thumb-size);
+  transform: translate(-50%, -50%);
   border: 3px solid var(--red);
   border-radius: 50%;
   background: var(--paper);
 }
-.filter-slider::after { inset-inline-start: 0; }
+.filter-thumb-lower { left: var(--range-lower); }
+.filter-thumb-upper { left: var(--range-upper); }
 .filter-range {
-  appearance: none;
-  position: relative;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.filter-slider:has(input[id$="-lower"]:focus-visible) .filter-thumb-lower,
+.filter-slider:has(input[id$="-upper"]:focus-visible) .filter-thumb-upper {
   z-index: 1;
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
-.filter-range::-webkit-slider-thumb {
-  appearance: none;
-  box-sizing: border-box;
-  width: var(--filter-thumb-size);
-  height: var(--filter-thumb-size);
-  border: 3px solid var(--red);
-  border-radius: 50%;
-  background: var(--paper);
-}
-.filter-range::-moz-range-thumb {
-  box-sizing: border-box;
-  width: var(--filter-thumb-size);
-  height: var(--filter-thumb-size);
-  border: 3px solid var(--red);
-  border-radius: 50%;
-  background: var(--paper);
-}
-.filter-slider:has(:disabled) { opacity: .45; }
-.filter-range:disabled { cursor: default; }
+.filter-slider:has(:disabled) { opacity: .45; cursor: default; }
 .filter-range-ends {
   display: flex;
   flex-wrap: wrap;

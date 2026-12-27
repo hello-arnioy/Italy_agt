@@ -130,19 +130,23 @@
       for (const key of search.trip === "round" ? ["outbound", "return"] : ["outbound"]) {
         const flight = key === "return" ? match.itinerary.at(-1) : match.itinerary[0];
         const rule = filters[key];
-        if (rule.transit !== null && flightTransit(flight) > rule.transit) return [];
+        if (!withinRange(flightTransit(flight), rule.transit)) return [];
         if (rule.departure !== null) {
           const hour = Number(flightSchedule(flight).departureTime.slice(0, 2));
           if (Math.floor(hour / 6) !== rule.departure) return [];
         }
       }
       const plans = bookableFarePlans(match, search).filter(fare =>
-        (filters.budget === null || fare.price <= filters.budget)
+        withinRange(fare.price, filters.budget)
         && (filters.baggage === null || fare.baggage >= filters.baggage)
         && (!filters.confirmed || fare.cabinPieces >= (filters.cabinPieces ?? 1))
         && (!filters.refundable || fare.refundable));
       return plans.length ? [{ ...match, price: Math.min(...plans.map(fare => fare.price)), plans }] : [];
     });
+  }
+
+  function withinRange(value, selection) {
+    return value >= (selection?.min ?? -Infinity) && value <= (selection?.max ?? Infinity);
   }
 
   function updateResultFilters() {
@@ -408,18 +412,90 @@
     browse.textContent = flightText(browsing ? "Show fewer airlines" : "Browse all airlines");
   }
 
-  function setRange(id, minimum, maximum, selected, format) {
-    const input = $(`#${id}-limit`);
-    input.min = minimum;
-    input.max = maximum;
-    input.value = selected ?? maximum;
-    input.disabled = minimum === maximum;
-    input.setAttribute("aria-valuetext", format(Number(input.value)));
-    const progress = input.disabled ? 0 : (input.value - minimum) / (maximum - minimum) * 100;
-    input.parentElement.style.setProperty("--filter-progress", `${progress}%`);
+  function setRange(id, minimum, maximum, selection, format) {
+    const slider = $(`#${id}-slider`);
+    const lower = $(`#${id}-lower`);
+    const upper = $(`#${id}-upper`);
+    const selectedMin = selection?.min ?? minimum;
+    const selectedMax = selection?.max ?? maximum;
+    slider.dataset.min = minimum;
+    slider.dataset.max = maximum;
+    lower.min = minimum;
+    lower.max = selectedMax;
+    upper.min = selectedMin;
+    upper.max = maximum;
+    lower.value = selectedMin;
+    upper.value = selectedMax;
+    lower.disabled = upper.disabled = minimum === maximum;
+    lower.setAttribute("aria-valuetext", format(lower.valueAsNumber));
+    upper.setAttribute("aria-valuetext", format(upper.valueAsNumber));
+    const position = value => minimum === maximum ? 0 : (value - minimum) / (maximum - minimum) * 100;
+    slider.style.setProperty("--range-lower", `${position(lower.valueAsNumber)}%`);
+    slider.style.setProperty("--range-upper", `${position(upper.valueAsNumber)}%`);
     $(`#${id}-min`).textContent = format(minimum);
     $(`#${id}-max`).textContent = format(maximum);
-    $(`#${id}-value`).textContent = format(Number(input.value));
+    $(`#${id}-value`).textContent = lower.valueAsNumber === minimum || lower.value === upper.value
+      ? format(upper.valueAsNumber)
+      : `${format(lower.valueAsNumber)} – ${format(upper.valueAsNumber)}`;
+  }
+
+  function bindRange(id, setSelection) {
+    const slider = $(`#${id}-slider`);
+    const track = $(".filter-slider-track", slider);
+    const lower = $(`#${id}-lower`);
+    const upper = $(`#${id}-upper`);
+    let drag;
+
+    function applyRange() {
+      const min = lower.valueAsNumber === Number(slider.dataset.min) ? null : lower.valueAsNumber;
+      const max = upper.valueAsNumber === Number(slider.dataset.max) ? null : upper.valueAsNumber;
+      setSelection(min === null && max === null ? null : { min, max });
+      updateResultFilters();
+    }
+
+    function moveHandle(clientX) {
+      const { left, width } = track.getBoundingClientRect();
+      if (!width) return;
+      const { min, max } = slider.dataset;
+      const ratio = Math.max(0, Math.min(1, (clientX - drag.offset - left) / width));
+      const value = Number(min) + (Number(max) - Number(min)) * ratio;
+      const previous = drag.handle.value;
+      drag.handle.value = value;
+      if (drag.handle.value !== previous) applyRange();
+    }
+
+    lower.addEventListener("input", applyRange);
+    upper.addEventListener("input", applyRange);
+    slider.addEventListener("pointerdown", event => {
+      if (lower.disabled || drag || !event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      const x = event.clientX;
+      const lowerThumb = $(".filter-thumb-lower", slider).getBoundingClientRect();
+      const upperThumb = $(".filter-thumb-upper", slider).getBoundingClientRect();
+      const lowerX = lowerThumb.left + lowerThumb.width / 2;
+      const upperX = upperThumb.left + upperThumb.width / 2;
+      const useLower = Math.abs(x - lowerX) < Math.abs(x - upperX) || (lowerX === upperX && x < lowerX);
+      const handle = useLower ? lower : upper;
+      const distance = x - (useLower ? lowerX : upperX);
+      const onThumb = Math.abs(distance) <= lowerThumb.width / 2;
+      drag = { handle, pointerId: event.pointerId, offset: onThumb ? distance : 0, startX: x, overlap: lowerX === upperX && onThumb };
+      slider.setPointerCapture(event.pointerId);
+      handle.focus({ preventScroll: true });
+      if (!onThumb) moveHandle(x);
+    });
+    slider.addEventListener("pointermove", event => {
+      if (event.pointerId !== drag?.pointerId) return;
+      if (drag.overlap) {
+        if (event.clientX === drag.startX) return;
+        drag.handle = event.clientX < drag.startX ? lower : upper;
+        drag.handle.focus({ preventScroll: true });
+        drag.overlap = false;
+      }
+      moveHandle(event.clientX);
+    });
+    slider.addEventListener("lostpointercapture", event => {
+      if (event.pointerId === drag?.pointerId) drag = undefined;
+    });
   }
 
   function renderAdvancedFilters() {
@@ -433,7 +509,9 @@
     const passengers = travelerCount(request.travelers);
     $("#budget-passengers").textContent = flightText(passengers === 1 ? "Maximum for 1 passenger" : "Maximum for all {count} passengers", { count: passengers });
     const budgetMoney = sampleCurrencyFormatter($("#currency-button").textContent, { currencyDisplay: "code", minimumFractionDigits: 0 });
-    setRange("budget", Math.min(low, filters.budget ?? low), Math.max(high, filters.budget ?? high), filters.budget, budgetMoney);
+    const budget = filters.budget;
+    setRange("budget", Math.min(low, budget?.min ?? low, budget?.max ?? low),
+      Math.max(high, budget?.min ?? high, budget?.max ?? high), budget, budgetMoney);
 
     $("#confirmed-baggage").checked = filters.confirmed;
     $("#cabin-piece-options").hidden = !filters.confirmed;
@@ -450,7 +528,8 @@
     const minTransit = transits.length ? Math.min(...transits) : 0;
     const maxTransit = transits.length ? Math.max(...transits) : 0;
     const transit = filters[direction].transit;
-    setRange("transit", Math.min(minTransit, transit ?? minTransit), Math.max(maxTransit, transit ?? maxTransit), transit, durationLabel);
+    setRange("transit", Math.min(minTransit, transit?.min ?? minTransit, transit?.max ?? minTransit),
+      Math.max(maxTransit, transit?.min ?? maxTransit, transit?.max ?? maxTransit), transit, durationLabel);
     const origin = direction === "return" ? request.legs[0].to : request.legs[0].from;
     const [, country, , countryCode] = AIRPORTS[origin];
     $("#departure-local-time").textContent = flightText("Local time in {country}", { country: flightCountry(country, countryCode) });
@@ -521,16 +600,8 @@
       renderAdvancedFilters();
     });
 
-    $("#budget-limit").addEventListener("input", event => {
-      const input = event.currentTarget;
-      filters.budget = input.value === input.max ? null : Number(input.value);
-      updateResultFilters();
-    });
-    $("#transit-limit").addEventListener("input", event => {
-      const input = event.currentTarget;
-      filters[direction].transit = input.value === input.max ? null : Number(input.value);
-      updateResultFilters();
-    });
+    bindRange("budget", selection => { filters.budget = selection; });
+    bindRange("transit", selection => { filters[direction].transit = selection; });
   }
 
   function flightEndpoint(date, time, airport, offset = 0) {
@@ -1114,7 +1185,9 @@
       setSmartFeedback("Try a budget, number of stops, airline, or baggage allowance.");
       return;
     }
-    Object.assign(filters, values);
+    const { budget, ...otherFilters } = values;
+    Object.assign(filters, otherFilters);
+    if (budget !== undefined) filters.budget = { min: null, max: budget };
     if (airlines.length) request.airlines = airlines;
     renderFilters();
     updateResultFilters();
