@@ -179,7 +179,11 @@
   function selectPreviewUser(username) {
     previewUser = username;
     previewRole = "";
-    for (const row of $("#agency-users").rows) row.toggleAttribute("data-previewing", row.dataset.username === username);
+    for (const row of $("#agency-users").rows) {
+      const selected = row.dataset.username === username;
+      row.toggleAttribute("data-previewing", selected);
+      row.querySelector(".agency-user-name").setAttribute("aria-pressed", String(selected));
+    }
     renderAgencyPermissions();
   }
 
@@ -191,7 +195,12 @@
       const row = document.createElement("tr");
       row.dataset.username = user.username;
       row.toggleAttribute("data-previewing", user.username === previewUser);
-      row.insertCell().textContent = user.name;
+      const name = flightElement("button", user.name, "agency-user-name");
+      name.type = "button";
+      name.setAttribute("aria-pressed", String(user.username === previewUser));
+      name.setAttribute("aria-controls", "agency-permissions");
+      name.addEventListener("click", () => selectPreviewUser(user.username));
+      row.insertCell().append(name);
       row.insertCell().textContent = user.username;
       const select = document.createElement("select");
       select.setAttribute("aria-label", flightText("Role for {name}", { name: user.name }));
@@ -209,13 +218,9 @@
         selectPreviewUser(user.username);
       });
       row.insertCell().append(select);
-      const view = flightElement("button", flightText("View permissions"), "role-outline");
-      view.type = "button";
-      view.addEventListener("click", () => {
-        selectPreviewUser(user.username);
-        $("#agency-permissions-title").focus();
+      row.addEventListener("click", event => {
+        if (!event.target.closest("button, select") && !window.getSelection()?.toString()) selectPreviewUser(user.username);
       });
-      row.insertCell().append(view);
       return row;
     }));
     renderAgencyPermissions(users, roles);

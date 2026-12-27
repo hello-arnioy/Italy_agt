@@ -93,8 +93,12 @@
 }
 .agency-roster-users .role-table { margin-top: .75rem; }
 .agency-roster-users .role-table tr > :first-child { width: auto; padding-inline: .75rem; text-align: start; }
-.agency-roster-users .role-table tr > :last-child { width: auto; padding-inline: .5rem; }
-.agency-roster-users tr[data-previewing] { background: var(--selected); }
+.agency-roster-users .role-table tr > :last-child { width: auto; padding-inline: .75rem; text-align: start; }
+.agency-roster-users tbody tr { cursor: pointer; }
+.agency-roster-users tbody tr:is(:hover, [data-previewing]) { background: var(--selected); }
+.agency-roster-users tr[data-previewing] > td:first-child { box-shadow: inset 3px 0 var(--accent-text); }
+.agency-user-name { text-align: start; text-decoration: underline; text-underline-offset: .2em; }
+.agency-user-name[aria-pressed="true"] { color: var(--accent-text); font-weight: 600; }
 .agency-roster-users select { width: 100%; min-width: 8rem; }
 #agency-user-role-feedback:not(:empty) { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 #agency-permissions .role-heading { margin-bottom: .75rem; }
@@ -104,7 +108,10 @@
 #agency-permission-summary .permission-row { gap: .6rem; align-items: baseline; }
 .agency-permission-level { color: var(--muted); text-align: end; font-size: .8rem; }
 .agency-permission-level[data-granted] { color: var(--status-positive-ink); }
-@media (max-width: 1200px) {
+@media (min-width: 1051px) {
+  #agency-permissions { position: sticky; top: 6.25rem; max-height: calc(100dvh - 7.25rem); overflow: auto; }
+}
+@media (max-width: 1050px) {
   .agency-roster-layout { grid-template-columns: minmax(0, 1fr); }
 }
 .role-table .selection-box { width: 20px; height: 20px; vertical-align: middle; }
@@ -260,6 +267,8 @@
 @media (max-width: 550px) {
   .roles-page .breadcrumb > strong { display: none; }
   .role-table table { min-width: 38rem; }
+  .agency-roster-users .role-table table { min-width: 0; }
+  .agency-roster-users td:nth-child(-n+2) { white-space: normal; overflow-wrap: anywhere; }
   :is(#role-form, #role-assignment) :is(input, select, textarea) { font-size: 16px; }
   .role-basics-fields { gap: 1rem; margin-top: 1.25rem; }
   .permission-tabs button { padding-inline: .75rem; }

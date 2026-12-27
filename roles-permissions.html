@@ -8,7 +8,7 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/roles-permissions.css?agency-inline-roles">
+  <link rel="stylesheet" href="css/roles-permissions.css?agency-row-permissions">
   <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
@@ -21,7 +21,7 @@
   <script src="js/searchable-select.js" defer></script>
   <script src="js/agency-permission-policy.js?agency-roster" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
-  <script src="js/roles-permissions.js?agency-inline-roles" defer></script>
+  <script src="js/roles-permissions.js?agency-row-permissions" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -115,7 +115,6 @@
                   <thead><tr>
                     <th scope="col" data-i18n>Full Name</th><th scope="col" data-i18n>Username</th>
                     <th scope="col" data-i18n>Role</th>
-                    <th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
                   </tr></thead>
                   <tbody id="agency-users"></tbody>
                 </table>
@@ -123,7 +122,7 @@
             </section>
             <section id="agency-permissions" aria-labelledby="agency-permissions-title">
               <header class="role-heading">
-                <h2 id="agency-permissions-title" tabindex="-1" data-i18n>Permissions</h2>
+                <h2 id="agency-permissions-title" aria-live="polite" data-i18n>Permissions</h2>
                 <a id="agency-permissions-edit" class="role-outline action-with-icon" href="#create" data-i18n hidden>Edit role</a>
               </header>
               <label id="agency-permission-area-label" hidden>
