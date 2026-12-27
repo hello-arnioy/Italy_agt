@@ -12,6 +12,7 @@
   const record = readBooking(reference ?? (duplicates ? null : params.get("q")));
   if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
   const dialog = $("#info-dialog");
+  const confirmation = $("#booking-confirmation");
   let formatDate, formatTime, money;
   const na = "—";
   const name = passenger => [passenger.given, passenger.surname].filter(Boolean).join(" ");
@@ -161,13 +162,14 @@
   }
 
   function confirm(title, caption, action) {
-    const button = flightElement("button", t("Confirm"), "primary");
-    button.type = "button";
-    button.addEventListener("click", () => {
-      dialog.close();
+    $("#booking-confirmation-title").textContent = t(title);
+    $("#booking-confirmation-message").textContent = t(caption);
+    $("form", confirmation).onsubmit = event => {
+      event.preventDefault();
+      confirmation.close();
       action();
-    });
-    show(title, flightElement("p", t(caption)), button);
+    };
+    confirmation.showModal();
   }
 
   function persist() {

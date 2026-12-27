@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
   <link rel="stylesheet" href="css/flight-booking.css?v=carry-on-icons">
-  <link rel="stylesheet" href="css/booking-retrieve.css?v=recap-grand-total">
+  <link rel="stylesheet" href="css/booking-retrieve.css?v=booking-confirmation">
   <link rel="stylesheet" href="css/booking-list.css?v=field-focus-audit">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/booking-records.js?v=dashboard-overview" defer></script>
   <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
   <script src="js/booking-list.js?v=dashboard-overview" defer></script>
-  <script src="js/booking-retrieve.js?v=dashboard-overview" defer></script>
+  <script src="js/booking-retrieve.js?v=booking-confirmation" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -191,6 +191,21 @@
   <dialog id="info-dialog" aria-labelledby="info-title">
     <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
     <div id="info-body"></div>
+  </dialog>
+  <dialog id="booking-confirmation" aria-labelledby="booking-confirmation-title" aria-describedby="booking-confirmation-message">
+    <header class="dialog-heading">
+      <h2 id="booking-confirmation-title"></h2>
+      <button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action">
+        <img class="ink-icon" src="assets/icons/close.svg" alt="">
+      </button>
+    </header>
+    <form method="dialog">
+      <p id="booking-confirmation-message"></p>
+      <footer class="booking-confirmation-actions">
+        <button class="booking-export" type="button" data-close data-i18n autofocus>Cancel</button>
+        <button class="primary" type="submit" data-i18n>Confirm</button>
+      </footer>
+    </form>
   </dialog>
 </body>
 </html>
