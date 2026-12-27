@@ -12,13 +12,11 @@
   const scopedAgency = agencyDirectory().find(record => record.name === requestedAgency);
   const agency = scopedAgency ? requestedAgency : POPULAR_TRAVELS_ACCOUNT.name;
   const { rolesKey, assignmentsKey } = roleStorageKeys(agency);
-  $("#role-company-crumb").textContent = POPULAR_TRAVELS_ACCOUNT.name;
   if (scopedAgency) {
     const title = $("#roles-title");
     title.removeAttribute("data-i18n");
     title.textContent = agency;
     $("#roles-intro").hidden = true;
-    $("#role-company-crumb").hidden = $("#role-company-chevron").hidden = true;
     $("#role-directory-crumb").hidden = $("#role-agency-chevron").hidden = false;
     $("#role-directory-crumb").href = "roles-permissions.html#" + new URLSearchParams({ role: AGENCY_AGENT_ROLE });
     $("#role-agency-crumb").textContent = agency;
