@@ -30,6 +30,25 @@
 }
 .result-heading h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.025em; }
 .result-heading p { margin-top: .78rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.result-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
+#toggle-fare-calendar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: .9rem;
+  font-weight: 600;
+}
+#toggle-fare-calendar img { width: var(--icon-control); }
+#toggle-fare-calendar:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--focus-ring);
+  background: var(--selected);
+  color: var(--accent-text);
+}
 .modify-search { flex: none; display: grid; place-items: center; min-width: 11rem; text-decoration: none; font-size: .9rem; }
 
 .result-body { padding: 2rem var(--gutter) 3.5rem; background: var(--soft); }
@@ -123,10 +142,12 @@
   padding: .3rem;
   width: 100%;
   min-height: 3rem;
-  font: 600 var(--result-text)/1.25 var(--mono);
+  font-size: var(--result-text);
+  font-weight: 400;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.fare-calendar-fare small { font-family: "Plus Jakarta Sans", sans-serif; }
 .fare-calendar-fare:hover, .fare-calendar-fare[data-lowest], .fare-calendar-fare[aria-pressed="true"] {
   background: var(--selected);
   color: var(--accent-text);
@@ -149,8 +170,8 @@
   grid-template-columns: minmax(13rem, 26.7fr) minmax(0, 73.3fr);
   align-items: start;
   gap: var(--space-2xl);
-  margin-top: var(--space-2xl);
 }
+.fare-calendar:not([hidden]) + .result-layout { margin-top: var(--space-2xl); }
 .offer-timer {
   display: flex;
   flex-wrap: wrap;
@@ -517,12 +538,14 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   .result-heading {
     align-items: flex-start;
+    flex-wrap: wrap;
     gap: var(--space-md);
     min-height: auto;
     padding-block: var(--space-md);
   }
   .result-heading h1 { font-size: 1.25rem; }
   .result-heading p { margin-top: var(--space-xs); font-size: .8125rem; }
+  .result-heading-actions { justify-content: flex-start; }
   .modify-search { min-width: 0; padding-inline: var(--space-md); }
   .fare-calendar { padding: var(--space-sm); }
   .result-layout { grid-template-columns: minmax(0, 1fr); }

@@ -7,6 +7,8 @@
   let submittedSearch = readFlightSearch(null);
   const original = submittedSearch ?? readFlightSearch();
   let request = structuredClone(original);
+  const fareCalendar = $("#fare-calendar");
+  const fareCalendarToggle = $("#toggle-fare-calendar");
   const fareCalendarWindow = { departure: 0, return: 0 };
   let calendarRendered = false;
   let sort = "price";
@@ -241,6 +243,7 @@
   }
 
   function renderFareCalendar() {
+    if (fareCalendar.hidden) return;
     const table = $("#fare-calendar-table");
     const departures = calendarDates(original.legs[0].date, fareCalendarWindow.departure);
     const round = request.trip === "round";
@@ -983,6 +986,11 @@
   }
 
   window.addEventListener("resize", updateVisibleFareArrows);
+  fareCalendarToggle.addEventListener("click", () => {
+    fareCalendar.hidden = !fareCalendar.hidden;
+    fareCalendarToggle.setAttribute("aria-expanded", String(!fareCalendar.hidden));
+    renderFareCalendar();
+  });
   for (const [id, axis, days] of [
     ["earlier-dates", "departure", -1], ["later-dates", "departure", 1],
     ["earlier-returns", "return", -1], ["later-returns", "return", 1],

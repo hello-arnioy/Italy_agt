@@ -241,7 +241,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "This offer is unavailable.": "Questa offerta non è disponibile.",
   "Modify search": "Modifica ricerca",
   "Compare dates": "Confronta le date",
-  "Fare calendar": "Calendario delle tariffe",
+  "Fare Calendar": "Calendario tariffe",
   "Lowest fare": "Tariffa più bassa",
   "Earlier return dates": "Date di ritorno precedenti",
   "Later return dates": "Date di ritorno successive",

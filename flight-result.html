@@ -8,10 +8,10 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=red-focus">
-  <link rel="stylesheet" href="css/flight-result.css?v=fare-calendar">
+  <link rel="stylesheet" href="css/flight-result.css?v=collapsible-fare-calendar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=fare-calendar" defer></script>
+  <script src="js/flight-language.js?v=collapsible-fare-calendar" defer></script>
   <script src="js/search-picker.js?v=date-field-errors" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=date-field-errors" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/flight-result.js?v=fare-calendar" defer></script>
+  <script src="js/flight-result.js?v=collapsible-fare-calendar" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -48,12 +48,18 @@
             <h1 id="route-title"></h1>
             <p id="trip-summary"></p>
           </div>
-          <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
+          <div class="result-heading-actions">
+            <button id="toggle-fare-calendar" type="button" aria-controls="fare-calendar" aria-expanded="false">
+              <img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
+              <span data-i18n>Fare Calendar</span>
+            </button>
+            <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
+          </div>
         </div>
       </header>
       <main id="main">
         <div class="result-body">
-          <section class="fare-calendar" aria-label="Compare dates" data-i18n-aria>
+          <section id="fare-calendar" class="fare-calendar" aria-label="Compare dates" data-i18n-aria hidden>
             <div class="fare-calendar-toolbar">
               <div class="fare-calendar-axis" role="group" aria-label="Departure" data-i18n-aria>
                 <span data-i18n>Departure</span>
