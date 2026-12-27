@@ -1258,12 +1258,36 @@
 
   const resultFilters = $(".result-filters");
   const resultsHeader = $(".results-header");
-  const updateStickyFilters = new ResizeObserver(() => {
-    resultFilters.style.setProperty("--result-filters-height", `${resultFilters.getBoundingClientRect().height}px`);
-    resultFilters.style.setProperty("--results-header-height", `${resultsHeader.getBoundingClientRect().height}px`);
-  });
-  updateStickyFilters.observe(resultFilters);
-  updateStickyFilters.observe(resultsHeader);
+  const stickyFiltersLayout = matchMedia("(min-width: 701px)");
+  let lastScroll = Math.max(0, window.scrollY);
+  let lastFilterTop = resultFilters.getBoundingClientRect().top;
+  let headerEdge = 0;
+  let bottomEdge = 0;
+
+  function positionStickyFilters() {
+    const currentScroll = Math.max(0, window.scrollY);
+    if (stickyFiltersLayout.matches) {
+      // Move with the page after a reversal, then stop at the opposite edge.
+      const top = Math.min(headerEdge, Math.max(bottomEdge, lastFilterTop + lastScroll - currentScroll));
+      resultFilters.style.setProperty("--result-filters-top", `${top}px`);
+    }
+    lastFilterTop = resultFilters.getBoundingClientRect().top;
+    lastScroll = currentScroll;
+  }
+
+  function measureStickyFilters() {
+    const pinnedToBottom = bottomEdge < headerEdge && Math.abs(lastFilterTop - bottomEdge) < 1;
+    headerEdge = resultsHeader.getBoundingClientRect().height;
+    bottomEdge = Math.min(headerEdge, window.innerHeight - resultFilters.getBoundingClientRect().height);
+    if (pinnedToBottom) lastFilterTop = bottomEdge;
+    positionStickyFilters();
+  }
+
+  const stickyFiltersObserver = new ResizeObserver(measureStickyFilters);
+  stickyFiltersObserver.observe(resultFilters);
+  stickyFiltersObserver.observe(resultsHeader);
+  window.addEventListener("resize", measureStickyFilters);
+  window.addEventListener("scroll", positionStickyFilters, { passive: true });
 
   buildAdvancedFilters();
   setupFlightWorkspace(picker, {
