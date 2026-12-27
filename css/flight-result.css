@@ -706,6 +706,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.filter-slider + .filter-amount { margin-top: 0; }
 .filter-slider {
   --filter-thumb-size: 20px;
   position: relative;

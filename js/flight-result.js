@@ -434,8 +434,10 @@
     const position = value => minimum === maximum ? 0 : (value - minimum) / (maximum - minimum) * 100;
     slider.style.setProperty("--range-lower", `${position(lower.valueAsNumber)}%`);
     slider.style.setProperty("--range-upper", `${position(upper.valueAsNumber)}%`);
-    $(`#${id}-min`).textContent = format(minimum);
-    $(`#${id}-max`).textContent = format(maximum);
+    const minLabel = $(`#${id}-min`);
+    const maxLabel = $(`#${id}-max`);
+    if (minLabel) minLabel.textContent = format(minimum);
+    if (maxLabel) maxLabel.textContent = format(maximum);
     $(`#${id}-selected-min`).textContent = lowerLabel;
     $(`#${id}-selected-max`).textContent = upperLabel;
   }
