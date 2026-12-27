@@ -434,9 +434,7 @@
     slider.style.setProperty("--range-upper", `${position(upper.valueAsNumber)}%`);
     $(`#${id}-min`).textContent = format(minimum);
     $(`#${id}-max`).textContent = format(maximum);
-    $(`#${id}-value`).textContent = lower.valueAsNumber === minimum || lower.value === upper.value
-      ? format(upper.valueAsNumber)
-      : `${format(lower.valueAsNumber)} – ${format(upper.valueAsNumber)}`;
+    $(`#${id}-value`).textContent = `${format(lower.valueAsNumber)} – ${format(upper.valueAsNumber)}`;
   }
 
   function bindRange(id, setSelection) {
