@@ -263,7 +263,7 @@
       const preferred = fare.candidate.legs[0].date === selectedDeparture && fare.candidate.returnDate === selectedReturn;
       return fare.price < cheapest.price || (preferred && fare.price === cheapest.price) ? fare : cheapest;
     }, { price: Infinity });
-    const showLowestMarker = faresInWindow.length === 1 || faresInWindow.some(fare => fare.price > lowest.price);
+    const distinguishLowestFare = faresInWindow.length === 1 || faresInWindow.some(fare => fare.price > lowest.price);
     applyFareDates.disabled = !draftFare;
     $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
     const route = [request.legs[0].from, ...request.legs.map(leg => leg.to)];
@@ -310,13 +310,9 @@
         const displayPrice = amount.formatToParts(price * SAMPLE_CURRENCY_RATES[currency])
           .filter(part => part.type !== "currency").map(part => part.value).join("").trim();
         button.append(flightElement("span", displayPrice), flightElement("small", currency));
-        const isLowest = showLowestMarker && price === lowest.price;
+        const isLowest = distinguishLowestFare && price === lowest.price;
         const description = `${dates} · ${money(price)}`;
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
-        if (isLowest) {
-          button.dataset.lowest = "";
-          button.append(flightIcon("sort-price", "fare-calendar-lowest"));
-        }
         button.addEventListener("click", () => {
           draftFare = fare;
           renderFareCalendar();
