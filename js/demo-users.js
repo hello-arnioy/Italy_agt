@@ -64,6 +64,42 @@ function listCompanyUsers() {
   return [account, ...listDemoUsers(team, COMPANY_ROLE_ASSIGNMENTS_KEY)];
 }
 
+function roleStorageKeys(agency) {
+  if (agency === POPULAR_TRAVELS_ACCOUNT.name) {
+    return { rolesKey: COMPANY_ROLES_KEY, assignmentsKey: COMPANY_ROLE_ASSIGNMENTS_KEY };
+  }
+  if (agency === DEMO_AGENCY_NAME) {
+    return { rolesKey: DEMO_ROLES_KEY, assignmentsKey: DEMO_ROLE_ASSIGNMENTS_KEY };
+  }
+  return { rolesKey: `${DEMO_ROLES_KEY}:${agency}`, assignmentsKey: `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` };
+}
+
+function listAgencyUsers(record) {
+  const agency = record.name;
+  const accounts = new Map();
+  for (const person of MASS_PERMISSION_PEOPLE) {
+    if (person.officeType === "agency" && person.office === agency) {
+      accounts.set(person.username, { name: person.name, username: person.username });
+    }
+  }
+  for (const user of sampleDemoUsers()) {
+    if (user.agency === agency) accounts.set(user.username, { ...user, role: AGENCY_AGENT_ROLE });
+  }
+  if (!accounts.has(record.username)) accounts.set(record.username, { name: record.owner, username: record.username });
+  for (const user of savedDemoUsers()) {
+    if (user.agency === agency) accounts.set(user.username, user);
+  }
+  const users = [...accounts.values()].map(person => ({
+    agency, email: "", status: "Active", role: AGENCY_AGENT_ROLE, ...person,
+  }));
+  return listDemoUsers(users, roleStorageKeys(agency).assignmentsKey);
+}
+
+function saveDemoRoleAssignments(assignmentsKey, usernames, role) {
+  const updates = Object.fromEntries(usernames.map(username => [username, role]));
+  localStorage.setItem(assignmentsKey, JSON.stringify({ ...demoRoleAssignments(assignmentsKey), ...updates }));
+}
+
 function demoRoleSettings(storageKey = DEMO_ROLES_KEY) {
   const saved = readPreference(storageKey, []);
   return Array.isArray(saved) ? saved : [];

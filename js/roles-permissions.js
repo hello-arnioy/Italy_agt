@@ -9,16 +9,15 @@
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
   const requestedAgency = new URLSearchParams(location.search).get("agency");
-  const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency");
-  const sampleAgencies = agencyDirectorySamples();
-  const agencyDirectory = () => [...sampleAgencies, ...readCreatedAgencies()];
-  const legacyAgency = requestedAgency === DEMO_AGENCY_NAME;
-  const scopedAgency = agencyDirectory().some(record => record.name === requestedAgency);
+  const scopedAgency = agencyDirectory().find(record => record.name === requestedAgency);
   const agency = scopedAgency ? requestedAgency : POPULAR_TRAVELS_ACCOUNT.name;
-  const rolesKey = legacyAgency ? DEMO_ROLES_KEY : scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : COMPANY_ROLES_KEY;
-  const assignmentsKey = legacyAgency ? DEMO_ROLE_ASSIGNMENTS_KEY
-    : scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : COMPANY_ROLE_ASSIGNMENTS_KEY;
+  const { rolesKey, assignmentsKey } = roleStorageKeys(agency);
   $("#role-agency-crumb").textContent = agency;
+  if (scopedAgency) {
+    $("#role-view-users").href = agencyUsersUrl(agency);
+    $("#role-view-users").hidden = false;
+    $("#role-create-user").href = agencyUsersUrl(agency) + "#new-user";
+  }
   const permissionDependents = new Map();
   for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
     for (const requirement of requirements) {
@@ -97,30 +96,28 @@
   }
 
   function roleUsers() {
-    if (!scopedAgency) return listCompanyUsers();
-    return agencyAccounts().filter(user => user.agency === agency);
-  }
-
-  function agencyAccounts() {
-    const directory = agencyDirectory();
-    const members = [...sampleDemoUsers(), ...savedDemoUsers()];
-    return directory.filter(record => !scopedAgency || record.name === agency).flatMap(record => {
-      const office = record.name;
-      const accounts = new Map();
-      for (const person of agencyPeople) {
-        if (person.office === office) accounts.set(person.username, { username: person.username, name: person.name });
-      }
-      for (const person of members) {
-        if (person.agency === office) accounts.set(person.username, person);
-      }
-      if (!accounts.has(record.username)) accounts.set(record.username, { name: record.owner, username: record.username });
-      const key = office === DEMO_AGENCY_NAME ? DEMO_ROLE_ASSIGNMENTS_KEY : `${DEMO_ROLE_ASSIGNMENTS_KEY}:${office}`;
-      return listDemoUsers([...accounts.values()].map(person => ({ ...person, agency: office, role: AGENCY_AGENT_ROLE })), key);
-    });
+    return scopedAgency ? listAgencyUsers(scopedAgency) : listCompanyUsers();
   }
 
   function agencyRoleUsers(users = roleUsers()) {
     return users.filter(user => user.agency === agency);
+  }
+
+  function renderAgencies(directory) {
+    const collator = new Intl.Collator(flightLocale());
+    const number = new Intl.NumberFormat(flightLocale());
+    $("#role-agency-rows").replaceChildren(...directory.toSorted((a, b) => collator.compare(a.name, b.name)).map(record => {
+      const row = document.createElement("tr");
+      const link = flightElement("a", record.name, "role-agency-link");
+      link.href = agencyRolesUrl(record.name);
+      row.insertCell().append(link);
+      const count = listAgencyUsers(record).filter(user => user.role === AGENCY_AGENT_ROLE).length;
+      row.insertCell().textContent = number.format(count);
+      row.addEventListener("click", event => {
+        if (!event.target.closest("a") && !window.getSelection()?.toString()) link.click();
+      });
+      return row;
+    }));
   }
 
   function render() {
@@ -129,11 +126,11 @@
     const users = agencyRoleUsers(allUsers);
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
-    const agencyAgents = scopedAgency ? [] : agencyAccounts().filter(user => user.role === AGENCY_AGENT_ROLE);
-    const showAgencyColumn = !scopedAgency && current.name === AGENCY_AGENT_ROLE;
+    const directory = scopedAgency ? [] : agencyDirectory();
+    const showAgencies = !scopedAgency && current.name === AGENCY_AGENT_ROLE;
     members = users.filter(user => user.role === current.name);
-    if (showAgencyColumn) members.push(...agencyAgents);
-    $("#role-member-agency").hidden = !showAgencyColumn;
+    $("#role-agencies").hidden = !showAgencies;
+    if (showAgencies) renderAgencies(directory);
     for (const username of selection) {
       if (!members.some(user => user.username === username && canReassign(user))) selection.delete(username);
     }
@@ -143,7 +140,7 @@
         button.type = "button";
         if (role.name === current.name) button.setAttribute("aria-current", "true");
         const companyCount = users.filter(user => user.role === role.name).length;
-        const count = companyCount + (role.name === AGENCY_AGENT_ROLE ? agencyAgents.length : 0);
+        const count = !scopedAgency && role.name === AGENCY_AGENT_ROLE ? directory.length : companyCount;
         button.append(flightElement("span", roleLabel(role)), flightElement("span", String(count), "role-count"));
         button.addEventListener("click", () => {
           currentName = role.name;
@@ -171,15 +168,6 @@
       row.insertCell().append(check);
       row.insertCell().textContent = user.name;
       row.insertCell().textContent = user.username;
-      if (showAgencyColumn) {
-        const cell = row.insertCell();
-        if (user.agency === agency) cell.textContent = user.agency;
-        else {
-          const link = flightElement("a", user.agency, "role-agency-link");
-          link.href = agencyRolesUrl(user.agency) + "#" + new URLSearchParams({ role: AGENCY_AGENT_ROLE });
-          cell.append(link);
-        }
-      }
       const phone = row.insertCell();
       phone.className = "role-member-phone";
       phone.textContent = user.mobile || "—";
@@ -209,7 +197,7 @@
       return row;
     }));
     $("#role-table").hidden = !members.length;
-    $("#role-empty").hidden = Boolean(members.length);
+    $("#role-empty").hidden = showAgencies || Boolean(members.length);
     updateSelection();
   }
 
@@ -218,8 +206,7 @@
   }
 
   function saveAssignments(usernames, role) {
-    const updates = Object.fromEntries(usernames.map(username => [username, role]));
-    localStorage.setItem(assignmentsKey, JSON.stringify({ ...demoRoleAssignments(assignmentsKey), ...updates }));
+    saveDemoRoleAssignments(assignmentsKey, usernames, role);
   }
 
   function removeMembers(usernames) {
@@ -606,7 +593,7 @@
     title: "Roles & Permissions | Popular Travels & Tours",
     organization: scopedAgency ? {
       name: agency, type: "Travel agency", role: "Agency administrator", office: agency,
-      officeType: "agency", logo: "assets/images/agency.png", usersHref: null, rolesHref: agencyRolesUrl(agency),
+      officeType: "agency", logo: "assets/images/agency.png", usersHref: agencyUsersUrl(agency), rolesHref: agencyRolesUrl(agency),
     } : undefined,
     onLanguageChange: () => {
       render();

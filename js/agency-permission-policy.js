@@ -6,6 +6,10 @@ function agencyRolesUrl(agency) {
   return "roles-permissions.html?" + new URLSearchParams({ agency });
 }
 
+function agencyUsersUrl(agency) {
+  return "users.html?" + new URLSearchParams({ agency });
+}
+
 function readAgencyPermissionPolicies() {
   const record = readPreference(MASS_PERMISSION_STORAGE_KEY, null);
   const policy = record?.version === 1 ? record.agencyAvailability : null;
@@ -36,4 +40,8 @@ function agencyDirectorySamples() {
 function readCreatedAgencies() {
   const records = readPreference(AGENCY_DIRECTORY_KEY, []);
   return Array.isArray(records) ? records : [];
+}
+
+function agencyDirectory() {
+  return [...new Map([...agencyDirectorySamples(), ...readCreatedAgencies()].map(record => [record.name, record])).values()];
 }

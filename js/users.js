@@ -2,7 +2,12 @@
 
 (() => {
   const $ = selector => document.querySelector(selector);
-  const showAllAgencies = new URLSearchParams(location.search).get("view") === "all";
+  const params = new URLSearchParams(location.search);
+  const showAllAgencies = params.get("view") === "all";
+  const agency = showAllAgencies ? undefined : agencyDirectory().find(record => record.name === params.get("agency"));
+  const office = agency?.name ?? POPULAR_TRAVELS_ACCOUNT.name;
+  const { rolesKey, assignmentsKey } = roleStorageKeys(office);
+  const officeUsers = () => agency ? listAgencyUsers(agency) : listCompanyUsers();
   const statuses = ["Active", "Inactive", "Pending"];
   const sorts = { ascending: "Sort by Name (A–Z)", descending: "Sort by Name (Z–A)" };
   const picker = new FlightSearchPicker($("#search-picker"), {});
@@ -61,13 +66,35 @@
         picker.close(true);
         return;
       }
-      picker.preferences(button, label, [{ value: "details", label: flightText("View details") }], "", () => {
+      const options = [{ value: "details", label: flightText("View details") }];
+      if (agency || user.username !== POPULAR_TRAVELS_ACCOUNT.username) {
+        options.push({ value: "role", label: flightText("Change role") });
+      }
+      picker.preferences(button, label, options, "", action => {
         picker.close(true);
-        viewUser(user);
+        if (action === "role") changeRole(user, button);
+        else viewUser(user);
       });
       picker.body.querySelector("button")?.focus({ preventScroll: true });
     });
     return button;
+  }
+
+  function changeRole(user, anchor) {
+    const roles = listDemoRoles(officeUsers(), rolesKey).map(role => ({ value: role.name, label: flightText(role.name) }));
+    roles.push({ value: "Unassigned", label: flightText("Unassigned") });
+    picker.preferences(anchor, flightText("Change role"), roles, user.role, role => {
+      picker.close(true);
+      try {
+        saveDemoRoleAssignments(assignmentsKey, [user.username], role);
+      } catch {
+        $("#user-role-feedback").textContent = flightText("Could not save role changes in this browser.");
+        return;
+      }
+      $("#user-role-feedback").textContent = flightText("Role updated for {name}.", { name: user.name });
+      render();
+      rows.querySelector(`[data-username="${CSS.escape(user.username)}"] .user-row-action`)?.focus({ preventScroll: true });
+    });
   }
 
   function pageButton(target, label, pageCount, direction) {
@@ -99,7 +126,7 @@
 
   function render() {
     if (rows.contains(picker.anchor)) picker.close();
-    filtered = matchingUsers(showAllAgencies ? listDemoUsers().filter(user => user.agency !== POPULAR_TRAVELS_ACCOUNT.name) : listCompanyUsers());
+    filtered = matchingUsers(showAllAgencies ? agencyDirectory().flatMap(listAgencyUsers) : officeUsers());
     const pageCount = Math.ceil(filtered.length / pageSize);
     page = Math.min(page, Math.max(1, pageCount));
     const start = (page - 1) * pageSize;
@@ -200,12 +227,12 @@
     addButton.addEventListener("click", () => {
       picker.close();
       formRevision++;
-      const users = listCompanyUsers();
-      form.elements.namedItem("role").replaceChildren(...listDemoRoles(users, COMPANY_ROLES_KEY)
+      const users = officeUsers();
+      form.elements.namedItem("role").replaceChildren(...listDemoRoles(users, rolesKey)
         .map(role => new Option(flightText(role.name), role.name)));
       form.reset();
       saveButton.disabled = false;
-      form.elements.namedItem("role").value = "Sales Executive";
+      form.elements.namedItem("role").value = agency ? AGENCY_AGENT_ROLE : "Sales Executive";
       updatePhoneFlag();
       imageUpload.reset();
       feedback.textContent = "";
@@ -226,7 +253,7 @@
       const user = {
         ...fields,
         name: firstName + " " + lastName,
-        agency: POPULAR_TRAVELS_ACCOUNT.name,
+        agency: office,
         email: "",
         mobile: mobile && callingCode && !mobile.startsWith("+") ? callingCode + " " + mobile : mobile,
         status: "Pending",
@@ -250,7 +277,7 @@
         if (revision !== formRevision || !dialog.open) return;
       }
       const saved = savedDemoUsers();
-      const users = [...listDemoUsers(), ...listCompanyUsers()];
+      const users = [...agencyDirectory().flatMap(listAgencyUsers), ...saved, ...listCompanyUsers()];
       if (users.some(existing => existing.username.toLowerCase() === user.username.toLowerCase())) {
         feedback.textContent = flightText("This username is already in use.");
         form.elements.namedItem("username").focus();
@@ -264,7 +291,7 @@
       }
       dialog.close();
       query.value = status = "";
-      page = 1 + Math.floor(matchingUsers(listCompanyUsers()).findIndex(person => person.username === user.username) / pageSize);
+      page = 1 + Math.floor(matchingUsers(officeUsers()).findIndex(person => person.username === user.username) / pageSize);
       render();
       const name = rows.querySelector(`[data-username="${CSS.escape(user.username)}"] td`);
       if (name) {
@@ -282,7 +309,8 @@
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("users.csv",
     [[...headers.map(label => flightText(label)), flightText("Email")], ...filtered.map(user => [...rowValues(user), user.email])]));
   window.addEventListener("storage", event => {
-    if ([DEMO_USERS_KEY, DEMO_ROLE_ASSIGNMENTS_KEY, COMPANY_ROLE_ASSIGNMENTS_KEY].includes(event.key)) render();
+    if ([DEMO_USERS_KEY, AGENCY_DIRECTORY_KEY, assignmentsKey, rolesKey].includes(event.key)
+      || (showAllAgencies && (event.key === DEMO_ROLE_ASSIGNMENTS_KEY || event.key?.startsWith(`${DEMO_ROLE_ASSIGNMENTS_KEY}:`)))) render();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   if (showAllAgencies) {
@@ -292,6 +320,21 @@
     $("#users-scope").textContent = "Configuration";
     $("#users-description").textContent = "View and manage users across all agencies.";
   } else $("[data-user-actions]").hidden = false;
-  setupFlightWorkspace(picker, { title: "Users | Popular Travels & Tours", onLanguageChange: render });
+  if (agency) {
+    $("#users-scope").textContent = office;
+    $("#agency-user-roles").href = agencyRolesUrl(office);
+    $("#agency-user-roles").hidden = false;
+  }
+  setupFlightWorkspace(picker, {
+    title: "Users | Popular Travels & Tours",
+    organization: agency ? {
+      name: office, type: "Travel agency", role: "Agency administrator", office,
+      officeType: "agency", logo: "assets/images/agency.png", usersHref: agencyUsersUrl(office), rolesHref: agencyRolesUrl(office),
+    } : undefined,
+    onLanguageChange() {
+      if (agency) $("#users-description").textContent = flightText("View and manage users at {agency}.", { agency: office });
+      render();
+    },
+  });
   if (!showAllAgencies) mountAddUser();
 })();

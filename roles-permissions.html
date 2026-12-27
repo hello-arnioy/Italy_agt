@@ -8,20 +8,20 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/roles-permissions.css?agency-role-configuration">
+  <link rel="stylesheet" href="css/roles-permissions.css?agency-roster">
   <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?agency-role-configuration" defer></script>
+  <script src="js/flight-language.js?agency-roster" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/demo-users.js?agency-role-configuration" defer></script>
+  <script src="js/demo-users.js?agency-roster" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/searchable-select.js" defer></script>
-  <script src="js/agency-permission-policy.js?agency-role-configuration" defer></script>
+  <script src="js/agency-permission-policy.js?agency-roster" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
-  <script src="js/roles-permissions.js?agency-role-configuration" defer></script>
+  <script src="js/roles-permissions.js?agency-roster" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -63,6 +63,7 @@
               <header class="role-heading">
                 <div><h2 id="role-name"></h2><p id="role-description"></p></div>
                 <div class="role-actions">
+                  <a id="role-view-users" class="role-outline role-action action-with-icon" href="users.html" data-i18n hidden>Manage Users</a>
                   <button id="assign-role" class="yellow-action role-action action-with-icon" type="button" aria-haspopup="dialog" aria-controls="role-assignment"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add user</span></button>
                   <button id="role-settings" class="role-outline role-icon-button" type="button" aria-label="Role settings" data-i18n-aria>
                     <img class="ink-icon" src="assets/icons/configuration.svg" alt="">
@@ -73,12 +74,17 @@
               <div class="role-bulk" id="role-bulk" hidden>
                 <span id="role-selection-count"></span><button class="role-outline" id="remove-selected-members" type="button" data-i18n>Remove from role</button>
               </div>
+              <div class="role-table role-agencies" id="role-agencies" role="region" aria-labelledby="role-name" tabindex="0" hidden>
+                <table>
+                  <thead><tr><th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Users in role</th></tr></thead>
+                  <tbody id="role-agency-rows"></tbody>
+                </table>
+              </div>
               <div class="role-table" id="role-table" role="region" aria-labelledby="role-name" tabindex="0">
                 <table>
                   <thead><tr>
                     <th scope="col"><input type="checkbox" id="select-role-members" class="selection-box" aria-label="Select all users in this role" data-i18n-aria></th>
                     <th scope="col" data-i18n>Full Name</th><th scope="col" data-i18n>Username</th>
-                    <th scope="col" id="role-member-agency" data-i18n hidden>Agency</th>
                     <th scope="col" data-i18n>Mobile</th><th scope="col" data-i18n>Last Login</th>
                     <th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
                   </tr></thead>
@@ -150,7 +156,7 @@
       </div>
       <p id="role-assignment-help">
         <span data-i18n>Please ensure the user is added to your user list.</span>
-        <a href="users.html#new-user" data-i18n>Create new user</a>
+        <a id="role-create-user" href="users.html#new-user" data-i18n>Create new user</a>
         <span data-i18n>if they’re not already listed.</span>
       </p>
       <p class="role-error" role="alert"></p>

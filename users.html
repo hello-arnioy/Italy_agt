@@ -12,13 +12,15 @@
   <link rel="stylesheet" href="css/workspace-setup.css?v=edit-layout">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?agency-role-configuration" defer></script>
+  <script src="js/flight-language.js?agency-roster" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?v=edit-layout" defer></script>
-  <script src="js/demo-users.js?agency-role-configuration" defer></script>
+  <script src="js/demo-users.js?agency-roster" defer></script>
+  <script src="js/agency-permission-policy.js?agency-roster" defer></script>
+  <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
-  <script src="js/users.js?v=edit-layout" defer></script>
+  <script src="js/users.js?agency-roster" defer></script>
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -45,10 +47,12 @@
             <p id="users-description" data-i18n>View and manage users at Popular Travels.</p>
           </div>
           <div class="user-actions">
+            <a id="agency-user-roles" class="user-outline" href="roles-permissions.html" data-i18n hidden>Roles &amp; Permissions</a>
             <button class="user-outline" id="export-users" type="button" disabled><img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span></button>
             <button class="primary action-with-icon" id="add-user" type="button" hidden aria-haspopup="dialog" aria-controls="add-user-dialog"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add New User</span></button>
           </div>
         </header>
+        <p id="user-role-feedback" role="status"></p>
         <form id="user-filters" role="search">
           <label class="user-search">
             <img class="ink-icon" src="assets/icons/search.svg" alt="">
