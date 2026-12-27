@@ -59,8 +59,10 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     const returning = field.dataset.date === "return";
     const title = returning ? "Return" : "Departure";
     const input = flightElement("input", "", "search-date-input");
+    const display = flightElement("span", "", "search-date-display");
+    display.setAttribute("aria-hidden", "true");
     const entry = flightElement("span", "", "search-date-entry");
-    entry.append(input);
+    entry.append(input, display);
     $("small", field).before(entry);
     const control = picker.dateField(input, entry, {
       title,
@@ -106,7 +108,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
         }
       },
     });
-    const dateField = { control, input, renderedDate: null };
+    const dateField = { control, input, display, renderedDate: null };
     dateFields.set(field, dateField);
     return dateField;
   }
@@ -117,13 +119,15 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
       const returning = field.dataset.date === "return";
       const optional = returning && search.trip !== "round";
       const date = returning ? (optional ? "" : search.returnDate) : search.legs[index].date;
-      const { input, control } = dateInputFor(field);
-      const dateField = dateFields.get(field);
+      const dateField = dateInputFor(field);
+      const { input, control, display } = dateField;
       input.required = !optional;
       input.setAttribute("aria-label", flightText(returning ? "Return" : "Departure"));
       control.translate();
       if (reset || (date !== dateField.renderedDate && document.activeElement !== input)) control.write(date);
       dateField.renderedDate = date;
+      const dateLabel = date ? localDate(date).toLocaleDateString(flightLocale(), { day: "numeric", month: "short" }) : "";
+      display.textContent = date ? `${dateLabel} ’${date.slice(2, 4)}` : "";
       field.classList.toggle("empty-field", !date);
       $("small", field).textContent = date ? localDate(date).toLocaleDateString(flightLocale(), { weekday: "long" }) : "";
     }
