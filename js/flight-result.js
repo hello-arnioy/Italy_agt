@@ -7,7 +7,8 @@
   let submittedSearch = readFlightSearch(null);
   const original = submittedSearch ?? readFlightSearch();
   let request = structuredClone(original);
-  let dateWindow = 0;
+  const fareCalendarWindow = { departure: 0, return: 0 };
+  let calendarRendered = false;
   let sort = "price";
   let browsing = false;
   let direction = "outbound";
@@ -143,7 +144,7 @@
     request.directOnly = filters.stops?.size === 1 && filters.stops.has(0);
     setSearchUrl();
     renderHeading();
-    renderDateStrip();
+    renderFareCalendar();
     renderAdvancedFilters();
     renderList();
   }
@@ -218,39 +219,113 @@
     }, true);
   }
 
-  function centerActiveDate() {
-    const options = $("#date-options");
-    const active = $('[aria-pressed="true"]', options);
-    if (!active) return;
-    const row = options.getBoundingClientRect();
-    const selected = active.getBoundingClientRect();
-    options.scrollLeft += selected.left + selected.width / 2 - row.left - row.width / 2;
+  function calendarDates(date, offset) {
+    return Array.from({ length: 7 }, (_, index) => shiftFlightDate(date, offset + index - 3));
   }
 
-  function renderDateStrip() {
-    const options = $("#date-options");
-    options.replaceChildren();
-    for (let index = dateWindow - 3; index <= dateWindow + 3; index++) {
-      const candidate = shiftFlightSearch(original, index);
-      const date = candidate.legs[0].date;
-      const dates = [date, lastDate(candidate)].filter(Boolean).map(value => dateLabel(value)).join(" – ");
-      const matches = visibleMatches({ ...request, legs: candidate.legs, returnDate: candidate.returnDate });
-      const price = matches.length ? money(Math.min(...matches.map(match => match.price))) : "—";
-      const button = flightElement("button", "", "date-option");
-      button.type = "button";
-      button.dataset.date = date;
-      button.setAttribute("aria-pressed", String(date === request.legs[0].date));
-      button.append(flightElement("strong", dates), flightElement("small", price));
-      button.addEventListener("click", () => {
-        request = { ...request, legs: candidate.legs, returnDate: candidate.returnDate };
-        setSearchUrl();
-        render();
-        const active = $(`[data-date="${date}"]`, options);
-        active?.focus({ preventScroll: true });
-      });
-      options.append(button);
+  function fareDateHeading(date, scope) {
+    const heading = document.createElement("th");
+    heading.scope = scope;
+    const day = new Date(`${date}T12:00:00`).toLocaleDateString(flightLocale(), { weekday: "short" });
+    heading.append(flightElement("small", day), flightElement("span", dateLabel(date)));
+    return heading;
+  }
+
+  function calendarFare(departure, returnDate) {
+    const offset = (Date.parse(departure) - Date.parse(original.legs[0].date)) / DAY_MS;
+    const { legs } = shiftFlightSearch(original, offset);
+    const candidate = { ...request, legs, returnDate, flexible: false };
+    const price = returnDate && returnDate < departure ? Infinity
+      : visibleMatches(candidate).reduce((lowest, match) => Math.min(lowest, match.price), Infinity);
+    return { candidate, price };
+  }
+
+  function renderFareCalendar() {
+    const table = $("#fare-calendar-table");
+    const departures = calendarDates(original.legs[0].date, fareCalendarWindow.departure);
+    const round = request.trip === "round";
+    const returns = round ? calendarDates(original.returnDate, fareCalendarWindow.return) : [""];
+    const grid = returns.map(date => departures.map(departure => calendarFare(departure, date)));
+    const lowest = grid.flat().reduce((cheapest, fare) => fare.price < cheapest.price ? fare : cheapest, { price: Infinity });
+    const currency = $("#currency-button").textContent.trim();
+    const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency, currencyDisplay: "code" });
+    let selected;
+
+    $("#fare-calendar-returns").hidden = !round;
+    $(".fare-calendar-legend").hidden = !Number.isFinite(lowest.price);
+    const head = document.createElement("thead");
+    head.insertRow().append(...departures.map(date => fareDateHeading(date, "col")));
+    if (round) {
+      const corner = flightElement("th", "", "fare-calendar-return-date");
+      corner.scope = "col";
+      corner.append(flightElement("span", flightText("Return"), "visually-hidden"));
+      head.rows[0].append(corner);
     }
-    centerActiveDate();
+
+    const body = document.createElement("tbody");
+    for (const [rowIndex, fares] of grid.entries()) {
+      const row = body.insertRow();
+      for (const fare of fares) {
+        const cell = row.insertCell();
+        if (!Number.isFinite(fare.price)) {
+          cell.className = "fare-calendar-unavailable";
+          cell.append(flightElement("span", flightText("No flights available"), "visually-hidden"));
+          const dash = flightElement("span", "—");
+          dash.setAttribute("aria-hidden", "true");
+          cell.append(dash);
+          continue;
+        }
+        const { candidate, price } = fare;
+        const active = candidate.legs[0].date === request.legs[0].date && candidate.returnDate === request.returnDate;
+        const button = flightElement("button", "", "fare-calendar-fare");
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(active));
+        const dates = [candidate.legs[0].date, lastDate(candidate)].filter(Boolean).map(date => dateLabel(date, true)).join(" – ");
+        const displayPrice = amount.formatToParts(price * SAMPLE_CURRENCY_RATES[currency])
+          .filter(part => part.type !== "currency").map(part => part.value).join("").trim();
+        button.append(flightElement("span", displayPrice), flightElement("small", currency));
+        const isLowest = fare === lowest;
+        const description = `${dates} · ${money(price)}`;
+        button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
+        if (isLowest) {
+          button.dataset.lowest = "";
+          const marker = flightElement("span", "", "fare-calendar-lowest");
+          marker.setAttribute("aria-hidden", "true");
+          button.append(marker);
+        }
+        button.addEventListener("click", () => {
+          request = candidate;
+          setSearchUrl();
+          render();
+          $('[aria-pressed="true"]', table)?.focus({ preventScroll: true });
+        });
+        cell.append(button);
+        if (active) selected = button;
+      }
+      if (round) {
+        const heading = fareDateHeading(returns[rowIndex], "row");
+        heading.className = "fare-calendar-return-date";
+        row.append(heading);
+      }
+    }
+    table.replaceChildren(head, body);
+    if (!calendarRendered && selected) {
+      const viewport = $("#fare-calendar-scroll");
+      const button = selected.getBoundingClientRect();
+      const area = viewport.getBoundingClientRect();
+      viewport.scrollLeft = button.left - area.left + (button.width - area.width) / 2;
+    }
+    calendarRendered = true;
+    const summary = $("#fare-calendar-summary");
+    if (!Number.isFinite(lowest.price)) {
+      summary.textContent = flightText("No flights available");
+      return;
+    }
+    const dates = [lowest.candidate.legs[0].date, lastDate(lowest.candidate)].filter(Boolean)
+      .map(date => dateLabel(date, true)).join(" – ");
+    summary.textContent = flightText("From {fare} · {trip} · {dates}", {
+      fare: money(lowest.price), trip: flightText(tripLabels[request.trip]), dates,
+    });
   }
 
   function logo(code) {
@@ -900,22 +975,23 @@
 
   function render() {
     renderHeading();
-    renderDateStrip();
+    renderFareCalendar();
     renderFilters();
     renderAdvancedFilters();
     renderList();
     renderTimer();
   }
 
-  function shiftWindow(days) {
-    dateWindow += days;
-    renderDateStrip();
+  window.addEventListener("resize", updateVisibleFareArrows);
+  for (const [id, axis, days] of [
+    ["earlier-dates", "departure", -1], ["later-dates", "departure", 1],
+    ["earlier-returns", "return", -1], ["later-returns", "return", 1],
+  ]) {
+    $(`#${id}`).addEventListener("click", () => {
+      fareCalendarWindow[axis] += days;
+      renderFareCalendar();
+    });
   }
-
-  enableMouseDrag($("#date-options"));
-  window.addEventListener("resize", () => { centerActiveDate(); updateVisibleFareArrows(); });
-  $("#earlier-dates").addEventListener("click", () => shiftWindow(-1));
-  $("#later-dates").addEventListener("click", () => shiftWindow(1));
   $("#find-airline").addEventListener("input", renderFilters);
   $("#toggle-result-filters").addEventListener("click", event => {
     const toggle = event.currentTarget;
@@ -1023,7 +1099,7 @@
     },
     onCurrencyChange(format) {
       money = format;
-      renderDateStrip();
+      renderFareCalendar();
       renderAdvancedFilters();
       renderList();
     },

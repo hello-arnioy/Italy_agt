@@ -33,48 +33,116 @@
 .modify-search { flex: none; display: grid; place-items: center; min-width: 11rem; text-decoration: none; font-size: .9rem; }
 
 .result-body { padding: 2rem var(--gutter) 3.5rem; background: var(--soft); }
-.date-strip { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem; background: var(--paper); }
-.date-strip > button { display: grid; place-items: center; }
-.date-strip > button:hover { background: var(--selected); }
-.date-strip > button img { width: var(--result-icon-size); height: var(--result-icon-size); }
-#earlier-dates img { transform: scaleX(-1); }
-.date-options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8rem, 1fr); }
-:is(.date-options, .fare-carousel-track) {
+.fare-calendar {
+  padding: var(--space-lg);
+  background: var(--paper);
+  border: 1px solid var(--line);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-:is(.date-options, .fare-carousel-track)::-webkit-scrollbar { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  :is(.date-options, .fare-carousel-track) { cursor: grab; user-select: none; }
-  :is(.date-options, .fare-carousel-track).is-dragging { cursor: grabbing; scroll-snap-type: none; }
-  :is(.date-options, .fare-carousel-track).is-dragging button { cursor: grabbing; }
-}
-.date-option {
-  position: relative;
-  display: grid;
-  align-content: center;
+.fare-calendar-toolbar, .fare-calendar-axis, .fare-calendar-legend {
+  display: flex;
+  align-items: center;
   gap: var(--space-sm);
-  min-height: 5.4rem;
-  border-bottom: 2px solid transparent;
-  padding-inline: var(--space-sm);
+}
+.fare-calendar-toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+}
+.fare-calendar-axis { font-size: var(--result-text); font-weight: 600; }
+.fare-calendar-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+}
+.fare-calendar-arrow:hover { color: var(--accent-text); background: var(--selected); }
+.fare-calendar-arrow img { width: var(--icon-small); height: var(--icon-small); }
+#earlier-dates img { transform: rotate(180deg); }
+#earlier-returns img { transform: rotate(-90deg); }
+#later-returns img { transform: rotate(90deg); }
+.fare-calendar-legend {
+  color: var(--muted);
+  font-size: var(--result-text-small);
+}
+.fare-calendar-lowest {
+  width: .55rem;
+  height: .55rem;
+  flex: none;
+  background: var(--accent-text);
+  transform: rotate(45deg);
+}
+.fare-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+}
+.fare-calendar-scroll { min-width: 0; overflow-x: auto; contain: paint; }
+.fare-calendar-scroll:focus-visible { outline-offset: -2px; }
+#fare-calendar-table {
+  width: 100%;
+  min-width: 42rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-block-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   text-align: center;
+}
+#fare-calendar-table :is(th, td) {
+  padding: 0;
+  height: 3rem;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+}
+#fare-calendar-table th {
+  padding: .4rem;
+  background: var(--table-head);
+  font-size: var(--result-text-small);
+  font-weight: 600;
   white-space: nowrap;
 }
-.date-option::after, .date-option:first-child::before {
-  position: absolute;
-  inset: 1rem 0 1rem auto;
-  width: 1px;
-  background: var(--line);
-  content: "";
+#fare-calendar-table small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
+#fare-calendar-table .fare-calendar-return-date {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  border-inline-start: 1px solid var(--line);
 }
-.date-option:first-child::before { right: auto; left: 0; }
-.date-option:hover { background: var(--selected); }
-.date-option strong { font-size: var(--result-text); font-weight: 600; }
-.date-option small { color: var(--muted); font-size: var(--result-text-small); }
-.date-option[aria-pressed="true"] { border-bottom-color: var(--focus-ring); color: var(--accent-text); }
-.date-option[aria-pressed="true"] small { color: inherit; }
-.date-option:focus-visible { outline-offset: -3px; }
+.fare-calendar-returns {
+  flex-direction: column;
+  align-self: start;
+}
+.fare-calendar-returns > span { writing-mode: vertical-rl; padding-block: .3rem; }
+.fare-calendar-fare {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: .125rem;
+  padding: .3rem;
+  width: 100%;
+  min-height: 3rem;
+  font: 600 var(--result-text)/1.25 var(--mono);
+  white-space: nowrap;
+}
+.fare-calendar-fare small { font-family: "Plus Jakarta Sans", sans-serif; }
+.fare-calendar-fare:hover, .fare-calendar-fare[data-lowest], .fare-calendar-fare[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--accent-text);
+}
+.fare-calendar-fare[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.fare-calendar-fare:focus-visible { outline-offset: -3px; }
+.fare-calendar-fare .fare-calendar-lowest { position: absolute; inset: .4rem .4rem auto auto; width: .35rem; height: .35rem; }
+.fare-calendar-unavailable { color: var(--muted); }
+.fare-calendar-summary { margin-top: var(--space-md); color: var(--muted); font-size: var(--result-text); }
+.fare-carousel-track { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.fare-carousel-track::-webkit-scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .fare-carousel-track { cursor: grab; user-select: none; }
+  .fare-carousel-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .fare-carousel-track.is-dragging button { cursor: grabbing; }
+}
 
 .result-layout {
   display: grid;
@@ -456,8 +524,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   .result-heading h1 { font-size: 1.25rem; }
   .result-heading p { margin-top: var(--space-xs); font-size: .8125rem; }
   .modify-search { min-width: 0; padding-inline: var(--space-md); }
-  .date-options { grid-auto-columns: calc(100% / 3); }
-  .date-option strong { font-size: .76rem; }
+  .fare-calendar { padding: var(--space-sm); }
   .result-layout { grid-template-columns: minmax(0, 1fr); }
   .result-filters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
   .offer-timer, .filter-summary { margin: 0; }
