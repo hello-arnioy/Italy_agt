@@ -427,14 +427,17 @@
     lower.value = selectedMin;
     upper.value = selectedMax;
     lower.disabled = upper.disabled = minimum === maximum;
-    lower.setAttribute("aria-valuetext", format(lower.valueAsNumber));
-    upper.setAttribute("aria-valuetext", format(upper.valueAsNumber));
+    const lowerLabel = format(lower.valueAsNumber);
+    const upperLabel = format(upper.valueAsNumber);
+    lower.setAttribute("aria-valuetext", lowerLabel);
+    upper.setAttribute("aria-valuetext", upperLabel);
     const position = value => minimum === maximum ? 0 : (value - minimum) / (maximum - minimum) * 100;
     slider.style.setProperty("--range-lower", `${position(lower.valueAsNumber)}%`);
     slider.style.setProperty("--range-upper", `${position(upper.valueAsNumber)}%`);
     $(`#${id}-min`).textContent = format(minimum);
     $(`#${id}-max`).textContent = format(maximum);
-    $(`#${id}-value`).textContent = `${format(lower.valueAsNumber)} – ${format(upper.valueAsNumber)}`;
+    $(`#${id}-selected-min`).textContent = lowerLabel;
+    $(`#${id}-selected-max`).textContent = upperLabel;
   }
 
   function bindRange(id, setSelection) {

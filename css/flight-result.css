@@ -677,7 +677,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   margin: 0 0 var(--space-lg);
   font-weight: 600;
 }
-.filter-box { padding: var(--space-xl) var(--space-lg); background: var(--paper); }
+.filter-box { padding: var(--space-xl) var(--space-lg); background: var(--paper); container-type: inline-size; }
 .connection-option, .filter-toggle {
   display: flex;
   align-items: center;
@@ -695,13 +695,16 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .filter-help, .filter-footnote { font-size: .72rem; line-height: 1.45; }
 .filter-range-label { display: block; font-size: .85rem; line-height: 1.45; }
 .filter-amount {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
   margin-top: .75rem;
-  font-size: 1.85rem;
+  font-size: clamp(.7rem, 6cqi, .9rem);
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .filter-slider {
   --filter-thumb-size: 20px;
