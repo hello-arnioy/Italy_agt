@@ -41,14 +41,16 @@
 #dashboard-daily-chart [data-period="current"] { --series-color: var(--accent-text); }
 #dashboard-daily-chart [data-period="previous"] { --series-color: var(--muted); }
 #daily-booking-bars, #booking-status-bars { list-style: none; margin: 0; padding: 0; }
+.dashboard-daily-bookings, #dashboard-daily-chart, #daily-booking-bars li { display: flex; flex-direction: column; }
+#dashboard-daily-chart, #daily-booking-bars, .daily-bar-pair { flex: 1; }
 #daily-booking-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 1rem; }
-#daily-booking-bars li { position: relative; text-align: center; min-width: 0; }
+#daily-booking-bars li { text-align: center; min-width: 0; }
 .daily-bar-pair {
   display: flex;
   align-items: end;
   justify-content: center;
   gap: .2rem;
-  height: 8rem;
+  min-height: 8rem;
   padding-top: 1.3rem;
   border-bottom: 1px solid var(--line);
 }
