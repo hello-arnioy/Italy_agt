@@ -1008,7 +1008,7 @@
   const fareTable = $("#fare-calendar-table");
   function highlightHoveredFare(button) {
     for (const cell of $$(".fare-calendar-axis-preview", fareTable)) cell.classList.remove("fare-calendar-axis-preview");
-    if (!button) return;
+    if (!button || button.getAttribute("aria-pressed") === "true") return;
     const cell = button.closest("td");
     const row = cell.parentElement;
     fareTable.tHead.rows[0].cells[cell.cellIndex].classList.add("fare-calendar-axis-preview");
