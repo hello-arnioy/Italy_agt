@@ -264,6 +264,7 @@ dialog::backdrop { background: #0007; }
 }
 :is(#search-picker, .secondary-date-picker):popover-open { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 :is(#search-picker, .secondary-date-picker)[data-picker="calendar"] { width: 22.5rem; }
+:is(#search-picker, .secondary-date-picker):has(.calendar-two-months) { width: 42rem; }
 #search-picker[data-picker="travelers"] { width: 22.5rem; }
 #search-picker[data-picker="airlines"] { width: 24rem; }
 #search-picker[data-picker="preferences"] { width: 20rem; }
@@ -474,7 +475,13 @@ dialog::backdrop { background: #0007; }
 .calendar-day:disabled { color: var(--muted); opacity: .45; cursor: default; }
 .calendar-day:is(:hover, :focus-visible):not(:disabled):not(.calendar-endpoint) { background: var(--selected); color: var(--accent-text); }
 .calendar-day:focus-visible { z-index: 1; outline-offset: -2px; }
-.calendar-day.calendar-in-range { background: var(--selected); }
+.calendar-day:is(.calendar-in-range, .calendar-range-preview) { background: var(--selected); }
+.calendar-range-prompt { margin-bottom: .75rem; color: var(--accent-text); font-size: .875rem; font-weight: 600; }
+.calendar-two-months .calendar-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.calendar-month-title { margin: 0 0 .5rem; text-align: center; font-size: .875rem; font-weight: 600; }
+@media (max-width: 620px) {
+  .calendar-two-months .calendar-months { grid-template-columns: minmax(0, 1fr); }
+}
 .calendar-day.calendar-endpoint {
   background: linear-gradient(var(--red), var(--red)) center / calc(100% - 4px) calc(100% - 4px) no-repeat;
   color: #fff;

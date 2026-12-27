@@ -886,6 +886,7 @@ const ITALIAN_FLIGHT_TEXT = {
   Continue: "Continua",
   "Select return date": "Seleziona la data di ritorno",
   "Select departure date": "Seleziona la data di partenza",
+  "Select travel dates": "Seleziona le date di viaggio",
   "Previous month": "Mese precedente",
   "Next month": "Mese successivo",
   "Month": "Mese",

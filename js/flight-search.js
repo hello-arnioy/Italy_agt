@@ -56,20 +56,38 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     const returning = field.dataset.date === "return";
     const roundTrip = search.trip === "round";
     const today = FlightSearchPicker.dateKey(new Date());
+    if (roundTrip) {
+      picker.calendar(field, {
+        title: flightText("Select travel dates"),
+        twoMonths: true,
+        selectReturn: returning,
+        value: returning ? search.returnDate : search.legs[0].date,
+        start: search.legs[0].date,
+        end: search.returnDate,
+        min: today,
+        onRangeSelect(departure, returnDate) {
+          search.legs[0].date = departure;
+          search.returnDate = returnDate;
+          automaticReturn = false;
+          renderDates();
+          showError();
+          picker.close(true);
+        },
+      });
+      return;
+    }
     const preceding = returning ? search.legs[0].date : search.legs.slice(0, index).findLast(flight => flight.date)?.date;
     picker.calendar(field, {
       title: flightText(returning ? "Select return date" : "Select departure date"),
-      value: returning ? (roundTrip ? search.returnDate : "") : search.legs[index].date,
+      twoMonths: true,
+      value: returning ? "" : search.legs[index].date,
       min: preceding && preceding > today ? preceding : today,
-      start: roundTrip ? search.legs[0].date : "",
-      end: roundTrip ? search.returnDate : "",
       onSelect(date) {
         if (returning) {
-          const wasOneWay = search.trip === "one";
           search.returnDate = date;
           automaticReturn = false;
           search.trip = "round";
-          if (wasOneWay) renderTrip();
+          renderTrip();
         } else {
           search.legs[index].date = date;
           syncRoundTripReturn();
@@ -83,9 +101,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
         showError();
         picker.close(true);
         if (returning) return;
-        if (search.trip === "round") {
-          $("#return-field").focus();
-        } else if (search.trip === "multi" && index + 1 < search.legs.length) {
+        if (search.trip === "multi" && index + 1 < search.legs.length) {
           advanceTo(legSelector("airport", "from", index + 1));
         } else {
           advanceTo("#travelers");

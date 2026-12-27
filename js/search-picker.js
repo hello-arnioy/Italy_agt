@@ -342,9 +342,15 @@ class FlightSearchPicker {
     focusDay();
   }
 
-  calendarContent({ value, start = value, end, min, max, viewDate, openOnToday = false, onSelect }) {
+  calendarContent({
+    value, start = value, end, min, max, viewDate, openOnToday = false,
+    twoMonths = false, selectReturn = false, onRangeSelect, onSelect,
+  }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
+    content.classList.toggle("calendar-two-months", twoMonths);
+    const rangePrompt = make("p", "", "calendar-range-prompt");
+    rangePrompt.setAttribute("role", "status");
     const navigation = make("div", "", "calendar-navigation");
     const months = make("div", "", "calendar-months");
     const heading = make("span", "", "visually-hidden");
@@ -355,6 +361,7 @@ class FlightSearchPicker {
     const lastAllowed = max ? dateObject(max) : null;
     const clampDate = date => firstAllowed && date < firstAllowed ? firstAllowed : lastAllowed && date > lastAllowed ? lastAllowed : date;
     const isAllowed = key => (!min || key >= min) && (!max || key <= max);
+    let choosingReturn = Boolean(onRangeSelect && selectReturn && start && isAllowed(start));
     const today = dateKey(new Date());
     let active = dateObject(openOnToday ? today : value || viewDate || min || today);
     active = clampDate(active);
@@ -379,7 +386,33 @@ class FlightSearchPicker {
     jump.append(monthSelect, yearSelect);
     navigation.insertBefore(jump, next);
     jump.addEventListener("change", () => setMonth(new Date(Number(yearSelect.value), Number(monthSelect.value), 1, 12)));
+    if (onRangeSelect) content.append(rangePrompt);
     content.append(navigation, months);
+
+    const previewRange = date => {
+      const previewEnd = choosingReturn && !end && date > start ? date : "";
+      for (const day of months.querySelectorAll("[data-day]")) {
+        day.classList.toggle("calendar-range-preview", day.dataset.day > start && day.dataset.day <= previewEnd);
+      }
+    };
+    months.addEventListener("pointerleave", () => previewRange(""));
+
+    function chooseDay(date) {
+      if (!onRangeSelect) {
+        onSelect(date);
+        return;
+      }
+      if (choosingReturn && date >= start) {
+        onRangeSelect(start, date);
+        return;
+      }
+      start = date;
+      end = "";
+      choosingReturn = true;
+      active = dateObject(date);
+      render();
+      focusDay();
+    }
 
     const render = () => {
       months.replaceChildren();
@@ -403,41 +436,51 @@ class FlightSearchPicker {
           || (lastAllowed && new Date(year, month, 1, 12) > lastAllowed)
         );
       }
-      const month = firstMonth;
-      const label = monthLabel.format(month);
-      const section = make("section", "", "calendar-month");
-      const grid = make("div", "", "calendar-days");
-      section.setAttribute("aria-label", label);
-      for (const weekday of weekdayLabels) {
-        const caption = make("span", weekday, "calendar-weekday");
-        caption.setAttribute("aria-hidden", "true");
-        grid.append(caption);
+      if (onRangeSelect) {
+        rangePrompt.textContent = flightText(choosingReturn ? "Select return date" : "Select departure date");
       }
-      for (let index = 0; index < (month.getDay() - weekStart + 7) % 7; index++) grid.append(make("span", ""));
-      const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-      for (let day = 1; day <= days; day++) {
-        const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
-        const key = dateKey(date);
-        const choice = button(String(day), "calendar-day");
-        choice.dataset.day = key;
-        choice.disabled = !isAllowed(key);
-        choice.tabIndex = key === dateKey(active) ? 0 : -1;
-        choice.setAttribute("aria-label", dayLabel.format(date));
-        choice.setAttribute("aria-pressed", String(key === value));
-        if (openOnToday && key === today) choice.setAttribute("aria-current", "date");
-        if (key === start || key === end) choice.classList.add("calendar-endpoint");
-        if (start && end && key > start && key < end) choice.classList.add("calendar-in-range");
-        choice.addEventListener("focus", () => {
-          months.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
-          active = date;
-          choice.tabIndex = 0;
-        });
-        choice.addEventListener("click", () => onSelect(key));
-        grid.append(choice);
+      const labels = [];
+      for (let offset = 0; offset < (twoMonths ? 2 : 1); offset++) {
+        const month = new Date(year, firstMonth.getMonth() + offset, 1, 12);
+        const label = monthLabel.format(month);
+        labels.push(label);
+        const section = make("section", "", "calendar-month");
+        const grid = make("div", "", "calendar-days");
+        section.setAttribute("aria-label", label);
+        if (twoMonths) section.append(make("h3", label, "calendar-month-title"));
+        for (const weekday of weekdayLabels) {
+          const caption = make("span", weekday, "calendar-weekday");
+          caption.setAttribute("aria-hidden", "true");
+          grid.append(caption);
+        }
+        for (let index = 0; index < (month.getDay() - weekStart + 7) % 7; index++) grid.append(make("span", ""));
+        const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        for (let day = 1; day <= days; day++) {
+          const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
+          const key = dateKey(date);
+          const choice = button(String(day), "calendar-day");
+          choice.dataset.day = key;
+          choice.disabled = !isAllowed(key);
+          choice.tabIndex = key === dateKey(active) ? 0 : -1;
+          choice.setAttribute("aria-label", dayLabel.format(date));
+          choice.setAttribute("aria-pressed", String(onRangeSelect ? key === start || key === end : key === value));
+          if (openOnToday && key === today) choice.setAttribute("aria-current", "date");
+          if (key === start || key === end) choice.classList.add("calendar-endpoint");
+          if (start && end && key > start && key < end) choice.classList.add("calendar-in-range");
+          choice.addEventListener("focus", () => {
+            months.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
+            active = date;
+            choice.tabIndex = 0;
+            if (onRangeSelect) previewRange(key);
+          });
+          choice.addEventListener("click", () => chooseDay(key));
+          if (onRangeSelect) choice.addEventListener("pointerenter", () => previewRange(key));
+          grid.append(choice);
+        }
+        section.append(grid);
+        months.append(section);
       }
-      section.append(grid);
-      months.append(section);
-      heading.textContent = label;
+      heading.textContent = labels.join(" – ");
       this.position();
     };
 
