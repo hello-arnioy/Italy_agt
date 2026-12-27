@@ -413,8 +413,10 @@
     input.min = minimum;
     input.max = maximum;
     input.value = selected ?? maximum;
+    input.disabled = minimum === maximum;
     input.setAttribute("aria-valuetext", format(Number(input.value)));
-    input.style.setProperty("--filter-progress", `${(input.value - minimum) / (maximum - minimum) * 100}%`);
+    const progress = input.disabled ? 0 : (input.value - minimum) / (maximum - minimum) * 100;
+    input.parentElement.style.setProperty("--filter-progress", `${progress}%`);
     $(`#${id}-min`).textContent = format(minimum);
     $(`#${id}-max`).textContent = format(maximum);
     $(`#${id}-value`).textContent = format(Number(input.value));
@@ -426,10 +428,12 @@
     $("#clear-filters").disabled = count === 0;
     const all = searchInventory(request);
     const prices = all.flatMap(match => bookableFarePlans(match, request).map(fare => fare.price));
-    const low = prices.length ? Math.max(0, Math.floor(Math.min(...prices) * .5 / 100) * 100) : 0;
-    const high = prices.length ? Math.ceil(Math.max(...prices) / 100) * 100 : 1000;
-    $("#budget-passengers").textContent = flightText("Maximum for all {count} passengers", { count: travelerCount(request.travelers) });
-    setRange("budget", Math.min(low, filters.budget ?? low), Math.max(high, filters.budget ?? high, low + 1), filters.budget, money);
+    const low = prices.length ? Math.floor(Math.min(...prices) * 100) / 100 : 0;
+    const high = prices.length ? Math.ceil(Math.max(...prices) * 100) / 100 : 0;
+    const passengers = travelerCount(request.travelers);
+    $("#budget-passengers").textContent = flightText(passengers === 1 ? "Maximum for 1 passenger" : "Maximum for all {count} passengers", { count: passengers });
+    const budgetMoney = sampleCurrencyFormatter($("#currency-button").textContent, { currencyDisplay: "code", minimumFractionDigits: 0 });
+    setRange("budget", Math.min(low, filters.budget ?? low), Math.max(high, filters.budget ?? high), filters.budget, budgetMoney);
 
     $("#confirmed-baggage").checked = filters.confirmed;
     $("#cabin-piece-options").hidden = !filters.confirmed;
@@ -443,9 +447,10 @@
     for (const button of $$("[data-direction]")) button.setAttribute("aria-pressed", String(button.dataset.direction === direction));
 
     const transits = all.map(match => flightTransit(direction === "return" ? match.itinerary.at(-1) : match.itinerary[0]));
-    const fallbackMax = 1440;
-    const maxTransit = Math.max(1, ...transits, filters[direction].transit ?? 0);
-    setRange("transit", 0, transits.length ? maxTransit : fallbackMax, filters[direction].transit, durationLabel);
+    const minTransit = transits.length ? Math.min(...transits) : 0;
+    const maxTransit = transits.length ? Math.max(...transits) : 0;
+    const transit = filters[direction].transit;
+    setRange("transit", Math.min(minTransit, transit ?? minTransit), Math.max(maxTransit, transit ?? maxTransit), transit, durationLabel);
     const origin = direction === "return" ? request.legs[0].to : request.legs[0].from;
     const [, country, , countryCode] = AIRPORTS[origin];
     $("#departure-local-time").textContent = flightText("Local time in {country}", { country: flightCountry(country, countryCode) });

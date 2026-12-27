@@ -272,6 +272,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Browse all airlines": "Mostra tutte le compagnie",
   Connections: "Scali",
   "Your total budget": "Il tuo budget totale",
+  "Maximum for 1 passenger": "Massimo per 1 passeggero",
   "Maximum fare": "Tariffa massima",
   "Maximum for all {count} passengers": "Massimo per tutti i {count} passeggeri",
   "Travel with your essentials": "Viaggia con l’essenziale",

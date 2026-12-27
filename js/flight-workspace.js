@@ -56,11 +56,12 @@ function downloadWorkspaceCsv(filename, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function sampleCurrencyFormatter(currency) {
+function sampleCurrencyFormatter(currency, options = {}) {
   const format = new Intl.NumberFormat(flightLocale(), {
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
+    ...options,
   });
   const rate = SAMPLE_CURRENCY_RATES[currency];
   return euros => format.format(euros * rate);
