@@ -14,6 +14,25 @@ function readAgencyPermissionPolicies() {
 
 const AGENCY_DIRECTORY_KEY = "popular.configuration.agencies";
 
+function agencyDirectorySamples() {
+  const agencies = new Map();
+  for (const person of MASS_PERMISSION_PEOPLE) {
+    if (person.officeType === "agency" && !agencies.has(person.office)) {
+      agencies.set(person.office, { name: person.office, owner: person.name, username: person.username });
+    }
+  }
+  for (const [name, owner] of [
+    ["Islam Service Center", "Phillip Schleifer"],
+    ["Adriatic Travel Services", "Amelia Costa"],
+    ["Roma Travel Partners", "Andrea Riva"],
+    ["Milano Travel Office", "Arianna Greco"],
+    ["Sky Air Travels", "Bruno Marino"],
+  ]) {
+    if (!agencies.has(name)) agencies.set(name, { name, owner, username: owner.toLowerCase().replaceAll(" ", ".") });
+  }
+  return [...agencies.values()];
+}
+
 function readCreatedAgencies() {
   const records = readPreference(AGENCY_DIRECTORY_KEY, []);
   return Array.isArray(records) ? records : [];

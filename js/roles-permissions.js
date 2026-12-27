@@ -9,18 +9,15 @@
   const permissionScopes = [...roleForm.querySelectorAll("[data-scope]")];
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
   const requestedAgency = new URLSearchParams(location.search).get("agency");
-  const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency" && person.office === requestedAgency);
-  const createdAgency = readCreatedAgencies().find(record => record.name === requestedAgency);
+  const agencyPeople = MASS_PERMISSION_PEOPLE.filter(person => person.officeType === "agency");
+  const sampleAgencies = agencyDirectorySamples();
+  const agencyDirectory = () => [...sampleAgencies, ...readCreatedAgencies()];
   const legacyAgency = requestedAgency === DEMO_AGENCY_NAME;
-  const scopedAgency = legacyAgency || agencyPeople.length > 0 || Boolean(createdAgency);
+  const scopedAgency = agencyDirectory().some(record => record.name === requestedAgency);
   const agency = scopedAgency ? requestedAgency : POPULAR_TRAVELS_ACCOUNT.name;
   const rolesKey = legacyAgency ? DEMO_ROLES_KEY : scopedAgency ? `${DEMO_ROLES_KEY}:${agency}` : COMPANY_ROLES_KEY;
   const assignmentsKey = legacyAgency ? DEMO_ROLE_ASSIGNMENTS_KEY
     : scopedAgency ? `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` : COMPANY_ROLE_ASSIGNMENTS_KEY;
-  const agencyUsers = agencyPeople.map(({ name, username }) => ({ name, username, agency, role: "Unassigned" }));
-  if (createdAgency) {
-    agencyUsers.push({ name: createdAgency.owner, username: createdAgency.username, agency, role: "Admin" });
-  }
   $("#role-agency-crumb").textContent = agency;
   const permissionDependents = new Map();
   for (const [code, requirements] of Object.entries(ROLE_PERMISSION_REQUIREMENTS)) {
@@ -61,7 +58,7 @@
   });
   const selectAll = $("#select-role-members");
   const selection = new Set();
-  let currentName = "Super Admin";
+  let currentName = scopedAgency ? AGENCY_AGENT_ROLE : "Super Admin";
   let editing = null;
   let scope = "gds";
   let permissionCodes;
@@ -70,7 +67,7 @@
   let members = [];
 
   function canReassign(user) {
-    return scopedAgency || user.username !== POPULAR_TRAVELS_ACCOUNT.username;
+    return user.agency === agency && (scopedAgency || user.username !== POPULAR_TRAVELS_ACCOUNT.username);
   }
 
   function checkbox(label, checked = false) {
@@ -101,8 +98,25 @@
 
   function roleUsers() {
     if (!scopedAgency) return listCompanyUsers();
-    if (legacyAgency) return listDemoUsers().filter(user => user.agency === agency);
-    return listDemoUsers(agencyUsers, assignmentsKey);
+    return agencyAccounts().filter(user => user.agency === agency);
+  }
+
+  function agencyAccounts() {
+    const directory = agencyDirectory();
+    const members = [...sampleDemoUsers(), ...savedDemoUsers()];
+    return directory.filter(record => !scopedAgency || record.name === agency).flatMap(record => {
+      const office = record.name;
+      const accounts = new Map();
+      for (const person of agencyPeople) {
+        if (person.office === office) accounts.set(person.username, { username: person.username, name: person.name });
+      }
+      for (const person of members) {
+        if (person.agency === office) accounts.set(person.username, person);
+      }
+      if (!accounts.has(record.username)) accounts.set(record.username, { name: record.owner, username: record.username });
+      const key = office === DEMO_AGENCY_NAME ? DEMO_ROLE_ASSIGNMENTS_KEY : `${DEMO_ROLE_ASSIGNMENTS_KEY}:${office}`;
+      return listDemoUsers([...accounts.values()].map(person => ({ ...person, agency: office, role: AGENCY_AGENT_ROLE })), key);
+    });
   }
 
   function agencyRoleUsers(users = roleUsers()) {
@@ -115,7 +129,11 @@
     const users = agencyRoleUsers(allUsers);
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
+    const agencyAgents = scopedAgency ? [] : agencyAccounts().filter(user => user.role === AGENCY_AGENT_ROLE);
+    const showAgencyColumn = !scopedAgency && current.name === AGENCY_AGENT_ROLE;
     members = users.filter(user => user.role === current.name);
+    if (showAgencyColumn) members.push(...agencyAgents);
+    $("#role-member-agency").hidden = !showAgencyColumn;
     for (const username of selection) {
       if (!members.some(user => user.username === username && canReassign(user))) selection.delete(username);
     }
@@ -124,8 +142,9 @@
         const button = flightElement("button", "", "role-list-choice");
         button.type = "button";
         if (role.name === current.name) button.setAttribute("aria-current", "true");
-        button.append(flightElement("span", roleLabel(role)),
-          flightElement("span", String(users.filter(user => user.role === role.name).length), "role-count"));
+        const companyCount = users.filter(user => user.role === role.name).length;
+        const count = companyCount + (role.name === AGENCY_AGENT_ROLE ? agencyAgents.length : 0);
+        button.append(flightElement("span", roleLabel(role)), flightElement("span", String(count), "role-count"));
         button.addEventListener("click", () => {
           currentName = role.name;
           selection.clear();
@@ -142,7 +161,7 @@
     description.hidden = !description.textContent;
     $("#role-members").replaceChildren(...members.map(user => {
       const row = document.createElement("tr");
-      const check = checkbox(flightText("Select {name}", { name: user.name }), selection.has(user.username));
+      const check = checkbox(flightText("Select {name}", { name: user.name }), canReassign(user) && selection.has(user.username));
       check.disabled = !canReassign(user);
       check.addEventListener("change", () => {
         if (check.checked) selection.add(user.username);
@@ -150,9 +169,21 @@
         updateSelection();
       });
       row.insertCell().append(check);
-      for (const value of [user.name, user.username, user.mobile || "—", formatLastLogin(user.loginMinutes)]) {
-        row.insertCell().textContent = value;
+      row.insertCell().textContent = user.name;
+      row.insertCell().textContent = user.username;
+      if (showAgencyColumn) {
+        const cell = row.insertCell();
+        if (user.agency === agency) cell.textContent = user.agency;
+        else {
+          const link = flightElement("a", user.agency, "role-agency-link");
+          link.href = agencyRolesUrl(user.agency) + "#" + new URLSearchParams({ role: AGENCY_AGENT_ROLE });
+          cell.append(link);
+        }
       }
+      const phone = row.insertCell();
+      phone.className = "role-member-phone";
+      phone.textContent = user.mobile || "—";
+      row.insertCell().textContent = formatLastLogin(user.loginMinutes);
       const actionsCell = row.insertCell();
       if (!canReassign(user)) return row;
       const actions = flightElement("button", "", "role-icon-button role-row-menu");
@@ -231,7 +262,8 @@
       for (const { name, code, steps } of Object.values(system.groups).flat()) {
         const previous = saved[legacyPermissionKeys[name] ?? name];
         if (steps) {
-          const count = previous === "allow" || previous === true ? steps.length
+          const bookingAccess = name === "Book a flight" && legacy.has("Create bookings");
+          const count = previous === "allow" || previous === true || bookingAccess ? steps.length
             : ["search", "price", "check"].includes(previous) ? 1 : 0;
           steps.slice(0, count).forEach(([step]) => codes.add(step));
         } else if (previous === true || previous === "allow" || (previous === undefined && legacy.has("Manage bookings")
@@ -261,7 +293,7 @@
   }
 
   function currentAgencyPolicy() {
-    const initialPolicy = createdAgency?.permissions ?? {};
+    const initialPolicy = readCreatedAgencies().find(record => record.name === agency)?.permissions ?? {};
     const companyPolicy = readAgencyPermissionPolicies()[agency] ?? {};
     return { ...initialPolicy, ...companyPolicy };
   }
@@ -563,7 +595,8 @@
     refreshAgencyPermissions();
   });
   window.addEventListener("storage", event => {
-    if ([DEMO_USERS_KEY, rolesKey, assignmentsKey].includes(event.key)) render();
+    if ([DEMO_USERS_KEY, AGENCY_DIRECTORY_KEY, rolesKey, assignmentsKey].includes(event.key)
+      || event.key?.startsWith(`${DEMO_ROLE_ASSIGNMENTS_KEY}:`) || event.key === DEMO_ROLE_ASSIGNMENTS_KEY) render();
     if (event.key === MASS_PERMISSION_STORAGE_KEY || event.key === null) {
       const policy = currentAgencyPolicy();
       if (JSON.stringify(policy) !== JSON.stringify(agencyPolicy)) refreshAgencyPermissions();

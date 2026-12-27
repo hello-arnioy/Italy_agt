@@ -27,21 +27,7 @@
   const sampleDates = ["2026-12-15", "2026-11-21", "2027-02-10"];
   const agencyStatuses = ["Active", "Inactive", "Pending"];
   const legacyStatuses = new Map([["Approved", "Active"], ["Rejected", "Inactive"]]);
-  const seedAgencies = new Map();
-  for (const person of MASS_PERMISSION_PEOPLE) {
-    if (person.officeType === "agency" && !seedAgencies.has(person.office)) {
-      seedAgencies.set(person.office, { name: person.office, owner: person.name, username: person.username, roles: true });
-    }
-  }
-  const sampleAgencies = [
-    ["Islam Service Center", "Phillip Schleifer"],
-    ["Adriatic Travel Services", "Amelia Costa"],
-    ["Roma Travel Partners", "Andrea Riva"],
-    ["Milano Travel Office", "Arianna Greco"],
-    ["Sky Air Travels", "Bruno Marino", true],
-  ];
-  const samples = [...seedAgencies.values(), ...sampleAgencies.map(([name, owner, roles]) =>
-    ({ name, owner, roles, username: owner.toLowerCase().replace(" ", ".") }))].map((record, index) => ({
+  const samples = agencyDirectorySamples().map((record, index) => ({
     ...record,
     email: record.username.toLowerCase() + "@example.com",
     validity: sampleDates[index % sampleDates.length],
@@ -92,7 +78,7 @@
         const badge = flightElement("span", text, "user-status");
         badge.dataset.status = record.status;
         cell.append(badge);
-      } else if (field === "name" && (record.roles || record.permissions)) {
+      } else if (field === "name") {
         const link = flightElement("a", text);
         link.href = agencyRolesUrl(record.name);
         link.title = flightText("Roles & Permissions");

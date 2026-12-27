@@ -7,10 +7,11 @@ const DEMO_ROLE_ASSIGNMENTS_KEY = "popular.demoRoleAssignments";
 const COMPANY_ROLES_KEY = `${DEMO_ROLES_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
 const COMPANY_ROLE_ASSIGNMENTS_KEY = `${DEMO_ROLE_ASSIGNMENTS_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
 const DEMO_PERMISSIONS = ["Manage users", "Manage roles", "Manage bookings", "View payments"];
+const AGENCY_AGENT_ROLE = "Agency/Agent";
 const DEFAULT_DEMO_ROLES = [
   { name: "Super Admin", description: "Full control over system settings and user management.", permissions: DEMO_PERMISSIONS, fixed: true },
   { name: "Admin", description: "Manage users and daily agency operations.", permissions: ["Manage users", "Manage bookings", "View payments"], fixed: true },
-  { name: "Agency/Agent", description: "Find and view bookings.", permissions: ["Manage bookings"], fixed: true },
+  { name: AGENCY_AGENT_ROLE, description: "Search flights, create bookings, and find and view existing bookings.", permissions: ["Create bookings", "Manage bookings"], fixed: true },
   { name: "Sales Executive", description: "Manage bookings and view payment activity.", permissions: ["Manage bookings", "View payments"] },
   { name: "Customer Support", description: "Help travelers with their bookings.", permissions: ["Manage bookings"] },
 ];

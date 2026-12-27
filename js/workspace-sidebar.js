@@ -77,7 +77,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const agencyOptions = [
     [settingsLabel, "storefront"],
     ...(organization?.usersHref === null ? [] : [["Users", "account-circle", organization?.usersHref ?? "users.html" + demoSuffix]]),
-    ["Roles & Permissions", "shield", organization?.rolesHref ?? "roles-permissions.html" + demoSuffix],
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
     ["Invite a team member", "invite-arrow"],
@@ -256,6 +255,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       { label: "Configuration", id: "configuration-submenu", icon: "configuration",
         items: [{ label: "Agency", href: "agency.html" + demoSuffix, current: page === "agency.html" && "page" },
           { label: "Users", href: configurationUsers, current: onAllUsers && "page" },
+          { label: "Roles & Permissions", href: organization.rolesHref ?? "roles-permissions.html" + demoSuffix, current: page === "roles-permissions.html" && "page" },
           { label: "Airlines", href: "airlines.html", current: page === "airlines.html" && "page" },
           { label: "Airports", href: "airports.html", current: page === "airports.html" && "page" },
           { label: "Mass Permission", href: "mass-permission.html" + demoSuffix, current: page === "mass-permission.html" && "page" },

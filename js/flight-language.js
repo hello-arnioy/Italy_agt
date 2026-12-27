@@ -641,7 +641,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Super Admin": "Super amministratore",
   Admin: "Amministratore",
   "Agency/Agent": "Agenzia/Agente",
-  "Find and view bookings.": "Cerca e visualizza le prenotazioni.",
+  "Search flights, create bookings, and find and view existing bookings.": "Cerca voli, crea prenotazioni e consulta quelle esistenti.",
   "Customer Support": "Assistenza clienti",
   Unassigned: "Non assegnato",
   "Full control over system settings and user management.": "Controllo completo delle impostazioni di sistema e della gestione degli utenti.",
