@@ -267,7 +267,15 @@
     applyFareDates.disabled = !draftFare;
     $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
     const route = [request.legs[0].from, ...request.legs.map(leg => leg.to)];
-    $("#fare-calendar-route").textContent = route.map(code => flightText(AIRPORTS[code][0])).join(round ? " ↔ " : " → ");
+    const routeParts = route.flatMap((code, index) => {
+      const city = flightElement("span", flightText(AIRPORTS[code][0]));
+      return index ? [
+        flightElement("span", flightText("To"), "visually-hidden"),
+        flightIcon(round ? "swap" : "arrow-forward", `fare-calendar-trip-icon ${round ? "fare-calendar-route-swap" : "ink-icon"}`),
+        city,
+      ] : [city];
+    });
+    $("#fare-calendar-route").replaceChildren(...routeParts);
     $("#fare-calendar-travelers").textContent = travelerLabel();
     $("#fare-calendar-cabin").textContent = flightText(request.travelers.cabin);
     $("#fare-calendar-returns").hidden = !round;

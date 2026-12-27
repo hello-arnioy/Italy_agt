@@ -8,10 +8,10 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?v=fare-hover-preview">
+  <link rel="stylesheet" href="css/flight-result.css?v=flexible-dates-link">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=flight-date-range" defer></script>
+  <script src="js/flight-language.js?v=flexible-dates-link" defer></script>
   <script src="js/search-picker.js?v=flight-date-range" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=flight-date-range" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/flight-result.js?v=fare-hover-preview" defer></script>
+  <script src="js/flight-result.js?v=flexible-dates-link" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -50,8 +50,11 @@
           </div>
           <div class="result-heading-actions">
             <button id="toggle-fare-calendar" type="button" aria-controls="fare-calendar" aria-haspopup="dialog">
-              <img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
-              <span data-i18n>Fare Calendar</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="1"/>
+                <path d="M2 12h20M9 4v16m6-16v16"/>
+              </svg>
+              <span data-i18n>See flexible dates +/- 3 days</span>
             </button>
             <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
           </div>
@@ -166,7 +169,7 @@
             </div>
             <div class="fare-calendar-trip">
               <span id="fare-calendar-route"></span>
-              <span class="fare-calendar-passengers"><img class="ink-icon" src="assets/icons/traveler-person.svg" alt=""><span id="fare-calendar-travelers"></span></span>
+              <span class="fare-calendar-passengers"><img class="fare-calendar-trip-icon ink-icon" src="assets/icons/traveler-person.svg" alt=""><span id="fare-calendar-travelers"></span></span>
               <span id="fare-calendar-cabin" class="fare-calendar-cabin"></span>
             </div>
           </header>
@@ -174,8 +177,8 @@
             <div class="fare-calendar-toolbar">
               <div class="fare-calendar-axis" role="group" aria-label="Departure" data-i18n-aria>
                 <span data-i18n>Departure</span>
-                <button id="earlier-dates" type="button" class="fare-calendar-arrow" aria-label="Earlier dates" data-i18n-aria><span aria-hidden="true"></span></button>
-                <button id="later-dates" type="button" class="fare-calendar-arrow" aria-label="Later dates" data-i18n-aria><span aria-hidden="true"></span></button>
+                <button id="earlier-dates" type="button" class="fare-calendar-arrow" aria-label="Earlier dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path id="fare-arrow-glyph" d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z"/></svg></button>
+                <button id="later-dates" type="button" class="fare-calendar-arrow" aria-label="Later dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><use href="#fare-arrow-glyph"/></svg></button>
               </div>
               <span class="fare-calendar-legend"><img class="fare-calendar-lowest" src="assets/icons/sort-price.svg" alt=""><span data-i18n>Lowest fare</span></span>
             </div>
@@ -185,8 +188,8 @@
               </div>
               <div id="fare-calendar-returns" class="fare-calendar-axis fare-calendar-returns" role="group" aria-label="Return" data-i18n-aria hidden>
                 <span data-i18n>Return</span>
-                <button id="earlier-returns" type="button" class="fare-calendar-arrow" aria-label="Earlier return dates" data-i18n-aria><span aria-hidden="true"></span></button>
-                <button id="later-returns" type="button" class="fare-calendar-arrow" aria-label="Later return dates" data-i18n-aria><span aria-hidden="true"></span></button>
+                <button id="earlier-returns" type="button" class="fare-calendar-arrow" aria-label="Earlier return dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><use href="#fare-arrow-glyph"/></svg></button>
+                <button id="later-returns" type="button" class="fare-calendar-arrow" aria-label="Later return dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><use href="#fare-arrow-glyph"/></svg></button>
               </div>
             </div>
             <p id="fare-calendar-summary" class="fare-calendar-summary" role="status"></p>
