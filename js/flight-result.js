@@ -1007,6 +1007,24 @@
   }
 
   window.addEventListener("resize", updateVisibleFareArrows);
+  const fareTable = $("#fare-calendar-table");
+  function highlightHoveredFare(button) {
+    for (const cell of $$(".fare-calendar-axis-preview", fareTable)) cell.classList.remove("fare-calendar-axis-preview");
+    if (!button) return;
+    const cell = button.closest("td");
+    const row = cell.parentElement;
+    fareTable.tHead.rows[0].cells[cell.cellIndex].classList.add("fare-calendar-axis-preview");
+    for (const item of row.cells) item.classList.add("fare-calendar-axis-preview");
+    for (const item of fareTable.tBodies[0].rows) item.cells[cell.cellIndex].classList.add("fare-calendar-axis-preview");
+  }
+  fareTable.addEventListener("pointerover", event => {
+    if (event.pointerType === "touch") return;
+    const button = event.target.closest(".fare-calendar-fare");
+    if (button && button.contains(event.relatedTarget)) return;
+    highlightHoveredFare(button);
+  });
+  fareTable.addEventListener("pointerleave", () => highlightHoveredFare(null));
+
   function resetFareDates() {
     draftFare = null;
     fareCalendarWindow.departure = fareCalendarWindow.return = 0;

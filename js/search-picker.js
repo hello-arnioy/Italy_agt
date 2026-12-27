@@ -5,9 +5,9 @@ class FlightSearchPicker {
 
   constructor(panel, airports) {
     this.panel = panel;
-    this.heading = panel.querySelector("#picker-heading");
+    this.heading = panel.querySelector(".picker-header h2");
     this.heading.tabIndex = -1;
-    this.body = panel.querySelector("#picker-body");
+    this.body = panel.querySelector("[data-picker-body], #picker-body");
     this.anchor = null;
     this.airportsBySearch = Object.entries(airports).map(([code, [city, country, airport, countryCode]]) => {
       const italianCity = flightText(city, {}, "it");
@@ -18,15 +18,14 @@ class FlightSearchPicker {
         search: FlightSearchPicker.searchText(`${code} ${city} ${country} ${airport} ${italianCity} ${italianCountry}`),
       };
     });
-    this.compact = matchMedia("(max-width: 700px)");
 
-    panel.querySelector("#close-picker").addEventListener("click", () => this.close(true));
+    panel.querySelector(".picker-header button").addEventListener("click", () => this.close(true));
     document.addEventListener("pointerdown", event => {
       if (!this.anchor || panel.contains(event.target) || this.anchor.contains(event.target)) return;
       this.close();
     });
     document.addEventListener("keydown", event => {
-      if (!this.anchor || event.defaultPrevented || event.key !== "Escape") return;
+      if (!this.anchor || this.secondaryCalendar?.anchor || event.defaultPrevented || event.key !== "Escape") return;
       event.preventDefault();
       this.close(true);
     });
@@ -34,14 +33,13 @@ class FlightSearchPicker {
       if (this.anchor && !panel.contains(event.target) && !this.anchor.contains(event.target)) this.close();
     });
     window.addEventListener("resize", () => this.position());
-    window.addEventListener("scroll", () => this.position(), { passive: true });
+    window.addEventListener("scroll", () => this.position(), { passive: true, capture: true });
     window.visualViewport?.addEventListener("resize", () => this.position());
     window.visualViewport?.addEventListener("scroll", () => this.position());
   }
 
   show(anchor, kind, title, content) {
-    this.calendarResize?.abort();
-    this.inlineDateClose = null;
+    this.secondaryCalendar?.close();
     this.anchor?.setAttribute("aria-expanded", "false");
     this.anchor = anchor;
     anchor.setAttribute("aria-expanded", "true");
@@ -56,8 +54,7 @@ class FlightSearchPicker {
   close(restoreFocus = false) {
     if (!this.anchor) return;
     const anchor = this.anchor;
-    this.calendarResize?.abort();
-    this.inlineDateClose = null;
+    this.secondaryCalendar?.close();
     this.anchor = null;
     anchor.setAttribute("aria-expanded", "false");
     this.panel.hidePopover();
@@ -311,19 +308,43 @@ class FlightSearchPicker {
     focusTarget?.focus({ preventScroll: true });
   }
 
-  calendar(anchor, options) {
-    const { content, render, focusDay } = this.calendarContent(options);
-    this.show(anchor, options.quick ? "document-calendar" : "calendar", options.title, content);
-    render();
-    focusDay();
-    this.calendarResize = new AbortController();
-    this.compact.addEventListener("change", render, { signal: this.calendarResize.signal });
+  calendarPickerFor(control) {
+    const dialog = control.closest("dialog");
+    const insidePicker = this.panel.contains(control);
+    if (!insidePicker && (!dialog || dialog.contains(this.panel))) return this;
+
+    if (!this.secondaryCalendar) {
+      const panel = FlightSearchPicker.make("div", "", "secondary-date-picker");
+      panel.id = this.panel.id + "-date";
+      panel.popover = "manual";
+      panel.setAttribute("role", "dialog");
+      const header = FlightSearchPicker.make("div", "", "picker-header");
+      const heading = FlightSearchPicker.make("h2", "");
+      heading.id = panel.id + "-heading";
+      panel.setAttribute("aria-labelledby", heading.id);
+      const close = FlightSearchPicker.button("", "symbol-action");
+      close.setAttribute("aria-label", flightText("Close picker"));
+      close.append(flightIcon("close", "ink-icon"));
+      header.append(heading, close);
+      const body = FlightSearchPicker.make("div", "");
+      body.dataset.pickerBody = "";
+      panel.append(header, body);
+      this.secondaryCalendar = new FlightSearchPicker(panel, {});
+    }
+    (insidePicker ? this.panel : dialog).append(this.secondaryCalendar.panel);
+    return this.secondaryCalendar;
   }
 
-  calendarContent({ value, start = value, end, min, max, viewDate, quick = false, singleMonth = false, openOnToday = false, onSelect }) {
+  calendar(anchor, options) {
+    const { content, render, focusDay } = this.calendarContent(options);
+    this.show(anchor, "calendar", options.title, content);
+    render();
+    focusDay();
+  }
+
+  calendarContent({ value, start = value, end, min, max, viewDate, openOnToday = false, onSelect }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
-    const calendar = make("div", "", "calendar-grid");
     const navigation = make("div", "", "calendar-navigation");
     const months = make("div", "", "calendar-months");
     const heading = make("span", "", "visually-hidden");
@@ -349,78 +370,74 @@ class FlightSearchPicker {
     navigation.append(previous, heading, next);
     const monthSelect = make("select", "");
     const yearSelect = make("select", "");
-    if (quick) {
-      content.classList.add("calendar-quick");
-      const jump = make("div", "", "calendar-jump");
-      const name = new Intl.DateTimeFormat(flightLocale(), { month: "long" });
-      for (let month = 0; month < 12; month++) monthSelect.add(new Option(name.format(new Date(2024, month, 1)), month));
-      for (let year = firstAllowed.getFullYear(); year <= lastAllowed.getFullYear(); year++) yearSelect.add(new Option(year, year));
-      monthSelect.setAttribute("aria-label", flightText("Month"));
-      yearSelect.setAttribute("aria-label", flightText("Year"));
-      jump.append(monthSelect, yearSelect);
-      navigation.insertBefore(jump, next);
-      jump.addEventListener("change", () => setMonth(new Date(Number(yearSelect.value), Number(monthSelect.value), 1, 12)));
-    }
-    if (singleMonth) content.classList.add("calendar-single-month");
-    calendar.append(navigation, months);
-    content.append(calendar);
+    const jump = make("div", "", "calendar-jump");
+    const name = new Intl.DateTimeFormat(flightLocale(), { month: "long" });
+    for (let month = 0; month < 12; month++) monthSelect.add(new Option(name.format(new Date(2024, month, 1)), month));
+    const currentYear = Number(today.slice(0, 4));
+    monthSelect.setAttribute("aria-label", flightText("Month"));
+    yearSelect.setAttribute("aria-label", flightText("Year"));
+    jump.append(monthSelect, yearSelect);
+    navigation.insertBefore(jump, next);
+    jump.addEventListener("change", () => setMonth(new Date(Number(yearSelect.value), Number(monthSelect.value), 1, 12)));
+    content.append(navigation, months);
 
     const render = () => {
-      const monthCount = quick || singleMonth || this.compact.matches ? 1 : 2;
       months.replaceChildren();
       previous.disabled = Boolean(firstAllowed && firstMonth <= new Date(firstAllowed.getFullYear(), firstAllowed.getMonth(), 1, 12));
       next.disabled = Boolean(lastAllowed && new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 1, 1, 12) > lastAllowed);
-      if (quick) {
-        monthSelect.value = firstMonth.getMonth();
-        yearSelect.value = firstMonth.getFullYear();
-        for (const option of monthSelect.options) {
-          const month = Number(option.value);
-          const year = firstMonth.getFullYear();
-          option.disabled = new Date(year, month + 1, 0, 12) < firstAllowed || new Date(year, month, 1, 12) > lastAllowed;
-        }
+      const year = firstMonth.getFullYear();
+      const initialYear = firstAllowed?.getFullYear() ?? Math.min(year, currentYear - 120);
+      const finalYear = lastAllowed?.getFullYear() ?? Math.max(year, currentYear + 30);
+      if (yearSelect.options[0]?.value !== String(initialYear) || yearSelect.options[yearSelect.length - 1]?.value !== String(finalYear)) {
+        yearSelect.replaceChildren(...Array.from({ length: finalYear - initialYear + 1 }, (_, index) => {
+          const optionYear = initialYear + index;
+          return new Option(optionYear, optionYear);
+        }));
       }
-      const labels = [];
-
-      for (let offset = 0; offset < monthCount; offset++) {
-        const month = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + offset, 1, 12);
-        const label = monthLabel.format(month);
-        labels.push(label);
-        const section = make("section", "", "calendar-month");
-        const grid = make("div", "", "calendar-days");
-        section.setAttribute("aria-label", label);
-        if (!quick) section.append(make("h3", label));
-
-        for (const weekday of weekdayLabels) {
-          const caption = make("span", weekday, "calendar-weekday");
-          caption.setAttribute("aria-hidden", "true");
-          grid.append(caption);
-        }
-        for (let index = 0; index < (month.getDay() - weekStart + 7) % 7; index++) grid.append(make("span", ""));
-        const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-        for (let day = 1; day <= days; day++) {
-          const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
-          const key = dateKey(date);
-          const choice = button(String(day), "calendar-day");
-          choice.dataset.day = key;
-          choice.disabled = !isAllowed(key);
-          choice.tabIndex = key === dateKey(active) ? 0 : -1;
-          choice.setAttribute("aria-label", dayLabel.format(date));
-          choice.setAttribute("aria-pressed", String(key === value));
-          if (openOnToday && key === today) choice.setAttribute("aria-current", "date");
-          if (key === start || key === end) choice.classList.add("calendar-endpoint");
-          if (start && end && key > start && key < end) choice.classList.add("calendar-in-range");
-          choice.addEventListener("focus", () => {
-            months.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
-            active = date;
-            choice.tabIndex = 0;
-          });
-          choice.addEventListener("click", () => onSelect(key));
-          grid.append(choice);
-        }
-        section.append(grid);
-        months.append(section);
+      monthSelect.value = firstMonth.getMonth();
+      yearSelect.value = year;
+      for (const option of monthSelect.options) {
+        const month = Number(option.value);
+        option.disabled = Boolean(
+          (firstAllowed && new Date(year, month + 1, 0, 12) < firstAllowed)
+          || (lastAllowed && new Date(year, month, 1, 12) > lastAllowed)
+        );
       }
-      heading.textContent = labels.join(flightText(" and "));
+      const month = firstMonth;
+      const label = monthLabel.format(month);
+      const section = make("section", "", "calendar-month");
+      const grid = make("div", "", "calendar-days");
+      section.setAttribute("aria-label", label);
+      for (const weekday of weekdayLabels) {
+        const caption = make("span", weekday, "calendar-weekday");
+        caption.setAttribute("aria-hidden", "true");
+        grid.append(caption);
+      }
+      for (let index = 0; index < (month.getDay() - weekStart + 7) % 7; index++) grid.append(make("span", ""));
+      const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+      for (let day = 1; day <= days; day++) {
+        const date = new Date(month.getFullYear(), month.getMonth(), day, 12);
+        const key = dateKey(date);
+        const choice = button(String(day), "calendar-day");
+        choice.dataset.day = key;
+        choice.disabled = !isAllowed(key);
+        choice.tabIndex = key === dateKey(active) ? 0 : -1;
+        choice.setAttribute("aria-label", dayLabel.format(date));
+        choice.setAttribute("aria-pressed", String(key === value));
+        if (openOnToday && key === today) choice.setAttribute("aria-current", "date");
+        if (key === start || key === end) choice.classList.add("calendar-endpoint");
+        if (start && end && key > start && key < end) choice.classList.add("calendar-in-range");
+        choice.addEventListener("focus", () => {
+          months.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
+          active = date;
+          choice.tabIndex = 0;
+        });
+        choice.addEventListener("click", () => onSelect(key));
+        grid.append(choice);
+      }
+      section.append(grid);
+      months.append(section);
+      heading.textContent = label;
       this.position();
     };
 
@@ -460,7 +477,7 @@ class FlightSearchPicker {
   }
 
   dateField(input, field, {
-    title, min, max, viewDate, inline = false, quick = false, singleMonth = true,
+    title, min, max, viewDate,
     calendarOptions = () => ({}), validateDate = () => "", onDate, onPick,
     feedbackAnchor = field, requiredMessage = "Enter a date.",
   }) {
@@ -481,15 +498,8 @@ class FlightSearchPicker {
     input.maxLength = maxDigits + 2;
     field.classList.add("styled-date-field");
     field.dataset.calendarAnchor = "";
-    const region = inline ? make("div", "", "inline-date-calendar") : null;
-    if (region) {
-      region.id = input.id + "-calendar";
-      region.hidden = true;
-      field.after(region);
-    } else {
-      control.setAttribute("aria-haspopup", "dialog");
-    }
-    control.setAttribute("aria-controls", region?.id ?? this.panel.id);
+    control.setAttribute("aria-haspopup", "dialog");
+    control.setAttribute("aria-controls", this.panel.id);
     field.append(control);
     const feedback = make("span", "", "date-field-error");
     feedback.id = `date-field-error-${++FlightSearchPicker.dateFeedbackCount}`;
@@ -544,14 +554,8 @@ class FlightSearchPicker {
     }
 
     const close = (restoreFocus = false) => {
-      if (!inline) {
-        if (this.anchor === control) this.close(restoreFocus);
-        return;
-      }
-      region.hidden = true;
-      region.replaceChildren();
-      control.setAttribute("aria-expanded", "false");
-      if (restoreFocus) control.focus({ preventScroll: true });
+      const calendar = this.secondaryCalendar?.anchor === control ? this.secondaryCalendar : this;
+      if (calendar.anchor === control) calendar.close(restoreFocus);
     };
 
     input.addEventListener("focus", translate);
@@ -585,14 +589,13 @@ class FlightSearchPicker {
       validate();
     });
     control.addEventListener("click", () => {
-      if (this.anchor === control || (region && !region.hidden)) {
+      if (this.anchor === control || this.secondaryCalendar?.anchor === control) {
         close(true);
-        this.position();
         return;
       }
       const value = parseTypedDate(input.value);
       const options = {
-        title: flightText(title), value, viewDate: value || viewDate || dateKey(new Date()), quick, singleMonth,
+        title: flightText(title), value, viewDate: value || viewDate || dateKey(new Date()),
         ...settings(),
         onSelect: date => {
           write(date);
@@ -602,25 +605,9 @@ class FlightSearchPicker {
           onPick?.(date);
         },
       };
-      if (!inline) {
-        this.calendar(control, options);
-        return;
-      }
-      this.inlineDateClose?.();
-      this.inlineDateClose = close;
-      const { content, render, focusDay } = this.calendarContent(options);
-      region.replaceChildren(content);
-      region.hidden = false;
-      control.setAttribute("aria-expanded", "true");
-      render();
-      region.scrollIntoView({ block: "nearest" });
-      focusDay();
-    });
-    region?.addEventListener("keydown", event => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      close(true);
-      this.position();
+      const calendar = this.calendarPickerFor(control);
+      control.setAttribute("aria-controls", calendar.panel.id);
+      calendar.calendar(control, options);
     });
     translate();
     return { write, translate, close };
@@ -665,8 +652,6 @@ class FlightSearchPicker {
         const dateField = this.dateField(input, control, {
           title: label.firstElementChild.textContent,
           viewDate: (departureYear - 6) + departure.slice(4),
-          inline: true,
-          quick: true,
           requiredMessage: "Enter a date of birth.",
           validateDate(date) {
             if (!isFlightChildBirthDate(date, departure)) {

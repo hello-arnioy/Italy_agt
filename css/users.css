@@ -349,7 +349,5 @@
 .catalog-page[data-catalog="banners"] #catalog-filters { align-items: start; }
 .banner-date-filter img { flex: none; width: var(--icon-control); }
 .banner-date-filter .symbol-action { border-inline-start: 1px solid var(--line); background: var(--paper); }
-.catalog-page[data-catalog="banners"] #search-picker[data-picker="calendar"] { width: 22rem; }
-.catalog-page[data-catalog="banners"] .calendar-months { grid-template-columns: minmax(0, 1fr); }
 .banner-expiry-field.styled-date-field > input { padding-inline-end: 44px; }
 #banner-storage-error { margin-top: 1rem; color: var(--accent-text); }

@@ -63,7 +63,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     entry.append(input);
     $("small", field).before(entry);
     const control = picker.dateField(input, entry, {
-      title, singleMonth: false,
+      title,
       calendarOptions() {
         const today = FlightSearchPicker.dateKey(new Date());
         const preceding = returning ? search.legs[0].date : search.legs.slice(0, index).findLast(flight => flight.date)?.date;

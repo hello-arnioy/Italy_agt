@@ -256,8 +256,9 @@
     expirationInput.focus();
   });
   const bannerDate = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
-    title: "Expiry Date", inline: true,
+    title: "Expiry Date",
   });
+  entryDialog.addEventListener("close", () => bannerDate?.close());
 
   function openEntry(record) {
     entryRevision++;

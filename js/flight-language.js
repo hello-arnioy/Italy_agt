@@ -245,7 +245,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Compare departure and return dates": "Confronta le date di partenza e ritorno",
   "Compare departure dates": "Confronta le date di partenza",
   "Reset Dates": "Ripristina date",
-  "Apply dates": "Applica date",
   "Selected fare {fare} · {dates}": "Tariffa selezionata {fare} · {dates}",
   "Lowest fare": "Tariffa più bassa",
   "Earlier return dates": "Date di ritorno precedenti",

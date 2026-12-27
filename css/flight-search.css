@@ -277,7 +277,7 @@ dialog::backdrop { background: #0007; }
 }
 
 /* Shared, field-anchored search picker */
-#search-picker {
+:is(#search-picker, .secondary-date-picker) {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -291,13 +291,12 @@ dialog::backdrop { background: #0007; }
   box-shadow: 0 .55rem 1.6rem #0002;
   overflow: hidden;
 }
-#search-picker:popover-open { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#search-picker[data-picker="calendar"] { width: 39rem; }
-#search-picker[data-picker="document-calendar"] { width: 22.5rem; }
+:is(#search-picker, .secondary-date-picker):popover-open { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+:is(#search-picker, .secondary-date-picker)[data-picker="calendar"] { width: 22.5rem; }
 #search-picker[data-picker="travelers"] { width: 22.5rem; }
 #search-picker[data-picker="airlines"] { width: 24rem; }
 #search-picker[data-picker="preferences"] { width: 20rem; }
-#picker-body { overflow: auto; overscroll-behavior: contain; }
+:is(#picker-body, [data-picker-body]) { overflow: auto; overscroll-behavior: contain; }
 #search-picker[data-picker="airport"] #picker-body {
   max-height: 22rem;
   scroll-padding-top: 4rem;
@@ -316,8 +315,8 @@ dialog::backdrop { background: #0007; }
 }
 .picker-header h2 { font-size: 1rem; }
 #picker-heading:focus { outline: none; }
-#close-picker { width: 1.75rem; height: 1.75rem; color: var(--muted); }
-#close-picker:hover { color: var(--accent-text); }
+.picker-header .symbol-action { width: 1.75rem; height: 1.75rem; color: var(--muted); }
+.picker-header .symbol-action:hover { color: var(--accent-text); }
 
 .airport-picker { display: grid; }
 .airport-filter, .airline-filter {
@@ -465,23 +464,13 @@ dialog::backdrop { background: #0007; }
 }
 .preference-option[aria-pressed="true"] .preference-check { visibility: visible; }
 
-.calendar-picker {
-  --calendar-header-height: 2.25rem;
-  --calendar-title-gutter: 12px;
-  padding: 0 var(--selection-inset) var(--selection-inset);
-}
-.calendar-grid {
-  position: relative;
-}
+.calendar-picker { padding: var(--selection-inset); }
 .calendar-navigation {
-  position: absolute;
-  z-index: 2;
-  inset: var(--calendar-title-gutter) 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: var(--calendar-header-height);
-  pointer-events: none;
+  gap: .45rem;
+  margin-bottom: .75rem;
 }
 .calendar-arrow {
   display: grid;
@@ -490,7 +479,6 @@ dialog::backdrop { background: #0007; }
   height: 1.8rem;
   border: 1px solid var(--line);
   color: var(--accent-text);
-  pointer-events: auto;
 }
 .calendar-chevron {
   width: var(--icon-control);
@@ -502,16 +490,6 @@ dialog::backdrop { background: #0007; }
 .calendar-previous .calendar-chevron { transform: scaleX(-1); }
 .calendar-arrow:hover:not(:disabled) { background: var(--selected); }
 .calendar-arrow:disabled { color: var(--muted); opacity: .5; cursor: default; }
-.calendar-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
-.calendar-month h3 {
-  display: grid;
-  place-items: center;
-  min-height: calc(var(--calendar-header-height) + 2 * var(--calendar-title-gutter));
-  padding: var(--calendar-title-gutter) 2rem;
-  text-align: center;
-  font-size: .87rem;
-  font-weight: 600;
-}
 .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--faint-line); }
 .calendar-weekday { display: grid; place-items: center; min-height: 1.75rem; color: var(--muted); font-size: .67rem; }
 .calendar-day {
@@ -532,14 +510,6 @@ dialog::backdrop { background: #0007; }
   font-weight: 600;
 }
 .calendar-day.calendar-endpoint:focus-visible { outline-offset: 0; }
-.calendar-quick .calendar-navigation {
-  position: static;
-  margin-bottom: .75rem;
-  gap: .45rem;
-  pointer-events: auto;
-}
-.calendar-single-month .calendar-months, .calendar-quick .calendar-months { grid-template-columns: minmax(0, 1fr); }
-.calendar-quick { padding: var(--selection-inset); }
 .calendar-jump { display: flex; flex: 1; justify-content: center; gap: .35rem; min-width: 0; }
 .calendar-jump select {
   appearance: none;
@@ -595,8 +565,6 @@ dialog::backdrop { background: #0007; }
 .date-calendar-trigger img { width: var(--icon-control); height: var(--icon-control); }
 .date-calendar-trigger:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
 .date-calendar-trigger:focus-visible { outline-offset: -3px; }
-.inline-date-calendar { margin-top: .4rem; border: 1px solid var(--line); }
-.inline-date-calendar .calendar-picker { padding: .5rem; }
 
 .traveler-picker {
   --traveler-row-inset: .9rem;
@@ -693,11 +661,6 @@ dialog::backdrop { background: #0007; }
 .yellow-action { background: #FFCC14; color: #000; }
 .yellow-action:hover { box-shadow: inset 0 0 0 1px #0002; }
 .yellow-action:active { box-shadow: inset 0 1px 3px #0004; }
-
-@media (max-width: 700px) {
-  #search-picker[data-picker="calendar"] { width: 26rem; }
-  .calendar-months { grid-template-columns: minmax(0, 1fr); }
-}
 
 @media (max-width: 360px) {
   .traveler-picker { --traveler-badge-size: 2.2rem; --traveler-row-gap: .55rem; }

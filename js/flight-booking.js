@@ -97,7 +97,7 @@
       input.id = "passenger-" + index + "-" + key;
       const field = input.closest(".passport-date");
       field.previousElementSibling.htmlFor = input.id;
-      dateControls[key] = picker.dateField(input, field, { ...bounds, quick: true });
+      dateControls[key] = picker.dateField(input, field, bounds);
     }
     dateControls.birth.write(birthDate);
     function singleName() {
