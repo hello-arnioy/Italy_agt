@@ -36,7 +36,7 @@
   --muted: #737373;
   --red: #d42324;
   --accent-text: #d42324;
-  --focus-ring: var(--ink);
+  --focus-ring: var(--accent-text);
   --paper: #fff;
   --soft: #f8f8f8;
   --selected: #fcf4f4;
