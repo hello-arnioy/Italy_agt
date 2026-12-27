@@ -62,11 +62,38 @@ function listDemoUsers(users = [...sampleDemoUsers(), ...savedDemoUsers()], assi
   return users.map(user => Object.hasOwn(assignments, user.username) ? { ...user, role: assignments[user.username] } : user);
 }
 
+function sampleCompanyTeam() {
+  const staff = [
+    ["Sofia Bellini", "Admin"],
+    ["Nicola Romano", "Admin"],
+    ["Emma Sartori", "Sales Executive"],
+    ["Riccardo Carbone", "Sales Executive"],
+    ["Lucia Piras", "Sales Executive"],
+    ["Enrico Gentile", "Sales Executive"],
+    ["Bianca Marchetti", "Sales Executive"],
+    ["Pietro Leone", "Customer Support"],
+    ["Claudia Fiore", "Customer Support"],
+    ["Gabriele Landi", "Customer Support"],
+    ["Silvia Verdi", "Customer Support"],
+  ];
+  return staff.map(([name, role]) => {
+    const username = `demo.popular.${name.toLowerCase().replaceAll(" ", ".")}`;
+    return {
+      name, username, role,
+      agency: POPULAR_TRAVELS_ACCOUNT.name,
+      email: `${username}@example.com`,
+      mobile: "",
+      status: "Active",
+    };
+  });
+}
+
 function listCompanyUsers() {
   const { name, username, role } = POPULAR_TRAVELS_ACCOUNT;
   const account = { name, username, agency: name, role, email: "", mobile: "", status: "Active", loginMinutes: 0 };
   const team = savedDemoUsers().filter(user => user.agency === name);
-  return [account, ...listDemoUsers(team, COMPANY_ROLE_ASSIGNMENTS_KEY)];
+  const members = new Map([...sampleCompanyTeam(), ...team].map(user => [user.username, user]));
+  return [account, ...listDemoUsers([...members.values()], COMPANY_ROLE_ASSIGNMENTS_KEY)];
 }
 
 function roleStorageKeys(agency) {
@@ -77,29 +104,6 @@ function roleStorageKeys(agency) {
     return { rolesKey: DEMO_ROLES_KEY, assignmentsKey: DEMO_ROLE_ASSIGNMENTS_KEY };
   }
   return { rolesKey: `${DEMO_ROLES_KEY}:${agency}`, assignmentsKey: `${DEMO_ROLE_ASSIGNMENTS_KEY}:${agency}` };
-}
-
-function sampleAgencyTeam(agency, existingCount) {
-  const sampleIndex = agencyDirectorySamples().findIndex(record => record.name === agency);
-  if (sampleIndex === -1) return [];
-
-  const givenNames = ["Sofia", "Nicola", "Emma", "Riccardo", "Lucia", "Enrico",
-    "Bianca", "Pietro", "Claudia", "Gabriele", "Silvia", "Alberto"];
-  const familyNames = ["Bellini", "Romano", "Sartori", "Carbone", "Piras", "Gentile",
-    "Marchetti", "Leone", "Fiore", "Landi", "Ferretti", "Verdi"];
-  const officeSlug = agency.toLowerCase().replace(/[^a-z0-9]+/g, ".");
-  const roles = ["Super Admin", "Admin"];
-
-  return Array.from({ length: 12 - existingCount }, (_, index) => {
-    const username = `demo.${officeSlug}.${index + 1}`;
-    const familyName = familyNames[(index + sampleIndex) % familyNames.length];
-    return {
-      name: `${givenNames[index]} ${familyName}`,
-      username,
-      email: `${username}@example.com`,
-      role: roles[index] ?? SALES_EXECUTIVE_ROLE,
-    };
-  });
 }
 
 function listAgencyUsers(record) {
@@ -114,7 +118,6 @@ function listAgencyUsers(record) {
     if (user.agency === agency) accounts.set(user.username, { ...user, role: SALES_EXECUTIVE_ROLE });
   }
   if (!accounts.has(record.username)) accounts.set(record.username, { name: record.owner, username: record.username });
-  for (const user of sampleAgencyTeam(agency, accounts.size)) accounts.set(user.username, user);
   for (const user of savedDemoUsers()) {
     if (user.agency === agency) accounts.set(user.username, user);
   }
