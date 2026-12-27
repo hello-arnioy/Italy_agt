@@ -8,11 +8,12 @@ const COMPANY_ROLES_KEY = `${DEMO_ROLES_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
 const COMPANY_ROLE_ASSIGNMENTS_KEY = `${DEMO_ROLE_ASSIGNMENTS_KEY}:${POPULAR_TRAVELS_ACCOUNT.name}`;
 const DEMO_PERMISSIONS = ["Manage users", "Manage roles", "Manage bookings", "View payments"];
 const AGENCY_AGENT_ROLE = "Agency/Agent";
+const SALES_EXECUTIVE_ROLE = "Sales Executive";
 const DEFAULT_DEMO_ROLES = [
   { name: "Super Admin", description: "Full control over system settings and user management.", permissions: DEMO_PERMISSIONS, fixed: true },
   { name: "Admin", description: "Manage users and daily agency operations.", permissions: ["Manage users", "Manage bookings", "View payments"], fixed: true },
   { name: AGENCY_AGENT_ROLE, description: "Search flights, create bookings, and find and view existing bookings.", permissions: ["Create bookings", "Manage bookings"], fixed: true },
-  { name: "Sales Executive", description: "Manage bookings and view payment activity.", permissions: ["Manage bookings", "View payments"] },
+  { name: SALES_EXECUTIVE_ROLE, description: "Manage bookings and view payment activity.", permissions: ["Manage bookings", "View payments"] },
   { name: "Customer Support", description: "Help travelers with their bookings.", permissions: ["Manage bookings"] },
 ];
 
@@ -87,16 +88,17 @@ function listAgencyUsers(record) {
     }
   }
   for (const user of sampleDemoUsers()) {
-    if (user.agency === agency) accounts.set(user.username, { ...user, role: AGENCY_AGENT_ROLE });
+    if (user.agency === agency) accounts.set(user.username, { ...user, role: SALES_EXECUTIVE_ROLE });
   }
   if (!accounts.has(record.username)) accounts.set(record.username, { name: record.owner, username: record.username });
   for (const user of savedDemoUsers()) {
     if (user.agency === agency) accounts.set(user.username, user);
   }
   const users = [...accounts.values()].map(person => ({
-    agency, email: "", status: "Active", role: AGENCY_AGENT_ROLE, ...person,
+    agency, email: "", status: "Active", role: SALES_EXECUTIVE_ROLE, ...person,
   }));
-  return listDemoUsers(users, roleStorageKeys(agency).assignmentsKey);
+  return listDemoUsers(users, roleStorageKeys(agency).assignmentsKey).map(user =>
+    user.role === AGENCY_AGENT_ROLE ? { ...user, role: SALES_EXECUTIVE_ROLE } : user);
 }
 
 function saveDemoRoleAssignments(assignmentsKey, usernames, role) {
@@ -109,13 +111,21 @@ function demoRoleSettings(storageKey = DEMO_ROLES_KEY) {
   return Array.isArray(saved) ? saved : [];
 }
 
-function listDemoRoles(users, storageKey = DEMO_ROLES_KEY) {
-  const saved = new Map(demoRoleSettings(storageKey).map(role => [role.name, role]));
-  const roles = DEFAULT_DEMO_ROLES.map(role => role.fixed ? role : saved.get(role.name) ?? role);
+function listDemoRoles(users, storageKey = DEMO_ROLES_KEY, scopedAgency = false) {
+  const saved = new Map(demoRoleSettings(storageKey).filter(role => !scopedAgency || role.name !== AGENCY_AGENT_ROLE)
+    .map(role => [role.name, role]));
+  const agencyAgent = DEFAULT_DEMO_ROLES.find(role => role.name === AGENCY_AGENT_ROLE);
+  const defaults = scopedAgency ? [
+    ...DEFAULT_DEMO_ROLES.filter(role => role.fixed && role.name !== AGENCY_AGENT_ROLE),
+    { ...agencyAgent, name: SALES_EXECUTIVE_ROLE, fixed: false },
+  ] : DEFAULT_DEMO_ROLES;
+  const roles = defaults.map(role => role.fixed ? role : saved.get(role.name) ?? role);
   const names = new Set(roles.map(role => role.name));
   for (const [name, role] of saved) if (!names.has(name)) { roles.push(role); names.add(name); }
   for (const name of new Set(users.map(user => user.role))) {
-    if (name && name !== "Unassigned" && !names.has(name)) roles.push({ name, description: "", permissions: [] });
+    if (name && name !== "Unassigned" && !names.has(name)) {
+      roles.push(DEFAULT_DEMO_ROLES.find(role => role.name === name) ?? { name, description: "", permissions: [] });
+    }
   }
   return roles;
 }

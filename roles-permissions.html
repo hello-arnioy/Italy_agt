@@ -8,20 +8,20 @@
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/roles-permissions.css?agency-role-label">
+  <link rel="stylesheet" href="css/roles-permissions.css?agency-breadcrumb">
   <link rel="stylesheet" href="css/searchable-select.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?agency-role-label" defer></script>
+  <script src="js/flight-language.js?consistent-agency-layout" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/demo-users.js?agency-role-label" defer></script>
+  <script src="js/demo-users.js?shared-role-layout" defer></script>
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/searchable-select.js" defer></script>
-  <script src="js/agency-permission-policy.js?agency-roster" defer></script>
+  <script src="js/agency-permission-policy.js?agency-header" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
-  <script src="js/roles-permissions.js?agency-role-label" defer></script>
+  <script src="js/roles-permissions.js?agency-breadcrumb" defer></script>
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -31,7 +31,10 @@
       <header class="topbar">
         <div class="breadcrumb">
           <span data-i18n>Configuration</span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
-          <span id="role-agency-crumb"></span><img class="ink-icon" src="assets/icons/chevron.svg" alt="">
+          <span id="role-company-crumb"></span><img id="role-company-chevron" class="ink-icon" src="assets/icons/chevron.svg" alt="">
+          <a id="role-directory-crumb" href="roles-permissions.html" data-i18n hidden>Roles &amp; Permissions</a>
+          <img id="role-agency-chevron" class="ink-icon" src="assets/icons/chevron.svg" alt="" hidden>
+          <strong id="role-agency-crumb" aria-current="page" hidden></strong>
           <strong id="roles-crumb" data-i18n>Roles &amp; Permissions</strong>
           <a id="role-editor-back" href="roles-permissions.html" data-i18n hidden>Roles &amp; Permissions</a>
           <img id="role-editor-chevron" class="ink-icon" src="assets/icons/chevron.svg" alt="" hidden>
@@ -51,10 +54,12 @@
         <div id="roles-overview">
           <header class="roles-heading">
             <h1 id="roles-title" tabindex="-1" data-i18n>Roles &amp; Permissions</h1>
-            <p data-i18n>View, track, and manage all your roles &amp; permissions in one place.</p>
+            <p id="roles-intro" data-i18n>View, track, and manage all your roles &amp; permissions in one place.</p>
+            <p id="role-agency-email" hidden></p>
           </header>
           <div class="roles-layout">
             <nav class="roles-list" aria-label="Roles" data-i18n-aria>
+              <button id="agency-all-users" class="role-list-choice" type="button" data-i18n hidden>All users</button>
               <section class="navigation" aria-labelledby="default-roles"><h2 id="default-roles" data-i18n>Default roles</h2><div id="default-role-items"></div></section>
               <section class="navigation" aria-labelledby="custom-roles"><h2 id="custom-roles" data-i18n>Custom roles</h2><div id="custom-role-items"></div></section>
               <button id="create-role" class="primary role-action action-with-icon" type="button"><img src="assets/icons/add.svg" alt=""><span data-i18n>Create custom roles</span></button>
@@ -64,6 +69,7 @@
                 <div><h2 id="role-name"></h2><p id="role-description"></p></div>
                 <div class="role-actions">
                   <button id="assign-role" class="yellow-action role-action action-with-icon" type="button" aria-haspopup="dialog" aria-controls="role-assignment"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add user</span></button>
+                  <a id="agency-create-user" class="yellow-action role-action action-with-icon" href="users.html#new-user" hidden><img src="assets/icons/add.svg" alt=""><span data-i18n>Add New User</span></a>
                   <a id="role-add-agency" class="yellow-action role-action action-with-icon" href="agency.html?create=1" aria-haspopup="dialog" hidden><img src="assets/icons/add.svg" alt=""><span data-i18n>Add agency</span></a>
                   <button id="role-settings" class="role-outline role-icon-button" type="button" aria-label="Role settings" data-i18n-aria>
                     <img class="ink-icon" src="assets/icons/configuration.svg" alt="">
@@ -76,16 +82,17 @@
               </div>
               <div class="role-table role-agencies" id="role-agencies" role="region" aria-labelledby="role-name" tabindex="0" hidden>
                 <table>
-                  <thead><tr><th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Users in role</th></tr></thead>
+                  <thead><tr><th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Users</th></tr></thead>
                   <tbody id="role-agency-rows"></tbody>
                 </table>
               </div>
               <div class="role-table role-member-table" id="role-table" role="region" aria-labelledby="role-name" tabindex="0">
                 <table>
                   <thead><tr>
-                    <th scope="col"><input type="checkbox" id="select-role-members" class="selection-box" aria-label="Select all users in this role" data-i18n-aria></th>
+                    <th scope="col" id="role-select-column"><input type="checkbox" id="select-role-members" class="selection-box" aria-label="Select all users in this role" data-i18n-aria></th>
                     <th scope="col" data-i18n>Full Name</th><th scope="col" data-i18n>Username</th>
                     <th scope="col" data-i18n>Mobile</th><th scope="col" data-i18n>Last Login</th>
+                    <th scope="col" id="agency-user-role-column" data-i18n hidden>Role</th>
                     <th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
                   </tr></thead>
                   <tbody id="role-members"></tbody>
@@ -95,45 +102,6 @@
             </section>
           </div>
         </div>
-
-        <section id="agency-roster" aria-labelledby="agency-roster-title" hidden>
-          <header class="roles-heading role-heading">
-            <div>
-              <h1 id="agency-roster-title" tabindex="-1" data-i18n>Roles &amp; Permissions</h1>
-              <p data-i18n>Manage agency users and review their role permissions.</p>
-            </div>
-            <div class="role-actions">
-              <a class="primary role-action action-with-icon" href="#create"><img src="assets/icons/add.svg" alt=""><span data-i18n>Create custom roles</span></a>
-              <a class="yellow-action role-action action-with-icon" id="agency-create-user" href="users.html#new-user"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add New User</span></a>
-            </div>
-          </header>
-          <div class="agency-roster-layout">
-            <section class="agency-roster-users" aria-labelledby="agency-users-title">
-              <header class="role-heading"><h2 id="agency-users-title" data-i18n>Users</h2></header>
-              <p id="agency-user-role-feedback" role="status"></p>
-              <div class="role-table" role="region" aria-labelledby="agency-users-title" tabindex="0">
-                <table>
-                  <thead><tr>
-                    <th scope="col" data-i18n>Full Name</th><th scope="col" data-i18n>Username</th>
-                    <th scope="col" data-i18n>Role</th>
-                  </tr></thead>
-                  <tbody id="agency-users"></tbody>
-                </table>
-              </div>
-            </section>
-            <section id="agency-permissions" class="role-permissions" aria-labelledby="agency-permissions-title">
-              <header class="role-heading">
-                <h2 id="agency-permissions-title" aria-live="polite" data-i18n>Permissions</h2>
-                <a id="agency-permissions-edit" class="role-outline action-with-icon" href="#create" data-i18n hidden>Edit role</a>
-              </header>
-              <label id="agency-permission-area-label" hidden>
-                <span data-i18n>Permission area</span>
-                <select id="agency-permission-area"></select>
-              </label>
-              <div id="agency-permission-summary"></div>
-            </section>
-          </div>
-        </section>
 
         <form id="role-form" hidden>
           <div class="role-editor-details">

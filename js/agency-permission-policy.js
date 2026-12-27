@@ -16,6 +16,7 @@ function readAgencyPermissionPolicies() {
   return policy && typeof policy === "object" && !Array.isArray(policy) ? policy : {};
 }
 
+const AGENCY_STATUSES = ["Active", "Inactive", "Pending"];
 const AGENCY_DIRECTORY_KEY = "popular.configuration.agencies";
 
 function agencyDirectorySamples() {
@@ -34,7 +35,14 @@ function agencyDirectorySamples() {
   ]) {
     if (!agencies.has(name)) agencies.set(name, { name, owner, username: owner.toLowerCase().replaceAll(" ", ".") });
   }
-  return [...agencies.values()];
+  const sampleDates = ["2026-12-15", "2026-11-21", "2027-02-10"];
+  return [...agencies.values()].map((record, index) => ({
+    ...record,
+    email: record.username.toLowerCase() + "@example.com",
+    validity: sampleDates[index % sampleDates.length],
+    verification: "No Submission",
+    status: ["Active", "Pending", "Active", "Inactive"][index % 4],
+  }));
 }
 
 function readCreatedAgencies() {
@@ -43,5 +51,11 @@ function readCreatedAgencies() {
 }
 
 function agencyDirectory() {
-  return [...new Map([...agencyDirectorySamples(), ...readCreatedAgencies()].map(record => [record.name, record])).values()];
+  const legacyStatuses = new Map([["Approved", "Active"], ["Rejected", "Inactive"]]);
+  const created = readCreatedAgencies().map(record => ({
+    ...record,
+    status: AGENCY_STATUSES.includes(record.status)
+      ? record.status : (legacyStatuses.get(record.status) ?? "Pending"),
+  }));
+  return [...new Map([...agencyDirectorySamples(), ...created].map(record => [record.name, record])).values()];
 }

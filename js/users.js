@@ -81,7 +81,7 @@
   }
 
   function changeRole(user, anchor) {
-    const roles = listDemoRoles(officeUsers(), rolesKey).map(role => ({ value: role.name, label: demoRoleLabel(role.name) }));
+    const roles = listDemoRoles(officeUsers(), rolesKey, Boolean(agency)).map(role => ({ value: role.name, label: demoRoleLabel(role.name) }));
     roles.push({ value: "Unassigned", label: flightText("Unassigned") });
     picker.preferences(anchor, flightText("Change role"), roles, user.role, role => {
       picker.close(true);
@@ -228,11 +228,11 @@
       picker.close();
       formRevision++;
       const users = officeUsers();
-      form.elements.namedItem("role").replaceChildren(...listDemoRoles(users, rolesKey)
+      form.elements.namedItem("role").replaceChildren(...listDemoRoles(users, rolesKey, Boolean(agency))
         .map(role => new Option(demoRoleLabel(role.name), role.name)));
       form.reset();
       saveButton.disabled = false;
-      form.elements.namedItem("role").value = agency ? AGENCY_AGENT_ROLE : "Sales Executive";
+      form.elements.namedItem("role").value = SALES_EXECUTIVE_ROLE;
       updatePhoneFlag();
       imageUpload.reset();
       feedback.textContent = "";

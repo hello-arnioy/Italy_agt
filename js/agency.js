@@ -24,16 +24,6 @@
   const headers = [...table.querySelectorAll("[data-field]")];
   const catalogCodes = new Set(ROLE_PERMISSION_CATALOG.flatMap(entry =>
     Object.values(entry.groups).flatMap(rows => rows.flatMap(row => row.steps?.map(([code]) => code) ?? [row.code]))));
-  const sampleDates = ["2026-12-15", "2026-11-21", "2027-02-10"];
-  const agencyStatuses = ["Active", "Inactive", "Pending"];
-  const legacyStatuses = new Map([["Approved", "Active"], ["Rejected", "Inactive"]]);
-  const samples = agencyDirectorySamples().map((record, index) => ({
-    ...record,
-    email: record.username.toLowerCase() + "@example.com",
-    validity: sampleDates[index % sampleDates.length],
-    verification: "No Submission",
-    status: ["Active", "Pending", "Active", "Inactive"][index % 4],
-  }));
   let step = 0;
   let scope = "gds";
   let allowed = new Set();
@@ -45,10 +35,6 @@
   let filtered = [];
 
   const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-  const allRecords = () => [...samples, ...readCreatedAgencies().map(record => ({
-    ...record,
-    status: agencyStatuses.includes(record.status) ? record.status : legacyStatuses.get(record.status) ?? "Pending",
-  }))];
   const countryCodes = [...new Set(Object.values(AIRPORTS).map(([, , , code]) => code).filter(Boolean))];
 
   function renderCountries() {
@@ -112,7 +98,7 @@
   function render() {
     const search = normalize(query.value);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
-    filtered = allRecords()
+    filtered = agencyDirectory()
       .filter(record => (!status || record.status === status) && (!date || record.validity === date))
       .filter(record => [record.name, record.owner, record.username, record.email].some(value => normalize(value).includes(search)))
       .sort((a, b) => (sorting === "ascending" ? 1 : -1) * collator.compare(a.name, b.name));
@@ -171,7 +157,7 @@
   }
 
   bindOptions($("#agency-status"), "Agency status", [
-    ["", "Agency status (all)"], ...agencyStatuses.map(label => [label, label]),
+    ["", "Agency status (all)"], ...AGENCY_STATUSES.map(label => [label, label]),
   ], () => status, value => { status = value; });
   bindOptions($("#catalog-sort"), "Sort by name", [
     ["ascending", "Sort by Name (A–Z)"], ["descending", "Sort by Name (Z–A)"],
@@ -320,7 +306,7 @@
 
   function validateUnique(field, message) {
     const input = form.elements[field];
-    if (!allRecords().some(record => normalize(record[field]) === normalize(input.value))) return true;
+    if (!agencyDirectory().some(record => normalize(record[field]) === normalize(input.value))) return true;
     input.setCustomValidity(message);
     input.reportValidity();
     return false;
@@ -345,7 +331,7 @@
     for (const [index, field, message] of [
       [0, "name", "An agency with this name already exists."], [1, "username", "This username is already in use."],
     ]) {
-      if (!allRecords().some(record => normalize(record[field]) === normalize(form.elements[field].value))) continue;
+      if (!agencyDirectory().some(record => normalize(record[field]) === normalize(form.elements[field].value))) continue;
       showStep(index);
       validateUnique(field, message);
       return;
