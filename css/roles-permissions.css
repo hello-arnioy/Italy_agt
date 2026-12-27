@@ -80,6 +80,33 @@
 .role-agencies tbody tr:is(:hover, :focus-within) { background: var(--selected); }
 .role-agencies a { display: block; padding-block: .85rem; }
 .role-agencies + .role-table:not([hidden]) { margin-top: 1rem; }
+.agency-roster-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.agency-roster-users, #agency-permissions {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+.agency-roster-users .role-table { margin-top: .75rem; }
+.agency-roster-users .role-table tr > :first-child { width: auto; padding-inline: .75rem; text-align: start; }
+.agency-roster-users .role-table tr > :last-child { width: auto; padding-inline: .5rem; }
+.agency-roster-users tr[data-previewing] { background: var(--selected); }
+.agency-roster-users select { width: 100%; min-width: 8rem; }
+#agency-user-role-feedback:not(:empty) { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
+#agency-permissions .role-heading { margin-bottom: .75rem; }
+#agency-permission-area-label { display: grid; gap: .35rem; margin-bottom: 1.25rem; font-size: .875rem; }
+#agency-permission-summary .permission-group + .permission-group { margin-top: 1.25rem; }
+#agency-permission-summary .permission-group h3 { margin-bottom: .35rem; padding-bottom: .45rem; font-size: .95rem; }
+#agency-permission-summary .permission-row { gap: .6rem; align-items: baseline; }
+.agency-permission-level { color: var(--muted); text-align: end; font-size: .8rem; }
+.agency-permission-level[data-granted] { color: var(--status-positive-ink); }
+@media (max-width: 1200px) {
+  .agency-roster-layout { grid-template-columns: minmax(0, 1fr); }
+}
 .role-table .selection-box { width: 20px; height: 20px; vertical-align: middle; }
 .role-row-menu { margin-inline: auto; }
 .role-row-menu[aria-expanded="true"] { background: var(--selected); color: var(--accent-text); }
@@ -175,7 +202,7 @@
 }
 .permission-tabs button:hover { background: var(--selected); }
 .permission-tabs button[aria-pressed="true"] { background: #ffcc14; color: #000; font-weight: 600; }
-#role-form select {
+:is(#role-form, #agency-roster) select {
   appearance: none;
   width: 100%;
   min-width: 0;

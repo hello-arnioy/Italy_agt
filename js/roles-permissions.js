@@ -14,8 +14,8 @@
   const { rolesKey, assignmentsKey } = roleStorageKeys(agency);
   $("#role-agency-crumb").textContent = agency;
   if (scopedAgency) {
-    $("#role-view-users").href = agencyUsersUrl(agency);
-    $("#role-view-users").hidden = false;
+    $("#agency-roster-title").textContent = agency;
+    $("#agency-create-user").href = agencyUsersUrl(agency) + "#new-user";
     $("#role-create-user").href = agencyUsersUrl(agency) + "#new-user";
   }
   const permissionDependents = new Map();
@@ -57,7 +57,9 @@
   });
   const selectAll = $("#select-role-members");
   const selection = new Set();
-  let currentName = scopedAgency ? AGENCY_AGENT_ROLE : "Super Admin";
+  let currentName = "Super Admin";
+  let previewUser = "";
+  let previewRole = "";
   let editing = null;
   let scope = "gds";
   let permissionCodes;
@@ -120,14 +122,117 @@
     }));
   }
 
+  function renderAgencyPermissions(users = roleUsers(), roles = listDemoRoles(users, rolesKey)) {
+    const user = users.find(item => item.username === previewUser);
+    const selectedRole = user?.role ?? previewRole;
+    const role = roles.find(item => item.name === selectedRole);
+    const area = $("#agency-permission-area");
+    const summary = $("#agency-permission-summary");
+    const edit = $("#agency-permissions-edit");
+    const title = $("#agency-permissions-title");
+    title.textContent = selectedRole
+      ? flightText("Permissions for {role}", { role: role ? roleLabel(role) : flightText(selectedRole) })
+      : flightText("Permissions");
+    $("#agency-permission-area-label").hidden = !role;
+    edit.hidden = !role || role.fixed;
+    if (!edit.hidden) edit.href = "#" + new URLSearchParams({ edit: role.name });
+    if (!role) {
+      const message = selectedRole ? "No permissions assigned." : "Select a user to view their role permissions.";
+      summary.replaceChildren(flightElement("p", flightText(message), "role-empty"));
+      return;
+    }
+
+    agencyPolicy = currentAgencyPolicy();
+    const areas = [
+      ...bookingSystems.map(system => [system.id, system.name, [system]]),
+      ...[["general", "General"], ["sensitive", "Sensitive"]].map(([key, label]) =>
+        [key, flightText(label), ROLE_PERMISSION_CATALOG.filter(group => group.scope === key)]),
+    ];
+    const activeArea = areas.find(([key]) => key === area.value) ?? areas[0];
+    area.replaceChildren(...areas.map(([key, label]) => new Option(label, key)));
+    area.value = activeArea[0];
+    const codes = new Set(role.permissionCodes ?? legacyPermissionCodes(role));
+    const fullAccess = role.name === "Super Admin";
+    const sections = activeArea[2].flatMap(system => availablePermissionGroups(system).map(([heading, rows]) => {
+      const section = flightElement("section", "", "permission-group");
+      section.append(flightElement("h3", flightText(heading)));
+      for (const permission of rows) {
+        let level = fullAccess || codes.has(permission.code) ? "Allowed" : "No access";
+        if (permission.steps) {
+          const firstMissing = permission.steps.findIndex(([code]) => !codes.has(code));
+          const count = fullAccess || firstMissing < 0 ? permission.steps.length : firstMissing;
+          level = permission.steps[count - 1]?.[1] ?? "No access";
+        }
+        const row = flightElement("div", "", "permission-row");
+        const value = flightElement("span", flightText(level), "agency-permission-level");
+        value.toggleAttribute("data-granted", level !== "No access");
+        row.append(flightElement("span", flightText(permission.name), "permission-name"), value);
+        section.append(row);
+      }
+      return section;
+    }));
+    summary.replaceChildren(...(sections.length ? sections : [
+      flightElement("p", flightText("No permissions are available in this section."), "role-empty"),
+    ]));
+  }
+
+  function selectPreviewUser(username) {
+    previewUser = username;
+    previewRole = "";
+    for (const row of $("#agency-users").rows) row.toggleAttribute("data-previewing", row.dataset.username === username);
+    renderAgencyPermissions();
+  }
+
+  function renderAgencyRoster() {
+    const collator = new Intl.Collator(flightLocale());
+    const users = roleUsers().sort((a, b) => collator.compare(a.name, b.name) || collator.compare(a.username, b.username));
+    const roles = listDemoRoles(users, rolesKey);
+    $("#agency-users").replaceChildren(...users.map(user => {
+      const row = document.createElement("tr");
+      row.dataset.username = user.username;
+      row.toggleAttribute("data-previewing", user.username === previewUser);
+      row.insertCell().textContent = user.name;
+      row.insertCell().textContent = user.username;
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", flightText("Role for {name}", { name: user.name }));
+      select.append(...roles.map(role => new Option(roleLabel(role), role.name)), new Option(flightText("Unassigned"), "Unassigned"));
+      select.value = user.role;
+      select.addEventListener("change", () => {
+        const feedback = $("#agency-user-role-feedback");
+        try { saveAssignments([user.username], select.value); }
+        catch {
+          select.value = roleUsers().find(item => item.username === user.username)?.role ?? "Unassigned";
+          feedback.textContent = flightText("Could not save role changes in this browser.");
+          return;
+        }
+        feedback.textContent = flightText("Role updated for {name}.", { name: user.name });
+        selectPreviewUser(user.username);
+      });
+      row.insertCell().append(select);
+      const view = flightElement("button", flightText("View permissions"), "role-outline");
+      view.type = "button";
+      view.addEventListener("click", () => {
+        selectPreviewUser(user.username);
+        $("#agency-permissions-title").focus();
+      });
+      row.insertCell().append(view);
+      return row;
+    }));
+    renderAgencyPermissions(users, roles);
+  }
+
   function render() {
+    if (scopedAgency) {
+      renderAgencyRoster();
+      return;
+    }
     const allUsers = roleUsers();
     const roles = listDemoRoles(allUsers, rolesKey);
     const users = agencyRoleUsers(allUsers);
     const current = roles.find(role => role.name === currentName) ?? roles[0];
     currentName = current.name;
-    const directory = scopedAgency ? [] : agencyDirectory();
-    const showAgencies = !scopedAgency && current.name === AGENCY_AGENT_ROLE;
+    const directory = agencyDirectory();
+    const showAgencies = current.name === AGENCY_AGENT_ROLE;
     members = users.filter(user => user.role === current.name);
     $("#role-agencies").hidden = !showAgencies;
     if (showAgencies) renderAgencies(directory);
@@ -140,7 +245,7 @@
         button.type = "button";
         if (role.name === current.name) button.setAttribute("aria-current", "true");
         const companyCount = users.filter(user => user.role === role.name).length;
-        const count = !scopedAgency && role.name === AGENCY_AGENT_ROLE ? directory.length : companyCount;
+        const count = role.name === AGENCY_AGENT_ROLE ? directory.length : companyCount;
         button.append(flightElement("span", roleLabel(role)), flightElement("span", String(count), "role-count"));
         button.addEventListener("click", () => {
           currentName = role.name;
@@ -456,22 +561,27 @@
     const roles = listDemoRoles(roleUsers(), rolesKey);
     const role = roles.find(item => item.name === params.get("edit"));
     const editorOpen = params.has("create") || Boolean(role);
-    $("#roles-overview").hidden = editorOpen;
+    $("#roles-overview").hidden = editorOpen || Boolean(scopedAgency);
+    $("#agency-roster").hidden = editorOpen || !scopedAgency;
     roleForm.hidden = !editorOpen;
     $("#roles-crumb").hidden = editorOpen;
     for (const id of ["role-editor-back", "role-editor-chevron", "role-editor-crumb"]) $("#" + id).hidden = !editorOpen;
     if (editorOpen) {
       if (role) currentName = role.name;
-      $("#role-editor-back").href = "#" + new URLSearchParams({ role: currentName });
+      $("#role-editor-back").href = scopedAgency ? "#" : "#" + new URLSearchParams({ role: currentName });
       openEditor(role);
     } else {
-      currentName = params.get("role") ?? currentName;
+      const requestedRole = params.get("role");
+      if (scopedAgency && requestedRole) {
+        previewUser = "";
+        previewRole = requestedRole;
+      } else if (!scopedAgency && requestedRole) currentName = requestedRole;
       render();
     }
   }
 
-  function returnToRoles(name = currentName) {
-    location.replace("#" + new URLSearchParams({ role: name }));
+  function returnToRoles(name = scopedAgency ? "" : currentName) {
+    location.replace(name ? "#" + new URLSearchParams({ role: name }) : "#");
   }
 
   for (const button of permissionScopes) button.addEventListener("click", () => {
@@ -479,6 +589,7 @@
     renderEditor();
   });
   bookingSystem.addEventListener("change", renderEditor);
+  $("#agency-permission-area").addEventListener("change", () => renderAgencyPermissions());
   $("#create-role").addEventListener("click", () => { location.hash = "create"; });
   $("#role-settings").addEventListener("click", () => { location.hash = new URLSearchParams({ edit: currentName }); });
   $("#discard-role").addEventListener("click", () => returnToRoles());
@@ -489,7 +600,7 @@
   });
   window.addEventListener("hashchange", () => {
     showRoleRoute();
-    if (roleForm.hidden) $("#roles-title").focus();
+    if (roleForm.hidden) $(scopedAgency ? "#agency-roster-title" : "#roles-title").focus();
   });
 
   const errorFor = form => form.querySelector(".role-error");
@@ -568,7 +679,10 @@
     $("#assign-role").focus();
   });
   function refreshAgencyPermissions() {
-    if (roleForm.hidden) return;
+    if (roleForm.hidden) {
+      if (scopedAgency) renderAgencyPermissions();
+      return;
+    }
     if (permissionDialog.open) {
       pendingPermissionChange = null;
       permissionDialog.close();
