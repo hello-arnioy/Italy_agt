@@ -62,37 +62,8 @@ h2 { font-size: 1.25rem; font-weight: 600; }
 .search-fields[data-trip="round"] .date-field small { min-block-size: 1lh; }
 .search-field.empty-field .field-label { color: var(--ink); }
 .search-field.empty-field strong { color: var(--muted); }
-.search-date-input, .search-date-display {
-  width: 100%;
-  min-width: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.search-date-input {
-  min-height: 1.5rem;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-}
-.search-date-input::placeholder { color: var(--muted); font-size: .85rem; font-weight: 400; }
-.search-date-entry.styled-date-field { display: grid; grid-template-columns: minmax(0, 1fr) 20px; }
-.search-date-entry.styled-date-field > input { grid-area: 1 / 1; padding: 0; }
-.search-date-entry .date-calendar-trigger { grid-area: 1 / 2; position: static; width: 100%; }
-.search-date-entry .date-calendar-trigger img { width: var(--icon-small); height: var(--icon-small); }
-.search-date-display {
-  grid-area: 1 / 1;
-  align-self: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.search-date-input:is(:focus, :invalid, :placeholder-shown) + .search-date-display { visibility: hidden; }
-.search-date-input:not(:focus, :invalid, :placeholder-shown):has(+ .search-date-display:not(:empty)) { color: transparent; }
 .search-field[aria-expanded="true"]:not(.empty-field) :is(.field-label, strong) { color: var(--accent-text); }
 .date-separator { align-self: center; color: #ccc; font-size: 1.55rem; }
-.date-pair:has(.date-field-error:not(:empty)) .date-separator { align-self: start; margin-top: 1.8rem; }
 .travelers { position: relative; padding-inline-start: var(--field-inset); }
 .travelers small { white-space: normal; }
 .travelers::before { content: ""; position: absolute; inset-inline-start: 0; top: 12%; bottom: 12%; border-inline-start: 1px solid var(--line); }
@@ -266,7 +237,6 @@ dialog::backdrop { background: #0007; }
     grid-template-columns: minmax(0, 1fr);
   }
   .date-pair { padding: 0; }
-  .search-date-input { font-size: 16px; }
   .travelers::before { display: none; }
   .leg-actions { border-inline-start: 0; }
   .remove-leg { min-height: 2.75rem; }
