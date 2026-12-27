@@ -653,7 +653,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Custom roles": "Ruoli personalizzati",
   "Super Admin": "Super amministratore",
   Admin: "Amministratore",
-  "Agency/Agent": "Agenzia/Agente",
+  "Add agency": "Aggiungi agenzia",
   "Search flights, create bookings, and find and view existing bookings.": "Cerca voli, crea prenotazioni e consulta quelle esistenti.",
   "Customer Support": "Assistenza clienti",
   Unassigned: "Non assegnato",

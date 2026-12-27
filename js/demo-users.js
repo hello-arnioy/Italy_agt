@@ -16,6 +16,10 @@ const DEFAULT_DEMO_ROLES = [
   { name: "Customer Support", description: "Help travelers with their bookings.", permissions: ["Manage bookings"] },
 ];
 
+function demoRoleLabel(name) {
+  return flightText(name === AGENCY_AGENT_ROLE ? "Agency" : name);
+}
+
 function sampleRole(index) {
   if (index < 2) return "Super Admin";
   if (index === 2) return "Admin";

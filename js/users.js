@@ -38,7 +38,7 @@
   }
 
   function rowValues(user) {
-    return [user.name, user.username, user.agency, flightText(user.role), user.mobile || "—", flightText(user.status)];
+    return [user.name, user.username, user.agency, demoRoleLabel(user.role), user.mobile || "—", flightText(user.status)];
   }
 
   function viewUser(user) {
@@ -81,7 +81,7 @@
   }
 
   function changeRole(user, anchor) {
-    const roles = listDemoRoles(officeUsers(), rolesKey).map(role => ({ value: role.name, label: flightText(role.name) }));
+    const roles = listDemoRoles(officeUsers(), rolesKey).map(role => ({ value: role.name, label: demoRoleLabel(role.name) }));
     roles.push({ value: "Unassigned", label: flightText("Unassigned") });
     picker.preferences(anchor, flightText("Change role"), roles, user.role, role => {
       picker.close(true);
@@ -229,7 +229,7 @@
       formRevision++;
       const users = officeUsers();
       form.elements.namedItem("role").replaceChildren(...listDemoRoles(users, rolesKey)
-        .map(role => new Option(flightText(role.name), role.name)));
+        .map(role => new Option(demoRoleLabel(role.name), role.name)));
       form.reset();
       saveButton.disabled = false;
       form.elements.namedItem("role").value = agency ? AGENCY_AGENT_ROLE : "Sales Executive";

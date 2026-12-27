@@ -36,7 +36,8 @@
 }
 .role-list-choice[aria-current="true"] .role-count { background: var(--red); color: #fff; }
 #create-role { width: 100%; }
-#assign-role { min-width: 10rem; }
+#assign-role, #role-add-agency { min-width: 10rem; }
+#role-add-agency { text-decoration: none; }
 .role-action { min-height: 44px; font-size: 14px; }
 .role-heading, .role-actions, .role-bulk {
   display: flex;

@@ -238,6 +238,8 @@
     const directory = agencyDirectory();
     const showAgencies = current.name === AGENCY_AGENT_ROLE;
     members = users.filter(user => user.role === current.name);
+    $("#assign-role").hidden = showAgencies;
+    $("#role-add-agency").hidden = !showAgencies;
     $("#role-agencies").hidden = !showAgencies;
     if (showAgencies) renderAgencies(directory);
     for (const username of selection) {
@@ -299,7 +301,7 @@
           [{ value: "remove", label: flightText("Remove from role") }], "", () => {
             picker.close();
             removeMembers([user.username]);
-            $("#assign-role").focus();
+            $("#assign-role:not([hidden]), #role-add-agency:not([hidden])")?.focus();
           });
       });
       actionsCell.append(actions);
@@ -311,7 +313,7 @@
   }
 
   function roleLabel(role) {
-    return DEFAULT_DEMO_ROLES.some(item => item.name === role.name) ? flightText(role.name) : role.name;
+    return DEFAULT_DEMO_ROLES.some(item => item.name === role.name) ? demoRoleLabel(role.name) : role.name;
   }
 
   function saveAssignments(usernames, role) {
@@ -613,7 +615,9 @@
     if (editing?.fixed) return;
     const values = new FormData(roleForm);
     const name = editing?.name ?? values.get("name").trim();
-    const existing = listDemoRoles(roleUsers(), rolesKey).some(role => role.name.toLowerCase() === name.toLowerCase());
+    const normalizedName = name.toLowerCase();
+    const existing = listDemoRoles(roleUsers(), rolesKey).some(role => role.name.toLowerCase() === normalizedName
+      || (role.name === AGENCY_AGENT_ROLE && ["agency", roleLabel(role).toLowerCase()].includes(normalizedName)));
     if (!name || (!editing && (existing || name.toLowerCase() === "unassigned"))) {
       errorFor(roleForm).textContent = flightText(name ? "This role name is already in use." : "Enter a role name.");
       roleForm.elements.namedItem("name").focus();
@@ -680,7 +684,7 @@
   });
   $("#remove-selected-members").addEventListener("click", () => {
     removeMembers([...selection]);
-    $("#assign-role").focus();
+    $("#assign-role:not([hidden]), #role-add-agency:not([hidden])")?.focus();
   });
   function refreshAgencyPermissions() {
     if (roleForm.hidden) {

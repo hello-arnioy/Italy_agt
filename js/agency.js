@@ -387,4 +387,11 @@
       render();
     },
   });
+  const url = new URL(location.href);
+  if (url.searchParams.get("create") === "1") {
+    url.searchParams.delete("create");
+    history.replaceState(history.state, "", url);
+    create.focus({ preventScroll: true });
+    create.click();
+  }
 })();
