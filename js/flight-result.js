@@ -1277,7 +1277,7 @@
 
   function measureStickyFilters() {
     const pinnedToBottom = bottomEdge < headerEdge && Math.abs(lastFilterTop - bottomEdge) < 1;
-    headerEdge = resultsHeader.getBoundingClientRect().height;
+    headerEdge = resultsHeader.getBoundingClientRect().height + 32;
     bottomEdge = Math.min(headerEdge, window.innerHeight - resultFilters.getBoundingClientRect().height);
     if (pinnedToBottom) lastFilterTop = bottomEdge;
     positionStickyFilters();
