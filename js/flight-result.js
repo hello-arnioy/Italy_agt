@@ -381,7 +381,9 @@
     const mobileToggle = $("#toggle-result-filters");
     mobileToggle.textContent = flightText(mobileToggle.getAttribute("aria-expanded") === "true" ? "Hide filters" : "Show filters");
     const query = FlightSearchPicker.searchText($("#find-airline").value);
-    const pool = query || browsing ? supportedAirlines : supportedAirlines.filter((code, index) => index < 7 || request.airlines.includes(code));
+    const selectedAirlines = supportedAirlines.filter(code => request.airlines.includes(code));
+    const preview = new Set([...selectedAirlines, ...supportedAirlines]);
+    const pool = query || browsing ? supportedAirlines : [...preview].slice(0, 4);
     const list = $("#result-airlines");
     list.replaceChildren();
     for (const code of pool) {
