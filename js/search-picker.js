@@ -672,6 +672,8 @@ class FlightSearchPicker {
     childHint.id = "child-birth-hint";
     childSection.append(childFields, childHint);
     const { min, max } = flightChildBirthDateRange(departure, lastDate);
+    const today = FlightSearchPicker.dateKey(new Date());
+    const defaultChildBirthDate = flightBirthDateAnniversary(today, 2);
 
     const renderChildFields = (initialDates = []) => {
       while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
@@ -691,10 +693,9 @@ class FlightSearchPicker {
         label.append(make("span", flightText("CHILD {number} · Date of Birth", { number: index + 1 })));
         entry.append(label, control);
         childFields.append(entry);
-        const departureYear = Number(departure.slice(0, 4));
         const dateField = this.dateField(input, control, {
           title: label.firstElementChild.textContent,
-          viewDate: (departureYear - 6) + departure.slice(4),
+          viewDate: defaultChildBirthDate,
           requiredMessage: "Enter a date of birth.",
           validateDate(date) {
             if (!isFlightChildBirthDate(date, departure)) {
