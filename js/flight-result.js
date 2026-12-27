@@ -67,6 +67,7 @@
   window.addEventListener("scroll", hideBaggagePopup, true);
   window.addEventListener("resize", hideBaggagePopup);
   const supportedAirlines = Object.keys(AIRLINES);
+  let resultAirlines = new Set();
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
   const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
     ? Math.min(providedExpiry, Date.now() + DEMO_OFFER_DURATION)
@@ -381,9 +382,10 @@
     const mobileToggle = $("#toggle-result-filters");
     mobileToggle.textContent = flightText(mobileToggle.getAttribute("aria-expanded") === "true" ? "Hide filters" : "Show filters");
     const query = FlightSearchPicker.searchText($("#find-airline").value);
+    const availableAirlines = supportedAirlines.filter(code => resultAirlines.has(code));
     const selectedAirlines = supportedAirlines.filter(code => request.airlines.includes(code));
-    const preview = new Set([...selectedAirlines, ...supportedAirlines]);
-    const pool = query || browsing ? supportedAirlines : [...preview].slice(0, 4);
+    const ordered = [...new Set([...availableAirlines, ...selectedAirlines, ...supportedAirlines])];
+    const pool = query || browsing ? ordered : ordered.slice(0, 4);
     const list = $("#result-airlines");
     list.replaceChildren();
     for (const code of pool) {
@@ -1084,6 +1086,8 @@
   function renderList() {
     hideBaggagePopup();
     const matches = sortMatches(visibleMatches(request));
+    resultAirlines = new Set(matches.map(match => match.code));
+    renderFilters();
     $("#result-count").textContent = flightText(matches.length === 1 ? "{count} Available Flight" : "{count} Available Flights", { count: matches.length });
     const list = $("#flight-list");
     list.replaceChildren(...matches.map(buildCard));
@@ -1100,7 +1104,6 @@
   function render() {
     renderHeading();
     renderFareCalendar();
-    renderFilters();
     renderAdvancedFilters();
     renderList();
     renderTimer();
@@ -1194,7 +1197,6 @@
     Object.assign(filters, otherFilters);
     if (budget !== undefined) filters.budget = { min: null, max: budget };
     if (airlines.length) request.airlines = airlines;
-    renderFilters();
     updateResultFilters();
     setSmartFeedback("Filters applied. Check your selections below.");
   });
