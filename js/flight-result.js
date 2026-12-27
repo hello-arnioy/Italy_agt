@@ -6,6 +6,7 @@
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
   let submittedSearch = readFlightSearch(null);
   const original = submittedSearch ?? readFlightSearch();
+  let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
   const fareCalendar = $("#fare-calendar");
   const fareCalendarToggle = $("#toggle-fare-calendar");
@@ -725,6 +726,7 @@
     const target = new URL(flightSearchUrl("flight-booking.html", request, expiry), location.href);
     target.searchParams.set("offer", match.id);
     target.searchParams.set("fare", fare.id);
+    if (searchActivityId) target.searchParams.set("activity", searchActivityId);
     location.assign(target);
   }
 
@@ -1007,10 +1009,11 @@
     updateVisibleFareArrows();
     if (!matches.length) list.append(flightElement("p", flightText("No sample flights match the selected filters."), "result-empty"));
     for (const button of $$("[data-sort]")) button.setAttribute("aria-pressed", String(button.dataset.sort === sort));
-    if (submittedSearch) {
-      recordSearchActivity(submittedSearch, matches.length);
-      submittedSearch = null;
+    if (submittedSearch && !searchActivityId) {
+      searchActivityId = recordSearchActivity(original, matches.length);
+      history.replaceState({ ...history.state, searchActivityId }, "");
     }
+    submittedSearch = null;
   }
 
   function render() {

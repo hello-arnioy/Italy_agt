@@ -23,17 +23,25 @@ function readSearchActivity() {
 }
 
 function recordSearchActivity(request, results) {
+  const { childDetailsId, ...search } = request;
   const entry = {
+    id: crypto.randomUUID(),
     at: Date.now(),
     route: activityRoute(request),
     trip: request.trip,
     departure: request.legs[0].date,
     results,
+    search,
   };
   try {
-    const recent = readSearchActivity().slice(0, 99);
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 29);
+    cutoff.setHours(0, 0, 0, 0);
+    const recent = readSearchActivity().filter(item => item.at >= cutoff.getTime());
     sessionStorage.setItem(SEARCH_ACTIVITY_KEY, JSON.stringify([entry, ...recent]));
+    return entry.id;
   } catch {
     // Flight results remain usable if storage is unavailable.
+    return null;
   }
 }

@@ -34,7 +34,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     return gdsByCode.get(String(record.gds ?? "").toLowerCase().replace(/\s+/g, ""));
   }
   const filters = {
-    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight status (all)", options: ["Booked", "Ticketed", "Cancelled"], selected: new Set() },
+    status: { anchor: $("#booking-status-filter"), title: "Flight Status", all: "Flight status (all)", options: ["Booked", "Ticketed", "Cancelled", "Voided", "Refunded", "Reissued"], selected: new Set() },
     gds: { anchor: $("#booking-gds-filter"), title: "GDS", all: "GDS (all)", options: gdsOptions, selected: new Set() },
     size: { anchor: $("#booking-page-size"), title: "Per page", options: ["10", "25", "50", "100"], value: "10" },
   };

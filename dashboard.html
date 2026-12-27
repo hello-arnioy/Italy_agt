@@ -8,18 +8,18 @@
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/dashboard.css?v=recent-searches">
+  <link rel="stylesheet" href="css/dashboard.css?v=dashboard-overview">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=shared-calendar-popup" defer></script>
+  <script src="js/flight-language.js?v=dashboard-overview" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/flight-search.js?v=shared-calendar-popup" defer></script>
-  <script src="js/booking-records.js?v=dashboard" defer></script>
-  <script src="js/search-activity.js" defer></script>
-  <script src="js/dashboard-sample.js?v=dashboard-review" defer></script>
-  <script src="js/dashboard.js?v=recent-searches" defer></script>
+  <script src="js/booking-records.js?v=dashboard-overview" defer></script>
+  <script src="js/search-activity.js?v=dashboard-overview" defer></script>
+  <script src="js/dashboard-sample.js?v=dashboard-overview" defer></script>
+  <script src="js/dashboard.js?v=dashboard-overview" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -41,35 +41,103 @@
       </header>
 
       <main id="dashboard" tabindex="-1">
-        <h1 data-i18n>Dashboard</h1>
+        <div class="dashboard-title">
+          <h1 data-i18n>Dashboard</h1>
+          <a id="dashboard-sample-link" href="dashboard.html?demo=1" data-i18n>Preview sample data</a>
+        </div>
         <div id="dashboard-preview" hidden>
           <span data-i18n>Dashboard sample data</span>
           <a href="dashboard.html" data-i18n>Exit preview</a>
         </div>
-        <div class="dashboard-metrics">
-          <a class="dashboard-metric" data-booking-scope="awaiting" href="booking-retrieve.html?scope=awaiting">
-            <span data-i18n>Awaiting Ticketing</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
-          </a>
-          <a class="dashboard-metric" data-booking-scope="deadlines" href="booking-retrieve.html?scope=deadlines">
-            <span data-i18n>Time Limits Today</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
-          </a>
-          <a class="dashboard-metric" data-booking-scope="departures" href="booking-retrieve.html?scope=departures">
-            <span data-i18n>Departures Today</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
-          </a>
-          <a class="dashboard-metric" data-booking-scope="ticketed" href="booking-retrieve.html?scope=ticketed">
-            <span data-i18n>Ticketed Today</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
-          </a>
-        </div>
+        <section class="dashboard-today" aria-labelledby="dashboard-today-title">
+          <h2 id="dashboard-today-title" data-i18n>Today</h2>
+          <div class="dashboard-metrics">
+            <a class="dashboard-metric" data-booking-scope="created" href="booking-retrieve.html?scope=created">
+              <span data-i18n>PNRs created</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+            <a class="dashboard-metric" data-booking-scope="ticketed" href="booking-retrieve.html?scope=ticketed">
+              <span data-i18n>Ticketed</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+            <a class="dashboard-metric" data-booking-scope="deadlines" href="booking-retrieve.html?scope=deadlines">
+              <span data-i18n>Time limits</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+            <a class="dashboard-metric" data-booking-scope="cancelled" href="booking-retrieve.html?scope=cancelled">
+              <span data-i18n>Cancelled</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+            <a class="dashboard-metric" data-booking-scope="voided" href="booking-retrieve.html?scope=voided">
+              <span data-i18n>Voided</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+            <a class="dashboard-metric" data-booking-scope="departures" href="booking-retrieve.html?scope=departures">
+              <span data-i18n>Departures Today</span><strong>0</strong><img class="ink-icon" src="assets/icons/open.svg" alt="">
+            </a>
+          </div>
+        </section>
         <section class="dashboard-section" aria-labelledby="needs-attention">
-          <div class="dashboard-section-heading"><h2 id="needs-attention" data-i18n>Needs Attention</h2></div>
+          <div class="dashboard-section-heading">
+            <h2 id="needs-attention" data-i18n>Needs Attention</h2>
+            <a id="dashboard-awaiting" href="booking-retrieve.html?scope=awaiting" data-i18n>Awaiting Ticketing</a>
+          </div>
+          <p class="dashboard-description" data-i18n>Bookings with a ticketing deadline today.</p>
           <p class="dashboard-scroll-hint" id="attention-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
           <div class="dashboard-table" role="region" aria-labelledby="needs-attention" tabindex="0" hidden>
             <table aria-labelledby="needs-attention">
-              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Time Left</th></tr></thead>
+              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Time Limit</th><th scope="col" data-i18n>Time Left</th><th scope="col" data-i18n>Action</th></tr></thead>
               <tbody id="dashboard-attention"></tbody>
             </table>
           </div>
           <p class="dashboard-empty" data-i18n>No ticketing deadlines in this tab.</p>
+        </section>
+        <div class="dashboard-lower">
+          <section class="dashboard-section" aria-labelledby="recent-bookings">
+            <div class="dashboard-section-heading">
+              <h2 id="recent-bookings" data-i18n>Recent Bookings</h2>
+              <a id="dashboard-booking-list" href="booking-retrieve.html" data-i18n>Booking List</a>
+            </div>
+            <p class="dashboard-description" data-i18n>Booking requests are saved in this tab.</p>
+            <p class="dashboard-scroll-hint" id="bookings-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+            <div class="dashboard-table" role="region" aria-labelledby="recent-bookings" tabindex="0" hidden>
+              <table aria-labelledby="recent-bookings">
+                <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Departure</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Action</th></tr></thead>
+                <tbody id="dashboard-bookings"></tbody>
+              </table>
+            </div>
+            <div class="dashboard-empty">
+              <p data-i18n>No reservations in this tab yet.</p>
+              <a href="flight-search.html" data-i18n>Flight Search</a>
+            </div>
+          </section>
+          <section class="dashboard-section dashboard-search-section" aria-labelledby="recent-searches">
+            <div class="dashboard-section-heading"><h2 id="recent-searches" data-i18n>Recent searches</h2></div>
+            <p class="dashboard-description" data-i18n>Select a search to run it again.</p>
+            <ul id="dashboard-searches" class="dashboard-searches"></ul>
+            <p id="dashboard-search-empty" class="dashboard-empty" hidden data-i18n>Recent searches will appear here.</p>
+          </section>
+        </div>
+        <section class="dashboard-section" aria-labelledby="search-report">
+          <div class="dashboard-section-heading"><h2 id="search-report" data-i18n>Search report</h2></div>
+          <p class="dashboard-description" data-i18n>Search activity, booking conversion, and the most searched routes.</p>
+          <div class="dashboard-reports">
+            <div>
+              <p class="dashboard-scroll-hint" id="search-period-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+              <div class="dashboard-table" role="region" aria-labelledby="search-period-caption" tabindex="0">
+                <table>
+                  <caption id="search-period-caption" class="visually-hidden" data-i18n>Search activity by period</caption>
+                  <thead><tr><th scope="col" data-i18n>Period</th><th scope="col" data-i18n>Searches</th><th scope="col" data-i18n>Bookings</th><th scope="col" data-i18n>Conversion</th><th scope="col" data-i18n>No offers</th></tr></thead>
+                  <tbody id="dashboard-search-periods"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <p class="dashboard-scroll-hint" id="search-route-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
+              <div class="dashboard-table" role="region" aria-labelledby="search-routes-caption" tabindex="0">
+                <table>
+                  <caption id="search-routes-caption" class="visually-hidden" data-i18n>Top routes (30 days)</caption>
+                  <thead><tr><th scope="col" data-i18n>Top routes (30 days)</th><th scope="col" data-i18n>Searches</th><th scope="col" data-i18n>Bookings</th></tr></thead>
+                  <tbody id="dashboard-search-routes"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </section>
         <div class="dashboard-charts">
           <section class="dashboard-section" aria-labelledby="daily-bookings-title">
@@ -89,33 +157,7 @@
             <p id="dashboard-status-empty" class="dashboard-empty" data-i18n>No bookings yet.</p>
           </section>
         </div>
-        <div class="dashboard-lower">
-          <section class="dashboard-section" aria-labelledby="recent-bookings">
-            <div class="dashboard-section-heading">
-              <h2 id="recent-bookings" data-i18n>Recent Bookings</h2>
-              <a id="dashboard-booking-list" href="booking-retrieve.html" data-i18n>Booking List</a>
-            </div>
-            <p class="dashboard-scroll-hint" id="bookings-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
-            <div class="dashboard-table" role="region" aria-labelledby="recent-bookings" tabindex="0" hidden>
-              <table aria-labelledby="recent-bookings">
-                <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" data-i18n>Departure</th><th scope="col" data-i18n>Status</th></tr></thead>
-                <tbody id="dashboard-bookings"></tbody>
-              </table>
-            </div>
-            <div class="dashboard-empty">
-              <p data-i18n>No reservations in this tab yet.</p>
-              <a href="flight-search.html" data-i18n>Flight Search</a>
-            </div>
-          </section>
-        </div>
-        <section class="dashboard-section recent" aria-labelledby="recent-searches">
-          <div class="section-heading">
-            <h2 id="recent-searches" data-i18n>Recent searches</h2>
-            <button type="button" class="text-link" data-i18n>Clear history</button>
-          </div>
-          <div id="dashboard-searches" class="history"></div>
-          <p id="dashboard-search-empty" class="history-empty" hidden data-i18n>Recent searches will appear here.</p>
-        </section>
+        <p id="dashboard-action-feedback" class="visually-hidden" role="status"></p>
       </main>
     </div>
   </div>

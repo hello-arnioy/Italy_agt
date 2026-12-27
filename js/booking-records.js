@@ -111,9 +111,12 @@ function bookingUrl(reference) {
 
 const BOOKING_DASHBOARD_FILTERS = {
   awaiting: "Awaiting Ticketing",
+  created: "PNRs created",
   deadlines: "Time Limits Today",
   departures: "Departures Today",
   ticketed: "Ticketed Today",
+  cancelled: "Cancelled Today",
+  voided: "Voided Today",
 };
 
 function bookingDeparture(record) {
@@ -132,8 +135,15 @@ function bookingCalendarDay(value) {
 function matchesDashboardFilter(record, filter, today) {
   switch (filter) {
     case "awaiting": return record.status === "Booked";
+    case "created": return bookingCalendarDay(record.created) === today;
     case "deadlines": return record.status === "Booked" && bookingCalendarDay(record.expires) === today;
-    case "departures": return record.status !== "Cancelled" && bookingDeparture(record) === today;
+    case "departures": return !["Cancelled", "Voided", "Refunded"].includes(record.status) && bookingDeparture(record) === today;
+    case "cancelled":
+    case "voided": {
+      const status = filter === "cancelled" ? "Cancelled" : "Voided";
+      const event = record.events?.findLast(entry => entry.action === status);
+      return bookingCalendarDay(event?.at) === today;
+    }
     case "ticketed": {
       const issued = record.ticketed ?? record.events?.findLast(event => event.action === "Ticketed")?.at;
       return record.status === "Ticketed" && bookingCalendarDay(issued) === today;

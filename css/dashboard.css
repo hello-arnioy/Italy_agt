@@ -1,6 +1,6 @@
 .dashboard-page .work-area { min-width: 0; background: var(--soft); }
 #dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-end: 2rem; }
-.dashboard-section-heading, #dashboard-preview {
+.dashboard-title, .dashboard-section-heading, #dashboard-preview {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -9,14 +9,18 @@
 }
 #dashboard h1 { margin: 0; font-size: 2rem; }
 #dashboard-preview { padding: .65rem .85rem; border-inline-start: 2px solid var(--red); background: var(--selected); font-size: .8rem; }
-.dashboard-metrics, .dashboard-charts { display: grid; gap: .9rem; }
-.dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dashboard-metrics, .dashboard-charts, .dashboard-lower, .dashboard-reports { display: grid; gap: .9rem; }
+.dashboard-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .dashboard-charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dashboard-lower { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dashboard-reports { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dashboard-reports > div { min-width: 0; }
 .dashboard-metric, .dashboard-section { min-width: 0; padding: 1rem; background: var(--paper); }
+.dashboard-section { border: 1px solid var(--faint-line); }
 .dashboard-metric {
   position: relative;
   display: grid;
-  align-content: start;
+  grid-template-rows: 1fr auto;
   gap: .55rem;
   border: 1px solid var(--faint-line);
   text-decoration: none;
@@ -24,11 +28,13 @@
 .dashboard-metric:is(:hover, :focus-visible) { border-color: var(--focus-ring); background: var(--selected); }
 .dashboard-metric span { padding-inline-end: 1.35rem; color: var(--body-ink); font-size: .85rem; font-weight: 600; }
 .dashboard-metric strong { font: 700 2rem/1.15 var(--mono); }
-.dashboard-metric[data-booking-scope="deadlines"] strong { color: var(--accent-text); }
+.dashboard-metric:is([data-booking-scope="created"], [data-booking-scope="deadlines"]) strong { color: var(--accent-text); }
 .dashboard-metric img { position: absolute; top: 1rem; inset-inline-end: .85rem; width: 1rem; }
 .dashboard-section-heading { margin-bottom: .8rem; }
-.dashboard-section h2 { margin: 0; font-size: 1.1rem; }
-.dashboard-section-heading a, #dashboard-preview a { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
+.dashboard-section h2, .dashboard-today h2 { margin: 0; font-size: 1.1rem; }
+.dashboard-today h2 { margin-bottom: .8rem; }
+.dashboard-section-heading a, #dashboard-preview a, #dashboard-sample-link { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
+.dashboard-description { margin: -.15rem 0 1rem; color: var(--muted); font-size: .83rem; line-height: 1.5; }
 .dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: .8rem; }
 .dashboard-chart-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
 .dashboard-chart-legend > span::before { content: ""; width: .65rem; height: .65rem; background: var(--series-color); }
@@ -70,19 +76,62 @@
 .dashboard-table a:focus-visible { outline-offset: 1px; }
 .dashboard-table th { height: 44px; background: var(--table-head); font-family: var(--mono); }
 .dashboard-table td { height: 40px; }
-.dashboard-table tbody tr { cursor: pointer; }
+.dashboard-table tbody tr:has(.dashboard-pnr) { cursor: pointer; }
 .dashboard-table tbody tr:nth-child(even) { background: var(--soft); }
 .dashboard-table tbody tr:is(:hover, :focus-within) { background: var(--selected); }
 .dashboard-pnr { font-family: var(--mono); font-weight: 700; text-decoration: none; }
 .dashboard-table tr:is(:hover,:focus-within) .dashboard-pnr { color: var(--accent-text); text-decoration: underline; }
-.dashboard-table .booking-status-badge[data-status="Booked"] { background: var(--soft); color: var(--body-ink); }
+.dashboard-table .booking-status-badge:is([data-status="Booked"], [data-status="Reissued"], [data-status$="requested"]) {
+  background: light-dark(#fff5df, #382819);
+  color: light-dark(#954600, #ffcc86);
+}
+.dashboard-table .booking-status-badge:is([data-status="Voided"], [data-status="Schedule change"]) {
+  background: var(--status-negative-bg);
+  color: var(--status-negative-ink);
+}
+.dashboard-booking-status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding-block: .4rem; }
+.dashboard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding-block: .4rem; }
+.dashboard-actions:has(> :nth-child(2)) { min-width: 8.5rem; }
+.dashboard-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.85rem;
+  padding: .28rem .5rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: .74rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dashboard-action:not(.primary):hover { border-color: var(--accent-text); color: var(--accent-text); }
+.dashboard-action.primary { background: var(--red); border-color: var(--red); }
+.dashboard-action.primary:hover { background: #bb1c1d; }
+.dashboard-searches { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.dashboard-search-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .35rem .5rem;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+.dashboard-search-card:hover { border-color: var(--accent-text); background: var(--selected); }
+.dashboard-search-card strong { font: 600 .8rem/1.45 var(--mono); overflow-wrap: anywhere; }
+.dashboard-search-card small { grid-column: 1; color: var(--muted); font-size: .75rem; }
+.dashboard-search-card img { width: 1rem; }
+.dashboard-reports :is(th, td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
+.dashboard-reports tbody th { height: 40px; background: transparent; font-weight: 600; }
 .dashboard-time-left { display: inline-block; padding: .2rem .4rem; font-family: var(--mono); font-weight: 700; }
 .dashboard-time-left[data-overdue="true"] { background: var(--status-negative-bg); color: var(--status-negative-ink); }
 .dashboard-time-left[data-overdue="false"] { background: var(--selected); color: var(--accent-text); }
-.dashboard-section.recent { margin-top: 0; }
 .dashboard-empty { padding: 1rem 0; color: var(--muted); font-size: .85rem; }
 .dashboard-empty a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); text-underline-offset: .2em; }
-@media (max-width: 1200px) { .dashboard-charts { grid-template-columns: 1fr; } }
+@media (max-width: 1200px) {
+  .dashboard-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard-charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 1050px) { .dashboard-lower, .dashboard-reports { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 940px) { .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   #dashboard { gap: 1rem; }

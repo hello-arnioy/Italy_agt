@@ -271,6 +271,7 @@
     }
     const record = {
       created: Date.now(), expires, status: "Booked", request, fare, segments,
+      searchActivityId: params.get("activity") || undefined,
       pricing: bookingPricing(request.travelers, fare.price, $("#currency-button").textContent),
       contact: { email: $("#contact-email").value.trim(), phone: number },
       passengers: cards.map(({ fields, type, dateControls }) => {

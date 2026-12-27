@@ -279,4 +279,8 @@
     title: record ? "Retrieve | Popular Travels & Tours" : listTitle + " | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
+  if (record?.status === "Booked" && params.get("action") === "issue") {
+    history.replaceState(history.state, "", bookingUrl(record.reference));
+    actions.issue();
+  }
 })();
