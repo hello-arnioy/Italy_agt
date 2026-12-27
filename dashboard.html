@@ -8,18 +8,18 @@
   <title>Dashboard | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/dashboard.css?v=dashboard-overview">
+  <link rel="stylesheet" href="css/dashboard.css?v=shared-search-cards">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=dashboard-overview" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=company-super-admin" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/flight-search.js?v=shared-calendar-popup" defer></script>
+  <script src="js/flight-search.js?v=shared-search-cards" defer></script>
   <script src="js/booking-records.js?v=dashboard-overview" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/dashboard-sample.js?v=dashboard-overview" defer></script>
-  <script src="js/dashboard.js?v=dashboard-overview" defer></script>
+  <script src="js/dashboard.js?v=shared-search-cards" defer></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#dashboard" data-i18n>Skip to dashboard</a>
@@ -109,7 +109,7 @@
           <section class="dashboard-section dashboard-search-section" aria-labelledby="recent-searches">
             <div class="dashboard-section-heading"><h2 id="recent-searches" data-i18n>Recent searches</h2></div>
             <p class="dashboard-description" data-i18n>Select a search to run it again.</p>
-            <ul id="dashboard-searches" class="dashboard-searches"></ul>
+            <div id="dashboard-searches" class="history"></div>
             <p id="dashboard-search-empty" class="dashboard-empty" hidden data-i18n>Recent searches will appear here.</p>
           </section>
         </div>

@@ -92,29 +92,12 @@
     return group;
   }
 
-  function renderSearches(entries, dateLabel, number) {
-    const time = new Intl.DateTimeFormat(flightLocale(), { hour: "2-digit", minute: "2-digit" });
-    const recent = entries.filter(entry => entry.search).slice(0, 5);
-    const searches = recent.length ? recent : readFlightHistory([]).map(search => ({
-      search, route: activityRoute(search), departure: search.legs[0].date,
-    }));
+  function renderSearches(entries) {
+    const recent = entries.filter(entry => entry.search).slice(0, 5).map(entry => entry.search);
+    const searches = recent.length ? recent : readFlightHistory([]);
     $("#dashboard-search-empty").hidden = searches.length > 0;
-    $("#dashboard-searches").replaceChildren(...searches.map(entry => {
-      const row = make("li", "");
-      const link = make("a", "", "dashboard-search-card");
-      link.href = flightSearchUrl("flight-loading.html", entry.search);
-      const count = travelerCount(entry.search.travelers);
-      const travelers = t(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
-      const meta = [
-        entry.at && time.format(entry.at),
-        entry.search.airlines.map(code => AIRLINES[code]).filter(Boolean).join(", "),
-        Number.isFinite(entry.results) && t(entry.results === 1 ? "{count} offer" : "{count} offers", { count: number.format(entry.results) }),
-      ].filter(Boolean);
-      link.append(make("strong", `${entry.route} · ${dateLabel(entry.departure)} · ${travelers}`), flightIcon("open", "ink-icon"));
-      if (meta.length) link.append(make("small", meta.join(" · ")));
-      row.append(link);
-      return row;
-    }));
+    $("#dashboard-searches").replaceChildren(...searches.map(search =>
+      recentFlightSearchCard(search, { targetPage: "flight-loading.html" })));
   }
 
   function reportRow(label, values) {
@@ -299,7 +282,7 @@
     renderBookingStatus(records, number);
 
     const searches = BOOKING_DEMO_PREVIEW ? dashboardSampleSearches(records) : readSearchActivity();
-    renderSearches(searches, dateLabel, number);
+    renderSearches(searches);
     renderSearchReport(searches, records, now, number);
   }
 

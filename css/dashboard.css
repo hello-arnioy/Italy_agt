@@ -106,20 +106,7 @@
 .dashboard-action:not(.primary):hover { border-color: var(--accent-text); color: var(--accent-text); }
 .dashboard-action.primary { background: var(--red); border-color: var(--red); }
 .dashboard-action.primary:hover { background: #bb1c1d; }
-.dashboard-searches { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
-.dashboard-search-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: .35rem .5rem;
-  padding: .7rem;
-  border: 1px solid var(--line);
-  text-decoration: none;
-}
-.dashboard-search-card:hover { border-color: var(--accent-text); background: var(--selected); }
-.dashboard-search-card strong { font: 600 .8rem/1.45 var(--mono); overflow-wrap: anywhere; }
-.dashboard-search-card small { grid-column: 1; color: var(--muted); font-size: .75rem; }
-.dashboard-search-card img { width: 1rem; }
+.dashboard-search-section .history { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
 .dashboard-reports :is(th, td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
 .dashboard-reports tbody th { height: 40px; background: transparent; font-weight: 600; }
 .dashboard-time-left { display: inline-block; padding: .2rem .4rem; font-family: var(--mono); font-weight: 700; }
