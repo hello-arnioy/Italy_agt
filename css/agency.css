@@ -2,10 +2,6 @@
 .agency-page #catalog-table tr > :last-child { width: auto; padding: .5rem .75rem; text-align: start; }
 .agency-page #catalog-table td:nth-child(4) { font-family: inherit; }
 .agency-page #catalog-table td:nth-child(6) { font-family: var(--mono); }
-.agency-page .user-status[data-status="Rejected"] {
-  background: var(--status-negative-bg);
-  color: var(--status-negative-ink);
-}
 .agency-page .filter-date { grid-column: auto; }
 .agency-page #catalog-filters .user-select { white-space: nowrap; overflow: hidden; }
 .agency-page:has(#catalog-filters .user-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] {

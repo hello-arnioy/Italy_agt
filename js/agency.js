@@ -25,6 +25,8 @@
   const catalogCodes = new Set(ROLE_PERMISSION_CATALOG.flatMap(entry =>
     Object.values(entry.groups).flatMap(rows => rows.flatMap(row => row.steps?.map(([code]) => code) ?? [row.code]))));
   const sampleDates = ["2026-12-15", "2026-11-21", "2027-02-10"];
+  const agencyStatuses = ["Active", "Inactive", "Pending"];
+  const legacyStatuses = new Map([["Approved", "Active"], ["Rejected", "Inactive"]]);
   const seedAgencies = new Map();
   for (const person of MASS_PERMISSION_PEOPLE) {
     if (person.officeType === "agency" && !seedAgencies.has(person.office)) {
@@ -44,7 +46,7 @@
     email: record.username.toLowerCase() + "@example.com",
     validity: sampleDates[index % sampleDates.length],
     verification: "No Submission",
-    status: ["Approved", "Pending", "Approved", "Rejected"][index % 4],
+    status: ["Active", "Pending", "Active", "Inactive"][index % 4],
   }));
   let step = 0;
   let scope = "gds";
@@ -57,7 +59,10 @@
   let filtered = [];
 
   const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-  const allRecords = () => [...samples, ...readCreatedAgencies()];
+  const allRecords = () => [...samples, ...readCreatedAgencies().map(record => ({
+    ...record,
+    status: agencyStatuses.includes(record.status) ? record.status : legacyStatuses.get(record.status) ?? "Pending",
+  }))];
   const countryCodes = [...new Set(Object.values(AIRPORTS).map(([, , , code]) => code).filter(Boolean))];
 
   function renderCountries() {
@@ -180,7 +185,7 @@
   }
 
   bindOptions($("#agency-status"), "Agency status", [
-    ["", "Agency status (all)"], ...["Approved", "Pending", "Rejected"].map(label => [label, label]),
+    ["", "Agency status (all)"], ...agencyStatuses.map(label => [label, label]),
   ], () => status, value => { status = value; });
   bindOptions($("#catalog-sort"), "Sort by name", [
     ["ascending", "Sort by Name (A–Z)"], ["descending", "Sort by Name (Z–A)"],
