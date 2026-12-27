@@ -10,6 +10,7 @@ const DEMO_PERMISSIONS = ["Manage users", "Manage roles", "Manage bookings", "Vi
 const DEFAULT_DEMO_ROLES = [
   { name: "Super Admin", description: "Full control over system settings and user management.", permissions: DEMO_PERMISSIONS, fixed: true },
   { name: "Admin", description: "Manage users and daily agency operations.", permissions: ["Manage users", "Manage bookings", "View payments"], fixed: true },
+  { name: "Agency/Agent", description: "Find and view bookings.", permissions: ["Manage bookings"], fixed: true },
   { name: "Sales Executive", description: "Manage bookings and view payment activity.", permissions: ["Manage bookings", "View payments"] },
   { name: "Customer Support", description: "Help travelers with their bookings.", permissions: ["Manage bookings"] },
 ];

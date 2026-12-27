@@ -640,6 +640,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Custom roles": "Ruoli personalizzati",
   "Super Admin": "Super amministratore",
   Admin: "Amministratore",
+  "Agency/Agent": "Agenzia/Agente",
+  "Find and view bookings.": "Cerca e visualizza le prenotazioni.",
   "Customer Support": "Assistenza clienti",
   Unassigned: "Non assegnato",
   "Full control over system settings and user management.": "Controllo completo delle impostazioni di sistema e della gestione degli utenti.",
