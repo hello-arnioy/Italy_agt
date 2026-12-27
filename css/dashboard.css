@@ -54,7 +54,7 @@
   padding-top: 1.3rem;
   border-bottom: 1px solid var(--line);
 }
-.daily-booking-bar { position: relative; width: 32%; max-width: 1.5rem; height: var(--bar-height); background: var(--series-color); }
+.daily-booking-bar { position: relative; width: 40%; height: var(--bar-height); background: var(--series-color); }
 .daily-booking-bar span {
   position: absolute;
   bottom: calc(100% + .2rem);
