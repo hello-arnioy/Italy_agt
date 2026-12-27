@@ -349,6 +349,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Sort flights": "Ordina i voli",
   Cheapest: "Più economici",
   Fastest: "Più rapidi",
+  Best: "Migliori",
   "Fares displayed are for all passengers.": "Le tariffe mostrate includono tutti i passeggeri.",
   "Round Trip": "Andata e ritorno",
   "One Way": "Solo andata",

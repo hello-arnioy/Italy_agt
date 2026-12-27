@@ -38,7 +38,7 @@
   gap: var(--space-sm);
   min-height: 2.75rem;
   padding: .5rem .75rem;
-  color: var(--status-positive-ink);
+  color: var(--accent-text);
   font-size: .9rem;
   font-weight: 500;
 }
@@ -353,7 +353,7 @@
   margin-bottom: 1.5rem;
 }
 .result-toolbar p { margin-top: .52rem; color: var(--muted); font-size: .9rem; }
-.result-sort { display: grid; grid-template-columns: 1fr 1fr; flex: 0 0 41.7%; background: var(--paper); }
+.result-sort { display: grid; grid-template-columns: repeat(3, 1fr); flex: 0 1 49%; background: var(--paper); }
 .result-sort button {
   display: flex;
   align-items: center;
@@ -365,7 +365,7 @@
   font-weight: 600;
   font-size: .9rem;
 }
-.result-sort :is(img, .sort-duration-icon) { width: var(--result-icon-size); height: var(--result-icon-size); flex: none; }
+.result-sort :is(img, svg, .sort-duration-icon) { width: var(--result-icon-size); height: var(--result-icon-size); flex: none; }
 .sort-duration-icon {
   background: currentColor;
   mask: var(--symbol-sort-fast) center / contain no-repeat;

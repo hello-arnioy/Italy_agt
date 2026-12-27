@@ -987,10 +987,21 @@
     $$(".fare-options:not([hidden])").forEach(updateFareArrows);
   }
 
+  function sortMatches(matches) {
+    if (sort === "price") return matches.sort((first, second) => first.price - second.price);
+    if (sort === "duration") return matches.sort((first, second) => first.duration - second.duration);
+    if (!matches.length) return matches;
+
+    const lowestPrice = Math.max(1, Math.min(...matches.map(match => match.price)));
+    const shortestDuration = Math.max(1, Math.min(...matches.map(match => match.duration)));
+    // Give the same weight to relative increases in fare and travel time.
+    const score = match => match.price / lowestPrice + match.duration / shortestDuration;
+    return matches.sort((first, second) => score(first) - score(second) || first.price - second.price);
+  }
+
   function renderList() {
     hideBaggagePopup();
-    const matches = visibleMatches(request).sort((first, second) =>
-      sort === "price" ? first.price - second.price : first.duration - second.duration);
+    const matches = sortMatches(visibleMatches(request));
     $("#result-count").textContent = flightText(matches.length === 1 ? "{count} Available Flight" : "{count} Available Flights", { count: matches.length });
     const list = $("#flight-list");
     list.replaceChildren(...matches.map(buildCard));
