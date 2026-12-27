@@ -241,6 +241,12 @@
   align-items: start;
   gap: var(--space-2xl);
 }
+@media (min-width: 701px) {
+  .result-filters {
+    position: sticky;
+    top: min(var(--results-header-height, 0px), calc(100dvh - var(--result-filters-height, 0px)));
+  }
+}
 .offer-timer {
   display: flex;
   flex-wrap: wrap;

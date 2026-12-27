@@ -1256,6 +1256,15 @@
   });
   modifyDialog.addEventListener("scroll", () => picker.position(), { passive: true });
 
+  const resultFilters = $(".result-filters");
+  const resultsHeader = $(".results-header");
+  const updateStickyFilters = new ResizeObserver(() => {
+    resultFilters.style.setProperty("--result-filters-height", `${resultFilters.getBoundingClientRect().height}px`);
+    resultFilters.style.setProperty("--results-header-height", `${resultsHeader.getBoundingClientRect().height}px`);
+  });
+  updateStickyFilters.observe(resultFilters);
+  updateStickyFilters.observe(resultsHeader);
+
   buildAdvancedFilters();
   setupFlightWorkspace(picker, {
     title: "Flight Result | Popular Travels & Tours",
