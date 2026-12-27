@@ -576,9 +576,7 @@
   });
 
   function detailIcon(name) {
-    const icon = flightElement("span", "", `detail-icon detail-icon-${name}`);
-    icon.setAttribute("aria-hidden", "true");
-    return icon;
+    return flightIcon(name, `detail-icon detail-icon-${name} ink-icon`);
   }
 
   function detailEndpoint(airport, localTime, showAirportName) {
@@ -627,6 +625,7 @@
     carrier.append(logo(flight.airline), flightElement("strong", AIRLINES[flight.airline]));
     const route = flightElement("h3", "", "detail-route");
     route.append(flightElement("span", routeLabel(flight.from)), detailIcon("takeoff"),
+      flightElement("span", flightText("To"), "visually-hidden"),
       flightElement("span", routeLabel(flight.to)));
     const summary = [dateLabel(flight.date, true), durationLabel(flight.minutes), stopLabel(flight)].join(" · ");
     section.append(carrier, route, flightElement("p", summary, "detail-journey-meta"));

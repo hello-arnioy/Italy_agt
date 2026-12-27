@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?v=sort-tab-styles">
+  <link rel="stylesheet" href="css/flight-result.css?v=flight-details-panel">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=best-sort" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=flight-date-range" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/flight-result.js?v=best-sort" defer></script>
+  <script src="js/flight-result.js?v=flight-details-panel" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -299,7 +299,9 @@
   <dialog id="flight-details-dialog" aria-labelledby="flight-details-title">
     <header class="flight-details-heading">
       <h2 id="flight-details-title" data-i18n>Flight Details</h2>
-      <button type="button" class="flight-details-close" data-close data-i18n-aria aria-label="Close" autofocus></button>
+      <button type="button" class="flight-details-close" data-close data-i18n-aria aria-label="Close" autofocus>
+        <img class="ink-icon" src="assets/icons/close.svg" alt="">
+      </button>
     </header>
     <div id="flight-details-body"></div>
   </dialog>
