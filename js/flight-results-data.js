@@ -25,7 +25,7 @@ function resultFarePlans(match, cabin) {
   const plans = cabin === "All"
     ? Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
       cabinFarePlans(match.code, category, match.basePrice * multiplier))
-    : cabinFarePlans(match.code, cabin === "Economy Standard" ? "Economy" : cabin, match.price);
+    : cabinFarePlans(match.code, cabin, match.price);
   return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
 }
 

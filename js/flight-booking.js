@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   const request = readFlightSearch(null);
   const match = request && matchingItineraries(request).find(item => item.id === params.get("offer"));
-  const fareId = params.get("fare");
+  const fareId = params.get("fare")?.replaceAll("Economy Standard-", "Economy-");
   const fare = match && (bookableFarePlans(match, request).find(item => item.id === fareId)
     ?? resultFarePlans(match, request.travelers.cabin).find(item => item.id === fareId));
   const expires = Number(params.get("expires"));

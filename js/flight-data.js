@@ -64,7 +64,7 @@ const DEFAULT_SEARCH = {
   trip: "round",
   legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
   returnDate: "2027-02-10",
-  travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy Standard" },
+  travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy" },
   airlines: [],
   flexible: true,
   directOnly: false,
@@ -98,9 +98,9 @@ const SAMPLE_SERVICES = [
   { from: "LHR", to: "JFK", airline: "BA", dates: ["2027-01-01"], minutes: 470, fare: 371 },
 ];
 
-const CABIN_MULTIPLIERS = { Economy: 0.9, "Economy Standard": 1, "Economy Premium": 1.45, Business: 2.2, "First Class": 3.4 };
+const CABIN_MULTIPLIERS = { Economy: 0.9, "Economy Premium": 1.45, Business: 2.2, "First Class": 3.4 };
 const FLIGHT_CABINS = ["All", ...Object.keys(CABIN_MULTIPLIERS)];
-const LEGACY_CABINS = new Map([["Premium Economy", "Economy Premium"], ["First", "First Class"]]);
+const LEGACY_CABINS = new Map([["Economy Standard", "Economy"], ["Premium Economy", "Economy Premium"], ["First", "First Class"]]);
 const SAMPLE_CURRENCY_RATES = { EUR: 1, GBP: 0.86, USD: 1.10, BDT: 140 };
 
 function travelerCount({ adults, children, infants }) {
