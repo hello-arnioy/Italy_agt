@@ -336,6 +336,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Seat selection": "Scelta del posto",
   "With charges": "A pagamento",
   "Carry-on Baggage": "Bagaglio a mano",
+  "Carry-on: {allowance}": "Bagaglio a mano: {allowance}",
+  "Details": "Dettagli",
   "Cabin baggage pieces": "Colli del bagaglio a mano",
   "{count} piece": "{count} collo",
   "{count} pieces": "{count} colli",
