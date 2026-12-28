@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=flight-date-range" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
-  <script src="js/flight-result.js?compact-fare-options" defer></script>
+  <script src="js/flight-result.js?compact-filter-sidebar" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -72,13 +72,13 @@
                   <strong id="offer-seconds">09</strong> <small data-i18n>Sec</small>
                 </div>
               </div>
-              <div class="filter-summary">
+              <div class="filter-summary" hidden>
                 <span id="filter-count" aria-live="polite"></span>
                 <button id="clear-filters" class="result-link accent" type="button" data-i18n>Clear all</button>
               </div>
               <button id="toggle-result-filters" class="result-link accent" type="button" aria-controls="flight-filter-options" aria-expanded="false"></button>
               <div id="flight-filter-options">
-              <section class="smart-filters" aria-labelledby="smart-filter-title">
+              <section class="smart-filters" aria-labelledby="smart-filter-title" hidden>
                 <h2 id="smart-filter-title"><span class="smart-filter-icon" aria-hidden="true"></span><span data-i18n>Smart Filters</span></h2>
                 <p class="smart-filter-help"><span data-i18n>Describe the flights you want.</span> <button id="smart-filter-help" class="result-link" type="button" aria-haspopup="dialog" data-i18n>Learn more</button></p>
                 <form id="smart-filter-form">

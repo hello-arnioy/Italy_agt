@@ -385,7 +385,7 @@
     const availableAirlines = supportedAirlines.filter(code => resultAirlines.has(code));
     const selectedAirlines = supportedAirlines.filter(code => request.airlines.includes(code));
     const ordered = [...new Set([...availableAirlines, ...selectedAirlines, ...supportedAirlines])];
-    const pool = query || browsing ? ordered : ordered.slice(0, 4);
+    const pool = query || browsing ? ordered : ordered.slice(0, 3);
     const list = $("#result-airlines");
     list.replaceChildren();
     for (const code of pool) {
@@ -504,7 +504,7 @@
   function renderAdvancedFilters() {
     const count = filterCount();
     $("#filter-count").textContent = flightText(count === 1 ? "{count} filter selected" : "{count} filters selected", { count });
-    $("#clear-filters").disabled = count === 0;
+    $(".filter-summary").hidden = count === 0;
     const all = searchInventory(request);
     const prices = all.flatMap(match => bookableFarePlans(match, request).map(fare => fare.price));
     const low = prices.length ? Math.floor(Math.min(...prices) * 100) / 100 : 0;
@@ -1238,6 +1238,8 @@
     setSmartFeedback();
     setSearchUrl();
     render();
+    const airlineSearch = $("#find-airline");
+    (airlineSearch.getClientRects().length ? airlineSearch : $("#toggle-result-filters")).focus({ preventScroll: true });
   });
   for (const button of $$("[data-sort]")) {
     button.addEventListener("click", () => {
