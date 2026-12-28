@@ -395,6 +395,7 @@
 .result-carrier { grid-area: carrier; display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .result-service { min-width: 0; }
 .result-service small { display: block; overflow-wrap: anywhere; }
+.result-flight-type, .result-cabin-class { color: var(--ink); font-weight: 600; }
 .result-flight-number { text-align: start; font-weight: 700; }
 .result-segment-route {
   grid-area: route;

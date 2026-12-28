@@ -595,7 +595,7 @@
     return point;
   }
 
-  function cardSegment(flight, segment, fare, showDetails) {
+  function cardSegment(flight, segment, fare, showDetails, flightType) {
     const row = flightElement("div", "", "result-segment");
     const carrier = flightElement("div", "", "result-carrier");
     const service = flightElement("div", "", "result-service");
@@ -605,6 +605,7 @@
     number.setAttribute("aria-controls", "flight-details-dialog");
     number.addEventListener("click", () => showDetails(number));
     service.append(number, flightElement("small", AIRLINES[flight.airline], "result-muted"));
+    if (flightType) service.append(flightElement("small", flightType, "result-flight-type"));
     carrier.append(logo(flight.airline), service);
 
     const route = flightElement("div", "", "result-segment-route");
@@ -619,8 +620,11 @@
     const allowance = flightElement("div", "", "result-allowance");
     const carryOn = fare.cabinBaggage == null ? flightText("Unconfirmed")
       : `${fare.cabinBaggage} kg`;
+    const cabin = flightElement("small", "", "result-muted");
+    cabin.append(flightElement("span", flightText(fare.category), "result-cabin-class"),
+      ` · ${flightText(fare.detail)}`);
     allowance.append(
-      flightElement("small", fareName(fare), "result-muted"),
+      cabin,
       flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
       flightElement("small", flightText("Carry-on: {allowance}", { allowance: carryOn }), "result-muted"),
     );
@@ -630,8 +634,9 @@
 
   function buildLeg(flight, fare, showDetails) {
     const leg = flightElement("div", "", "result-leg");
-    for (const segment of flightDetailTimeline(flight)) {
-      leg.append(cardSegment(flight, segment, fare, showDetails));
+    const segments = flightDetailTimeline(flight);
+    for (const [index, segment] of segments.entries()) {
+      leg.append(cardSegment(flight, segment, fare, showDetails, index === 0 ? stopLabel(flight) : ""));
       if (segment.connection !== null) {
         const connection = flightText("{time} layover at {airport}", {
           time: durationLabel(segment.connection), airport: segment.to,
