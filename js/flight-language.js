@@ -301,6 +301,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "from {amount}": "da {amount}",
   "No sample flights match the selected filters.": "Nessun volo di esempio corrisponde ai filtri selezionati.",
   "{cabin} light": "{cabin} light",
+  Private: "Privata",
+  Public: "Pubblica",
   "{cabin} flex plus": "{cabin} flex plus",
   "{count} carry-on bag available": "{count} bagaglio a mano disponibile",
   "{count} carry-on bags available": "{count} bagagli a mano disponibili",

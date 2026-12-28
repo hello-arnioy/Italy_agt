@@ -217,7 +217,7 @@ function matchingItineraries(request) {
       if (index === candidates.length) {
         const id = itinerary.map(flight => `${flight.serviceId}-${flight.date}`).join("_");
         const basePrice = fare * equivalentAdults;
-        return [{ id, code, itinerary, duration, basePrice, price: basePrice * cabinMultiplier }];
+        return [{ id, code, itinerary, duration, basePrice, price: basePrice * cabinMultiplier, fareType: "Public" }];
       }
       const previous = itinerary.at(-1);
       return candidates[index].flatMap(flight => {
@@ -243,8 +243,10 @@ function matchingItineraries(request) {
       if (!itinerary || (request.directOnly && itinerary.some(flightStops))) continue;
       const basePrice = itinerary.reduce((sum, leg) => sum + leg.fare, 0) * equivalentAdults;
       const duration = itinerary.reduce((sum, leg) => sum + leg.minutes, 0);
+      // Give generated demo offers both published and private fare examples.
+      const fareType = (carrierIndex + service) % 2 === 0 ? "Private" : "Public";
       matches.push({ id: `demo-${code}-${service}`, code, itinerary, duration, basePrice,
-        price: basePrice * cabinMultiplier, singleFare: (carrierIndex + service) % 4 === 0 });
+        price: basePrice * cabinMultiplier, fareType, singleFare: (carrierIndex + service) % 4 === 0 });
       if (matches.length >= DEMO_RESULT_TARGET) break;
     }
   }

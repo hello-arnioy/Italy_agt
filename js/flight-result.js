@@ -595,7 +595,7 @@
     return point;
   }
 
-  function cardSegment(flight, segment, fare, showDetails, flightType) {
+  function cardSegment(flight, segment, fare, fareType, showDetails) {
     const row = flightElement("div", "", "result-segment");
     const carrier = flightElement("div", "", "result-carrier");
     const service = flightElement("div", "", "result-service");
@@ -604,8 +604,10 @@
     number.setAttribute("aria-haspopup", "dialog");
     number.setAttribute("aria-controls", "flight-details-dialog");
     number.addEventListener("click", () => showDetails(number));
-    service.append(number, flightElement("small", AIRLINES[flight.airline], "result-muted"));
-    if (flightType) service.append(flightElement("small", flightType, "result-flight-type"));
+    const identity = flightElement("div", "", "result-flight-identity");
+    identity.append(number, flightElement("span", `, ${flightText(fareType)}`, "result-fare-type"));
+    service.append(identity, flightElement("small", flightText(fare.category), "result-cabin-class"),
+      flightElement("small", AIRLINES[flight.airline], "result-muted"));
     carrier.append(logo(flight.airline), service);
 
     const route = flightElement("div", "", "result-segment-route");
@@ -620,11 +622,8 @@
     const allowance = flightElement("div", "", "result-allowance");
     const carryOn = fare.cabinBaggage == null ? flightText("Unconfirmed")
       : `${fare.cabinBaggage} kg`;
-    const cabin = flightElement("small", "", "result-muted");
-    cabin.append(flightElement("span", flightText(fare.category), "result-cabin-class"),
-      ` · ${flightText(fare.detail)}`);
     allowance.append(
-      cabin,
+      flightElement("small", flightText(fare.detail), "result-muted"),
       flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
       flightElement("small", flightText("Carry-on: {allowance}", { allowance: carryOn }), "result-muted"),
     );
@@ -632,11 +631,10 @@
     return row;
   }
 
-  function buildLeg(flight, fare, showDetails) {
+  function buildLeg(flight, fare, fareType, showDetails) {
     const leg = flightElement("div", "", "result-leg");
-    const segments = flightDetailTimeline(flight);
-    for (const [index, segment] of segments.entries()) {
-      leg.append(cardSegment(flight, segment, fare, showDetails, index === 0 ? stopLabel(flight) : ""));
+    for (const segment of flightDetailTimeline(flight)) {
+      leg.append(cardSegment(flight, segment, fare, fareType, showDetails));
       if (segment.connection !== null) {
         const connection = flightText("{time} layover at {airport}", {
           time: durationLabel(segment.connection), airport: segment.to,
@@ -989,7 +987,7 @@
     const leadFare = match.plans.find(plan => plan.price === match.price) ?? match.plans[0];
     const showDetails = trigger => showFlightDetails(match, trigger);
     legs.append(...match.itinerary.map((flight, index) =>
-      buildLeg(flight, leadFare.legs?.[index] ?? leadFare, showDetails)));
+      buildLeg(flight, leadFare.legs?.[index] ?? leadFare, match.fareType, showDetails)));
     const fare = flightElement("div", "", "result-fare");
     const amount = flightElement("div", "", "fare-amount");
     const singleFare = match.plans.length === 1 && !usesEmiratesFareSelection(match, request) ? match.plans[0] : null;

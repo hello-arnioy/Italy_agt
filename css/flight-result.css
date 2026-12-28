@@ -386,7 +386,7 @@
 .result-leg + .result-leg { border-top: 1px solid var(--line); }
 .result-segment {
   display: grid;
-  grid-template-columns: minmax(5rem, 1fr) minmax(12rem, 3fr) minmax(4.75rem, .95fr);
+  grid-template-columns: minmax(9.5rem, 1fr) minmax(12rem, 3fr) minmax(4.75rem, .95fr);
   grid-template-areas: "carrier route allowance";
   align-items: center;
   gap: .35rem .6rem;
@@ -395,7 +395,9 @@
 .result-carrier { grid-area: carrier; display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .result-service { min-width: 0; }
 .result-service small { display: block; overflow-wrap: anywhere; }
-.result-flight-type, .result-cabin-class { color: var(--ink); font-weight: 600; }
+.result-flight-identity { white-space: nowrap; }
+.result-fare-type, .result-cabin-class { color: var(--ink); font-weight: 600; }
+.result-fare-type { font-size: .72rem; }
 .result-flight-number { text-align: start; font-weight: 700; }
 .result-segment-route {
   grid-area: route;
@@ -637,9 +639,9 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   .result-carrier { gap: .4rem; }
   .result-carrier .result-logo { width: 1.6rem; height: 1.6rem; }
 }
-@container (max-width: 43rem) {
+@container (max-width: 46rem) {
   .result-segment {
-    grid-template-columns: minmax(4.5rem, 1fr) minmax(10rem, 2fr);
+    grid-template-columns: minmax(9.5rem, 1fr) minmax(10rem, 2fr);
     grid-template-areas: "carrier route" "allowance allowance";
   }
   .result-allowance { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem; }
