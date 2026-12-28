@@ -9,7 +9,6 @@
   let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
   const fareCalendar = $("#fare-calendar");
-  const fareCalendarToggle = $("#toggle-fare-calendar");
   const fareCalendarWindow = { departure: 0, return: 0 };
   let calendarRendered = false;
   let sort = "price";
@@ -249,12 +248,11 @@
   }
 
   function renderFareCalendar() {
-    fareCalendarToggle.setAttribute("aria-expanded", String(!fareCalendar.hidden));
-    $("span", fareCalendarToggle).textContent = flightText(fareCalendar.hidden ? "See flexible dates +/- 3 days" : "Hide flexible dates");
-    if (fareCalendar.hidden) return;
+    const round = request.trip === "round";
+    $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
+    if (!fareCalendar.open) return;
     const table = $("#fare-calendar-table");
     const departures = calendarDates(request.legs[0].date, fareCalendarWindow.departure);
-    const round = request.trip === "round";
     const returns = round ? calendarDates(request.returnDate, fareCalendarWindow.return) : [""];
     const grid = returns.map(date => departures.map(departure => calendarFare(departure, date)));
     const faresInWindow = grid.flat().filter(fare => Number.isFinite(fare.price));
@@ -269,7 +267,6 @@
       return fare.price < cheapest.price || (preferred && fare.price === cheapest.price) ? fare : cheapest;
     }, { price: Infinity });
     const distinguishLowestFare = faresInWindow.length === 1 || faresInWindow.some(fare => fare.price > lowest.price);
-    $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
     $("#fare-calendar-returns").hidden = !round;
     $(".fare-calendar-legend").hidden = !Number.isFinite(lowest.price);
     const head = document.createElement("thead");
@@ -1132,27 +1129,9 @@
   });
   fareTable.addEventListener("pointerleave", () => highlightHoveredFare(null));
 
-  function hideFareCalendar() {
-    fareCalendar.hidden = true;
-    renderFareCalendar();
-    fareCalendarToggle.focus({ preventScroll: true });
-  }
-
-  fareCalendarToggle.addEventListener("click", () => {
-    if (!fareCalendar.hidden) {
-      hideFareCalendar();
-      return;
-    }
-    picker.close();
-    fareCalendar.hidden = false;
-    fareCalendarWindow.departure = fareCalendarWindow.return = 0;
-    calendarRendered = false;
-    renderFareCalendar();
-    fareCalendar.style.scrollMarginBlockStart = `${$(".results-header").offsetHeight + 12}px`;
-    fareCalendar.scrollIntoView({ block: "start" });
-    $("#fare-calendar-title").focus({ preventScroll: true });
+  fareCalendar.addEventListener("toggle", () => {
+    if (fareCalendar.open) renderFareCalendar();
   });
-  $("#close-fare-calendar").addEventListener("click", hideFareCalendar);
   for (const [id, axis, days] of [
     ["earlier-dates", "departure", -1], ["later-dates", "departure", 1],
     ["earlier-returns", "return", -1], ["later-returns", "return", 1],

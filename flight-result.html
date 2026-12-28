@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?calendar-before-sort">
+  <link rel="stylesheet" href="css/flight-result.css?collapsible-fare-calendar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=child-calendar-default" defer></script>
   <script src="js/flight-language.js?v=inline-fare-calendar" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=flight-date-range" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
-  <script src="js/flight-result.js?calendar-before-sort" defer></script>
+  <script src="js/flight-result.js?collapsible-fare-calendar" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -49,13 +49,6 @@
             <p id="trip-summary"></p>
           </div>
           <div class="result-heading-actions">
-            <button id="toggle-fare-calendar" type="button" aria-controls="fare-calendar" aria-expanded="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="16" rx="1"/>
-                <path d="M2 12h20M9 4v16m6-16v16"/>
-              </svg>
-              <span>Hide flexible dates</span>
-            </button>
             <button id="modify-search" type="button" class="yellow-action modify-search" aria-haspopup="dialog" aria-controls="modify-search-dialog" data-i18n>Modify search</button>
           </div>
         </div>
@@ -163,15 +156,11 @@
               </div>
             </aside>
             <section aria-labelledby="result-count" class="result-list">
-              <section id="fare-calendar" class="fare-calendar" aria-labelledby="fare-calendar-title">
-                <header class="fare-calendar-header">
-                  <div class="fare-calendar-title-row">
-                    <h2 id="fare-calendar-title" tabindex="-1"></h2>
-                    <button class="symbol-action" type="button" id="close-fare-calendar" data-i18n-aria aria-label="Hide flexible dates">
-                      <img class="ink-icon" src="assets/icons/close.svg" alt="">
-                    </button>
-                  </div>
-                </header>
+              <details id="fare-calendar" class="fare-calendar" open>
+                <summary class="fare-calendar-heading">
+                  <span id="fare-calendar-title"></span>
+                  <img class="ink-icon" src="assets/icons/expand-more.svg" alt="">
+                </summary>
                 <div class="fare-calendar-content">
                   <div class="fare-calendar-toolbar">
                     <div class="fare-calendar-axis" role="group" aria-label="Departure" data-i18n-aria>
@@ -192,7 +181,7 @@
                     </div>
                   </div>
                 </div>
-              </section>
+              </details>
               <header class="result-toolbar">
                 <div>
                   <h2 id="result-count" aria-live="polite"></h2>
