@@ -401,7 +401,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-md);
+  column-gap: 24px;
   min-width: 0;
 }
 .result-segment-elapsed { display: grid; justify-items: center; gap: .15rem; }
@@ -444,7 +444,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: .45rem;
-  padding: .625rem;
+  padding: .625rem 20px;
   background: var(--soft);
 }
 .result-fare-booking { display: grid; gap: 12px; align-self: center; min-width: 0; }
