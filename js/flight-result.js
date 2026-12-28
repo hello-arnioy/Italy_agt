@@ -274,25 +274,19 @@
     $("#fare-calendar-currency").textContent = currency;
     const head = document.createElement("thead");
     const columns = head.insertRow();
-    if (round) {
-      const corner = flightElement("th", flightText("Return"), "fare-calendar-return-date");
-      corner.scope = "col";
-      columns.append(corner);
-    }
     columns.append(...departures.map(date => {
       const heading = fareDateHeading(date, "col");
       heading.classList.toggle("fare-calendar-axis-selected", date === selectedDeparture);
       return heading;
     }));
+    if (round) {
+      const corner = flightElement("th", flightText("Return"), "fare-calendar-return-date");
+      corner.scope = "col";
+      columns.append(corner);
+    }
     const body = document.createElement("tbody");
     for (const [rowIndex, fares] of grid.entries()) {
       const row = body.insertRow();
-      if (round) {
-        const heading = fareDateHeading(returns[rowIndex], "row");
-        heading.className = "fare-calendar-return-date";
-        heading.classList.toggle("fare-calendar-axis-selected", returns[rowIndex] === selectedReturn);
-        row.append(heading);
-      }
       for (const fare of fares) {
         const cell = row.insertCell();
         const { candidate, price } = fare;
@@ -329,7 +323,12 @@
         cell.append(button);
         if (active) selected = button;
       }
-
+      if (round) {
+        const heading = fareDateHeading(returns[rowIndex], "row");
+        heading.className = "fare-calendar-return-date";
+        heading.classList.toggle("fare-calendar-axis-selected", returns[rowIndex] === selectedReturn);
+        row.append(heading);
+      }
     }
     table.replaceChildren(head, body);
     if (!calendarRendered) {

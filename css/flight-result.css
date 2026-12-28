@@ -137,7 +137,7 @@
 #fare-calendar-table small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
 #fare-calendar-table .fare-calendar-return-date {
   position: sticky;
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   z-index: 1;
 }
 #fare-calendar-table:not(:has(.fare-calendar-axis-preview)) .fare-calendar-return-date.fare-calendar-axis-selected {
