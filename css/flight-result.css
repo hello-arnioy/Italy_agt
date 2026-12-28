@@ -64,49 +64,11 @@
   background: var(--paper);
   color: var(--ink);
 }
-.fare-calendar-header, .fare-calendar-content, .fare-calendar-actions { padding: var(--space-md) var(--space-lg); }
+.fare-calendar-header, .fare-calendar-content { padding: var(--space-md) var(--space-lg); }
 .fare-calendar-header { padding-bottom: 0; }
-.fare-calendar-title-row, .fare-calendar-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-.fare-calendar-title-row { justify-content: space-between; }
+.fare-calendar-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .fare-calendar-title-row h2 { font-size: 1.125rem; line-height: 1.25; }
 .fare-calendar-title-row button { flex: none; }
-.fare-calendar-trip {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-md);
-  margin-top: 24px;
-  padding-block: var(--space-md);
-  border-block: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--result-text);
-}
-.fare-calendar-passengers, #fare-calendar-route { display: inline-flex; align-items: center; gap: .35rem; }
-.fare-calendar-trip-icon { width: var(--icon-small); height: var(--icon-small); flex: none; opacity: .75; }
-.fare-calendar-route-swap { filter: brightness(0); }
-[data-theme="dark"] .fare-calendar-route-swap { filter: brightness(0) invert(1); }
-.fare-calendar-cabin { padding: .2rem .45rem; background: var(--selected); color: var(--accent-text); }
-.fare-calendar-actions {
-  justify-content: flex-end;
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-}
-.fare-calendar-actions button {
-  min-width: 7rem;
-  min-height: 2.75rem;
-  padding: .6rem 1.15rem;
-  font-size: var(--result-text);
-  font-weight: 600;
-}
-.fare-calendar-reset {
-  border: 1px solid var(--line);
-}
-.fare-calendar-reset:hover { background: var(--soft); }
-.fare-calendar-actions .primary:disabled { opacity: .5; cursor: default; }
 .fare-calendar-toolbar, .fare-calendar-axis, .fare-calendar-legend {
   display: flex;
   align-items: center;
@@ -223,7 +185,6 @@
 .fare-calendar-fare:focus-visible { outline-offset: -3px; }
 .fare-calendar-fare[aria-pressed="true"]:focus-visible { outline-color: currentColor; }
 .fare-calendar-unavailable { color: var(--muted); }
-.fare-calendar-summary { margin-top: var(--space-md); color: var(--ink); font-size: var(--result-text); }
 .fare-carousel-track { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .fare-carousel-track::-webkit-scrollbar { display: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -684,7 +645,7 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   .result-heading p { margin-top: var(--space-xs); font-size: .8125rem; }
   .result-heading-actions { justify-content: flex-start; }
   .modify-search { min-width: 0; padding-inline: var(--space-md); }
-  .fare-calendar-header, .fare-calendar-content, .fare-calendar-actions { padding: var(--space-md); }
+  .fare-calendar-header, .fare-calendar-content { padding: var(--space-md); }
   .fare-calendar-header { padding-bottom: 0; }
   .result-layout { grid-template-columns: minmax(0, 1fr); }
   .result-filters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
