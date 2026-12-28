@@ -15,8 +15,6 @@
   const confirmation = $("#booking-confirmation");
   let formatDate, formatTime, money;
   const na = "—";
-  const name = passenger => [passenger.given, passenger.surname].filter(Boolean).join(" ");
-  const givenName = passenger => passenger.given || passenger.surname;
   const date = value => value ? formatDate.format(new Date(value)) : na;
   const time = value => value ? formatTime.format(new Date(value)) : na;
   const itinerary = ({ request }) => request.legs.map(({ from, to }) =>
@@ -66,16 +64,16 @@
       check.className = "selection-box";
       check.value = String(index);
       check.disabled = record.status !== "Booked" || person.type === "Infant";
-      check.setAttribute("aria-label", t("Select {name}", { name: name(person) }));
-      return [check, person.given || na, person.surname, t(person.type), date(person.birth),
+      check.setAttribute("aria-label", t("Select {name}", { name: bookingPassengerName(person) || na }));
+      return [check, bookingPassengerName(person) || na, t(person.type), date(person.birth),
         person.ticket || t("N/A"), record.ticketed ? time(record.ticketed) : t("N/A")];
     });
-    table($("#passenger-table"), "Passenger Details", ["", "Given Name", "Surname", "Type", "Date Of Birth", "Ticket Number", "Ticketing Date"].map(label => t(label)), rows);
+    table($("#passenger-table"), "Passenger Details", ["", "Passenger Name", "Type", "Date Of Birth", "Ticket Number", "Ticketing Date"].map(label => t(label)), rows);
 
     const regions = new Intl.DisplayNames([flightLocale()], { type: "region" });
     table($("#documents"), "Document Information",
       ["Passenger Name", "Passport Number", "P. Expiry Date", "Issue country", "Nationality", "Gender", "Date of birth"].map(label => t(label)),
-      record.passengers.map(person => [givenName(person), person.number, date(person.expiry), regions.of(person.issuing).toLocaleUpperCase(flightLocale()),
+      record.passengers.map(person => [bookingPassengerName(person) || na, person.number, date(person.expiry), regions.of(person.issuing).toLocaleUpperCase(flightLocale()),
         regions.of(person.nationality).toLocaleUpperCase(flightLocale()), t(person.gender === "X" ? "Unspecified" : person.gender), date(person.birth)]));
   }
 
@@ -100,7 +98,7 @@
     ];
     const rows = types.map(([key, label, placeholder, options]) => [t(label), ...record.passengers.map(person => {
       const select = document.createElement("select");
-      select.setAttribute("aria-label", t(label) + " · " + name(person));
+      select.setAttribute("aria-label", t(label) + " · " + (bookingPassengerName(person) || na));
       select.disabled = record.status === "Cancelled";
       select.append(new Option(t(placeholder), ""), ...options.map(option => new Option(t(option), option)));
       select.value = person.preferences[key] ?? "";
@@ -114,7 +112,7 @@
       });
       return select;
     })]);
-    table($("#preferences"), "Additional Preferences", [t("Items | Name"), ...record.passengers.map(givenName)], rows);
+    table($("#preferences"), "Additional Preferences", [t("Items | Name"), ...record.passengers.map(person => bookingPassengerName(person) || na)], rows);
   }
 
   function renderRecap() {
@@ -193,7 +191,8 @@
   function download(title, extra = []) {
     const text = [
       title + " (DEMO)", record.reference, itinerary(record), "Total: " + money(record.pricing.total),
-      ...record.passengers.map(person => name(person) + (person.ticket && title === "Ticket" ? " · " + person.ticket : "")),
+      ...record.passengers.map(person => [person.given, person.surname].filter(Boolean).join(" ")
+        + (person.ticket && title === "Ticket" ? " · " + person.ticket : "")),
       ...extra,
     ].join("\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));

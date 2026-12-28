@@ -7,6 +7,10 @@ const LEGACY_BOOKING_REFERENCE = /^DEMO-[A-F0-9]{8}$/;
 const BOOKING_REFERENCE_SPACE = 36 ** 6;
 const BOOKING_TRAVELER_GROUPS = [["adults", "Adult", 1], ["children", "Child", .75], ["infants", "Infant", .1]];
 
+function bookingPassengerName(passenger) {
+  return [passenger?.surname, passenger?.given].map(part => part?.trim()).filter(Boolean).join("/");
+}
+
 function bookingPricing(travelers, price, currency) {
   const total = Math.round(price * SAMPLE_CURRENCY_RATES[currency] * 100);
   const active = BOOKING_TRAVELER_GROUPS.filter(([key]) => travelers[key]);

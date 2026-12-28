@@ -97,10 +97,10 @@
   padding: .2rem .5rem;
   text-align: center;
 }
-.retrieve-page #passenger-table td:nth-child(n+5),
+.retrieve-page #passenger-table td:nth-child(n+4),
 .retrieve-page #documents td:is(:nth-child(3),:last-child),
 .retrieve-page #recap td:nth-child(n+2) { font-family: var(--mono); }
-.retrieve-page #passenger-table td:nth-child(n+6), .retrieve-page #recap td:is(:nth-child(2),:nth-child(3),:nth-child(5)) { color: var(--muted); }
+.retrieve-page #passenger-table td:nth-child(n+5), .retrieve-page #recap td:is(:nth-child(2),:nth-child(3),:nth-child(5)) { color: var(--muted); }
 .retrieve-page .segment-scroll :is(select, .selection-box) { vertical-align: middle; }
 .retrieve-page .segment-scroll .selection-box {
   display: inline-grid;

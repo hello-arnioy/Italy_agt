@@ -148,10 +148,11 @@ function setupBookingList(unavailable, picker, duplicates) {
       if (route.at(-1) !== from) route.push(from);
       route.push(to);
     }
-    const names = passengers.map(person => [person.title, person.given, person.surname].filter(Boolean).join(" "));
+    const names = passengers.map(bookingPassengerName);
+    const originalNames = passengers.map(person => [person.title, person.given, person.surname].filter(Boolean).join(" "));
     const tickets = passengers.map(person => person.ticket).filter(Boolean);
     const agency = record.agency || "Sky Air Travels";
-    const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...tickets, ...route];
+    const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...originalNames, ...tickets, ...route];
     return {
       record, route: route.join("–"), names, tickets,
       gds: bookingGds(record),

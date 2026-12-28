@@ -22,8 +22,7 @@
   function reservationRow(record, details) {
     const row = document.createElement("tr");
     const link = reservationLink(record);
-    const person = record.passengers[0];
-    const lead = person ? [person.surname, person.given].filter(Boolean).join("/") : "—";
+    const lead = bookingPassengerName(record.passengers[0]) || "—";
     for (const value of [link, lead, activityRoute(record.request), ...details]) row.insertCell().append(value);
     row.addEventListener("click", event => {
       const selection = window.getSelection();
