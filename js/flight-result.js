@@ -608,9 +608,11 @@
     carrier.append(logo(flight.airline), service);
 
     const route = flightElement("div", "", "result-segment-route");
+    const elapsed = flightElement("div", "", "result-segment-elapsed");
     const plane = flightIcon("route-flight", "result-plane ink-icon");
     plane.setAttribute("aria-hidden", "true");
-    route.append(cardEndpoint(segment.from, segment.departure), plane,
+    elapsed.append(plane, flightElement("span", durationLabel(segment.duration), "result-duration"));
+    route.append(cardEndpoint(segment.from, segment.departure), elapsed,
       flightElement("span", flightText("To"), "visually-hidden"),
       cardEndpoint(segment.to, segment.arrival));
 
@@ -622,7 +624,7 @@
       flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
       flightElement("small", flightText("Carry-on: {allowance}", { allowance: carryOn }), "result-muted"),
     );
-    row.append(carrier, route, flightElement("span", durationLabel(segment.duration), "result-duration"), allowance);
+    row.append(carrier, route, allowance);
     return row;
   }
 
