@@ -70,16 +70,12 @@
   line-height: 1.25;
 }
 .fare-calendar-heading::-webkit-details-marker { display: none; }
-.fare-calendar-heading::after {
-  content: "";
+.fare-calendar-disclosure {
   flex: none;
-  width: var(--icon-large);
-  height: var(--icon-large);
   margin-inline-start: auto;
-  background: currentColor;
-  mask: var(--symbol-add) center / contain no-repeat;
 }
-#fare-calendar[open] .fare-calendar-heading::after { mask-image: var(--symbol-remove); }
+#fare-calendar[open] .fare-calendar-expand-icon,
+#fare-calendar:not([open]) .fare-calendar-collapse-icon { display: none; }
 .fare-calendar-content {
   margin-inline: var(--result-card-padding);
   padding-block: var(--space-xs) var(--result-card-padding);
@@ -450,11 +446,10 @@
   padding: .625rem;
   background: var(--soft);
 }
-.result-fare-booking { display: grid; gap: .4rem; align-self: center; min-width: 0; }
+.result-fare-booking { display: grid; gap: 12px; align-self: center; min-width: 0; }
 .fare-amount { display: flex; gap: .25rem; align-items: baseline; flex-wrap: wrap; min-width: 0; }
 .fare-amount > .result-muted { font-size: .69rem; }
-.price-accent { font-size: 1.5rem; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
-.price-accent[data-long-price] { font-size: 1.075rem; }
+.price-accent { font-size: 20px; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
 .result-fare-button {
   inline-size: 100%;
   display: flex;

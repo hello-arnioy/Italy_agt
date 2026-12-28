@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?v=calendar-minimize-maximize">
+  <link rel="stylesheet" href="css/flight-result.css?v=fare-price-and-calendar-icons">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=flexible-calendar" defer></script>
   <script src="js/flight-language.js?v=inline-fare-calendar" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/flight-search.js?v=flexible-calendar" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
-  <script src="js/flight-result.js?v=lowest-fare-highlight" defer></script>
+  <script src="js/flight-result.js?v=fare-price-and-calendar-icons" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -159,6 +159,10 @@
               <details id="fare-calendar" class="fare-calendar" open hidden>
                 <summary class="fare-calendar-heading">
                   <span id="fare-calendar-title"></span>
+                  <svg class="fare-calendar-disclosure" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path class="fare-calendar-expand-icon" d="M14 5h5v5m-6 1 6-6M10 19H5v-5m6-1-6 6"/>
+                    <path class="fare-calendar-collapse-icon" d="M19 5l-6 6m0-5v5h5M5 19l6-6m0 5v-5H6"/>
+                  </svg>
                 </summary>
                 <div class="fare-calendar-content">
                   <div class="fare-calendar-toolbar">

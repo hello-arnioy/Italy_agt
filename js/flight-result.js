@@ -991,7 +991,6 @@
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
       : flightText("From");
     const price = flightElement("strong", money(match.price), "price-accent");
-    price.toggleAttribute("data-long-price", price.textContent.length > 9);
     amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"), price);
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
