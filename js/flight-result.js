@@ -71,6 +71,7 @@
     : Date.now() + DEMO_OFFER_DURATION;
   const expiryDialog = mountOfferExpiryDialog({
     onSearchAgain: () => refreshFlightSearch(request, serializeResultPreferences()),
+    onCancel: () => location.replace(flightSearchUrl("flight-search.html", request)),
   });
   let expiryPromptShown = false;
 
