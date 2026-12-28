@@ -9,7 +9,7 @@
   let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
   const fareCalendar = $("#fare-calendar");
-  const fareCalendarWindow = { departure: 0, return: 0 };
+  const fareCalendarWindow = { departure: original.legs[0].date, return: original.returnDate };
   let calendarRendered = false;
   let sort = "price";
   let browsing = false;
@@ -226,8 +226,8 @@
     }, true);
   }
 
-  function calendarDates(date, offset) {
-    return Array.from({ length: 7 }, (_, index) => shiftFlightDate(date, offset + index - 3));
+  function calendarDates(center) {
+    return Array.from({ length: 7 }, (_, index) => shiftFlightDate(center, index - 3));
   }
 
   function fareDateHeading(date, scope) {
@@ -254,8 +254,8 @@
     $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
     if (!fareCalendar.open) return;
     const table = $("#fare-calendar-table");
-    const departures = calendarDates(request.legs[0].date, fareCalendarWindow.departure);
-    const returns = round ? calendarDates(request.returnDate, fareCalendarWindow.return) : [""];
+    const departures = calendarDates(fareCalendarWindow.departure);
+    const returns = round ? calendarDates(fareCalendarWindow.return) : [""];
     const grid = returns.map(date => departures.map(departure => calendarFare(departure, date)));
     const faresInWindow = grid.flat().filter(fare => Number.isFinite(fare.price));
     const currency = $("#currency-button").textContent.trim();
@@ -314,8 +314,6 @@
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
         button.addEventListener("click", () => {
           request = candidate;
-          fareCalendarWindow.departure = fareCalendarWindow.return = 0;
-          calendarRendered = false;
           expandedFareId = selectedOutboundFareId = null;
           setSearchUrl();
           render();
@@ -1139,7 +1137,7 @@
     ["earlier-returns", "return", -1], ["later-returns", "return", 1],
   ]) {
     $(`#${id}`).addEventListener("click", () => {
-      fareCalendarWindow[axis] += days;
+      fareCalendarWindow[axis] = shiftFlightDate(fareCalendarWindow[axis], days);
       renderFareCalendar();
     });
   }
