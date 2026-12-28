@@ -45,7 +45,6 @@
 #fare-calendar {
   min-width: 0;
   margin-bottom: var(--space-lg);
-  border: 1px solid var(--faint-line);
   background: var(--paper);
   color: var(--ink);
 }
@@ -66,28 +65,23 @@
 .fare-calendar-heading img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 #fare-calendar[open] .fare-calendar-heading img { transform: rotate(180deg); }
 .fare-calendar-content { padding: 0 var(--space-lg) var(--space-md); }
-.fare-calendar-toolbar, .fare-calendar-axis, .fare-calendar-meta {
+.fare-calendar-toolbar, .fare-calendar-axis, .fare-calendar-legend {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
 }
 .fare-calendar-toolbar {
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: .4rem .75rem;
-  margin-bottom: var(--space-sm);
-  padding: .35rem .5rem;
-  background: var(--soft);
+  margin-bottom: var(--space-md);
 }
-.fare-calendar-axis { gap: .25rem; font-size: var(--result-text-small); font-weight: 600; }
-.fare-calendar-axis > span { margin-inline-end: .15rem; }
+.fare-calendar-axis { font-size: var(--result-text); font-weight: 600; }
 .fare-calendar-arrow {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--accent-text);
 }
 .fare-calendar-arrow:hover { color: var(--accent-text); background: var(--selected); }
 .fare-calendar-arrow svg {
@@ -97,15 +91,25 @@
 #earlier-dates svg { transform: rotate(180deg); }
 #earlier-returns svg { transform: rotate(-90deg); }
 #later-returns svg { transform: rotate(90deg); }
-.fare-calendar-meta { margin-inline-start: auto; color: var(--muted); font-size: .75rem; }
-.fare-calendar-legend, #fare-calendar-currency { padding: .25rem .45rem; background: var(--paper); }
-.fare-calendar-legend { color: var(--status-positive-ink); font-weight: 600; }
-#fare-calendar-currency { font-family: var(--mono); }
+.fare-calendar-legend {
+  color: var(--muted);
+  font-size: var(--result-text-small);
+}
+.fare-calendar-lowest {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+.fare-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+}
 .fare-calendar-scroll { min-width: 0; overflow-x: auto; contain: paint; }
 .fare-calendar-scroll:focus-visible { outline-offset: -2px; }
 #fare-calendar-table {
   width: 100%;
-  min-width: 37rem;
+  min-width: 40rem;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -115,7 +119,7 @@
 }
 #fare-calendar-table :is(th, td) {
   padding: 0;
-  height: 2.25rem;
+  height: 2.6rem;
   border-inline-end: 1px solid var(--line);
   border-block-end: 1px solid var(--line);
 }
@@ -139,17 +143,25 @@
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
+  border-inline-start: 1px solid var(--line);
 }
 #fare-calendar-table:not(:has(.fare-calendar-axis-preview)) .fare-calendar-return-date.fare-calendar-axis-selected {
-  box-shadow: inset 2px 0 var(--focus-ring);
+  border-inline-start: 2px solid var(--focus-ring);
+  box-shadow: none;
 }
+.fare-calendar-returns {
+  flex-direction: column;
+  align-self: start;
+}
+.fare-calendar-returns > span { writing-mode: vertical-rl; padding-block: .3rem; }
 .fare-calendar-fare {
   position: relative;
   display: grid;
   place-content: center;
-  padding: .25rem .15rem;
+  gap: .125rem;
+  padding: .3rem;
   width: 100%;
-  min-height: 2.25rem;
+  min-height: 2.6rem;
   font-size: var(--result-text);
   font-weight: 400;
   line-height: 1.25;
@@ -160,15 +172,15 @@
   color: var(--accent-text);
   box-shadow: inset 0 0 0 1px var(--focus-ring);
 }
-.fare-calendar-fare.fare-calendar-lowest-fare { color: var(--status-positive-ink); font-weight: 700; }
 .fare-calendar-fare[aria-pressed="true"] {
   background: var(--red);
   color: #fff;
   font-weight: 600;
 }
+#fare-calendar-table .fare-calendar-fare[aria-pressed="true"] small { color: inherit; }
 .fare-calendar-fare:focus-visible { outline-offset: -3px; }
 .fare-calendar-fare[aria-pressed="true"]:focus-visible { outline-color: currentColor; }
-.fare-calendar-unavailable { background: var(--soft); color: var(--muted); }
+.fare-calendar-unavailable { color: var(--muted); }
 .fare-carousel-track { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .fare-carousel-track::-webkit-scrollbar { display: none; }
 @media (hover: hover) and (pointer: fine) {

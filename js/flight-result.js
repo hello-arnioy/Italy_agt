@@ -270,20 +270,20 @@
     }, { price: Infinity });
     const distinguishLowestFare = faresInWindow.length === 1 || faresInWindow.some(fare => fare.price > lowest.price);
     $("#fare-calendar-returns").hidden = !round;
-    $(".fare-calendar-legend").hidden = !distinguishLowestFare;
-    $("#fare-calendar-currency").textContent = currency;
+    $(".fare-calendar-legend").hidden = !Number.isFinite(lowest.price);
     const head = document.createElement("thead");
-    const columns = head.insertRow();
-    columns.append(...departures.map(date => {
+    head.insertRow().append(...departures.map(date => {
       const heading = fareDateHeading(date, "col");
       heading.classList.toggle("fare-calendar-axis-selected", date === selectedDeparture);
       return heading;
     }));
     if (round) {
-      const corner = flightElement("th", flightText("Return"), "fare-calendar-return-date");
+      const corner = flightElement("th", "", "fare-calendar-return-date");
       corner.scope = "col";
-      columns.append(corner);
+      corner.append(flightElement("span", flightText("Return"), "visually-hidden"));
+      head.rows[0].append(corner);
     }
+
     const body = document.createElement("tbody");
     for (const [rowIndex, fares] of grid.entries()) {
       const row = body.insertRow();
@@ -308,9 +308,8 @@
         const dates = [candidate.legs[0].date, lastDate(candidate)].filter(Boolean).map(date => dateLabel(date, true)).join(" – ");
         const displayPrice = amount.formatToParts(price * SAMPLE_CURRENCY_RATES[currency])
           .filter(part => part.type !== "currency").map(part => part.value).join("").trim();
-        button.textContent = displayPrice;
+        button.append(flightElement("span", displayPrice), flightElement("small", currency));
         const isLowest = distinguishLowestFare && price === lowest.price;
-        button.classList.toggle("fare-calendar-lowest-fare", isLowest);
         const description = `${dates} · ${money(price)}`;
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
         button.addEventListener("click", () => {
