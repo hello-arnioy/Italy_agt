@@ -184,7 +184,7 @@ function matchingItineraries(request) {
     requestedLegs.push({ from: first.to, to: first.from, date: request.returnDate });
   }
 
-  const tolerance = request.flexible ? 3 : 0;
+  const tolerance = request.flexible && !request.exactDates ? 3 : 0;
   const airlines = request.airlines.length ? request.airlines : Object.keys(AIRLINES);
   const { adults, children, infants, cabin } = request.travelers;
   const equivalentAdults = adults + children * 0.75 + infants * 0.1;

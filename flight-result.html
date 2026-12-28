@@ -10,17 +10,17 @@
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
   <link rel="stylesheet" href="css/flight-result.css?collapsible-fare-calendar">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=child-calendar-default" defer></script>
+  <script src="js/flight-data.js?v=flexible-calendar" defer></script>
   <script src="js/flight-language.js?v=inline-fare-calendar" defer></script>
   <script src="js/search-picker.js?v=child-calendar-default" defer></script>
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?filter-ranges" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
-  <script src="js/flight-results-data.js?v=economy-cabin" defer></script>
-  <script src="js/flight-search.js?v=flight-date-range" defer></script>
+  <script src="js/flight-results-data.js?v=flexible-calendar" defer></script>
+  <script src="js/flight-search.js?v=flexible-calendar" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
-  <script src="js/flight-result.js?collapsible-fare-calendar" defer></script>
+  <script src="js/flight-result.js?v=flexible-calendar" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -156,7 +156,7 @@
               </div>
             </aside>
             <section aria-labelledby="result-count" class="result-list">
-              <details id="fare-calendar" class="fare-calendar" open>
+              <details id="fare-calendar" class="fare-calendar" open hidden>
                 <summary class="fare-calendar-heading">
                   <span id="fare-calendar-title"></span>
                   <img class="ink-icon" src="assets/icons/expand-more.svg" alt="">

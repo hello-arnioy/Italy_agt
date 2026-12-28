@@ -5,7 +5,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
   let submittedSearch = readFlightSearch(null);
-  const original = submittedSearch ?? readFlightSearch();
+  const original = submittedSearch ?? { ...DEFAULT_SEARCH, flexible: false };
   let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
   const fareCalendar = $("#fare-calendar");
@@ -241,13 +241,15 @@
   function calendarFare(departure, returnDate) {
     const offset = (Date.parse(departure) - Date.parse(original.legs[0].date)) / DAY_MS;
     const { legs } = shiftFlightSearch(original, offset);
-    const candidate = { ...request, legs, returnDate, flexible: false };
+    const candidate = { ...request, legs, returnDate, exactDates: true };
     const price = returnDate && returnDate < departure ? Infinity
       : visibleMatches(candidate).reduce((lowest, match) => Math.min(lowest, match.price), Infinity);
     return { candidate, price };
   }
 
   function renderFareCalendar() {
+    fareCalendar.hidden = !request.flexible;
+    if (fareCalendar.hidden) return;
     const round = request.trip === "round";
     $("#fare-calendar-title").textContent = flightText(round ? "Compare departure and return dates" : "Compare departure dates");
     if (!fareCalendar.open) return;

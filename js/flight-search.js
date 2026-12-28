@@ -374,6 +374,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     event.preventDefault();
     const request = structuredClone(search);
     delete request.displayEnd;
+    delete request.exactDates;
     if (request.trip !== "multi") request.legs = request.legs.slice(0, 1);
     if (request.trip !== "round") request.returnDate = "";
     request.flexible = controls.flexible.checked;

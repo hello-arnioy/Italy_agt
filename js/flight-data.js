@@ -194,6 +194,7 @@ function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
       childDetailsId: FLIGHT_CHILD_DETAILS_ID.test(input.childDetailsId) ? input.childDetailsId : undefined,
       airlines: Array.isArray(input.airlines) ? [...new Set(input.airlines.filter(code => Object.hasOwn(AIRLINES, code)))] : [],
       flexible: input.flexible === true,
+      ...(input.flexible === true && input.exactDates === true ? { exactDates: true } : {}),
       directOnly: input.directOnly === true,
     };
   } catch {
