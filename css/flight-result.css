@@ -241,6 +241,7 @@
 #offer-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #offer-countdown strong { font-size: 1.16rem; }
 #offer-countdown small { font-size: .75rem; }
+.offer-expiry-actions { display: flex; justify-content: flex-end; margin-block-start: var(--space-lg); }
 .offer-countdown-separator { margin-inline: .3rem; font-weight: 700; }
 .filter-summary {
   display: flex;

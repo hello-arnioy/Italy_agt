@@ -69,6 +69,20 @@
   const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
     ? Math.min(providedExpiry, Date.now() + DEMO_OFFER_DURATION)
     : Date.now() + DEMO_OFFER_DURATION;
+  const expiryDialog = $("#offer-expiry-dialog");
+  let expiryPromptShown = false;
+
+  function showOfferExpiry() {
+    if ($("dialog[open]")) return;
+    picker.close();
+    hideBaggagePopup();
+    expiryDialog.showModal();
+    expiryPromptShown = true;
+  }
+
+  $("#refresh-flight-search").addEventListener("click", () => {
+    location.replace(flightSearchUrl("flight-loading.html", request));
+  });
 
   function dateLabel(value, long = false) {
     const date = new Date(`${value}T12:00:00`);
@@ -180,6 +194,7 @@
     $("#offer-countdown").hidden = seconds === 0;
     $("#offer-minutes").textContent = String(Math.floor(seconds / 60)).padStart(2, "0");
     $("#offer-seconds").textContent = String(seconds % 60).padStart(2, "0");
+    if (!seconds && !expiryPromptShown) showOfferExpiry();
   }
 
   function enableMouseDrag(track) {
@@ -811,6 +826,10 @@
   }
 
   function startBooking(match, fare) {
+    if (Date.now() >= expiry) {
+      showOfferExpiry();
+      return;
+    }
     const target = new URL(flightSearchUrl("flight-booking.html", request, expiry), location.href);
     target.searchParams.set("offer", match.id);
     target.searchParams.set("fare", fare.id);
@@ -1295,5 +1314,6 @@
     },
   });
   setSearchUrl();
+  window.addEventListener("pageshow", renderTimer);
   setInterval(renderTimer, 1000);
 })();

@@ -267,6 +267,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Hide filters": "Nascondi filtri",
   "Time Remaining": "Tempo rimanente",
   "Offer expired": "Offerta scaduta",
+  "Search again": "Cerca di nuovo",
+  "Search again to see the latest fares and availability for this trip.": "Cerca di nuovo per vedere le tariffe e la disponibilità aggiornate per questo viaggio.",
   Mins: "min",
   Sec: "sec",
   Airlines: "Compagnie aeree",
