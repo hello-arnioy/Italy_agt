@@ -57,14 +57,6 @@
     });
   }
 
-  function renderSearches(entries) {
-    const recent = entries.filter(entry => entry.search).slice(0, 5).map(entry => entry.search);
-    const searches = recent.length ? recent : readFlightHistory([]);
-    $("#dashboard-search-empty").hidden = searches.length > 0;
-    $("#dashboard-searches").replaceChildren(...searches.map(search =>
-      recentFlightSearchCard(search, { targetPage: "flight-loading.html" })));
-  }
-
   function reportRow(label, values) {
     const row = make("tr", "");
     const heading = make("th", label);
@@ -248,7 +240,6 @@
     renderBookingStatus(records, number);
 
     const searches = BOOKING_DEMO_PREVIEW ? dashboardSampleSearches(records) : readSearchActivity();
-    renderSearches(searches);
     renderSearchReport(searches, records, now, number);
   }
 
