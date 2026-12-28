@@ -461,7 +461,7 @@
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
   display: grid;
-  align-self: center;
+  align-content: center;
   gap: .45rem;
   padding: .625rem;
   background: var(--soft);
