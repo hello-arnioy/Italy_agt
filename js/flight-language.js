@@ -366,6 +366,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "1 Stop ({airport})": "1 scalo ({airport})",
   "+{count} Day": "+{count} g",
   "Starting from": "A partire da",
+  "From": "Da",
   "Hide fares": "Nascondi tariffe",
   "View fares": "Mostra tariffe",
   "Fare rules": "Condizioni tariffarie",

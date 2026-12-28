@@ -1016,8 +1016,9 @@
     const count = travelerCount(request.travelers);
     const priceLabel = singleFare
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
-      : flightText("Starting from");
-    amount.append(flightElement("span", priceLabel, "result-muted"), flightElement("strong", money(match.price), "price-accent"));
+      : flightText("From");
+    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"),
+      flightElement("strong", money(match.price), "price-accent"));
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
     let openOptions;
@@ -1056,7 +1057,9 @@
       });
     }
     const notes = flightElement("div", "", "result-notes");
-    notes.append(flightElement("span", "1F"), flightElement("span", "NDC", "result-ndc"));
+    const divider = flightElement("span", "·");
+    divider.setAttribute("aria-hidden", "true");
+    notes.append(flightElement("span", "1F"), divider, flightElement("span", "NDC", "result-ndc"));
     const links = flightElement("div", "", "result-footer-links");
     const rules = flightElement("button", flightText("Fare rules"), "result-link accent");
     const details = flightElement("button", flightText("Details"), "result-link accent");
@@ -1069,9 +1072,9 @@
     details.setAttribute("aria-controls", "flight-details-dialog");
     details.addEventListener("click", () => showDetails(details));
     links.append(rules, details);
-    const booking = flightElement("div", "", "result-fare-booking");
-    booking.append(amount, toggle);
-    fare.append(notes, booking, links);
+    const fareSummary = flightElement("div", "", "result-fare-summary");
+    fareSummary.append(amount, notes);
+    fare.append(fareSummary, toggle, links);
     body.append(legs, fare);
     card.append(body);
     if (openOptions && expandedFareId === match.id) openOptions();
@@ -1082,7 +1085,6 @@
     const options = $(".fare-options", card);
     if (!open && baggageAnchor && card.contains(baggageAnchor)) hideBaggagePopup();
     $(".result-fare-button", card).setAttribute("aria-expanded", String(open));
-    $(".fare-amount", card).classList.toggle("is-open", open);
     options.hidden = !open;
     if (open && options.isConnected) updateFareArrows(options);
   }
