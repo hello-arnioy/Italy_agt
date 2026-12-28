@@ -101,24 +101,6 @@
                   <div id="connection-options"></div>
                 </section>
                 <section class="result-filter-section">
-                  <div class="filter-box budget-box">
-                    <h2 data-i18n>Your total budget</h2>
-                    <p id="budget-passengers" class="filter-range-label"></p>
-                    <div id="budget-slider" class="filter-slider">
-                      <input id="budget-lower" class="filter-range" type="range" step="0.01" aria-label="Minimum fare" aria-describedby="budget-passengers" data-i18n-aria>
-                      <input id="budget-upper" class="filter-range" type="range" step="0.01" aria-label="Maximum fare" aria-describedby="budget-passengers" data-i18n-aria>
-                      <div class="filter-slider-track" aria-hidden="true">
-                        <span class="filter-thumb filter-thumb-lower"></span>
-                        <span class="filter-thumb filter-thumb-upper"></span>
-                      </div>
-                    </div>
-                    <output id="budget-value" for="budget-lower budget-upper" class="filter-amount">
-                      <span id="budget-selected-min"></span>
-                      <span id="budget-selected-max"></span>
-                    </output>
-                  </div>
-                </section>
-                <section class="result-filter-section">
                   <h2 data-i18n>Travel with your essentials</h2>
                   <label class="filter-toggle">
                     <span><strong data-i18n>Cabin baggage included</strong><small data-i18n>Confirmed allowances only</small></span>
@@ -158,6 +140,24 @@
                   </div>
                   <p id="departure-local-time" class="filter-help local-time"></p>
                   <div id="time-options" class="filter-chip-grid" role="group" aria-label="Departure time" data-i18n-aria></div>
+                </section>
+                <section class="result-filter-section">
+                  <div class="filter-box budget-box">
+                    <h2 data-i18n>Your total budget</h2>
+                    <p id="budget-passengers" class="filter-range-label"></p>
+                    <div id="budget-slider" class="filter-slider">
+                      <input id="budget-lower" class="filter-range" type="range" step="0.01" aria-label="Minimum fare" aria-describedby="budget-passengers" data-i18n-aria>
+                      <input id="budget-upper" class="filter-range" type="range" step="0.01" aria-label="Maximum fare" aria-describedby="budget-passengers" data-i18n-aria>
+                      <div class="filter-slider-track" aria-hidden="true">
+                        <span class="filter-thumb filter-thumb-lower"></span>
+                        <span class="filter-thumb filter-thumb-upper"></span>
+                      </div>
+                    </div>
+                    <output id="budget-value" for="budget-lower budget-upper" class="filter-amount">
+                      <span id="budget-selected-min"></span>
+                      <span id="budget-selected-max"></span>
+                    </output>
+                  </div>
                 </section>
               </div>
               </div>
