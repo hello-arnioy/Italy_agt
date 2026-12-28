@@ -73,13 +73,13 @@
 .fare-calendar-heading::after {
   content: "";
   flex: none;
-  width: var(--icon-small);
-  height: var(--icon-small);
+  width: var(--icon-large);
+  height: var(--icon-large);
   margin-inline-start: auto;
   background: currentColor;
-  mask: var(--icon-expand) center / contain no-repeat;
+  mask: var(--symbol-add) center / contain no-repeat;
 }
-#fare-calendar[open] .fare-calendar-heading::after { transform: rotate(180deg); }
+#fare-calendar[open] .fare-calendar-heading::after { mask-image: var(--symbol-remove); }
 .fare-calendar-content {
   margin-inline: var(--result-card-padding);
   padding-block: var(--space-xs) var(--result-card-padding);
