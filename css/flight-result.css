@@ -461,27 +461,16 @@
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
   display: grid;
-  align-content: center;
+  grid-template-rows: auto 1fr auto;
   gap: .45rem;
   padding: .625rem;
   background: var(--soft);
 }
-.result-fare-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .25rem .45rem;
-}
-.fare-amount {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: .3rem;
-  min-width: 0;
-}
+.result-fare-booking { display: grid; gap: .4rem; align-self: center; min-width: 0; }
+.fare-amount { display: flex; gap: .25rem; align-items: baseline; flex-wrap: wrap; min-width: 0; }
 .fare-amount > .result-muted { font-size: .69rem; }
-.price-accent { font-size: 1.1rem; line-height: 1.25; color: var(--accent-text); overflow-wrap: anywhere; }
+.price-accent { font-size: 1.5rem; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
+.price-accent[data-long-price] { font-size: 1.075rem; }
 .result-fare-button {
   inline-size: 100%;
   display: flex;
@@ -508,9 +497,15 @@
 .result-fare-button[aria-expanded="true"]::after { transform: rotate(180deg); }
 .result-fare-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .result-muted { color: var(--muted); }
-.result-notes { display: flex; gap: .2rem; color: var(--muted); font: .65rem/1.25 var(--mono); }
+.result-notes {
+  display: flex;
+  align-items: flex-start;
+  gap: .3rem;
+  color: var(--ink);
+  font: .72rem/1.25 var(--mono);
+}
+.result-notes > span { padding: .2rem .4rem; background: var(--table-head); }
 .result-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.result-ndc { color: var(--status-positive-ink); }
 .result-footer-links { justify-content: space-between; font-size: .76rem; text-align: start; }
 .result-footer-links button { text-align: start; }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }

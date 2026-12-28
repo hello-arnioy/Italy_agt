@@ -1017,8 +1017,9 @@
     const priceLabel = singleFare
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
       : flightText("From");
-    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"),
-      flightElement("strong", money(match.price), "price-accent"));
+    const price = flightElement("strong", money(match.price), "price-accent");
+    price.toggleAttribute("data-long-price", price.textContent.length > 9);
+    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"), price);
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
     let openOptions;
@@ -1057,9 +1058,7 @@
       });
     }
     const notes = flightElement("div", "", "result-notes");
-    const divider = flightElement("span", "·");
-    divider.setAttribute("aria-hidden", "true");
-    notes.append(flightElement("span", "1F"), divider, flightElement("span", "NDC", "result-ndc"));
+    notes.append(flightElement("span", "1F"), flightElement("span", "NDC"));
     const links = flightElement("div", "", "result-footer-links");
     const rules = flightElement("button", flightText("Fare rules"), "result-link accent");
     const details = flightElement("button", flightText("Details"), "result-link accent");
@@ -1072,9 +1071,9 @@
     details.setAttribute("aria-controls", "flight-details-dialog");
     details.addEventListener("click", () => showDetails(details));
     links.append(rules, details);
-    const fareSummary = flightElement("div", "", "result-fare-summary");
-    fareSummary.append(amount, notes);
-    fare.append(fareSummary, toggle, links);
+    const booking = flightElement("div", "", "result-fare-booking");
+    booking.append(amount, toggle);
+    fare.append(notes, booking, links);
     body.append(legs, fare);
     card.append(body);
     if (openOptions && expandedFareId === match.id) openOptions();
