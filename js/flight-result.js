@@ -8,14 +8,14 @@
   const original = submittedSearch ?? { ...DEFAULT_SEARCH, flexible: false };
   let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
+  const preferences = readResultPreferences();
   const fareCalendar = $("#fare-calendar");
   const fareCalendarWindow = { departure: original.legs[0].date, return: original.returnDate };
   let calendarRendered = false;
-  let sort = "price";
+  let sort = preferences.sort;
   let browsing = false;
-  let direction = "outbound";
-  let filters = emptyFilters();
-  if (request.directOnly) filters.stops = new Set([0]);
+  let direction = preferences.direction;
+  let filters = preferences.filters;
   let money;
   let expandedFareId = null;
   let selectedOutboundFareId = null;
@@ -81,7 +81,12 @@
   }
 
   $("#refresh-flight-search").addEventListener("click", () => {
-    location.replace(flightSearchUrl("flight-loading.html", request));
+    const next = new URL(flightSearchUrl("flight-loading.html", request), location.href);
+    next.searchParams.set("resultPreferences", JSON.stringify({
+      sort, direction,
+      filters: { ...filters, stops: filters.stops ? [...filters.stops] : null },
+    }));
+    location.replace(next);
   });
 
   function dateLabel(value, long = false) {
@@ -119,6 +124,44 @@
     return {
       stops: null, budget: null, baggage: null, cabinPieces: null, confirmed: false, refundable: false,
       outbound: { transit: null, departure: null }, return: { transit: null, departure: null },
+    };
+  }
+
+  function readResultPreferences() {
+    let saved;
+    try {
+      saved = JSON.parse(new URLSearchParams(location.search).get("resultPreferences"));
+    } catch {
+      // A bookmarked search can still run if its saved filters cannot be read.
+    }
+    const filters = emptyFilters();
+    if (request.directOnly) filters.stops = new Set([0]);
+    const selected = saved?.filters;
+    if (selected) {
+      const range = value => {
+        const min = Number.isFinite(value?.min) ? value.min : null;
+        const max = Number.isFinite(value?.max) ? value.max : null;
+        return min === null && max === null ? null : { min, max };
+      };
+      if (Array.isArray(selected.stops)) filters.stops = new Set(selected.stops.filter(stop => [0, 1, 2].includes(stop)));
+      filters.budget = range(selected.budget);
+      if (BAGGAGE_FILTERS.includes(selected.baggage)) filters.baggage = selected.baggage;
+      filters.confirmed = selected.confirmed === true;
+      if (filters.confirmed && Number.isInteger(selected.cabinPieces)
+        && selected.cabinPieces >= 1 && selected.cabinPieces <= MAX_CARRY_ON_PIECES) {
+        filters.cabinPieces = selected.cabinPieces;
+      }
+      filters.refundable = selected.refundable === true;
+      for (const key of request.trip === "round" ? ["outbound", "return"] : ["outbound"]) {
+        const rule = selected[key];
+        filters[key].transit = range(rule?.transit);
+        if (Number.isInteger(rule?.departure) && FLIGHT_TIME_RANGES[rule.departure]) filters[key].departure = rule.departure;
+      }
+    }
+    return {
+      filters,
+      sort: ["duration", "best"].includes(saved?.sort) ? saved.sort : "price",
+      direction: request.trip === "round" && saved?.direction === "return" ? "return" : "outbound",
     };
   }
 

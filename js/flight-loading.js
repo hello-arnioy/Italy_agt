@@ -8,7 +8,8 @@
   document.title = flightText("Finding flights | Popular Travels & Tours");
 
   const request = readFlightSearch();
-  const preview = new URLSearchParams(location.search).get("preview") === "1";
+  const params = new URLSearchParams(location.search);
+  const preview = params.get("preview") === "1";
   const routes = [...request.legs];
   if (request.trip === "round") {
     const { from, to } = routes[0];
@@ -163,7 +164,10 @@
       requestAnimationFrame(animate);
     } else if (!preview) {
       observer.disconnect();
-      location.replace(flightSearchUrl("flight-result.html", request));
+      const target = new URL(flightSearchUrl("flight-result.html", request), location.href);
+      const preferences = params.get("resultPreferences");
+      if (preferences) target.searchParams.set("resultPreferences", preferences);
+      location.replace(target);
     }
   }
 
