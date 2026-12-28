@@ -61,8 +61,7 @@
 .fare-calendar-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-lg);
   padding: var(--result-card-padding);
   list-style: none;
   cursor: pointer;
@@ -71,10 +70,16 @@
   line-height: 1.25;
 }
 .fare-calendar-heading::-webkit-details-marker { display: none; }
-.fare-calendar-heading:hover { color: var(--accent-text); }
-.fare-calendar-heading:hover img { background: var(--selected); box-shadow: 0 0 0 .25rem var(--selected); }
-.fare-calendar-heading img { flex: none; width: var(--icon-control); height: var(--icon-control); }
-#fare-calendar[open] .fare-calendar-heading img { transform: rotate(180deg); }
+.fare-calendar-heading::after {
+  content: "";
+  flex: none;
+  width: var(--icon-small);
+  height: var(--icon-small);
+  margin-inline-start: auto;
+  background: currentColor;
+  mask: var(--icon-expand) center / contain no-repeat;
+}
+#fare-calendar[open] .fare-calendar-heading::after { transform: rotate(180deg); }
 .fare-calendar-content {
   margin-inline: var(--result-card-padding);
   padding-block: var(--space-xs) var(--result-card-padding);
