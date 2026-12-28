@@ -390,7 +390,7 @@
   .result-sort svg { width: var(--icon-control); height: var(--icon-control); }
 }
 
-.flight-list { display: grid; gap: var(--space-xl); }
+.flight-list { display: grid; gap: var(--space-md); }
 .result-flight {
   container-type: inline-size;
   min-width: 0;
