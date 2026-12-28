@@ -258,8 +258,6 @@
     const returns = round ? calendarDates(fareCalendarWindow.return) : [""];
     const grid = returns.map(date => departures.map(departure => calendarFare(departure, date)));
     const faresInWindow = grid.flat().filter(fare => Number.isFinite(fare.price));
-    const currency = $("#currency-button").textContent.trim();
-    const amount = new Intl.NumberFormat(flightLocale(), { style: "currency", currency, currencyDisplay: "code" });
     let selected;
 
     const selectedDeparture = request.legs[0].date;
@@ -306,11 +304,11 @@
         button.type = "button";
         button.setAttribute("aria-pressed", String(active));
         const dates = [candidate.legs[0].date, lastDate(candidate)].filter(Boolean).map(date => dateLabel(date, true)).join(" – ");
-        const displayPrice = amount.formatToParts(price * SAMPLE_CURRENCY_RATES[currency])
-          .filter(part => part.type !== "currency").map(part => part.value).join("").trim();
-        button.append(flightElement("span", displayPrice), flightElement("small", currency));
+        const displayPrice = money(price);
+        button.textContent = displayPrice;
+        button.toggleAttribute("data-long-price", displayPrice.length > 9);
         const isLowest = distinguishLowestFare && price === lowest.price;
-        const description = `${dates} · ${money(price)}`;
+        const description = `${dates} · ${displayPrice}`;
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
         button.addEventListener("click", () => {
           request = candidate;
