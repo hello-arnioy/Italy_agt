@@ -11,6 +11,55 @@ function bookingPassengerName(passenger) {
   return [passenger?.surname, passenger?.given].map(part => part?.trim()).filter(Boolean).join("/");
 }
 
+const BOOKING_ACTION_REQUESTS = {
+  "Request issue": "Issue requested",
+  "Request date change": "Date change requested",
+  "Request refund": "Refund requested",
+};
+
+function bookingActionControls(record, { refresh, report, issueUrl }) {
+  const latest = record.events?.at(-1)?.action;
+  const group = flightElement("div", "", "booking-actions");
+  if (Object.values(BOOKING_ACTION_REQUESTS).includes(latest)) {
+    const badge = flightElement("span", flightText(latest), "booking-status-badge");
+    badge.dataset.status = latest;
+    group.append(badge);
+    return group;
+  }
+
+  const booked = record.status === "Booked";
+  if (!booked && !["Ticketed", "Reissued"].includes(record.status)) return "—";
+  if (booked) {
+    const issue = flightElement("a", flightText("Issue Ticket"), "booking-action primary");
+    issue.href = issueUrl ?? bookingListUrl({ ref: record.reference, action: "issue" });
+    group.append(issue);
+  }
+
+  const actions = booked ? ["Request issue"] : ["Request date change", "Request refund"];
+  for (const label of actions) {
+    const button = flightElement("button", flightText(label), "booking-action");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const current = readBooking(record.reference);
+      if (!current || current.status !== record.status || current.events?.at(-1)?.action !== latest) {
+        refresh();
+        return;
+      }
+      const action = BOOKING_ACTION_REQUESTS[label];
+      try {
+        saveBooking({ ...current, events: [...(current.events ?? []), { action, at: Date.now() }] });
+      } catch {
+        report("Could not save changes in this tab.");
+        return;
+      }
+      refresh();
+      report(action);
+    });
+    group.append(button);
+  }
+  return group;
+}
+
 function bookingPricing(travelers, price, currency) {
   const total = Math.round(price * SAMPLE_CURRENCY_RATES[currency] * 100);
   const active = BOOKING_TRAVELER_GROUPS.filter(([key]) => travelers[key]);

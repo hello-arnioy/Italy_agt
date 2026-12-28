@@ -280,8 +280,11 @@
     title: record ? "Retrieve | Popular Travels & Tours" : listTitle + " | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
-  if (record?.status === "Booked" && params.get("action") === "issue") {
-    history.replaceState(history.state, "", bookingUrl(record.reference));
+  const requestedAction = params.get("action");
+  if (requestedAction === "issue" && record?.status === "Booked") {
+    const target = new URL(location.href);
+    target.searchParams.delete("action");
+    history.replaceState(history.state, "", target);
     actions.issue();
   }
 })();

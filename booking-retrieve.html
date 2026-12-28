@@ -6,21 +6,21 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Retrieve | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=red-focus">
+  <link rel="stylesheet" href="css/workspace.css?v=shared-booking-actions">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
   <link rel="stylesheet" href="css/flight-booking.css?v=carry-on-icons">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=passenger-name-format">
-  <link rel="stylesheet" href="css/booking-list.css?v=field-focus-audit">
+  <link rel="stylesheet" href="css/booking-list.css?v=shared-booking-actions">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=dashboard-overview" defer></script>
+  <script src="js/flight-language.js?v=shared-booking-actions" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/booking-records.js?v=passenger-name-format" defer></script>
+  <script src="js/booking-records.js?v=shared-booking-actions" defer></script>
   <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
-  <script src="js/booking-list.js?v=passenger-name-format" defer></script>
-  <script src="js/booking-retrieve.js?v=passenger-name-format" defer></script>
+  <script src="js/booking-list.js?v=shared-booking-actions" defer></script>
+  <script src="js/booking-retrieve.js?v=shared-booking-actions" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -71,6 +71,7 @@
               <button id="booking-sort" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
             </form>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
+            <p id="booking-action-feedback" class="visually-hidden" role="status"></p>
             <p id="booking-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
             <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
@@ -79,7 +80,7 @@
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
                   <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
                   <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
-                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Total</th>
+                  <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Total</th><th scope="col" class="booking-action-column" data-i18n>Action</th>
                 </tr></thead>
                 <tbody id="booking-list-rows"></tbody>
               </table>
@@ -93,8 +94,8 @@
                   </div>
                   <div class="booking-empty-preview-table">
                     <strong data-i18n>Date</strong><strong>PNR</strong><strong data-i18n>Passenger Name</strong><strong data-i18n>Route</strong>
-                    <span>15 Dec, 26</span><span>AB7X3Q</span><span>Alex Rossi</span><span>FCO–DOH–DAC</span>
-                    <span>16 Dec, 26</span><span>CD5K2M</span><span>Sam Rahman</span><span>FCO–DOH–FCO</span>
+                    <span>15 Dec, 26</span><span>AB7X3Q</span><span>Rossi/Alex</span><span>FCO–DOH–DAC</span>
+                    <span>16 Dec, 26</span><span>CD5K2M</span><span>Rahman/Sam</span><span>FCO–DOH–FCO</span>
                   </div>
                 </div>
                 <h2 id="booking-list-message"></h2>

@@ -195,8 +195,21 @@ function setupBookingList(unavailable, picker, duplicates) {
       date.format(new Date(departure)), ticket, badge, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
+    const actions = row.insertCell();
+    actions.className = "booking-action-column";
+    const issueUrl = new URL(reference.href);
+    issueUrl.searchParams.set("action", "issue");
+    actions.append(bookingActionControls(record, {
+      issueUrl,
+      refresh() {
+        render();
+        [...rows.querySelectorAll(".booking-reference")].find(link => link.textContent === record.reference)
+          ?.focus({ preventScroll: true });
+      },
+      report(message) { $("#booking-action-feedback").textContent = flightText(message); },
+    }));
     row.addEventListener("click", event => {
-      if (event.defaultPrevented || event.target.closest("a")) return;
+      if (event.defaultPrevented || event.target.closest("a, button")) return;
       const selection = window.getSelection();
       if (selection?.type === "Range" && row.contains(selection.anchorNode)) return;
       reference.click();

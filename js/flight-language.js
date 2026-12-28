@@ -780,6 +780,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Last Login": "Ultimo accesso",
   "Select all users in this role": "Seleziona tutti gli utenti in questo ruolo",
   Actions: "Azioni",
+  "Action": "Azione",
   "Actions for {name}": "Azioni per {name}",
   "Select {name}": "Seleziona {name}",
   "{count} selected": "{count} selezionati",

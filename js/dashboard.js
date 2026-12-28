@@ -46,48 +46,15 @@
     return group;
   }
 
-  const requestLabels = {
-    "Request issue": "Issue requested",
-    "Request date change": "Date change requested",
-    "Request refund": "Refund requested",
-  };
-
   function bookingActions(record) {
-    const group = make("div", "", "dashboard-actions");
-    const latest = record.events?.at(-1)?.action;
-    if (Object.values(requestLabels).includes(latest)) {
-      group.append(badge(latest));
-      return group;
-    }
-    const booked = record.status === "Booked";
-    if (!booked && !["Ticketed", "Reissued"].includes(record.status)) return "—";
-    if (booked) {
-      const issue = make("a", t("Issue Ticket"), "dashboard-action primary");
-      issue.href = bookingListUrl({ ref: record.reference, action: "issue" });
-      group.append(issue);
-    }
-    const labels = booked ? ["Request issue"] : ["Request date change", "Request refund"];
-    for (const label of labels) {
-      const button = make("button", t(label), "dashboard-action");
-      button.type = "button";
-      button.addEventListener("click", () => {
-        const current = readBooking(record.reference);
-        if (!current || current.status !== record.status || current.events?.at(-1)?.action !== latest) {
-          render();
-          return;
-        }
-        try {
-          saveBooking({ ...current, events: [...(current.events ?? []), { action: requestLabels[label], at: Date.now() }] });
-          render();
-          $$("a.dashboard-pnr").find(link => link.textContent === record.reference)?.focus({ preventScroll: true });
-          $("#dashboard-action-feedback").textContent = t(requestLabels[label]);
-        } catch {
-          $("#dashboard-action-feedback").textContent = t("Could not save changes in this tab.");
-        }
-      });
-      group.append(button);
-    }
-    return group;
+    const report = message => { $("#dashboard-action-feedback").textContent = flightText(message); };
+    return bookingActionControls(record, {
+      refresh() {
+        render();
+        $$("a.dashboard-pnr").find(link => link.textContent === record.reference)?.focus({ preventScroll: true });
+      },
+      report,
+    });
   }
 
   function renderSearches(entries) {
