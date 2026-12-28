@@ -269,6 +269,7 @@
     const distinguishLowestFare = faresInWindow.length === 1 || faresInWindow.some(fare => fare.price > lowest.price);
     $("#fare-calendar-returns").hidden = !round;
     $(".fare-calendar-legend").hidden = !Number.isFinite(lowest.price);
+    $("#fare-calendar-minimum").textContent = Number.isFinite(lowest.price) ? money(lowest.price) : "";
     const head = document.createElement("thead");
     head.insertRow().append(...departures.map(date => {
       const heading = fareDateHeading(date, "col");
@@ -308,6 +309,7 @@
         button.textContent = displayPrice;
         button.toggleAttribute("data-long-price", displayPrice.length > 9);
         const isLowest = distinguishLowestFare && price === lowest.price;
+        button.classList.toggle("fare-calendar-minimum-fare", isLowest);
         const description = `${dates} · ${displayPrice}`;
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
         button.addEventListener("click", () => {

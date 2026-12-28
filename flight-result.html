@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=red-focus">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?aligned-calendar-padding">
+  <link rel="stylesheet" href="css/flight-result.css?lowest-fare-highlight">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=flexible-calendar" defer></script>
   <script src="js/flight-language.js?v=inline-fare-calendar" defer></script>
@@ -16,11 +16,11 @@
   <script src="js/workspace-sidebar.js?agency-role-configuration" defer></script>
   <script src="js/flight-workspace.js?filter-ranges" defer></script>
   <script src="js/flight-map-locations.js" defer></script>
-  <script src="js/flight-results-data.js?v=flexible-calendar" defer></script>
+  <script src="js/flight-results-data.js?v=weekday-fares" defer></script>
   <script src="js/flight-search.js?v=flexible-calendar" defer></script>
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
-  <script src="js/flight-result.js?v=fare-amount-type" defer></script>
+  <script src="js/flight-result.js?v=lowest-fare-highlight" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -168,7 +168,7 @@
                       <button id="earlier-dates" type="button" class="fare-calendar-arrow" aria-label="Earlier dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path id="fare-arrow-glyph" d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z"/></svg></button>
                       <button id="later-dates" type="button" class="fare-calendar-arrow" aria-label="Later dates" data-i18n-aria><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><use href="#fare-arrow-glyph"/></svg></button>
                     </div>
-                    <span class="fare-calendar-legend"><img class="fare-calendar-lowest" src="assets/icons/sort-price.svg" alt=""><span data-i18n>Lowest fare</span></span>
+                    <span class="fare-calendar-legend"><span data-i18n>Lowest fare</span><strong id="fare-calendar-minimum"></strong></span>
                   </div>
                   <div class="fare-calendar-layout">
                     <div id="fare-calendar-scroll" class="fare-calendar-scroll" role="region" aria-label="Fare calendar" data-i18n-aria tabindex="0">

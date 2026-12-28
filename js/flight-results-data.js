@@ -130,6 +130,7 @@ function shiftFlightSearch(request, days) {
 
 // Fill out the dated examples with repeatable demo schedules for the requested route.
 const DEMO_RESULT_TARGET = 40;
+const DEMO_WEEKDAY_FARE_ADJUSTMENTS = [24, 0, 3, 6, 9, 18, 27];
 const DEMO_HUBS = { G9: "SHJ", BG: "DAC", EK: "DXB", EY: "AUH", QR: "DOH", SV: "JED",
   TK: "IST", FZ: "DXB", AZ: "FCO", BA: "LHR", AF: "CDG" };
 
@@ -154,7 +155,9 @@ function demoItinerary(legs, code, carrierIndex, service) {
     const transitMinutes = via ? 60 + seed % 8 * 15 : 0;
     const airborne = via ? demoFlightMinutes(from, via) + demoFlightMinutes(via, to) : demoFlightMinutes(from, to);
     const minutes = airborne + transitMinutes + seed % 5 * 5;
-    const fare = Math.round(45 + airborne * 0.64 + (seed * 19 + index * 7) % 100);
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const fare = Math.round(45 + airborne * 0.64 + (seed * 19 + index * 7) % 100)
+      + DEMO_WEEKDAY_FARE_ADJUSTMENTS[weekday];
     const flightNo = 100 + service * 12 + index * 2;
     const number = via ? `${code}-${flightNo}, ${code}-${flightNo + 1}` : `${code}-${flightNo}`;
     return { from, to, date, airline: code, via, minutes, transitMinutes, fare, number };
