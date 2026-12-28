@@ -251,7 +251,9 @@
   }
 
   function renderFareCalendar() {
-    if (!fareCalendar.open) return;
+    fareCalendarToggle.setAttribute("aria-expanded", String(!fareCalendar.hidden));
+    $("span", fareCalendarToggle).textContent = flightText(fareCalendar.hidden ? "See flexible dates +/- 3 days" : "Hide flexible dates");
+    if (fareCalendar.hidden) return;
     const table = $("#fare-calendar-table");
     const departures = calendarDates(request.legs[0].date, fareCalendarWindow.departure);
     const round = request.trip === "round";
@@ -1160,22 +1162,32 @@
     renderFareCalendar();
   }
 
+  function hideFareCalendar() {
+    fareCalendar.hidden = true;
+    renderFareCalendar();
+    fareCalendarToggle.focus({ preventScroll: true });
+  }
+
   fareCalendarToggle.addEventListener("click", () => {
+    if (!fareCalendar.hidden) {
+      hideFareCalendar();
+      return;
+    }
     picker.close();
-    fareCalendar.showModal();
-    fareCalendar.scrollTop = 0;
+    fareCalendar.hidden = false;
     resetFareDates();
+    fareCalendar.style.scrollMarginBlockStart = `${$(".results-header").offsetHeight + 12}px`;
+    fareCalendar.scrollIntoView({ block: "start" });
+    $("#fare-calendar-title").focus({ preventScroll: true });
   });
+  $("#close-fare-calendar").addEventListener("click", hideFareCalendar);
   $("#reset-fare-dates").addEventListener("click", resetFareDates);
   applyFareDates.addEventListener("click", () => {
     if (!draftFare) return;
     request = draftFare.candidate;
-    fareCalendar.close();
+    hideFareCalendar();
     setSearchUrl();
     render();
-  });
-  fareCalendar.addEventListener("close", () => {
-    fareCalendarToggle.focus({ preventScroll: true });
   });
   for (const [id, axis, days] of [
     ["earlier-dates", "departure", -1], ["later-dates", "departure", 1],

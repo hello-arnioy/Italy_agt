@@ -242,6 +242,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Modify search": "Modifica ricerca",
   "Compare dates": "Confronta le date",
   "See flexible dates +/- 3 days": "Vedi date flessibili +/- 3 giorni",
+  "Hide flexible dates": "Nascondi date flessibili",
   "Compare departure and return dates": "Confronta le date di partenza e ritorno",
   "Compare departure dates": "Confronta le date di partenza",
   "Reset Dates": "Ripristina date",
