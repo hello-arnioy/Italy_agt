@@ -30,7 +30,7 @@ function bookingActionControls(record, { refresh, report, issueUrl }) {
   const booked = record.status === "Booked";
   if (!booked && !["Ticketed", "Reissued"].includes(record.status)) return "—";
   if (booked) {
-    const issue = flightElement("a", flightText("Issue Ticket"), "booking-action primary");
+    const issue = flightElement("a", flightText("Issue Ticket"), "booking-action booking-action-primary");
     issue.href = issueUrl ?? bookingListUrl({ ref: record.reference, action: "issue" });
     group.append(issue);
   }

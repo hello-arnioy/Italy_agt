@@ -514,20 +514,29 @@ img { display: block; max-width: 100%; }
 
 .booking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding-block: .4rem; }
 .booking-actions:has(> :nth-child(2)) { min-width: 8.5rem; }
+.booking-actions:has(> .booking-action-primary) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  inline-size: max-content;
+  min-width: 0;
+}
 .booking-action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 1.85rem;
   padding: .28rem .5rem;
   border: 1px solid var(--line);
   background: var(--paper);
   font-size: .74rem;
   font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
 }
-.booking-action:not(.primary):hover { border-color: var(--accent-text); color: var(--accent-text); }
-.booking-action.primary { background: var(--red); border-color: var(--red); }
-.booking-action.primary:hover { background: #bb1c1d; }
+.booking-action:not(.booking-action-primary):hover { border-color: var(--accent-text); color: var(--accent-text); }
+.booking-action-primary { background: var(--red); border-color: var(--red); color: #fff; }
+.booking-action-primary:hover { background: #bb1c1d; }
 .booking-actions .booking-status-badge {
   background: light-dark(#fff5df, #382819);
   color: light-dark(#954600, #ffcc86);
