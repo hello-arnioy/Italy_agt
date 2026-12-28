@@ -63,7 +63,7 @@
     }
   }
 
-  function addPassenger(type, birthDate) {
+  function addPassenger(type, birthDate, childAge) {
     const card = $("#passenger-template").content.firstElementChild.cloneNode(true);
     const index = cards.length + 1;
     const fields = Object.fromEntries([...card.querySelectorAll("[data-key]")].map(input => [input.dataset.key, input]));
@@ -93,10 +93,13 @@
     const dateBounds = {
       expiry: { title: "Passport Expiry Date", max: (Number(lastDay.slice(0, 4)) + 30) + "-12-31" },
       birth: { title: "Date of Birth", min: (Number(today.slice(0, 4)) - 120) + "-01-01",
-        viewDate: (Number(travelDay.slice(0, 4)) - { Adult: 30, Child: 7, Infant: 1 }[type]) + "-01-01",
+        viewDate: type === "Child" ? flightBirthDateAnniversary(travelDay, childAge ?? 7)
+          : (Number(travelDay.slice(0, 4)) - (type === "Adult" ? 30 : 1)) + "-01-01",
         validateDate(date) {
           const age = flightPassengerAge(date, travelDay);
-          if ((type === "Adult" && age < 12) || (type === "Child" && (age < 2 || age > 11)) || (type === "Infant" && (age < 0 || age > 1))) {
+          if ((type === "Adult" && age < 12) ||
+            (type === "Child" && !isFlightChildBirthDate(date, travelDay, segments.at(-1).departure.date)) ||
+            (type === "Infant" && (age < 0 || age > 1))) {
             return flightText("Check the date of birth for this passenger type.");
           }
           return "";
@@ -305,8 +308,12 @@
   });
   if (offerActive()) {
     const childBirthDates = readFlightChildBirthDates(request);
+    const childAges = readFlightChildAges(request);
     for (const [key, label] of BOOKING_TRAVELER_GROUPS) {
-      for (let n = 0; n < request.travelers[key]; n++) addPassenger(label, key === "children" ? childBirthDates[n] : undefined);
+      for (let n = 0; n < request.travelers[key]; n++) {
+        if (key === "children") addPassenger(label, childBirthDates[n], childAges[n]);
+        else addPassenger(label);
+      }
     }
     $("#booking-content").hidden = $("#timer").hidden = false;
     timerId = setInterval(tick, 1000);

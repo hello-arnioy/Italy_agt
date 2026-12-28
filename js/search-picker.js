@@ -656,7 +656,7 @@ class FlightSearchPicker {
     return { write, translate, close };
   }
 
-  travelers(anchor, travelers, childBirthDates, departure, onDone, { focusInvalid = false, lastDate, trip } = {}) {
+  travelers(anchor, travelers, childAges, onDone, { focusInvalid = false } = {}) {
     const { make, button } = FlightSearchPicker;
     const draft = { ...travelers };
     const content = make("form", "", "traveler-picker");
@@ -666,50 +666,27 @@ class FlightSearchPicker {
       ["infants", "Infant", "Below 2 years"],
     ];
     const refreshRows = [];
-    const childSection = make("div", "", "child-birth-section");
-    const childFields = make("div", "", "child-birth-fields");
-    const childHint = make("p", flightText("Enter DOB exactly as it appears on passport."), "child-birth-hint");
-    childHint.id = "child-birth-hint";
-    childSection.append(childFields, childHint);
-    const { min, max } = flightChildBirthDateRange(departure, lastDate);
-    const today = FlightSearchPicker.dateKey(new Date());
-    const defaultChildBirthDate = flightBirthDateAnniversary(today, 2);
+    const childSection = make("div", "", "child-age-section");
+    const childFields = make("div", "", "child-age-fields");
+    childSection.append(childFields);
 
-    const renderChildFields = (initialDates = []) => {
+    const renderChildFields = (initialAges = []) => {
       while (childFields.childElementCount > draft.children) childFields.lastElementChild.remove();
       while (childFields.childElementCount < draft.children) {
         const index = childFields.childElementCount;
-        const entry = make("div", "", "child-birth-entry");
-        const label = make("label", "");
-        const control = make("span", "", "child-birth-control");
-        const input = document.createElement("input");
-        input.id = "child-birth-date-" + (index + 1);
-        input.setAttribute("aria-describedby", childHint.id);
-        label.htmlFor = input.id;
-        input.required = true;
-        input.min = min;
-        input.max = max;
-        control.append(input);
-        label.append(make("span", flightText("CHILD {number} · Date of Birth", { number: index + 1 })));
-        entry.append(label, control);
+        const entry = make("div", "", "child-age-entry");
+        const label = make("label", flightText("CHILD {number} · Age", { number: index + 1 }));
+        const select = document.createElement("select");
+        select.id = "child-age-" + (index + 1);
+        select.required = true;
+        label.htmlFor = select.id;
+        const placeholder = new Option(flightText("Select age"), "");
+        placeholder.disabled = true;
+        select.append(placeholder, ...FLIGHT_CHILD_AGES.map(age =>
+          new Option(flightText("{age} years", { age }), String(age))));
+        select.value = initialAges[index] ?? "";
+        entry.append(label, select);
         childFields.append(entry);
-        const dateField = this.dateField(input, control, {
-          title: label.firstElementChild.textContent,
-          viewDate: defaultChildBirthDate,
-          requiredMessage: "Enter a date of birth.",
-          validateDate(date) {
-            if (!isFlightChildBirthDate(date, departure)) {
-              return flightText("Children must be 2–11 years old on the departure date.");
-            }
-            if (date < min) {
-              return flightText(trip === "round" ? "Children must be under 12 on the return date."
-                : "Children must be under 12 on the last flight.");
-            }
-            return "";
-          },
-        });
-        dateField.write(initialDates[index]);
-        if (focusInvalid) input.checkValidity();
       }
       childSection.hidden = !draft.children;
     };
@@ -758,12 +735,12 @@ class FlightSearchPicker {
     content.append(footer);
     content.addEventListener("submit", event => {
       event.preventDefault();
-      onDone(draft, [...childFields.querySelectorAll("input")].map(input => FlightSearchPicker.parseTypedDate(input.value)));
+      onDone(draft, [...childFields.querySelectorAll("select")].map(select => Number(select.value)));
     });
     refreshRows.forEach(refresh => refresh());
-    renderChildFields(childBirthDates);
+    renderChildFields(childAges);
     this.show(anchor, "travelers", flightText("Traveler"), content);
-    const firstInvalid = focusInvalid && childFields.querySelector('[aria-invalid="true"]');
+    const firstInvalid = focusInvalid && childFields.querySelector("select:invalid");
     if (firstInvalid) firstInvalid.focus();
     else this.heading.focus({ preventScroll: true });
   }

@@ -609,20 +609,19 @@ dialog::backdrop { background: #0007; }
 .traveler-step:hover:not(:disabled) { background: var(--selected); }
 .traveler-step:disabled { opacity: .28; box-shadow: none; cursor: default; }
 .traveler-count { font-size: .92rem; font-weight: 700; }
-.child-birth-section {
+.child-age-section {
   margin-block: .65rem;
   margin-inline: calc(var(--traveler-row-inset) + var(--traveler-badge-size) + var(--traveler-row-gap)) var(--traveler-row-inset);
   padding-block: 1.15rem 1rem;
   border-block: 1px solid var(--line);
 }
-.child-birth-fields {
+.child-age-fields {
   display: grid;
   gap: 1.2rem;
 }
-.child-birth-entry { display: grid; gap: .45rem; min-width: 0; }
-.child-birth-fields label { color: var(--ink); font-size: .9rem; font-weight: 500; }
-.child-birth-control { position: relative; }
-.child-birth-fields input {
+.child-age-entry { display: grid; gap: .45rem; min-width: 0; }
+.child-age-fields label { color: var(--ink); font-size: .9rem; font-weight: 500; }
+.child-age-fields select {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -632,8 +631,6 @@ dialog::backdrop { background: #0007; }
   color: var(--ink);
   font-size: 16px;
 }
-.child-birth-control.styled-date-field > input { padding-inline-end: 44px; }
-.child-birth-hint { margin-top: .65rem; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .traveler-footer { padding: .78rem var(--selection-inset) var(--selection-inset); border-top: 1px solid var(--line); }
 .traveler-done { width: 100%; }
 .yellow-action { background: #FFCC14; color: #000; }

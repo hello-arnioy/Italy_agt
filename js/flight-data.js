@@ -148,6 +148,7 @@ function isFlightChildBirthDate(value, departure, lastDate) {
 
 const FLIGHT_CHILD_DETAILS_KEY = "popular.flight-search.childBirthDates";
 const FLIGHT_CHILD_DETAILS_ID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+const FLIGHT_CHILD_AGES = Array.from({ length: 10 }, (_, index) => index + 2);
 
 function readFlightChildBirthDates(request) {
   if (!request?.childDetailsId) return [];
@@ -159,18 +160,15 @@ function readFlightChildBirthDates(request) {
   }
 }
 
-function saveFlightChildBirthDates(dates) {
-  try {
-    if (!dates.length) {
-      sessionStorage.removeItem(FLIGHT_CHILD_DETAILS_KEY);
-      return undefined;
-    }
-    const id = crypto.randomUUID();
-    sessionStorage.setItem(FLIGHT_CHILD_DETAILS_KEY, JSON.stringify({ id, dates }));
-    return id;
-  } catch {
-    return undefined;
-  }
+function readFlightChildAges(request) {
+  const departure = request.legs[0].date;
+  const dates = request.childAges ? [] : readFlightChildBirthDates(request);
+  return Array.from({ length: request.travelers.children }, (_, index) => {
+    const date = dates[index];
+    const age = request.childAges?.[index] ?? (isFlightDate(date) && isFlightDate(departure)
+      ? flightPassengerAge(date, departure) : null);
+    return FLIGHT_CHILD_AGES.includes(age) ? age : null;
+  });
 }
 
 function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
@@ -191,6 +189,9 @@ function readFlightSearch(fallback = structuredClone(DEFAULT_SEARCH)) {
       legs: legs.map(({ from, to, date }) => ({ from, to, date })),
       returnDate: trip === "round" ? returnDate : "",
       travelers: party,
+      ...(Array.isArray(input.childAges) && party.children ? {
+        childAges: input.childAges.slice(0, party.children).map(age => FLIGHT_CHILD_AGES.includes(age) ? age : null),
+      } : {}),
       childDetailsId: FLIGHT_CHILD_DETAILS_ID.test(input.childDetailsId) ? input.childDetailsId : undefined,
       airlines: Array.isArray(input.airlines) ? [...new Set(input.airlines.filter(code => Object.hasOwn(AIRLINES, code)))] : [],
       flexible: input.flexible === true,
