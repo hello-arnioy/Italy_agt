@@ -8,7 +8,7 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=flight-date-range">
-  <link rel="stylesheet" href="css/flight-result.css?v=shared-offer-expiry">
+  <link rel="stylesheet" href="css/flight-result.css?v=refundable-filter-and-divider">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=flexible-calendar" defer></script>
@@ -106,13 +106,6 @@
                   <p class="filter-footnote" data-i18n>Fares with unknown baggage allowances are excluded.</p>
                 </section>
                 <section class="result-filter-section">
-                  <h2 data-i18n>A little more flexibility</h2>
-                  <label class="filter-toggle">
-                    <span><strong data-i18n>Refundable fares only</strong><small data-i18n>Cancellation fees may still apply.</small></span>
-                    <input id="refundable-fares" class="filter-switch" type="checkbox" role="switch">
-                  </label>
-                </section>
-                <section class="result-filter-section">
                   <h2 data-i18n>Transit time &amp; departure</h2>
                   <div id="direction-options" class="filter-chip-grid direction-options" role="group" aria-label="Flight direction" data-i18n-aria>
                     <button type="button" data-direction="outbound" aria-pressed="true" data-i18n>Outbound</button>
@@ -135,6 +128,13 @@
                   </div>
                   <p id="departure-local-time" class="filter-help local-time"></p>
                   <div id="time-options" class="filter-chip-grid" role="group" aria-label="Departure time" data-i18n-aria></div>
+                </section>
+                <section class="result-filter-section">
+                  <h2 data-i18n>A little more flexibility</h2>
+                  <label class="filter-toggle">
+                    <span><strong data-i18n>Refundable fares only</strong><small data-i18n>Cancellation fees may still apply.</small></span>
+                    <input id="refundable-fares" class="filter-switch" type="checkbox" role="switch">
+                  </label>
                 </section>
                 <section class="result-filter-section">
                   <div class="filter-box budget-box">

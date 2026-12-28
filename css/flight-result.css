@@ -385,7 +385,7 @@
 .result-legs { min-width: 0; align-self: center; }
 .result-leg + .result-leg {
   margin-block-start: 8px;
-  border-block-start: 1px solid #000;
+  border-block-start: 1px solid rgb(0 0 0 / 40%);
   padding-block-start: 8px;
 }
 .result-segment {
