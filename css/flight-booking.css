@@ -8,7 +8,7 @@
 .booking-page .breadcrumb a { color: var(--muted); text-decoration: none; }
 .booking-page .breadcrumb a:hover { text-decoration: underline; }
 .booking-page .balance { margin-top: auto; }
-.booking-timer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.25rem; padding-inline: var(--gutter); color: white; background: linear-gradient(105deg,#e76736,#e74328); font-size: .9rem; }
+.booking-timer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.25rem; color: white; background: linear-gradient(105deg,#e76736,#e74328); font-size: .9rem; }
 .booking-timer [role="timer"] { white-space: nowrap; }
 .booking-timer b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .booking-card { background: var(--paper); padding: 1.5rem; min-width: 0; }

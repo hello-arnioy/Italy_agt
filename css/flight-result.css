@@ -13,7 +13,6 @@
 :root.flight-result-document { font-size: clamp(81.25%, 1.111111vw, 100%); }
 
 .flight-result-page {
-  --results-content-width: 80rem;
   --result-card-padding: clamp(.75rem, 1.35vw, 1.25rem);
   --fare-calendar-toolbar-gap: 32px;
   --space-xs: .25rem;
@@ -37,11 +36,8 @@
   background: var(--paper);
 }
 
-.results-header > .topbar {
-  padding-inline: max(var(--gutter), calc((100% - var(--results-content-width)) / 2 + var(--gutter)));
-}
 .result-heading {
-  max-width: var(--results-content-width);
+  max-width: var(--workspace-content-width);
   margin-inline: auto;
   display: flex;
   justify-content: space-between;
@@ -217,7 +213,7 @@
 
 .result-layout {
   display: grid;
-  max-width: calc(var(--results-content-width) - var(--gutter) * 2);
+  max-width: calc(var(--workspace-content-width) - var(--gutter) * 2);
   margin-inline: auto;
   grid-template-columns: clamp(13rem, 26%, 17.5rem) minmax(0, 1fr);
   align-items: start;

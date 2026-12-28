@@ -26,7 +26,7 @@
 }
 
 :root {
-  font-size: clamp(13px, 1.111111vw, 24px);
+  font-size: clamp(81.25%, 1.111111vw, 100%);
   font-family: "Plus Jakarta Sans", sans-serif;
   font-synthesis: none;
   color-scheme: light;
@@ -56,6 +56,7 @@
   --status-negative-ink: #b91c1c;
   --gutter: 2rem;
   --sidebar-width: 17.5rem;
+  --workspace-content-width: 80rem;
   background: var(--paper);
   color: var(--ink);
 }
@@ -104,6 +105,8 @@ img { display: block; max-width: 100%; }
 .skip-link:focus { position: fixed; z-index: 10; top: .5rem; left: .5rem; padding: .75rem; background: var(--paper); }
 
 .workspace { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100dvh; }
+.work-area > main { width: 100%; max-width: var(--workspace-content-width); margin-inline: auto; }
+.flight-result-page .work-area > main { max-width: none; }
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -412,7 +415,10 @@ img { display: block; max-width: 100%; }
 .balance dt { color: var(--muted); }
 .balance dl div:last-child, .balance dl div:last-child dt { color: var(--accent-text); }
 
-.topbar { height: 4.5rem; padding: 0 var(--gutter); border-bottom: 1px solid var(--faint-line); background: var(--paper); }
+.topbar { height: 4.5rem; border-bottom: 1px solid var(--faint-line); background: var(--paper); }
+:is(.topbar, .booking-timer) {
+  padding-inline: max(var(--gutter), calc((100% - var(--workspace-content-width)) / 2 + var(--gutter)));
+}
 .work-area > .topbar { position: sticky; inset-block-start: 0; z-index: 3; }
 .topbar, .breadcrumb, .toolbar, .navbar-guide { display: flex; align-items: center; }
 .topbar { justify-content: space-between; gap: 1rem; }

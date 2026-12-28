@@ -358,6 +358,8 @@ main.mass-permission {
     inset-block-end: var(--permission-controls-bottom);
     inset-inline-start: calc(var(--permission-sidebar-offset) + var(--gutter));
     inset-inline-end: var(--gutter);
+    max-width: calc(var(--workspace-content-width) - 2 * var(--gutter));
+    margin-inline: auto;
     z-index: 2;
     display: grid;
     gap: 8px;
