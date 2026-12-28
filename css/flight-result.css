@@ -15,6 +15,7 @@
 .flight-result-page {
   --results-content-width: 80rem;
   --result-card-padding: clamp(.75rem, 1.35vw, 1.25rem);
+  --fare-calendar-toolbar-gap: 32px;
   --space-xs: .25rem;
   --space-sm: .5rem;
   --space-md: .75rem;
@@ -57,7 +58,7 @@
 .result-body { padding: 2rem var(--gutter) 3.5rem; background: var(--soft); }
 #fare-calendar {
   min-width: 0;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--fare-calendar-toolbar-gap);
   background: var(--paper);
   color: var(--ink);
 }
@@ -74,7 +75,8 @@
   line-height: 1.25;
 }
 .fare-calendar-heading::-webkit-details-marker { display: none; }
-.fare-calendar-heading:hover { background: var(--table-head); }
+.fare-calendar-heading:hover { color: var(--accent-text); }
+.fare-calendar-heading:hover img { background: var(--selected); box-shadow: 0 0 0 .25rem var(--selected); }
 .fare-calendar-heading img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 #fare-calendar[open] .fare-calendar-heading img { transform: rotate(180deg); }
 .fare-calendar-content {
@@ -340,7 +342,7 @@
   min-height: 3.75rem;
   margin-bottom: 1.5rem;
 }
-#fare-calendar:not([hidden]) + .result-toolbar { margin-bottom: var(--space-md); }
+#fare-calendar:not([hidden]) + .result-toolbar { margin-bottom: var(--fare-calendar-toolbar-gap); }
 .result-toolbar p { margin-top: .52rem; color: var(--muted); font-size: .9rem; }
 .result-sort {
   display: grid;
