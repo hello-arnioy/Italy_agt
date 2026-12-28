@@ -20,12 +20,22 @@ function flightTransit(flight) {
   return SAMPLE_TRANSIT_TIMES[`${flight.airline}:${flight.from}`] ?? 0;
 }
 
-function resultFarePlans(match, cabin) {
+// Illustrative booking classes and inventory for the local demo.
+const DEMO_BOOKING_CLASSES = { Economy: "NOYB", "Economy Premium": "WTEP", Business: "JCDI", "First Class": "FAPR" };
+
+function demoFareInventory(category, fareIndex, seatsNeeded) {
+  return {
+    bookingClass: DEMO_BOOKING_CLASSES[category][fareIndex],
+    availableSeats: Math.max(seatsNeeded, 4 + fareIndex),
+  };
+}
+
+function resultFarePlans(match, cabin, seatsNeeded = 1) {
   const lightOnly = match.singleFare || match.itinerary.some(leg => leg.lightOnlyDates?.includes(leg.date));
   const plans = cabin === "All"
     ? Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
-      cabinFarePlans(match.code, category, match.basePrice * multiplier))
-    : cabinFarePlans(match.code, cabin, match.price);
+      cabinFarePlans(match.code, category, match.basePrice * multiplier, seatsNeeded))
+    : cabinFarePlans(match.code, cabin, match.price, seatsNeeded);
   return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
 }
 
@@ -35,7 +45,8 @@ function usesEmiratesFareSelection(match, request) {
 
 function bookableFarePlans(match, request) {
   const { adults, children, infants, cabin } = request.travelers;
-  if (!usesEmiratesFareSelection(match, request)) return resultFarePlans(match, cabin);
+  const seatsNeeded = adults + children;
+  if (!usesEmiratesFareSelection(match, request)) return resultFarePlans(match, cabin, seatsNeeded);
 
   const travelers = adults + children * .75 + infants * .1;
   const cabins = cabin === "All" ? Object.keys(CABIN_MULTIPLIERS) : [cabin];
@@ -49,8 +60,8 @@ function bookableFarePlans(match, request) {
   ];
   const [outbound, inbound] = match.itinerary;
   function legFares(leg, category) {
-    return families.map(family => ({
-      ...family, category, cabinBaggage: 7,
+    return families.map((family, fareIndex) => ({
+      ...family, ...demoFareInventory(category, fareIndex, seatsNeeded), category, cabinBaggage: 7,
       id: `${category}-${family.detail}`,
       price: Math.round(leg.fare * travelers * CABIN_MULTIPLIERS[category] * family.multiplier * 100) / 100,
     }));
@@ -69,7 +80,7 @@ function bookableFarePlans(match, request) {
   });
 }
 
-function cabinFarePlans(code, category, price) {
+function cabinFarePlans(code, category, price, seatsNeeded) {
   const smartBaggage = { EK: 35, QR: 40, TK: 50 };
   const baggage = smartBaggage[code] ?? 35;
   const plans = [
@@ -84,7 +95,10 @@ function cabinFarePlans(code, category, price) {
     plans.push({ detail: "flex plus", price: Math.round(price * 1.12 * 100) / 100,
       baggage: 50, cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 0, cancellation: 20, refundable: true });
   }
-  return plans.map(plan => ({ ...plan, category, id: `${category}-${plan.detail.replaceAll(" ", "-")}` }));
+  return plans.map((plan, fareIndex) => ({
+    ...plan, ...demoFareInventory(category, fareIndex, seatsNeeded),
+    category, id: `${category}-${plan.detail.replaceAll(" ", "-")}`,
+  }));
 }
 
 const SAMPLE_FLIGHT_TIMES = {

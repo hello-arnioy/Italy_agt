@@ -606,7 +606,8 @@
     number.addEventListener("click", () => showDetails(number));
     const identity = flightElement("div", "", "result-flight-identity");
     identity.append(number, flightElement("span", `, ${flightText(fareType)}`, "result-fare-type"));
-    service.append(identity, flightElement("small", flightText(fare.category), "result-cabin-class"),
+    const cabin = `${flightText(fare.category)} (${fare.bookingClass}-${fare.availableSeats})`;
+    service.append(identity, flightElement("small", cabin, "result-cabin-class"),
       flightElement("small", AIRLINES[flight.airline], "result-muted"));
     carrier.append(logo(flight.airline), service);
 
