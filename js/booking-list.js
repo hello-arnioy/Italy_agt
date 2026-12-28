@@ -174,10 +174,13 @@ function setupBookingList(unavailable, picker, duplicates) {
       passenger.append(extra, flightElement("span", ", " + label, "visually-hidden"));
       passenger.title = names.join(", ");
     }
-    const badge = flightElement("span", record.status === "Ticketed" ? "TKT" : "PNR", "booking-status-badge");
+    const status = flightText(record.status);
+    const badge = flightElement("span", record.status === "Ticketed" ? "TKT" : status, "booking-status-badge");
     badge.dataset.status = record.status;
-    badge.title = flightText(record.status);
-    badge.append(flightElement("span", " " + badge.title, "visually-hidden"));
+    if (record.status === "Ticketed") {
+      badge.title = status;
+      badge.append(flightElement("span", " " + status, "visually-hidden"));
+    }
     const deadline = record.expires
       ? flightElement("span", date.format(record.expires))
       : flightElement("span", flightText("N/A"), "booking-missing");
@@ -284,7 +287,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     page = Math.min(page, pageCount);
     const start = (page - 1) * perPage;
     const visible = filtered.slice(start, start + perPage);
-    const date = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const date = new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
     const time = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
     rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
 
