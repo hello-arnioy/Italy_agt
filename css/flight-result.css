@@ -340,6 +340,7 @@
   min-height: 3.75rem;
   margin-bottom: 1.5rem;
 }
+#fare-calendar:not([hidden]) + .result-toolbar { margin-bottom: var(--space-md); }
 .result-toolbar p { margin-top: .52rem; color: var(--muted); font-size: .9rem; }
 .result-sort {
   display: grid;
