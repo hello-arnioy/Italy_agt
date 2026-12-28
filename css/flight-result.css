@@ -14,6 +14,7 @@
 
 .flight-result-page {
   --results-content-width: 80rem;
+  --result-card-padding: clamp(.75rem, 1.35vw, 1.25rem);
   --space-xs: .25rem;
   --space-sm: .5rem;
   --space-md: .75rem;
@@ -56,7 +57,7 @@
 .result-body { padding: 2rem var(--gutter) 3.5rem; background: var(--soft); }
 #fare-calendar {
   min-width: 0;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
   background: var(--paper);
   color: var(--ink);
 }
@@ -65,7 +66,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--result-card-padding);
   list-style: none;
   cursor: pointer;
   font-size: 1.125rem;
@@ -76,7 +77,11 @@
 .fare-calendar-heading:hover { background: var(--table-head); }
 .fare-calendar-heading img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 #fare-calendar[open] .fare-calendar-heading img { transform: rotate(180deg); }
-.fare-calendar-content { padding: 0 var(--space-lg) var(--space-md); }
+.fare-calendar-content {
+  margin-inline: var(--result-card-padding);
+  padding-block: var(--space-xs) var(--result-card-padding);
+  border-block-start: 1px solid var(--line);
+}
 .fare-calendar-toolbar, .fare-calendar-axis, .fare-calendar-legend {
   display: flex;
   align-items: center;
@@ -362,7 +367,7 @@
 .result-flight {
   container-type: inline-size;
   min-width: 0;
-  padding: clamp(.75rem, 1.35vw, 1.25rem);
+  padding: var(--result-card-padding);
   background: var(--paper);
 }
 .result-flight-body {
@@ -653,8 +658,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   .result-heading p { margin-top: var(--space-xs); font-size: .8125rem; }
   .result-heading-actions { justify-content: flex-start; }
   .modify-search { min-width: 0; padding-inline: var(--space-md); }
-  .fare-calendar-heading { padding-inline: var(--space-md); }
-  .fare-calendar-content { padding-inline: var(--space-md); }
   .result-layout { grid-template-columns: minmax(0, 1fr); }
   .result-filters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
   .offer-timer, .filter-summary { margin: 0; }
