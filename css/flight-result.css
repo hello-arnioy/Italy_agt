@@ -337,9 +337,8 @@
   align-items: center;
   gap: 1rem;
   min-height: 3.75rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 20px;
 }
-#fare-calendar:not([hidden]) + .result-toolbar { margin-bottom: var(--fare-calendar-toolbar-gap); }
 .result-toolbar p { margin-top: .52rem; color: var(--muted); font-size: .9rem; }
 .result-sort {
   display: grid;
