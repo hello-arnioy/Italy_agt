@@ -18,7 +18,14 @@
   const travelDay = segments[0]?.departure.date;
   const lastDay = segments.at(-1)?.arrival.date;
   const partyCount = request ? travelerCount(request.travelers) : 0;
-  const resultsUrl = request ? flightSearchUrl("flight-result.html", request, expires) : "flight-search.html";
+  const resultPreferences = params.get("resultPreferences");
+  const searchUrl = request ? flightSearchUrl("flight-search.html", request) : "flight-search.html";
+  const resultsUrl = new URL(request ? flightSearchUrl("flight-result.html", request, expires) : searchUrl, location.href);
+  if (request && resultPreferences) resultsUrl.searchParams.set("resultPreferences", resultPreferences);
+  const expiryDialog = mountOfferExpiryDialog({
+    onSearchAgain: () => refreshFlightSearch(request, resultPreferences),
+    onCancel: () => location.replace(searchUrl),
+  });
   let money, timerId, reference;
   const receiptKey = "popular.demoBooking." + location.search;
   if (fare) {
@@ -39,7 +46,7 @@
     outcome.hidden = false;
     const message = reference ? "Demo booking confirmed" : fare ? "Offer expired" : "This offer is unavailable.";
     const link = flightElement("a", flightText("Flight Search"), "outline-action");
-    link.href = "flight-search.html";
+    link.href = searchUrl;
     outcome.replaceChildren(flightElement("h2", flightText(message)));
     if (reference) {
       outcome.append(flightElement("p", flightText("Booking reference {reference}", { reference })));
@@ -50,6 +57,10 @@
       }
     }
     outcome.append(link);
+    if (fare && !reference && !expiryDialog.open) {
+      picker.close();
+      expiryDialog.showModal();
+    }
   }
 
   function addPassenger(type, birthDate) {
@@ -318,4 +329,5 @@
     },
     onCurrencyChange: renderPrice,
   });
+  window.addEventListener("pageshow", tick);
 })();

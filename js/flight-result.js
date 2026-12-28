@@ -69,7 +69,9 @@
   const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
     ? Math.min(providedExpiry, Date.now() + DEMO_OFFER_DURATION)
     : Date.now() + DEMO_OFFER_DURATION;
-  const expiryDialog = $("#offer-expiry-dialog");
+  const expiryDialog = mountOfferExpiryDialog({
+    onSearchAgain: () => refreshFlightSearch(request, serializeResultPreferences()),
+  });
   let expiryPromptShown = false;
 
   function showOfferExpiry() {
@@ -80,14 +82,12 @@
     expiryPromptShown = true;
   }
 
-  $("#refresh-flight-search").addEventListener("click", () => {
-    const next = new URL(flightSearchUrl("flight-loading.html", request), location.href);
-    next.searchParams.set("resultPreferences", JSON.stringify({
+  function serializeResultPreferences() {
+    return JSON.stringify({
       sort, direction,
       filters: { ...filters, stops: filters.stops ? [...filters.stops] : null },
-    }));
-    location.replace(next);
-  });
+    });
+  }
 
   function dateLabel(value, long = false) {
     const date = new Date(`${value}T12:00:00`);
@@ -876,6 +876,7 @@
     const target = new URL(flightSearchUrl("flight-booking.html", request, expiry), location.href);
     target.searchParams.set("offer", match.id);
     target.searchParams.set("fare", fare.id);
+    target.searchParams.set("resultPreferences", serializeResultPreferences());
     if (searchActivityId) target.searchParams.set("activity", searchActivityId);
     location.assign(target);
   }
