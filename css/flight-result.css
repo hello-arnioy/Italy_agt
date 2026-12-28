@@ -821,47 +821,62 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .transit-box { margin-top: 1.2rem; }
 .local-time { margin-top: 1.25rem; }
 
-.result-flight:has(.fare-options:not([hidden])) { box-shadow: 0 6px 16px #0002; }
-.fare-options { border-top: 1px dashed var(--line); padding: var(--space-xl) 0 var(--space-2xl); }
-.fare-carousel-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
-.fare-carousel-header p { margin: 0 0 var(--space-xs); font-size: var(--result-text-small); font-weight: 600; letter-spacing: .1em; }
-.fare-carousel-header h3 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-.fare-carousel-arrows { display: flex; flex: none; gap: var(--space-sm); }
-.fare-carousel-arrows button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--line); }
+.fare-options {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+}
+.fare-carousel-header, .emirates-fare-heading { margin-bottom: var(--space-sm); }
+.fare-carousel-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.fare-carousel-header h3, .emirates-fare-heading h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+.fare-carousel-arrows { display: flex; flex: none; gap: var(--space-xs); }
+.fare-carousel-arrows button { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--line); }
 .fare-carousel-arrows button:disabled { opacity: .42; cursor: default; }
-.fare-carousel-arrows img { width: var(--result-icon-size); height: var(--result-icon-size); }
+.fare-carousel-arrows img { width: var(--icon-control); height: var(--icon-control); }
 .fare-previous img { transform: rotate(180deg); }
 .fare-carousel-track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 44%;
-  gap: var(--space-lg);
+  grid-auto-columns: min(88%, max(13rem, calc((100% - 1rem) / 3)));
+  gap: var(--space-sm);
   scroll-snap-type: x proximity;
 }
 .fare-carousel-track:has(> :only-child) { grid-auto-columns: min(100%, 21rem); }
-.fare-option { display: grid; min-width: 0; gap: var(--space-lg); padding: var(--space-lg); border: 1px solid var(--line); scroll-snap-align: start; }
-.fare-option-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem; }
-.fare-option-amount { display: grid; gap: .38rem; }
-.fare-option-amount h3 { font-size: var(--result-text); font-weight: 500; }
-.fare-option-amount strong { font-family: var(--mono); font-size: 1.2rem; overflow-wrap: anywhere; }
-.fare-option-amount small { font-size: var(--result-text-small); }
-.fare-select { min-height: 2.2rem; padding: .4rem .85rem; font-size: .85rem; }
-.fare-allowances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.fare-option {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: var(--soft);
+  scroll-snap-align: start;
+}
+.fare-option-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs); }
+.fare-option-amount { display: grid; gap: .14rem; }
+.fare-option-amount h3 { font-size: var(--result-text-small); }
+.fare-options :is(.fare-option-amount, .emirates-fare-card-heading) strong {
+  color: var(--accent-text);
+  font-size: 1.125rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.fare-options :is(.fare-option-amount, .emirates-fare-card-heading) small { color: var(--muted); font-size: .72rem; }
+.fare-options :is(.fare-select, .emirates-fare-select) { min-height: 2rem; padding: .35rem .65rem; font-size: .8rem; }
+.fare-allowances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
 .fare-allowance {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .25rem;
-  padding: .65rem .55rem;
-  border-radius: .42rem;
-  background: var(--selected);
+  gap: .2rem;
+  padding: .3rem .35rem;
+  background: var(--paper);
 }
-.fare-allowance-label { display: grid; gap: .2rem; }
-.fare-allowance small { font-size: .66rem; }
+.fare-allowance-label { display: grid; gap: .1rem; }
+.fare-allowance small { color: var(--muted); font-size: .66rem; }
 .fare-allowance strong { font-size: .74rem; font-weight: 600; }
-.luggage-mark { display: flex; gap: 3px; margin-inline-start: auto; cursor: help; }
-.luggage-mark i { width: 12px; height: 22px; border-radius: 2px; background: var(--red); opacity: .28; }
+.luggage-mark { display: flex; gap: 2px; margin-inline-start: auto; cursor: help; }
+.luggage-mark i { width: 8px; height: 15px; border-radius: 2px; background: var(--red); opacity: .28; }
 .luggage-mark .included { opacity: 1; }
 .carry-on-popup {
   position: fixed;
@@ -882,59 +897,47 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
 .fare-terms > div + div { border-top: 1px solid var(--line); }
 .fare-rules-content h3 { margin: .7rem 0 .45rem; }
 .fare-rules-content h4 { margin: .9rem 0 .4rem; }
+.fare-options .fare-terms > div { padding-block: .3rem; font-size: .75rem; }
 .emirates-fare-options { container-type: inline-size; }
-.emirates-fare-heading { margin-bottom: var(--space-lg); }
-.emirates-fare-heading p { font-size: var(--result-text); font-weight: 600; }
-.emirates-fare-heading h3 { margin: .3rem 0; font-size: clamp(1.2rem, 2vw, 1.65rem); }
-.emirates-fare-heading small { color: var(--muted); font-size: var(--result-text-small); }
+.emirates-fare-heading p { font-size: .76rem; color: var(--muted); }
+.emirates-fare-heading small { color: var(--muted); font-size: .72rem; }
 .emirates-outbound-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .65rem 1rem;
-  margin-bottom: var(--space-lg);
-  padding: .7rem .9rem;
+  gap: .25rem var(--space-sm);
+  margin-bottom: var(--space-sm);
+  padding: .4rem .5rem;
   border-inline-start: 2px solid var(--red);
   background: var(--selected);
-  font-size: var(--result-text-small);
+  font-size: .75rem;
 }
 .emirates-fare-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-md);
-  padding: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+  gap: var(--space-sm);
 }
-.emirates-fare-cabin { margin: 1.15rem 0 .55rem; font-size: var(--result-text); }
+.emirates-fare-cabin { margin: .75rem 0 .35rem; font-size: var(--result-text); }
 .emirates-fare-labels { display: none; }
 .emirates-fare-card {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--soft);
   min-width: 0;
 }
 .emirates-fare-card-heading {
   display: grid;
-  gap: .3rem;
-  min-height: 5.6rem;
-  padding: .85rem .75rem;
+  gap: .14rem;
+  padding: var(--space-sm);
   align-content: start;
-  background: var(--red);
-  color: #fff;
 }
-.emirates-fare-card[data-family="Flex"] .emirates-fare-card-heading { background: color-mix(in srgb, var(--red) 83%, #171717); }
-.emirates-fare-card[data-family="Flex Plus"] .emirates-fare-card-heading { background: color-mix(in srgb, var(--red) 63%, #171717); }
-.emirates-fare-card-heading h4 { margin: 0; font-size: var(--result-text); }
-.emirates-fare-card-heading strong { font: 700 1.18rem var(--mono); overflow-wrap: anywhere; }
-.emirates-fare-card-heading small { font-size: var(--result-text-small); }
-.emirates-fare-card .fare-terms { padding: 0 .75rem; }
+.emirates-fare-card-heading h4 { margin: 0; font-size: var(--result-text-small); }
+.emirates-fare-card .fare-terms { padding-inline: var(--space-sm); }
 .emirates-fare-terms > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .emirates-fare-terms dd { color: var(--body-ink); overflow-wrap: anywhere; }
 .emirates-fare-select {
-  min-height: 44px;
-  margin: .65rem .75rem .75rem;
-  font-size: var(--result-text);
+  margin: .35rem var(--space-sm) var(--space-sm);
 }
 @container (min-width: 39rem) {
   .emirates-fare-heading small { display: none; }
@@ -942,7 +945,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
     grid-template-columns: minmax(7rem, .76fr) repeat(var(--fare-columns), minmax(0, 1fr));
     grid-template-rows: auto repeat(var(--fare-benefits), auto) auto;
     row-gap: 0;
-    padding-inline-start: 0;
   }
   .emirates-fare-labels, .emirates-fare-card {
     position: relative;
@@ -969,14 +971,6 @@ body:has(#flight-details-dialog[open]) { overflow: hidden; }
   #flight-filter-options { grid-column: 1 / -1; }
   .result-filters:has(#toggle-result-filters[aria-expanded="false"]) #flight-filter-options { display: none; }
 }
-@media (max-width: 1080px) {
-  .fare-carousel-track { grid-auto-columns: min(86%, 20rem); }
-}
-@media (max-width: 480px) {
-  .fare-carousel-header h3 { font-size: 1.05rem; }
-  .fare-option { padding: .75rem; }
-}
-
 #modify-search-dialog {
   position: fixed;
   inset: 0 0 auto;

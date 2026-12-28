@@ -910,11 +910,10 @@
         grid.style.setProperty("--fare-columns", cabinChoices.length);
         for (const [index, [fare, combined]] of cabinChoices.entries()) {
           const card = flightElement("article", "", "emirates-fare-card");
-          card.dataset.family = fare.detail;
           const label = flightElement("header", "", "emirates-fare-card-heading");
           label.append(flightElement("h4", flightText(fare.detail)), flightElement("strong", money(fare.price)),
             flightElement("small", flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })));
-          const select = flightElement("button", flightText("Select"), "yellow-action emirates-fare-select");
+          const select = flightElement("button", flightText("Select"), "primary emirates-fare-select");
           select.type = "button";
           select.setAttribute("aria-label", flightText("Select {fare}", { fare: fareName(fare) }));
           select.addEventListener("click", () => {
@@ -957,8 +956,6 @@
     title.id = `fare-heading-${match.id}`;
     section.setAttribute("aria-labelledby", title.id);
     const header = flightElement("header", "", "fare-carousel-header");
-    const labels = flightElement("div", "");
-    labels.append(flightElement("p", flightText("Choose Your Fare")), title);
     const arrows = flightElement("div", "", "fare-carousel-arrows");
     const previous = flightElement("button", "", "fare-previous");
     const next = flightElement("button", "", "fare-next");
@@ -981,7 +978,7 @@
       arrows.append(button);
     }
     track.addEventListener("scroll", () => updateFareArrows(section), { passive: true });
-    header.append(labels, arrows);
+    header.append(title, arrows);
     section.append(header, track);
     previous.disabled = true;
     next.disabled = match.plans.length < 2;
@@ -992,7 +989,7 @@
       const amount = flightElement("div", "", "fare-option-amount");
       amount.append(flightElement("h3", fareName(fare)), flightElement("strong", money(fare.price)),
         flightElement("small", flightText(count === 1 ? "{count} passenger" : "{count} passengers", { count })));
-      const select = flightElement("button", flightText("Select"), "yellow-action fare-select");
+      const select = flightElement("button", flightText("Select"), "primary fare-select");
       select.type = "button";
       select.addEventListener("click", () => startBooking(match, fare));
       summary.append(amount, select);
