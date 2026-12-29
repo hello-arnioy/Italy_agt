@@ -8,15 +8,15 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-and-statements">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-running-balance">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-and-statements" defer></script>
+  <script src="js/flight-language.js?v=ledger-running-balance" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=ledger-and-statements" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
-  <script src="js/ledger-statements.js" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-running-balance" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -62,14 +62,16 @@
             <thead><tr>
               <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Reference</th>
               <th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Description</th>
-              <th scope="col" data-i18n>Bank Name</th><th scope="col" data-i18n>Amount</th>
+              <th scope="col" data-i18n>Bank Name</th>
+              <th scope="col" data-i18n>Debit</th><th scope="col" data-i18n>Credit</th>
+              <th scope="col" data-i18n>Running balance</th>
             </tr></thead>
             <tbody id="ledger-rows"></tbody>
           </table>
         </div>
         <div id="ledger-empty" class="payments-empty" hidden><h2 data-i18n>No transactions match your filters.</h2></div>
         <footer class="ledger-footer">
-          <span data-i18n>Sample transactions</span>
+          <span data-i18n>Sample ledger · Opening balance zero</span>
           <p id="ledger-count" role="status"></p>
         </footer>
       </main>
