@@ -107,8 +107,12 @@ function mountProfileMenu(picker, organization, showInfo) {
       }
       showInfo("Profile Settings", content);
     }],
-    ["Password & security", "shield", () => location.assign("index.html#recover")],
-    ["Log out", "log-out", () => location.assign("index.html#sign-in")],
+    ["Password & security", "shield", () => showInfo("Password & security",
+      flightElement("p", flightText("Password settings are unavailable in this demo.")))],
+    ["Log out", "log-out", () => {
+      if (demo) location.assign("dashboard.html");
+      else showInfo("Log out", flightElement("p", flightText("There is no active sign-in session.")));
+    }],
   ];
   for (const [label, icon, action] of profileActions) {
     const button = flightElement("button", "", "profile-menu-option");
