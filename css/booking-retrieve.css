@@ -126,8 +126,8 @@
   display: flex;
   align-items: center;
   gap: .75rem 1rem;
-  margin-block: 1rem 24px;
-  padding: .875rem 1.25rem;
+  margin-block-start: 1rem;
+  padding: .875rem 1.25rem 24px;
   border: 1px solid var(--line);
   border-block-end: 0;
   background: var(--paper);
@@ -170,7 +170,7 @@
   .retrieve-toolbar { margin-block-start: calc(32px - 1rem); }
   .reservation-meta { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
   .retrieve-details { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .booking-action-bar { flex-wrap: wrap; margin-inline: -.5rem; padding: .75rem; }
+  .booking-action-bar { flex-wrap: wrap; margin-inline: -.5rem; padding: .75rem .75rem 24px; }
   .booking-action-state { flex: 1 1 60%; }
   .booking-action-total { font-size: var(--text-lg); }
   .booking-action-bar > .primary { flex: 1; min-width: 0; }
