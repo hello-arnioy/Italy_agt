@@ -1,30 +1,34 @@
 .loading-map {
-  --map-accent: var(--red);
+  --map-accent: #92171b;
   position: relative;
   overflow: hidden;
   height: 100vh;
   height: 100dvh;
-  background-color: #dcebf4;
-  background-image: linear-gradient(#b9ccd526 1px, transparent 1px),
-    linear-gradient(90deg, #b9ccd526 1px, transparent 1px);
-  background-size: 9rem 9rem;
+  background: #deebf3;
 }
 .loading-map-graphic { display: block; width: 100%; height: 100%; }
-#country-labels text { fill: #676d79; font-size: var(--text-2xs); font-weight: 600; }
-.map-route { fill: none; stroke: var(--map-accent); stroke-width: 3; stroke-opacity: .9; stroke-linecap: round; }
-.map-plane { fill: #142c46; stroke: #fff; stroke-width: 2.5; paint-order: stroke; }
+#country-labels text { fill: #555964; font-size: var(--text-2xs); font-weight: 600; }
+.map-route { fill: none; stroke: var(--map-accent); stroke-width: 2.75; stroke-linecap: round; }
+.map-plane { fill: var(--map-accent); stroke: #fff; stroke-width: 4; paint-order: stroke; }
 .airport-marker { position: absolute; left: var(--x); top: var(--y); }
-.airport-marker::after {
+.airport-marker::before, .airport-marker::after {
   position: absolute;
   content: "";
   inset: 0;
-  width: .76rem;
-  height: .76rem;
-  border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--map-accent);
-  box-shadow: 0 0 0 .25rem #9a1b2020;
   transform: translate(-50%, -50%);
+}
+.airport-marker::before {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: #ffffff66;
+  border: 2px solid #92171b44;
+}
+.airport-marker::after {
+  width: .7rem;
+  height: .7rem;
+  border: 2px solid #fff;
+  background: var(--map-accent);
 }
 .airport-tag {
   position: absolute;
@@ -32,17 +36,27 @@
   display: grid;
   justify-items: center;
   width: max-content;
-  min-width: 4.4rem;
-  max-width: 8rem;
-  padding: .33rem .6rem;
-  border-radius: .85rem;
-  background: var(--paper);
-  box-shadow: 0 .4rem 1.1rem #263b453b;
+  min-width: 4.5rem;
+  max-width: 9rem;
+  padding: .35rem .8rem;
+  border-radius: .9rem;
+  background: #fff;
+  box-shadow: 0 .5rem 1.25rem #182a3840, 0 .1rem .3rem #182a3814;
   text-align: center;
   transform: translateX(-50%);
 }
-.tag-below .airport-tag { top: 1.1rem; bottom: auto; }
-.airport-tag strong { font-size: var(--text-base); color: var(--accent-text); }
-.airport-tag small { color: var(--muted); font-size: var(--text-2xs); }
+.airport-tag::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -.22rem;
+  width: .5rem;
+  height: .5rem;
+  rotate: 45deg;
+  background: #fff;
+}
+.tag-below .airport-tag { top: 1.55rem; bottom: auto; }
+.tag-below .airport-tag::after { inset-block: -.22rem auto; }
+.airport-tag strong { font-size: var(--text-lg); line-height: 1.15; color: var(--map-accent); }
+.airport-tag small { color: #5d626b; font-size: var(--text-xs); line-height: 1.3; }
 .flight-loading-page noscript { position: fixed; bottom: 1rem; left: 1rem; }
 .flight-loading-page noscript a { display: block; padding: .75rem; background: var(--paper); }

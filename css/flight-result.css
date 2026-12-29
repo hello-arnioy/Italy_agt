@@ -62,13 +62,13 @@
 .result-loading-toolbar,
 .result-loading-card > div { display: flex; justify-content: space-between; gap: .75rem; }
 .result-loading-card > div { margin-block: .75rem; }
-.result-loading span {
+.result-loading span:where(:not(.loading-map *)) {
   display: block;
   height: .8rem;
   background: var(--result-placeholder);
   animation: result-placeholder-pulse 1.6s ease-in-out infinite alternate;
 }
-.result-loading span:where(:nth-child(even)) { width: 64%; }
+.result-loading span:where(:not(.loading-map *)):where(:nth-child(even)) { width: 64%; }
 .result-loading-filters { align-self: stretch; align-content: space-between; }
 .result-loading-filter-group {
   display: grid;
@@ -98,7 +98,7 @@
 .result-loading-card > div span { width: 24%; height: 1.5rem; }
 @keyframes result-placeholder-pulse { to { opacity: .52; } }
 @media (prefers-reduced-motion: reduce) {
-  .result-loading span { animation: none; }
+  .result-loading span:where(:not(.loading-map *)) { animation: none; }
 }
 @media (max-width: 700px) {
   .result-loading-list .loading-map { height: clamp(10rem, 28dvh, 16rem); }

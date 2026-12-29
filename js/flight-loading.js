@@ -46,7 +46,7 @@
   const countries = [
     ["France", 2, 46], ["Spain", -4, 40], ["Italy", 13, 41], ["Russia", 58, 58],
     ["Kazakhstan", 67, 48], ["Mongolia", 104, 47], ["China", 105, 34], ["India", 78, 22],
-    ["Bangladesh", 90.4, 20], ["Afghanistan", 66, 34], ["Iran", 53, 32],
+    ["Bangladesh", 89, 23.8], ["Myanmar", 96.1, 20.5], ["Afghanistan", 66, 34], ["Iran", 53, 32],
     ["Saudi Arabia", 44, 23], ["Egypt", 29, 28], ["Libya", 18, 27], ["Algeria", 3, 28],
     ["Mauritania", -10, 20], ["Mali", -3, 17], ["Niger", 9, 17], ["Chad", 19, 16],
     ["Sudan", 30, 15], ["Nigeria", 8, 8], ["Ethiopia", 39, 8],
@@ -94,7 +94,7 @@
     const centerY = latitudes.length ? (Math.min(...latitudes) + Math.max(...latitudes)) / 2 : -24;
     const spanX = longitudes.length ? Math.max(...longitudes) - Math.min(...longitudes) : 145;
     const spanY = latitudes.length ? Math.max(...latitudes) - Math.min(...latitudes) : 60;
-    const scale = Math.min(width * .52 / Math.max(spanX, 8), height * .48 / Math.max(spanY, 5));
+    const scale = Math.min(width * .52 / Math.max(spanX, 5), height * .48 / Math.max(spanY, 3.2));
     const originX = width / 2 - centerX * scale;
     const originY = height * .58 - centerY * scale;
     const project = ([x, y]) => [originX + wrapLongitude(x, reference) * scale, originY + y * scale];
@@ -117,13 +117,20 @@
     pathGroup.replaceChildren();
     flightPath = null;
     const [startPoint, endPoint] = points;
-    if (startPoint && endPoint) {
+    if (startPoint && endPoint && (startPoint[0] !== endPoint[0] || startPoint[1] !== endPoint[1])) {
       const [fromX, fromY] = startPoint;
       const [toX, toY] = endPoint;
-      const lift = Math.min(height * .32, Math.hypot(toX - fromX, toY - fromY) * .32);
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const distance = Math.hypot(dx, dy);
+      const bend = Math.min(height * .48, distance * .6);
+      // Keep the curve above east–west routes and to the right of north–south routes.
+      const side = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : Math.sign(dy);
+      const controlX = (fromX + toX) / 2 + side * dy / distance * bend;
+      const controlY = (fromY + toY) / 2 - side * dx / distance * bend;
       const path = svgElement("path", {
         class: "map-route",
-        d: `M${fromX} ${fromY} Q${(fromX + toX) / 2} ${(fromY + toY) / 2 - lift} ${toX} ${toY}`,
+        d: `M${fromX} ${fromY} Q${controlX} ${controlY} ${toX} ${toY}`,
       });
       pathGroup.append(path);
       flightPath = { path, length: path.getTotalLength() };
@@ -137,7 +144,9 @@
       const [x, y] = point;
       const marker = document.createElement("div");
       marker.className = "airport-marker";
-      const placeBelow = labeledAbove.some(([left, top]) => Math.abs(left - x) < 85 && Math.abs(top - y) < 52);
+      const hasSpaceBelow = height - y >= 70;
+      const wouldOverlap = labeledAbove.some(([left, top]) => Math.abs(left - x) < 110 && Math.abs(top - y) < 62);
+      const placeBelow = hasSpaceBelow && (y < 70 || index === 1 || wouldOverlap);
       if (!placeBelow) labeledAbove.push(point);
       marker.classList.toggle("tag-below", placeBelow);
       marker.style.setProperty("--x", `${x}px`);
