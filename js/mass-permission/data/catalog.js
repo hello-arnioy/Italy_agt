@@ -198,9 +198,9 @@ function provOf(p) {
   return p.startsWith("1A_ORDER_") ? "1A_NDC" : pre;
 }
 function label(p) {
-  if (CODE_LABEL[p]) return { name: CODE_LABEL[p][0], desc: CODE_LABEL[p][1] };
+  if (CODE_LABEL[p]) return { name: flightText(CODE_LABEL[p][0]), desc: flightText(CODE_LABEL[p][1]) };
   const l = GDS_LABEL[p.split("_").slice(1).join("_")];
-  if (l) return { name: l[0], desc: l[1] };
+  if (l) return { name: flightText(l[0]), desc: flightText(l[1]) };
   const h = p.toLowerCase().replace(/_/g, " ");
   return { name: h[0].toUpperCase() + h.slice(1), desc: "" };
 }

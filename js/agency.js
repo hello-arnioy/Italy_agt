@@ -265,7 +265,7 @@
       else item.removeAttribute("aria-current");
     });
     back.hidden = step === 0;
-    next.textContent = step === steps.length - 1 ? "Complete" : "Next →";
+    next.textContent = flightText(step === steps.length - 1 ? "Complete" : "Next →");
     $("#agency-setup-error").textContent = "";
     if (step === steps.length - 1) renderPermissions();
     dialog.scrollTop = 0;
@@ -307,7 +307,7 @@
   function validateUnique(field, message) {
     const input = form.elements[field];
     if (!agencyDirectory().some(record => normalize(record[field]) === normalize(input.value))) return true;
-    input.setCustomValidity(message);
+    input.setCustomValidity(flightText(message));
     input.reportValidity();
     return false;
   }
@@ -316,7 +316,7 @@
     event.preventDefault();
     for (const field of fields.filter(input => !input.disabled && input.required)) {
       if (!field.value.trim()) {
-        field.setCustomValidity("Complete this field.");
+        field.setCustomValidity(flightText("Complete this field."));
         field.reportValidity();
         return;
       }
@@ -348,7 +348,7 @@
     try {
       localStorage.setItem(AGENCY_DIRECTORY_KEY, JSON.stringify([...readCreatedAgencies(), record]));
     } catch {
-      $("#agency-setup-error").textContent = "Could not save this agency in this browser.";
+      $("#agency-setup-error").textContent = flightText("Could not save this agency in this browser.");
       return;
     }
     dialog.close();
@@ -356,7 +356,7 @@
     dateField.write("");
     date = status = "";
     filter();
-    $("#agency-feedback").textContent = `${record.name} was created.`;
+    $("#agency-feedback").textContent = flightText("{name} was created.", record);
   });
 
   const observer = new ResizeObserver(updateScrollHint);

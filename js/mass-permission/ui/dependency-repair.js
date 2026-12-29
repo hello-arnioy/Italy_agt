@@ -4,13 +4,13 @@ function repair(id) {
     items = currentPage().items;
   let misses = blockers(p);
   openModal(
-    "Check required access",
+    flightText("Check required access"),
     p.name,
-    `<p>Some saved permissions are missing earlier steps or required access in the supplied file.</p><div class="notice">${misses.map((x) => `<div>${esc(permName(x))}</div>`).join("") || "Complete or remove the incomplete permission flow."}</div>`,
+    `<p>${esc(flightText("Some saved permissions are missing earlier steps or required access in the supplied file."))}</p><div class="notice">${misses.map((x) => `<div>${esc(permName(x))}</div>`).join("") || esc(flightText("Complete or remove the incomplete permission flow."))}</div>`,
     [
-      { label: "Keep as is", action: close },
+      { label: flightText("Keep as is"), action: close },
       {
-        label: "Remove incomplete access",
+        label: flightText("Remove incomplete access"),
         action: () => {
           close();
           act(p, (S, T) => {
@@ -26,7 +26,7 @@ function repair(id) {
         },
       },
       {
-        label: "Add required access",
+        label: flightText("Add required access"),
         primary: true,
         action: () => {
           close();

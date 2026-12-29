@@ -35,7 +35,7 @@ function agencyDirectorySamples() {
   ]) {
     if (!agencies.has(name)) agencies.set(name, { name, owner, username: owner.toLowerCase().replaceAll(" ", ".") });
   }
-  const sampleDates = ["2026-12-15", "2026-11-21", "2027-02-10"];
+  const sampleDates = ["2027-03-31", "2027-06-30", "2027-12-31"].map(value => demoDate(value));
   return [...agencies.values()].map((record, index) => ({
     ...record,
     email: record.username.toLowerCase() + "@example.com",

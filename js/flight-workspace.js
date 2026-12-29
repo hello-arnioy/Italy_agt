@@ -80,6 +80,7 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
     ...$$("[data-i18n-alt]").map(node => [node, "alt", node.getAttribute("alt")]),
+    ...$$("[data-i18n-placeholder]").map(node => [node, "placeholder", node.getAttribute("placeholder")]),
   ];
   const infoDialog = $("#info-dialog");
   const savedLanguage = readPreference("popular.language", "en");

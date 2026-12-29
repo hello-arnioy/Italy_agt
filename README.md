@@ -29,7 +29,7 @@ Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTM
 | [flight-result.html](flight-result.html) | Flight results, filters, fare cards, and flight details |
 | [flight-booking.html](flight-booking.html) | Selected flight segments, passenger and passport details, fare review and demo confirmation |
 | [dashboard.html](dashboard.html) | Booking summary, ticketing deadlines, and recent activity. Use `dashboard.html?demo=1` to preview sample reservations. |
-| [index.html](index.html) | Entry point that opens the Dashboard |
+| [index.html](index.html) | Entry point that opens the Dashboard with sample reservations |
 
 The flight schedules, fares, availability, balances, and currency rates are demo data. Live inventory and booking require a flight provider integration.
 

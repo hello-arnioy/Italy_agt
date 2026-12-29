@@ -197,7 +197,7 @@
     const statuses = [...new Set(["Booked", "Ticketed", "Cancelled", ...records.map(record => record.status)])];
     container.replaceChildren(...statuses.map(status => {
       const count = records.filter(record => record.status === status).length;
-      const row = make("li", "");
+      const row = make("li", "", "booking-status-bar");
       row.dataset.status = status;
       const label = make("div", "", "status-chart-label");
       label.append(make("span", t(status)), make("strong", number.format(count)));

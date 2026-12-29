@@ -159,9 +159,11 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  function confirm(title, caption, action) {
+  function confirm(title, caption, action, { dismiss = "Cancel", proceed = "Confirm" } = {}) {
     $("#booking-confirmation-title").textContent = t(title);
     $("#booking-confirmation-message").textContent = t(caption);
+    $("#booking-confirmation-dismiss").textContent = t(dismiss);
+    $("#booking-confirmation-proceed").textContent = t(proceed);
     $("form", confirmation).onsubmit = event => {
       event.preventDefault();
       confirmation.close();
@@ -259,7 +261,8 @@
     pnr: () => download("Booking PNR"),
     ticket: () => download("Ticket"),
     invoice: () => download("Invoice", ["Demo booking. No payment was collected."]),
-    cancel: () => confirm("Cancel PNR", "Cancel this demo reservation?", () => update({ status: "Cancelled" }, "Cancelled")),
+    cancel: () => confirm("Cancel PNR", "Cancel this demo reservation?", () => update({ status: "Cancelled" }, "Cancelled"),
+      { dismiss: "Keep booking", proceed: "Cancel booking" }),
     issue: () => confirm("Issue Ticket", "Generate sample ticket numbers for this demo reservation?", () => update({
       status: "Ticketed", ticketed: Date.now(),
       passengers: record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) })),

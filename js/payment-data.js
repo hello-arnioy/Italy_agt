@@ -1,5 +1,10 @@
 "use strict";
 
+// Sample payments and ledger entries end yesterday, so nothing is dated in the future.
+function demoPaymentDate(value) {
+  return demoDate(value, "2027-02-13");
+}
+
 function samplePayments() {
   const depositors = ["Luca Bianchi", "Amina Karim", "Marco Conti", "Sofia Costa", "Nadia Rossi",
     "Omar Rahman", "Maya Ricci", "Elena Moretti", "Sara Ahmed", "Davide Romano"];
@@ -13,8 +18,8 @@ function samplePayments() {
   ];
   return Array.from({ length: 32 }, (_, index) => {
     const [agency, office, email] = offices[Math.floor(index / 10) % offices.length];
-    const paid = ["2026-12-15", "2026-12-15", "2026-11-21", "2027-02-10"][index % 4];
-    const received = index % 10 === 0 ? "2026-12-15" : "2027-02-10";
+    const paid = demoPaymentDate(["2026-12-15", "2026-12-15", "2026-11-21", "2027-02-10"][index % 4]);
+    const received = demoPaymentDate(index % 10 === 0 ? "2026-12-15" : "2027-02-10");
     const status = index % 10 === 1 ? "Pending" : [4, 5].includes(index % 10) ? "Rejected" : "Approved";
     return {
       agency, office, email,

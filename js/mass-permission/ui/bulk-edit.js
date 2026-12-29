@@ -3,23 +3,23 @@ function bulk() {
   const cs = columns(),
     people = [...selected].map(person);
   openModal(
-    "Edit access",
-    `${people.length} people selected · ${currentPage().name}`,
+    flightText("Edit access"),
+    `${flightText(people.length === 1 ? "1 person selected" : "{count} people selected", { count: people.length })} · ${currentPage().name}`,
     cs
       .map(
         (c, i) =>
-          `<label class="formrow"><span>${esc(c.name)}</span><select class="field" id="bulk-${i}">${c.it.type === "flow" ? options(c.it, null, true) : '<option value="keep">Keep existing</option><option value="on">On</option><option value="off">Off</option>'}</select></label>`,
+          `<label class="formrow"><span>${esc(c.name)}</span><select class="field" id="bulk-${i}">${c.it.type === "flow" ? options(c.it, null, true) : `<option value="keep">${esc(flightText("Keep existing"))}</option><option value="on">${esc(flightText("On"))}</option><option value="off">${esc(flightText("Off"))}</option>`}</select></label>`,
       )
-      .join("") + "<p>Required permissions are added automatically.</p>",
+      .join("") + `<p>${esc(flightText("Required permissions are added automatically."))}</p>`,
     [
-      { label: "Cancel", action: close },
+      { label: flightText("Cancel"), action: close },
       {
-        label: "Preview changes",
+        label: flightText("Preview changes"),
         primary: true,
         action: () => {
           const values = cs.map((c, i) => $("bulk-" + i).value);
           if (values.every((x) => x === "keep")) {
-            toast("Choose at least one field to change.");
+            toast(flightText("Choose at least one field to change."));
             return;
           }
           const sims = [];
@@ -36,25 +36,25 @@ function bulk() {
             if (d.add.length || d.rem.length) sims.push({ who, sim, d });
           });
           openModal(
-            "Apply to selected people?",
-            `${sims.length} people will change`,
+            flightText("Apply to selected people?"),
+            flightText(sims.length === 1 ? "1 person will change" : "{count} people will change", { count: sims.length }),
             sims
               .map(
                 ({ who, d }) =>
                   `<div class="reviewperson"><h3>${esc(who.name)}</h3>${showChangeList(d.add, d.rem)}</div>`,
               )
               .join("") +
-              (!sims.length ? "<p>No changes to apply.</p>" : ""),
+              (!sims.length ? `<p>${esc(flightText("No changes to apply."))}</p>` : ""),
             [
-              { label: "Back", action: bulk },
+              { label: flightText("Back"), action: bulk },
               {
-                label: "Apply to draft",
+                label: flightText("Apply to draft"),
                 primary: true,
                 action: () => {
                   sims.forEach(({ who, sim }) => commit(who, sim));
                   close();
                   update();
-                  toast("Bulk changes added to your draft.");
+                  toast(flightText("Bulk changes added to your draft."));
                 },
               },
             ],

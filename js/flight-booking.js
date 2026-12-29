@@ -17,6 +17,9 @@
     .map(segment => ({ ...segment, code: leg.airline, journeyIndex }))) ?? [];
   const travelDay = segments[0]?.departure.date;
   const lastDay = segments.at(-1)?.arrival.date;
+  // The return leg is a trip home, so entry is the arrival at the destination.
+  const entryDay = (request?.trip === "round" ? segments.filter(segment => segment.journeyIndex === 0) : segments)
+    .at(-1)?.arrival.date;
   const partyCount = request ? travelerCount(request.travelers) : 0;
   const resultPreferences = params.get("resultPreferences");
   const searchUrl = request ? flightSearchUrl("flight-search.html", request) : "flight-search.html";
@@ -165,6 +168,7 @@
     for (const entry of cards) {
       const { card, fields, index, type } = entry;
       const complete = validatePassenger(entry);
+      updatePassportWarning(entry);
       if (complete) count++;
       const started = card.open || Object.values(fields).some(input => input.value);
       $(".passenger-name", card).textContent = flightText("Passenger {n} · {type}", { n: index, type: flightText(type).toUpperCase() });
@@ -172,6 +176,21 @@
       $(".passenger-note", card).textContent = complete ? passengerName(fields) : flightText(started ? "Enter details below" : "Details needed");
     }
     $("#progress").textContent = flightText("{count} of {total} completed", { count, total: partyCount });
+  }
+  function sixMonthsAfter(value) {
+    const [year, month, day] = value.split("-").map(Number);
+    const lastDay = new Date(Date.UTC(year, month + 6, 0)).getUTCDate();
+    return new Date(Date.UTC(year, month + 5, Math.min(day, lastDay))).toISOString().slice(0, 10);
+  }
+  // Entry rules vary by country, so a short validity warns the agent without blocking the booking.
+  function updatePassportWarning({ card, fields }) {
+    const expiry = FlightSearchPicker.parseTypedDate(fields.expiry.value);
+    const short = expiry && fields.expiry.validity.valid && expiry < sixMonthsAfter(entryDay);
+    const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(entryDay));
+    const message = short
+      ? flightText("This passport expires less than 6 months after arrival on {date}. Check the entry rules before booking.", { date }) : "";
+    const warning = $(".passport-warning", card);
+    if (warning.textContent !== message) warning.textContent = message;
   }
   function passengerName(fields) {
     return [fields.title.value, fields.given.disabled ? "" : fields.given.value.trim(), fields.surname.value.trim()].filter(Boolean).join(" ");

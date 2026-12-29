@@ -1,11 +1,11 @@
 "use strict";
 
 const DEFAULT_BANNERS = [
-  ["sample-ek", "Emirates Winter Escape (20% OFF)", "2026-12-05", "logos/EK.png"],
-  ["sample-ey", "Etihad Holiday Special (15% OFF)", "2026-12-12", "logos/EY.png"],
-  ["sample-sq", "Singapore Airlines Year-End Deal (18% OFF)", "2026-12-19", "logos/SQ.png"],
-  ["sample-lh", "Lufthansa New Year Fare (22% OFF)", "2027-01-02", "logos/LH.png"],
-  ["sample-cx", "Cathay Pacific January Getaway (17% OFF)", "2027-01-16", "logos/CX.png"],
+  ["sample-ek", "Emirates Winter Escape (20% OFF)", demoDate("2026-12-05", "2026-12-29"), "logos/EK.png"],
+  ["sample-ey", "Etihad Holiday Special (15% OFF)", demoDate("2026-12-12", "2026-12-29"), "logos/EY.png"],
+  ["sample-sq", "Singapore Airlines Year-End Deal (18% OFF)", demoDate("2026-12-19", "2026-12-29"), "logos/SQ.png"],
+  ["sample-lh", "Lufthansa New Year Fare (22% OFF)", demoDate("2027-01-02", "2026-12-29"), "logos/LH.png"],
+  ["sample-cx", "Cathay Pacific January Getaway (17% OFF)", demoDate("2027-01-16", "2026-12-29"), "logos/CX.png"],
 ].map(([code, name, expiration, web]) => [code, { code, name, expiration, web, mobile: web }]);
 
 function bannerDatabase() {

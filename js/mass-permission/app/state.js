@@ -45,11 +45,11 @@ function pagesFor(g) {
   if (secOf(g).id === "gds") {
     return STAGES.map(([s, n]) => ({
       key: "stage:" + s,
-      name: n,
+      name: flightText(n),
       items: its.filter((it) => it.stage === s).sort((a, b) => seqOf(a) - seqOf(b)),
     })).filter((x) => x.items.length);
   }
-  return its.map((it) => ({ key: it.key, name: it.name, items: [it] }));
+  return its.map((it) => ({ key: it.key, name: flightText(it.name), items: [it] }));
 }
 
 function currentPage() {
@@ -66,7 +66,7 @@ function columns() {
           perm: p,
           it,
         }))
-      : [{ key: it.key, name: it.name, desc: it.desc, perm: it.perm, it }],
+      : [{ key: it.key, name: flightText(it.name), desc: itemDesc(it), perm: it.perm, it }],
   );
 }
 
@@ -147,7 +147,7 @@ function persist({ base = BASE, draft = DRAFT, touched = TOUCHED, timestamps = s
       }),
     );
   } catch (e) {
-    toast("Storage unavailable. Keep this tab open to retain edits.");
+    toast(flightText("Storage unavailable. Keep this tab open to retain edits."));
     return false;
   }
   return true;
@@ -174,14 +174,14 @@ try {
 } catch (e) {}
 
 function accessName(it, L) {
-  if (!L) return "No access";
+  if (!L) return flightText("No access");
   if (it.flow.id.endsWith("_book"))
-    return ["No access", "Search flights", "Search & confirm", "Full booking"][L];
+    return flightText(["No access", "Search flights", "Search & confirm", "Full booking"][L]);
   return L === it.flow.steps.length
-    ? "All steps"
+    ? flightText("All steps")
     : L === 1
       ? label(it.flow.steps[0]).name
-      : `Steps 1–${L}`;
+      : flightText("Steps 1–{level}", { level: L });
 }
 
 function accessDescription(it, L) {
@@ -190,14 +190,14 @@ function accessDescription(it, L) {
         .slice(0, L)
         .map((x) => label(x).name)
         .join(" → ")
-    : "No access";
+    : flightText("No access");
 }
 
 function options(it, p, keepExisting = false) {
   const flow = it.flow;
   const level = keepExisting ? -1 : levelOf(DRAFT[p.id], flow);
   return (
-    (keepExisting ? '<option value="keep">Keep existing</option>' : "") +
+    (keepExisting ? '<option value="keep">' + esc(flightText("Keep existing")) + "</option>" : "") +
     Array.from(
       { length: flow.steps.length + 1 },
       (_, index) =>

@@ -11,7 +11,7 @@
   border: 0;
   border-bottom: 1px solid var(--line);
   background: var(--paper) var(--select-icon-image) right 1rem center / var(--icon-control) no-repeat;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 .searchable-select input::placeholder { color: var(--muted); }
 .searchable-options {
@@ -29,7 +29,7 @@
   cursor: pointer;
 }
 .searchable-options [role="option"]:is(:hover, [aria-selected="true"]) { background: var(--selected); }
-.searchable-status { color: var(--muted); padding: .4rem .875rem; font-size: .875rem; }
+.searchable-status { color: var(--muted); padding: .4rem .875rem; font-size: var(--text-md); }
 @media (max-width: 550px) {
-  .searchable-select input[role="combobox"] { font-size: 16px; }
+  .searchable-select input[role="combobox"] { font-size: var(--text-base); }
 }

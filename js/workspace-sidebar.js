@@ -206,8 +206,10 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     for (const item of items) {
       const entry = typeof item === "string" ? { label: item } : item;
       const row = document.createElement("li");
-      const option = flightElement(entry.href ? "a" : "button", entry.label);
-      option.setAttribute("data-i18n", "");
+      const option = flightElement(entry.href ? "a" : "button", "");
+      const caption = flightElement("span", entry.label);
+      caption.setAttribute("data-i18n", "");
+      option.append(caption);
       if (entry.href) {
         option.href = entry.href;
         if (entry.current) {
@@ -218,6 +220,9 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         }
       } else {
         option.type = "button";
+        const soon = flightElement("span", "Soon", "nav-soon");
+        soon.setAttribute("data-i18n", "");
+        option.append(soon);
         option.addEventListener("click", () => showUnavailableItem(entry.label));
       }
       row.append(option);

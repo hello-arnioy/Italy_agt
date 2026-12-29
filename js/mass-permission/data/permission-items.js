@@ -123,11 +123,15 @@ const SENSITIVE = new Set(
 );
 const isSensitive = (p) => SENSITIVE.has(p);
 const itemOfPerm = (p) => ITEMS.find((it) => it.perms.includes(p));
+// Items are built once at load, so their text is translated when it is shown.
+function itemDesc(it) {
+  return it.type === "flow" ? it.flow.steps.map((p) => label(p).name).join(" → ") : flightText(it.desc);
+}
 function permName(p) {
   const it = itemOfPerm(p),
     l = label(p).name;
   const pv = provOf(p);
-  if (it && it.type === "multi" && it.g !== "FZ" && it.g !== "G9") return `${it.name}: ${l}`;
+  if (it && it.type === "multi" && it.g !== "FZ" && it.g !== "G9") return `${flightText(it.name)}: ${l}`;
   if (it && it.type === "multi") return `${l} (${PROVIDERS[pv]})`;
   return pv ? `${l} (${PROVIDERS[pv]})` : l;
 }

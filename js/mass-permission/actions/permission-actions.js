@@ -31,10 +31,10 @@ function simDiff(p, sim) {
 function showChangeList(add, rem) {
   return (
     add
-      .map((x) => `<div class="diff"><span>${esc(permName(x))}</span><b>Added</b></div>`)
+      .map((x) => `<div class="diff"><span>${esc(permName(x))}</span><b>${esc(flightText("Added"))}</b></div>`)
       .join("") +
     rem
-      .map((x) => `<div class="diff"><span>${esc(permName(x))}</span><b>Removed</b></div>`)
+      .map((x) => `<div class="diff"><span>${esc(permName(x))}</span><b>${esc(flightText("Removed"))}</b></div>`)
       .join("")
   );
 }
@@ -49,13 +49,13 @@ function act(p, fn, directPerms) {
   if (sim.removedOutside.length) {
     render();
     openModal(
-      "Remove linked access?",
+      flightText("Remove linked access?"),
       p.name,
-      `<p>Removing this also removes permissions that depend on it.</p><div class="notice">${showChangeList([], sim.removedOutside)}</div>`,
+      `<p>${esc(flightText("Removing this also removes permissions that depend on it."))}</p><div class="notice">${showChangeList([], sim.removedOutside)}</div>`,
       [
-        { label: "Keep access", action: close },
+        { label: flightText("Keep access"), action: close },
         {
-          label: "Remove linked access",
+          label: flightText("Remove linked access"),
           primary: true,
           action: () => {
             close();
@@ -68,7 +68,7 @@ function act(p, fn, directPerms) {
     commitSim(p, sim);
     const autos = diff.add.filter((x) => !sim.T.has(x));
     if (autos.length)
-      toast("Required access added: " + autos.map((x) => label(x).name).join(", ") + ".");
+      toast(flightText("Required access added: {permissions}.", { permissions: autos.map((x) => label(x).name).join(", ") }));
   }
 }
 

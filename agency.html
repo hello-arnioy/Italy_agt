@@ -6,17 +6,17 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Agency | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-rail-agency">
-  <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/users.css?v=shared-calendar-popup">
+  <link rel="stylesheet" href="css/workspace.css?v=type-scale">
+  <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
+  <link rel="stylesheet" href="css/users.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-and-statements" defer></script>
+  <script src="js/flight-data.js?v=demo-ready" defer></script>
+  <script src="js/flight-language.js?v=demo-ready" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
-  <script src="js/workspace-sidebar.js?v=sidebar-rail-agency" defer></script>
-  <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <link rel="stylesheet" href="css/workspace-setup.css?v=edit-layout">
-  <link rel="stylesheet" href="css/agency.css?v=agency-statuses">
+  <script src="js/workspace-sidebar.js?v=demo-ready" defer></script>
+  <script src="js/flight-workspace.js?v=demo-ready" defer></script>
+  <link rel="stylesheet" href="css/workspace-setup.css?v=type-scale">
+  <link rel="stylesheet" href="css/agency.css?v=type-scale">
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/agency-permission-policy.js?agency-header" defer></script>
@@ -60,8 +60,8 @@
           <button id="agency-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
           <div class="filter-date">
             <div class="banner-date-filter">
-              <div class="filter-date-entry"><input id="agency-validity" aria-label="Validity Date" data-date-placeholder="Validity Date"></div>
-              <button id="clear-agency-validity" class="symbol-action" type="button" aria-label="Clear validity date" hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+              <div class="filter-date-entry"><input id="agency-validity" data-i18n-aria aria-label="Validity Date" data-date-placeholder="Validity Date"></div>
+              <button id="clear-agency-validity" class="symbol-action" type="button" data-i18n-aria aria-label="Clear validity date" hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
             </div>
           </div>
           <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
@@ -108,67 +108,67 @@
   <dialog class="workspace-setup" id="agency-setup" aria-labelledby="agency-setup-title">
     <div class="workspace-setup-shell">
       <header class="workspace-setup-header">
-        <h2 id="agency-setup-title">Create a new agency</h2>
+        <h2 id="agency-setup-title" data-i18n>Create a new agency</h2>
         <div class="workspace-setup-actions">
-          <button id="agency-back" class="user-outline" type="button" hidden>← Back</button>
-          <button id="agency-close" class="user-outline" type="button">Close</button>
+          <button id="agency-back" class="user-outline" type="button" hidden data-i18n>← Back</button>
+          <button id="agency-close" class="user-outline" type="button" data-i18n>Close</button>
           <button id="agency-next" class="primary" type="submit" form="agency-form">Next →</button>
         </div>
       </header>
-      <ol class="agency-progress" aria-label="Setup progress">
-        <li aria-current="step"><span class="visually-hidden">Company details</span></li>
-        <li><span class="visually-hidden">Admin information</span></li>
-        <li><span class="visually-hidden">Manage permissions</span></li>
+      <ol class="agency-progress" data-i18n-aria aria-label="Setup progress">
+        <li aria-current="step"><span class="visually-hidden" data-i18n>Company details</span></li>
+        <li><span class="visually-hidden" data-i18n>Admin information</span></li>
+        <li><span class="visually-hidden" data-i18n>Manage permissions</span></li>
       </ol>
       <form id="agency-form" class="workspace-setup-content">
         <section data-agency-step class="agency-company-step" aria-labelledby="agency-company-title">
           <header class="workspace-setup-heading">
-            <p class="workspace-setup-label">Company setup</p>
-            <h3 class="workspace-setup-title" id="agency-company-title" tabindex="-1">Company Details</h3>
-            <p class="workspace-setup-description">Enter your company’s essential details to set up your business account.</p>
+            <p class="workspace-setup-label" data-i18n>Company setup</p>
+            <h3 class="workspace-setup-title" id="agency-company-title" tabindex="-1" data-i18n>Company Details</h3>
+            <p class="workspace-setup-description" data-i18n>Enter your company’s essential details to set up your business account.</p>
           </header>
           <div class="agency-form-fields">
-            <label class="workspace-setup-field-label">Company Name<input class="workspace-setup-input" name="name" autocomplete="organization" maxlength="120" required placeholder="Enter Company Name"></label>
-            <label class="workspace-setup-field-label">Email address<input class="workspace-setup-input" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Enter Email address"></label>
-            <label class="workspace-setup-field-label">Country
+            <label class="workspace-setup-field-label"><span data-i18n>Company Name</span><input class="workspace-setup-input" name="name" autocomplete="organization" maxlength="120" required data-i18n-placeholder placeholder="Enter Company Name"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Email address</span><input class="workspace-setup-input" name="email" type="email" autocomplete="email" maxlength="254" required data-i18n-placeholder placeholder="Enter Email address"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Country</span>
               <span class="agency-country-select">
                 <select class="workspace-setup-input" name="country" autocomplete="country" required><option value="">Select Country</option></select>
               </span>
             </label>
-            <label class="agency-half-field workspace-setup-field-label">City<input class="workspace-setup-input" name="city" autocomplete="address-level2" maxlength="100" required placeholder="Enter City"></label>
-            <label class="agency-half-field workspace-setup-field-label">State/Province<input class="workspace-setup-input" name="province" autocomplete="address-level1" maxlength="100" placeholder="State/Province"></label>
-            <label class="workspace-setup-field-label">Zip/Postal Code<input class="workspace-setup-input" name="postalCode" autocomplete="postal-code" maxlength="32" placeholder="Zip/Postal Code"></label>
-            <label class="workspace-setup-field-label">Address<input class="workspace-setup-input" name="address" autocomplete="street-address" maxlength="180" required placeholder="Enter Address"></label>
+            <label class="agency-half-field workspace-setup-field-label"><span data-i18n>City</span><input class="workspace-setup-input" name="city" autocomplete="address-level2" maxlength="100" required data-i18n-placeholder placeholder="Enter City"></label>
+            <label class="agency-half-field workspace-setup-field-label"><span data-i18n>State/Province</span><input class="workspace-setup-input" name="province" autocomplete="address-level1" maxlength="100" data-i18n-placeholder placeholder="State/Province"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Zip/Postal Code</span><input class="workspace-setup-input" name="postalCode" autocomplete="postal-code" maxlength="32" data-i18n-placeholder placeholder="Zip/Postal Code"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Address</span><input class="workspace-setup-input" name="address" autocomplete="street-address" maxlength="180" required data-i18n-placeholder placeholder="Enter Address"></label>
           </div>
         </section>
         <section data-agency-step aria-labelledby="agency-admin-title" hidden>
           <header class="workspace-setup-heading">
-            <p class="workspace-setup-label">Admin setup</p>
-            <h3 class="workspace-setup-title" id="agency-admin-title" tabindex="-1">Admin Information</h3>
-            <p class="workspace-setup-description">Enter the administrator’s details to set up the agency profile.</p>
+            <p class="workspace-setup-label" data-i18n>Admin setup</p>
+            <h3 class="workspace-setup-title" id="agency-admin-title" tabindex="-1" data-i18n>Admin Information</h3>
+            <p class="workspace-setup-description" data-i18n>Enter the administrator’s details to set up the agency profile.</p>
           </header>
           <div class="agency-form-fields">
-            <label class="workspace-setup-field-label">Username<input class="workspace-setup-input" name="username" autocomplete="off" maxlength="80" required placeholder="Enter Username"></label>
-            <label class="agency-half-field workspace-setup-field-label">First Name<input class="workspace-setup-input" name="firstName" autocomplete="given-name" maxlength="80" required placeholder="First Name"></label>
-            <label class="agency-half-field workspace-setup-field-label">Last Name<input class="workspace-setup-input" name="lastName" autocomplete="family-name" maxlength="80" required placeholder="Last Name"></label>
-            <label class="workspace-setup-field-label">Phone Number<input class="workspace-setup-input" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="e.g. +39 06 1234 5678"></label>
-            <label class="workspace-setup-field-label">Authorized Person Name<input class="workspace-setup-input" name="authorizedPerson" maxlength="160" placeholder="Enter Authorized Person Name"></label>
-            <label class="workspace-setup-field-label">VAT Number/CF<input class="workspace-setup-input" name="taxNumber" maxlength="40" placeholder="Enter VAT Number/CF"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Username</span><input class="workspace-setup-input" name="username" autocomplete="off" maxlength="80" required data-i18n-placeholder placeholder="Enter Username"></label>
+            <label class="agency-half-field workspace-setup-field-label"><span data-i18n>First Name</span><input class="workspace-setup-input" name="firstName" autocomplete="given-name" maxlength="80" required data-i18n-placeholder placeholder="First Name"></label>
+            <label class="agency-half-field workspace-setup-field-label"><span data-i18n>Last Name</span><input class="workspace-setup-input" name="lastName" autocomplete="family-name" maxlength="80" required data-i18n-placeholder placeholder="Last Name"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Phone Number</span><input class="workspace-setup-input" name="phone" type="tel" autocomplete="tel" maxlength="40" required data-i18n-placeholder placeholder="e.g. +39 06 1234 5678"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>Authorized Person Name</span><input class="workspace-setup-input" name="authorizedPerson" maxlength="160" data-i18n-placeholder placeholder="Enter Authorized Person Name"></label>
+            <label class="workspace-setup-field-label"><span data-i18n>VAT Number/CF</span><input class="workspace-setup-input" name="taxNumber" maxlength="40" data-i18n-placeholder placeholder="Enter VAT Number/CF"></label>
           </div>
         </section>
         <section data-agency-step aria-labelledby="agency-permissions-title" hidden>
           <header class="workspace-setup-heading">
-            <p class="workspace-setup-label">Permission setup</p>
-            <h3 class="workspace-setup-title" id="agency-permissions-title" tabindex="-1">Manage Permissions</h3>
-            <p class="workspace-setup-description">Choose which permissions this agency can use in Roles &amp; Permissions.</p>
+            <p class="workspace-setup-label" data-i18n>Permission setup</p>
+            <h3 class="workspace-setup-title" id="agency-permissions-title" tabindex="-1" data-i18n>Manage Permissions</h3>
+            <p class="workspace-setup-description" data-i18n>Choose which permissions this agency can use in Roles &amp; Permissions.</p>
           </header>
           <div class="agency-permission-controls">
-            <div class="agency-permission-categories" role="group" aria-label="Permission category">
-              <button type="button" data-scope="gds" aria-pressed="true">GDS</button>
-              <button type="button" data-scope="general" aria-pressed="false">General</button>
-              <button type="button" data-scope="sensitive" aria-pressed="false">Sensitive</button>
+            <div class="agency-permission-categories" role="group" data-i18n-aria aria-label="Permission category">
+              <button type="button" data-scope="gds" aria-pressed="true" data-i18n>GDS</button>
+              <button type="button" data-scope="general" aria-pressed="false" data-i18n>General</button>
+              <button type="button" data-scope="sensitive" aria-pressed="false" data-i18n>Sensitive</button>
             </div>
-            <select id="agency-system" class="user-select" aria-label="Booking system"></select>
+            <select id="agency-system" class="user-select" data-i18n-aria aria-label="Booking system"></select>
           </div>
           <div id="agency-permission-groups"></div>
         </section>

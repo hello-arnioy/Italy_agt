@@ -6,33 +6,34 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Mass Permission | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=sidebar-rail-agency">
-  <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/users.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/roles-permissions.css?v=searchable-pickers">
-  <link rel="stylesheet" href="css/mass-permission.css?v=wide-workspace">
+  <link rel="stylesheet" href="css/workspace.css?v=type-scale">
+  <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
+  <link rel="stylesheet" href="css/users.css?v=type-scale">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=type-scale">
+  <link rel="stylesheet" href="css/mass-permission.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-and-statements" defer></script>
+  <script src="js/flight-data.js?v=demo-ready" defer></script>
+  <script src="js/flight-language.js?v=demo-ready" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
-  <script src="js/workspace-sidebar.js?v=sidebar-rail-agency" defer></script>
-  <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
-  <script src="js/agency-permission-policy.js?v=agency-permission-sync" defer></script>
+  <script src="js/workspace-sidebar.js?v=demo-ready" defer></script>
+  <script src="js/flight-workspace.js?v=demo-ready" defer></script>
+  <script src="js/agency-permission-policy.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/data/italian.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/data/catalog.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/data/definitions.js" defer></script>
+  <script src="js/mass-permission/data/catalog.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/data/definitions.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/logic/dependencies.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/data/permission-items.js" defer></script>
+  <script src="js/mass-permission/data/permission-items.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/data/people.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/app/state.js?v=company-super-admin" defer></script>
-  <script src="js/mass-permission/ui/render.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/app/state.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/dialogs.js" defer></script>
-  <script src="js/mass-permission/actions/permission-actions.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/ui/review.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/ui/dependency-repair.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/ui/help.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/ui/bulk-edit.js?v=agency-permission-sync" defer></script>
+  <script src="js/mass-permission/actions/permission-actions.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/review.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/dependency-repair.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/help.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/bulk-edit.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/app/navigation.js" defer></script>
   <script src="js/mass-permission/app/events.js?v=full-width-actions" defer></script>
 </head>
@@ -56,20 +57,20 @@
       </header>
       <main id="main" class="mass-permission" aria-labelledby="permission-title">
         <p id="permission-access-denied" role="status" data-i18n hidden>Your role does not allow you to open Mass Permission.</p>
-        <button type="button" class="btn mobilemenu" id="permission-library-toggle" aria-controls="permission-library" aria-expanded="false">Permission library</button>
+        <button type="button" class="btn mobilemenu" id="permission-library-toggle" aria-controls="permission-library" aria-expanded="false" data-i18n>Permission library</button>
         <div id="permission-layout" class="roles-layout permission-layout">
           <aside id="permission-library" class="permission-library" aria-labelledby="permission-library-title">
             <div class="permission-library-intro">
-              <h2 class="side-title" id="permission-library-title">Permission library</h2>
+              <h2 class="side-title" id="permission-library-title" data-i18n>Permission library</h2>
               <label class="search user-search">
                 <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                <input id="permissionSearch" placeholder="Find a permission..." aria-label="Find a permission">
+                <input id="permissionSearch" data-i18n-placeholder placeholder="Find a permission..." data-i18n-aria aria-label="Find a permission">
               </label>
             </div>
-            <div class="tabs" role="tablist" aria-label="Permission categories">
-              <button data-cat="gds" role="tab" class="active">GDS</button
-              ><button data-cat="general" role="tab">General</button
-              ><button data-cat="sensitive" role="tab">Sensitive</button>
+            <div class="tabs" role="tablist" data-i18n-aria aria-label="Permission categories">
+              <button data-cat="gds" role="tab" class="active" data-i18n>GDS</button
+              ><button data-cat="general" role="tab" data-i18n>General</button
+              ><button data-cat="sensitive" role="tab" data-i18n>Sensitive</button>
             </div>
             <div id="systemWrap">
               <label class="field-label" for="system">Booking system</label
@@ -81,48 +82,48 @@
                 <option>Air Arabia</option>
               </select>
             </div>
-            <nav class="roles-list" id="menu" aria-label="Permission groups"></nav>
+            <nav class="roles-list" id="menu" data-i18n-aria aria-label="Permission groups"></nav>
           </aside>
           <section class="permission-content" aria-labelledby="permission-title">
             <header class="pageheading">
               <h1 id="permission-title" tabindex="-1">Search &amp; book</h1>
               <p id="description">Manage each person’s booking and fare access.</p>
             </header>
-            <section class="permission-results" aria-label="People permissions">
+            <section class="permission-results" data-i18n-aria aria-label="People permissions">
               <form id="permission-filters" role="search">
                 <label class="user-search">
                   <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                  <span class="visually-hidden">Search people or offices</span>
-                  <input id="peopleSearch" type="search" autocomplete="off" placeholder="Search people or offices…">
+                  <span class="visually-hidden" data-i18n>Search people or offices</span>
+                  <input id="peopleSearch" type="search" autocomplete="off" data-i18n-placeholder placeholder="Search people or offices…">
                 </label>
                 <button id="permission-people-filter" class="user-select" type="button" data-permission-select="peopleFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter people"><span>Everyone</span></button>
                 <select id="peopleFilter" hidden>
-                  <option value="all">Everyone</option>
-                  <option value="edited">Edited people</option>
-                  <option value="attention">Needs attention</option>
+                  <option value="all" data-i18n>Everyone</option>
+                  <option value="edited" data-i18n>Edited people</option>
+                  <option value="attention" data-i18n>Needs attention</option>
                   <optgroup label="Office">
-                    <option value="office">My office</option>
-                    <option value="company">Company offices</option>
-                    <option value="agency">Agency offices</option>
+                    <option value="office" data-i18n>My office</option>
+                    <option value="company" data-i18n>Company offices</option>
+                    <option value="agency" data-i18n>Agency offices</option>
                   </optgroup>
                 </select>
                 <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
                 <select id="accessFilter" hidden></select>
                 <button id="permission-sort" class="user-select" type="button" data-permission-select="sort" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Sort people"><span>Sort by Name (A–Z)</span></button>
                 <select id="sort" hidden>
-                  <option value="az">Sort by Name (A–Z)</option>
-                  <option value="za">Sort by Name (Z–A)</option>
-                  <option value="office">Sort by office</option>
-                  <option value="attention">Needs attention first</option>
+                  <option value="az" data-i18n>Sort by Name (A–Z)</option>
+                  <option value="za" data-i18n>Sort by Name (Z–A)</option>
+                  <option value="office" data-i18n>Sort by office</option>
+                  <option value="attention" data-i18n>Needs attention first</option>
                 </select>
               </form>
               <div class="bulkbar" id="bulkbar" hidden>
                 <b id="selectionCount"></b>
-                <button class="user-outline" id="bulkEdit" type="button">Edit access</button>
-                <button class="link" id="clearSelection" type="button">Clear selection</button>
+                <button class="user-outline" id="bulkEdit" type="button" data-i18n>Edit access</button>
+                <button class="link" id="clearSelection" type="button" data-i18n>Clear selection</button>
               </div>
               <p id="permission-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
-              <div id="permission-table" tabindex="0" role="region" aria-label="Permission table">
+              <div id="permission-table" tabindex="0" role="region" data-i18n-aria aria-label="Permission table">
                 <table>
                   <colgroup id="cols"></colgroup>
                   <thead id="tablehead"></thead>
@@ -130,15 +131,15 @@
                 </table>
               </div>
               <div class="users-empty" id="empty" hidden>
-                <h2>No people found</h2>
-                <p>Try a different name, office or filter.</p>
-                <button class="user-outline" id="clearFilters" type="button">Clear filters</button>
+                <h2 data-i18n>No people found</h2>
+                <p data-i18n>Try a different name, office or filter.</p>
+                <button class="user-outline" id="clearFilters" type="button" data-i18n>Clear filters</button>
               </div>
             </section>
             <div id="permission-bottom-controls" class="permission-bottom-controls">
               <footer id="permission-pagination" class="users-footer">
                 <p id="resultCount" role="status"></p>
-                <nav id="permission-pages" aria-label="Permission pages"></nav>
+                <nav id="permission-pages" data-i18n-aria aria-label="Permission pages"></nav>
                 <div class="users-per-page">
                   <span id="permission-page-size-label" data-i18n>Per page</span>
                   <button id="permission-page-size" class="user-select" type="button" data-permission-select="perPage" data-picker-placement="above" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="permission-page-size-label permission-page-size"><span>8</span></button>
@@ -149,13 +150,13 @@
                   </select>
                 </div>
               </footer>
-              <section id="permission-savebar" class="savebar" aria-label="Pending changes">
+              <section id="permission-savebar" class="savebar" data-i18n-aria aria-label="Pending changes">
                 <div>
                   <h3 id="changeCount" aria-live="polite"></h3>
                   <p id="saveHint"></p>
                 </div>
                 <div class="saveactions">
-                  <button class="btn textbtn" id="discard">Discard</button
+                  <button class="btn textbtn" id="discard" data-i18n>Discard</button
                   ><button class="btn primary" id="review">Review changes</button>
                 </div>
               </section>
@@ -168,7 +169,7 @@
               <h2 id="modalTitle"></h2>
               <p id="modalSubtitle"></p>
             </div>
-            <button class="close" id="closeModal" aria-label="Close dialog">×</button>
+            <button class="close" id="closeModal" data-i18n-aria aria-label="Close dialog">×</button>
           </div>
           <div id="modalBody" class="modalbody"></div>
           <div id="modalFoot" class="modalfoot"></div>

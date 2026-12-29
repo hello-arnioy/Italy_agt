@@ -25,15 +25,15 @@
     "TKT-0003": { pnr: "H3N9BF", ptc: "CHD", passenger: "Khan/Maya", ticketNumber: "001-0000001003" },
   };
   const ticketTransactions = [
-    { postedAt: "2026-12-17T09:30:00Z", reference: "TKT-0001", type: "ticket-charge",
+    { postedAt: demoPaymentDate("2026-12-17") + "T09:30:00Z", reference: "TKT-0001", type: "ticket-charge",
       indicator: "Sales", description: "Ticket charge", debit: 32500, credit: 0 },
-    { postedAt: "2026-12-19T11:00:00Z", reference: "TKT-0002", type: "ticket-charge",
+    { postedAt: demoPaymentDate("2026-12-19") + "T11:00:00Z", reference: "TKT-0002", type: "ticket-charge",
       indicator: "Sales", description: "Ticket charge", debit: 47000, credit: 0 },
-    { postedAt: "2026-12-23T09:10:00Z", reference: "TKT-0001", type: "refund",
+    { postedAt: demoPaymentDate("2026-12-23") + "T09:10:00Z", reference: "TKT-0001", type: "refund",
       indicator: "Refund", description: "Refund", debit: 0, credit: 32500 },
-    { postedAt: "2027-02-11T10:15:00Z", reference: "TKT-0003", type: "ticket-charge",
+    { postedAt: demoPaymentDate("2027-02-11") + "T10:15:00Z", reference: "TKT-0003", type: "ticket-charge",
       indicator: "Sales", description: "Ticket charge", debit: 71500, credit: 0 },
-    { postedAt: "2027-02-12T15:45:00Z", reference: "TKT-0002", type: "refund",
+    { postedAt: demoPaymentDate("2027-02-12") + "T15:45:00Z", reference: "TKT-0002", type: "refund",
       indicator: "Refund", description: "Refund", debit: 0, credit: 21000 },
   ];
   let balance = 0;

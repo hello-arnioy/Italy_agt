@@ -43,7 +43,7 @@ const GROUPS = [
   { id: "money", sec: "sensitive", name: "Money & payments" },
   { id: "admin", sec: "sensitive", name: "Permissions" },
 ];
-const gName = (id) => GROUPS.find((g) => g.id === id).name;
+const gName = (id) => flightText(GROUPS.find((g) => g.id === id).name);
 const secOf = (gid) => SECTIONS.find((s) => s.id === GROUPS.find((g) => g.id === gid).sec);
 
 /* Multi-step permissions (step order from routes/b2b-v1.php). Step names always come from label(). */

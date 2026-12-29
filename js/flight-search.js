@@ -16,6 +16,18 @@ function saveFlightHistory({ childDetailsId, ...request }) {
   savePreference(FLIGHT_HISTORY_KEY, [request, ...previous].slice(0, 4));
 }
 
+// Reopening a past search keeps its trip length but moves it to start today.
+function upcomingFlightSearch(item) {
+  const days = daysBetween(item.legs[0].date, flightToday());
+  if (days <= 0) return item;
+  const { displayEnd, ...search } = item;
+  return {
+    ...search,
+    legs: item.legs.map(leg => ({ ...leg, date: shiftDate(leg.date, days) })),
+    returnDate: item.returnDate ? shiftDate(item.returnDate, days) : item.returnDate,
+  };
+}
+
 function newFlightSearchDraft() {
   const draft = structuredClone(DEFAULT_SEARCH);
   draft.legs = [{ from: "FCO", to: "DAC", date: FlightSearchPicker.dateKey(new Date()) }];
@@ -497,9 +509,9 @@ function recentFlightSearchCard(item, { restoreSearch, targetPage = "flight-sear
   const card = flightElement(restoreSearch ? "button" : "a", "", "history-card");
   if (restoreSearch) {
     card.type = "button";
-    card.addEventListener("click", () => restoreSearch(item));
+    card.addEventListener("click", () => restoreSearch(upcomingFlightSearch(item)));
   } else {
-    card.href = flightSearchUrl(targetPage, item);
+    card.href = flightSearchUrl(targetPage, upcomingFlightSearch(item));
   }
   const route = flightElement("span", first.from, "history-route");
   route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));

@@ -62,15 +62,15 @@
   border-inline-start: 4px solid var(--red);
   padding-inline-start: 1.125rem;
   margin-bottom: 1rem;
-  font: 700 1.125rem/1.2 var(--mono);
+  font: 700 var(--text-lg)/1.2 var(--mono);
 }
 .agency-permission-row {
   min-height: 44px;
   padding-block: .5rem;
   border-top: 1px solid var(--line);
-  font: 600 .8rem/1.4 var(--mono);
+  font: 600 var(--text-sm)/1.4 var(--mono);
 }
-.agency-permission-row select { font: 400 14px "Plus Jakarta Sans", sans-serif; width: min(45%, 17rem); }
+.agency-permission-row select { font: 400 var(--text-md) "Plus Jakarta Sans", sans-serif; width: min(45%, 17rem); }
 .agency-permission-row input {
   appearance: none;
   flex: 0 0 32px;

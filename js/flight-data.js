@@ -60,10 +60,26 @@ const AIRLINE_LOGOS = {
   AF: "air-france.svg",
 };
 
+// Demo dates are written for a workspace opened on DEMO_TODAY and move with the real date.
+const DEMO_TODAY = "2026-12-17";
+function shiftDate(value, days) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function daysBetween(from, to) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+function flightToday() {
+  return new Date().toLocaleDateString("sv-SE");
+}
+function demoDate(value, writtenFor = DEMO_TODAY) {
+  return shiftDate(value, daysBetween(writtenFor, flightToday()));
+}
+
 const DEFAULT_SEARCH = {
   trip: "round",
-  legs: [{ from: "DAC", to: "FCO", date: "2026-12-20" }],
-  returnDate: "2027-02-10",
+  legs: [{ from: "DAC", to: "FCO", date: demoDate("2026-12-20") }],
+  returnDate: demoDate("2027-02-10"),
   travelers: { adults: 4, children: 0, infants: 0, cabin: "Economy" },
   airlines: [],
   flexible: true,
@@ -71,31 +87,31 @@ const DEFAULT_SEARCH = {
 };
 
 const INITIAL_HISTORY = [
-  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "DAC", date: "2026-12-20" }], returnDate: "2027-02-18",
+  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "DAC", date: demoDate("2026-12-20") }], returnDate: demoDate("2027-02-18"),
     travelers: { ...DEFAULT_SEARCH.travelers, adults: 2 } },
-  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "LHR", date: "2026-12-30" }] },
-  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "CDG", date: "2026-12-24" }], returnDate: "2026-12-26",
+  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "LHR", date: demoDate("2026-12-30") }] },
+  { ...DEFAULT_SEARCH, legs: [{ from: "FCO", to: "CDG", date: demoDate("2026-12-24") }], returnDate: demoDate("2026-12-26"),
     travelers: { ...DEFAULT_SEARCH.travelers, adults: 1 } },
-  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "JFK", date: "2027-01-01" }],
-    displayEnd: "2027-01-30", travelers: { ...DEFAULT_SEARCH.travelers, adults: 3 } },
+  { ...DEFAULT_SEARCH, trip: "one", legs: [{ from: "FCO", to: "JFK", date: demoDate("2027-01-01") }],
+    displayEnd: demoDate("2027-01-30"), travelers: { ...DEFAULT_SEARCH.travelers, adults: 3 } },
 ];
 
 // Illustrative inventory. Each service lists the dates available in the demo.
 const SAMPLE_SERVICES = [
-  { from: "DAC", to: "FCO", airline: "QR", via: "DOH", dates: ["2026-12-20", "2026-12-22"], minutes: 795, fare: 410 },
-  { from: "FCO", to: "DAC", airline: "QR", via: "DOH", dates: ["2026-12-20", "2027-02-10"], minutes: 765, fare: 390 },
-  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: ["2026-12-19", "2026-12-20", "2027-02-18"], minutes: 1375, fare: 340, lightOnlyDates: ["2026-12-20"] },
-  { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: ["2026-12-20", "2027-02-10", "2027-02-12"], minutes: 675, fare: 365 },
-  { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: ["2026-12-21", "2027-02-18"], minutes: 780, fare: 365 },
-  { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: ["2026-12-20", "2027-02-11"], minutes: 750, fare: 385 },
-  { from: "DAC", to: "FCO", airline: "SV", via: "JED, RUH", stops: 2, dates: ["2026-12-20"], minutes: 1260, fare: 475 },
-  { from: "FCO", to: "DAC", airline: "SV", via: "RUH, JED", stops: 2, dates: ["2027-02-10"], minutes: 1090, fare: 450 },
-  { from: "FCO", to: "LHR", airline: "BA", dates: ["2026-12-30", "2027-01-01"], minutes: 165, fare: 118 },
-  { from: "FCO", to: "LHR", airline: "AZ", dates: ["2026-12-30"], minutes: 160, fare: 109 },
-  { from: "FCO", to: "CDG", airline: "AF", dates: ["2026-12-24"], minutes: 130, fare: 98 },
-  { from: "CDG", to: "FCO", airline: "AF", dates: ["2026-12-26", "2026-12-28"], minutes: 125, fare: 111 },
-  { from: "FCO", to: "JFK", airline: "AZ", dates: ["2027-01-01", "2027-01-03"], minutes: 575, fare: 414 },
-  { from: "LHR", to: "JFK", airline: "BA", dates: ["2027-01-01"], minutes: 470, fare: 371 },
+  { from: "DAC", to: "FCO", airline: "QR", via: "DOH", dates: [demoDate("2026-12-20"), demoDate("2026-12-22")], minutes: 795, fare: 410 },
+  { from: "FCO", to: "DAC", airline: "QR", via: "DOH", dates: [demoDate("2026-12-20"), demoDate("2027-02-10")], minutes: 765, fare: 390 },
+  { from: "DAC", to: "FCO", airline: "EK", via: "DXB", dates: [demoDate("2026-12-19"), demoDate("2026-12-20"), demoDate("2027-02-18")], minutes: 1375, fare: 340, lightOnlyDates: [demoDate("2026-12-20")] },
+  { from: "FCO", to: "DAC", airline: "EK", via: "DXB", dates: [demoDate("2026-12-20"), demoDate("2027-02-10"), demoDate("2027-02-12")], minutes: 675, fare: 365 },
+  { from: "DAC", to: "FCO", airline: "TK", via: "IST", dates: [demoDate("2026-12-21"), demoDate("2027-02-18")], minutes: 780, fare: 365 },
+  { from: "FCO", to: "DAC", airline: "TK", via: "IST", dates: [demoDate("2026-12-20"), demoDate("2027-02-11")], minutes: 750, fare: 385 },
+  { from: "DAC", to: "FCO", airline: "SV", via: "JED, RUH", stops: 2, dates: [demoDate("2026-12-20")], minutes: 1260, fare: 475 },
+  { from: "FCO", to: "DAC", airline: "SV", via: "RUH, JED", stops: 2, dates: [demoDate("2027-02-10")], minutes: 1090, fare: 450 },
+  { from: "FCO", to: "LHR", airline: "BA", dates: [demoDate("2026-12-30"), demoDate("2027-01-01")], minutes: 165, fare: 118 },
+  { from: "FCO", to: "LHR", airline: "AZ", dates: [demoDate("2026-12-30")], minutes: 160, fare: 109 },
+  { from: "FCO", to: "CDG", airline: "AF", dates: [demoDate("2026-12-24")], minutes: 130, fare: 98 },
+  { from: "CDG", to: "FCO", airline: "AF", dates: [demoDate("2026-12-26"), demoDate("2026-12-28")], minutes: 125, fare: 111 },
+  { from: "FCO", to: "JFK", airline: "AZ", dates: [demoDate("2027-01-01"), demoDate("2027-01-03")], minutes: 575, fare: 414 },
+  { from: "LHR", to: "JFK", airline: "BA", dates: [demoDate("2027-01-01")], minutes: 470, fare: 371 },
 ];
 
 const CABIN_MULTIPLIERS = { Economy: 0.9, "Economy Premium": 1.45, Business: 2.2, "First Class": 3.4 };

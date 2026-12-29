@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   gap: .75rem 1rem;
 }
-#dashboard h1 { margin: 0; font-size: 2rem; }
+#dashboard h1 { margin: 0; font-size: var(--text-3xl); }
 .dashboard-metrics, .dashboard-charts, .dashboard-reports { display: grid; gap: .9rem; }
 .dashboard-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .dashboard-charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -24,15 +24,15 @@
   text-decoration: none;
 }
 .dashboard-metric:is(:hover, :focus-visible) { border-color: var(--focus-ring); background: var(--selected); }
-.dashboard-metric span { padding-inline-end: 1.35rem; color: var(--body-ink); font-size: .85rem; font-weight: 600; }
-.dashboard-metric strong { font: 700 2rem/1.15 var(--mono); }
+.dashboard-metric span { padding-inline-end: 1.35rem; color: var(--body-ink); font-size: var(--text-md); font-weight: 600; }
+.dashboard-metric strong { font: 700 var(--text-3xl)/1.15 var(--mono); }
 .dashboard-metric:is([data-booking-scope="created"], [data-booking-scope="deadlines"]) strong { color: var(--accent-text); }
 .dashboard-metric img { position: absolute; top: 1rem; inset-inline-end: .85rem; width: 1rem; }
 .dashboard-section-heading { margin-bottom: .8rem; }
-.dashboard-section h2 { margin: 0; font-size: 1.1rem; }
-.dashboard-section-heading a, #dashboard-sample-link { font-size: .8rem; font-weight: 600; text-underline-offset: .2em; }
-.dashboard-description { margin: -.15rem 0 1rem; color: var(--muted); font-size: .83rem; line-height: 1.5; }
-.dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: .8rem; }
+.dashboard-section h2 { margin: 0; font-size: var(--text-lg); }
+.dashboard-section-heading a, #dashboard-sample-link { font-size: var(--text-sm); font-weight: 600; text-underline-offset: .2em; }
+.dashboard-description { margin: -.15rem 0 1rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.dashboard-chart-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; color: var(--muted); font-size: var(--text-sm); }
 .dashboard-chart-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
 .dashboard-chart-legend > span::before { content: ""; width: .65rem; height: .65rem; background: var(--series-color); }
 .dashboard-chart-legend strong, .status-chart-label strong { color: var(--ink); font-family: var(--mono); }
@@ -58,19 +58,17 @@
   bottom: calc(100% + .2rem);
   left: 50%;
   transform: translateX(-50%);
-  font: 600 clamp(.62rem, 1vw, .75rem)/1 var(--mono);
+  font: 600 clamp(var(--text-2xs), 1vw, var(--text-xs))/1 var(--mono);
   color: var(--body-ink);
 }
-.daily-booking-day { display: block; margin-top: .5rem; color: var(--muted); font-size: .75rem; }
+.daily-booking-day { display: block; margin-top: .5rem; color: var(--muted); font-size: var(--text-xs); }
 #booking-status-bars { display: grid; gap: .95rem; padding-block: .45rem; }
-.status-chart-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; font-size: .85rem; }
+.status-chart-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; font-size: var(--text-md); }
 .status-chart-track { height: .45rem; background: var(--line); }
-.status-chart-track span { display: block; height: 100%; width: var(--status-share); background: var(--status-color, var(--muted)); }
-#booking-status-bars [data-status="Ticketed"] { --status-color: var(--status-positive-ink); }
-#booking-status-bars [data-status="Cancelled"] { --status-color: var(--status-negative-ink); }
+.status-chart-track span { display: block; height: 100%; width: var(--status-share); background: var(--status-ink); }
 .dashboard-table { overflow: auto; }
-.dashboard-scroll-hint { margin-bottom: .5rem; color: var(--muted); font-size: .8rem; }
-.dashboard-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dashboard-scroll-hint { margin-bottom: .5rem; color: var(--muted); font-size: var(--text-sm); }
+.dashboard-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .dashboard-table :is(th, td) {
   height: 54px;
   padding: .375rem .75rem;
@@ -81,26 +79,18 @@
 }
 .dashboard-table tr > :last-child { border-inline-end: 0; }
 .dashboard-table a:focus-visible { outline-offset: 1px; }
-.dashboard-table thead th { height: 52px; background: var(--table-head); font: 700 .75rem/1.35 var(--mono); }
+.dashboard-table thead th { height: 52px; background: var(--table-head); font: 700 var(--text-xs)/1.35 var(--mono); }
 .dashboard-table tbody tr:has(.dashboard-pnr) { cursor: pointer; }
 .dashboard-table tbody tr:has(.dashboard-pnr):is(:hover, :focus-within) { background: var(--selected); }
 .dashboard-pnr { font-family: var(--mono); font-weight: 700; text-decoration: none; }
 .dashboard-table tr:is(:hover,:focus-within) .dashboard-pnr { color: var(--accent-text); text-decoration: underline; }
-.dashboard-table .booking-status-badge:is([data-status="Booked"], [data-status="Reissued"]) {
-  background: light-dark(#fff5df, #382819);
-  color: light-dark(#954600, #ffcc86);
-}
-.dashboard-table .booking-status-badge:is([data-status="Voided"], [data-status="Schedule change"]) {
-  background: var(--status-negative-bg);
-  color: var(--status-negative-ink);
-}
 .dashboard-booking-status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding-block: .4rem; }
 .dashboard-reports :is(th, td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
 .dashboard-reports tbody th { font-weight: 600; }
 .dashboard-time-left { display: inline-block; padding: .2rem .4rem; font-family: var(--mono); font-weight: 700; }
 .dashboard-time-left[data-overdue="true"] { background: var(--status-negative-bg); color: var(--status-negative-ink); }
 .dashboard-time-left[data-overdue="false"] { background: var(--selected); color: var(--accent-text); }
-.dashboard-empty { padding: 1rem 0; color: var(--muted); font-size: .85rem; }
+.dashboard-empty { padding: 1rem 0; color: var(--muted); font-size: var(--text-md); }
 .dashboard-empty a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); text-underline-offset: .2em; }
 @media (max-width: 1200px) {
   .dashboard-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }

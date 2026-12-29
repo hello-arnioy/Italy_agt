@@ -11,10 +11,10 @@ function agencyChangeSummary(ids) {
     }
     if (!available.length && !hidden.length) continue;
     summaries.push(`<div class="reviewperson"><h3>${esc(agency)}</h3>
-      ${available.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>Available</b></div>`).join("")}
-      ${hidden.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>Hidden</b></div>`).join("")}</div>`);
+      ${available.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>${esc(flightText("Available"))}</b></div>`).join("")}
+      ${hidden.map((code) => `<div class="diff"><span>${esc(permName(code))}</span><b>${esc(flightText("Hidden"))}</b></div>`).join("")}</div>`);
   }
-  return summaries.length ? '<h3 class="agency-review-heading">Agency role options</h3>' + summaries.join("") : "";
+  return summaries.length ? `<h3 class="agency-review-heading">${esc(flightText("Agency role options"))}</h3>` + summaries.join("") : "";
 }
 
 function review(ids = changedPeople().map((p) => p.id), single = false) {
@@ -30,23 +30,23 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
         directRem = d.rem.filter((x) => TOUCHED[id].has(x)),
         autoAdd = d.add.filter((x) => !TOUCHED[id].has(x)),
         autoRem = d.rem.filter((x) => !TOUCHED[id].has(x));
-      return `<div class="reviewperson"><h3>${esc(p.name)}</h3>${showChangeList(directAdd, directRem)}${autoAdd.length || autoRem.length ? `<div class="notice"><b>Required changes · Automatic</b>${showChangeList(autoAdd, autoRem)}</div>` : ""}<details><summary>Permission codes</summary><div class="codes">${d.add
+      return `<div class="reviewperson"><h3>${esc(p.name)}</h3>${showChangeList(directAdd, directRem)}${autoAdd.length || autoRem.length ? `<div class="notice"><b>${esc(flightText("Required changes · Automatic"))}</b>${showChangeList(autoAdd, autoRem)}</div>` : ""}<details><summary>${esc(flightText("Permission codes"))}</summary><div class="codes">${d.add
         .map((x) => "+ " + esc(x))
         .concat(d.rem.map((x) => "− " + esc(x)))
         .join("<br>")}</div></details></div>`;
     })
     .join("");
   openModal(
-    single ? "Pending changes" : "Review changes",
-    `${ids.length} ${ids.length === 1 ? "person" : "people"} · All booking systems and groups`,
+    flightText(single ? "Pending changes" : "Review changes"),
+    flightText(ids.length === 1 ? "1 person · All booking systems and groups" : "{count} people · All booking systems and groups", { count: ids.length }),
     (single ? "" : agencyChangeSummary(ids)) + body +
       (!single && sens
-        ? '<label class="sensitive-confirm"><input type="checkbox" class="check" id="sensOk">I understand these changes include money or permission access.</label>'
+        ? `<label class="sensitive-confirm"><input type="checkbox" class="check" id="sensOk">${esc(flightText("I understand these changes include money or permission access."))}</label>`
         : ""),
     single
       ? [
           {
-            label: "Undo this person",
+            label: flightText("Undo this person"),
             action: () => {
               DRAFT[ids[0]] = new Set(BASE[ids[0]]);
               TOUCHED[ids[0]].clear();
@@ -54,12 +54,12 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
               update();
             },
           },
-          { label: "Done", primary: true, action: close },
+          { label: flightText("Done"), primary: true, action: close },
         ]
       : [
-          { label: "Back", action: close },
+          { label: flightText("Back"), action: close },
           {
-            label: "Save changes",
+            label: flightText("Save changes"),
             primary: true,
             action: () => {
               if (!hasMassPermission("PERMISSION_UPDATE")) {
@@ -76,7 +76,7 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
                 timestamps[id] = true;
               }
               if (!persist({ base, touched, timestamps, agencyChanges: agencyChangesFor(ids) })) {
-                $("modalSubtitle").textContent = "Could not save changes in this browser. Your draft is still open.";
+                $("modalSubtitle").textContent = flightText("Could not save changes in this browser. Your draft is still open.");
                 return;
               }
               Object.assign(BASE, base);
@@ -86,7 +86,7 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
               close();
               render();
               toast(
-                `Permissions saved for ${ids.length} ${ids.length === 1 ? "person" : "people"}.`,
+                flightText(ids.length === 1 ? "Permissions saved for 1 person." : "Permissions saved for {count} people.", { count: ids.length }),
               );
             },
           },
@@ -102,13 +102,13 @@ function discard() {
   const n = changedPeople().length;
   if (!n) return;
   openModal(
-    "Discard all changes?",
-    `${n} ${n === 1 ? "person has" : "people have"} pending edits.`,
-    `<p>Changes across all booking systems and groups will be discarded. Saved permissions stay as they are.</p>`,
+    flightText("Discard all changes?"),
+    flightText(n === 1 ? "1 person has pending edits." : "{count} people have pending edits.", { count: n }),
+    `<p>${esc(flightText("Changes across all booking systems and groups will be discarded. Saved permissions stay as they are."))}</p>`,
     [
-      { label: "Keep editing", action: close },
+      { label: flightText("Keep editing"), action: close },
       {
-        label: "Discard changes",
+        label: flightText("Discard changes"),
         primary: true,
         action: () => {
           PEOPLE.forEach((p) => {
@@ -117,7 +117,7 @@ function discard() {
           });
           close();
           update();
-          toast("All pending changes discarded.");
+          toast(flightText("All pending changes discarded."));
         },
       },
     ],
