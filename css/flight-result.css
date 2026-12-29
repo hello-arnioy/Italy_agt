@@ -69,16 +69,16 @@
   animation: result-placeholder-pulse 1.6s ease-in-out infinite alternate;
 }
 .result-loading span:where(:not(.loading-map *)):where(:nth-child(even)) { width: 64%; }
-.result-loading-filters { align-self: stretch; align-content: space-between; }
+.result-loading-filters { align-self: start; gap: .75rem; }
 .result-loading-filter-group {
   display: grid;
-  gap: .75rem;
-  padding-block-start: 1rem;
+  gap: .625rem;
+  padding-block-start: .75rem;
   border-block-start: 1px solid var(--faint-line);
 }
 .result-loading-filters .result-loading-filter-control { width: 100%; height: 2.5rem; }
 .result-loading-filters .result-loading-filter-label { width: 55%; height: 1rem; }
-.result-loading-filter-options { display: grid; gap: .85rem; padding-inline-start: 1.25rem; }
+.result-loading-filter-options { display: grid; gap: .625rem; padding-inline-start: 1.25rem; }
 .result-loading-filter-options span { position: relative; }
 .result-loading-filter-options span::before {
   content: "";
