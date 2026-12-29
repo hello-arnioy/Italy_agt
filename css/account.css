@@ -94,6 +94,7 @@
 .account-secondary { color: var(--ink); background: var(--paper); border-color: var(--line); }
 .account-secondary:hover { background: var(--soft); }
 .account-submit { width: 100%; }
+#sign-in-feedback:empty + .account-submit { margin-block-start: 22px; }
 .account-feedback { font-size: 14px; color: var(--accent-text); }
 .account-feedback:empty { display: none; }
 .account-feedback[data-success] { color: var(--status-positive-ink); }
