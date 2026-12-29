@@ -97,10 +97,8 @@
 .account-feedback { font-size: 14px; color: var(--accent-text); }
 .account-feedback:empty { display: none; }
 .account-feedback[data-success] { color: var(--status-positive-ink); }
-.account-help, .account-register, .account-demo { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.account-help, .account-register { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .account-register { margin-block-start: 24px; text-align: center; }
-.account-demo { margin-block-start: 20px; padding-block-start: 14px; border-top: 1px solid var(--line); text-align: center; }
-.account-demo > :not(p) { display: inline-block; margin: .4rem .3rem 0; }
 .account-back { display: block; margin-block-end: 25px; padding-block-end: 14px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; text-decoration: none; }
 .account-kicker { margin-block-end: 12px; color: var(--accent-text); font: 600 13px/1.4 var(--account-mono); text-transform: uppercase; }
 .account-stage { display: flex; align-items: center; gap: 10px; margin-block: 1rem 0; font-size: 12px; text-transform: uppercase; }
@@ -119,14 +117,13 @@
   justify-content: space-between;
   gap: 56px;
   padding: clamp(72px, 10vw, 175px) clamp(30px, 4.4vw, 84px) 5vw;
-  border-inline-start: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
+  background: linear-gradient(180deg, rgb(8 24 32 / 75%), rgb(7 26 33 / 40%) 60%, rgb(7 20 26 / 85%)), #153440 url("../assets/images/account-hero.jpg") center / cover no-repeat;
+  color: #fff;
 }
 .account-hero h2 { max-width: 13em; font: 600 clamp(33px, 4.3vw, 66px)/1.12 var(--account-mono); text-wrap: balance; }
 .account-hero-copy p { max-width: 36em; margin-block: 25px; font-size: clamp(17px, 1.55vw, 24px); line-height: 1.55; }
-.account-hero-copy span { color: var(--accent-text); font: 600 13px/1.6 var(--account-mono); }
-.account-airlines p { border-bottom: 1px solid var(--line); padding-block-end: 14px; font: 600 13px/1.5 var(--account-mono); }
+.account-hero-copy span { color: #ffce22; font: 600 13px/1.6 var(--account-mono); }
+.account-airlines p { border-bottom: 1px solid #fff8; padding-block-end: 14px; font: 600 13px/1.5 var(--account-mono); }
 .account-airlines ul { display: flex; flex-wrap: wrap; gap: .7rem 1.15rem; list-style: none; margin: 15px 0 0; padding: 0; font-size: 12px; font-weight: 600; }
 
 .account-setup-bar {

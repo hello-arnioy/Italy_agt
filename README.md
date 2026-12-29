@@ -10,7 +10,7 @@ From the project directory, start a local HTTP server with Python 3.
 python3 -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open [Sign in](http://127.0.0.1:8769/) to try the account flow. Use **Use demo credentials** to sign in, or use **Open demo dashboard** to open the dashboard directly. The app uses HTML, CSS, and JavaScript and runs without a build step.
+Open [Sign in](http://127.0.0.1:8769/) to try the account flow. Sign in with the sample username `popular.admin` and password `JourneyDemo!2027`. The app uses HTML, CSS, and JavaScript and runs without a build step.
 
 ## What you can do
 

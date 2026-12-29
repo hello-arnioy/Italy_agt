@@ -119,17 +119,10 @@
     if (remember.checked) username.value = demoUsername;
   } catch { /* The form works without browser storage. */ }
 
-  byId("fill-demo").addEventListener("click", () => {
-    username.value = demoUsername;
-    password.value = demoPassword;
-    setFeedback("sign-in-feedback");
-    signIn.querySelector("button[type=submit]").focus();
-  });
-
   signIn.addEventListener("submit", event => {
     event.preventDefault();
     if (username.value.trim().toLowerCase() !== demoUsername || password.value !== demoPassword) {
-      setFeedback("sign-in-feedback", "Those details don’t match the demo account. Use the demo credentials to continue.");
+      setFeedback("sign-in-feedback", "The username or password is incorrect.");
       password.focus();
       return;
     }

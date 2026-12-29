@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/icons/favicon.png">
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
-  <link rel="stylesheet" href="css/account.css?v=white-background">
-  <script src="js/account.js?v=1" defer></script>
+  <link rel="stylesheet" href="css/account.css?v=account-photo">
+  <script src="js/account.js?v=account-photo" defer></script>
 </head>
 <body class="account-page">
   <main id="account" class="account-layout">
@@ -32,18 +32,13 @@
             <div class="account-input"><span class="account-icon" data-icon="lock" aria-hidden="true"></span><input id="sign-in-password" type="password" autocomplete="off" required maxlength="128" placeholder="Enter your password"><button type="button" class="account-toggle" aria-controls="sign-in-password" aria-label="Show password" aria-pressed="false"><span class="account-icon" data-icon="eye" aria-hidden="true"></span></button></div>
           </div>
           <div class="account-inline">
-            <label class="account-check"><input id="remember-demo" type="checkbox"> Remember demo username</label>
+            <label class="account-check"><input id="remember-demo" type="checkbox"> Remember me</label>
             <a href="#recover" class="account-link">Forgot password?</a>
           </div>
           <p id="sign-in-feedback" class="account-feedback" role="alert"></p>
           <button class="primary account-submit" type="submit">Sign in</button>
         </form>
         <p class="account-register">Don’t have an account? <a href="#register" class="account-link">Register</a></p>
-        <div class="account-demo">
-          <p>Demo workspace. Use sample details only.</p>
-          <button id="fill-demo" type="button" class="account-link">Use demo credentials</button>
-          <a href="dashboard.html?demo=1" class="account-link">Open demo dashboard</a>
-        </div>
       </section>
 
       <section data-screen="recover" aria-labelledby="recover-title" hidden>
