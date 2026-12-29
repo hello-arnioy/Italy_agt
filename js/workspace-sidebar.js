@@ -244,7 +244,8 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     ]],
     ["Business", [
       { label: "Payments", href: "payments.html" + demoSuffix, current: page === "payments.html", icon: "payments" },
-      { label: "Manual Invoices", icon: "ledger" },
+      { label: "Ledger and statements", href: "ledger-statements.html" + demoSuffix,
+        current: page === "ledger-statements.html", icon: "ledger" },
     ]],
     ["Administration", [
       { label: "Agreement", id: "agreement-submenu", icon: "agreement",
