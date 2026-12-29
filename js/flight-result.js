@@ -715,7 +715,10 @@
 
   const detailsDialog = $("#flight-details-dialog");
   const detailsBody = $("#flight-details-body");
+  const fareRulesDialog = $("#fare-rules-dialog");
   let detailsTrigger;
+  let fareRulesTrigger;
+  fareRulesDialog.addEventListener("close", () => fareRulesTrigger?.focus({ preventScroll: true }));
   detailsDialog.addEventListener("close", () => detailsTrigger?.focus({ preventScroll: true }));
   detailsDialog.addEventListener("click", event => {
     if (event.target === detailsDialog && event.clientX < detailsDialog.getBoundingClientRect().left) {
@@ -819,22 +822,68 @@
     return terms;
   }
 
-  function showRules(match) {
-    resultDialog("Fare rules", () => {
-      const body = flightElement("div", "", "fare-rules-content");
-      if (usesEmiratesFareSelection(match, request)) {
-        for (const [index, direction] of ["Outbound", "Return"].entries()) {
-          body.append(flightElement("h3", flightText(direction)));
-          const fares = new Map(match.plans.map(plan => [plan.legs[index].id, plan.legs[index]]));
-          for (const fare of fares.values()) {
-            body.append(flightElement("h4", fareName(fare)), emiratesFareTerms(fare));
-          }
-        }
-      } else {
-        for (const fare of match.plans) body.append(flightElement("h3", fareName(fare)), fareTermsTable(fare));
-      }
-      return body;
+  function fareRuleSection(code, title, content, open = false) {
+    const section = flightElement("details", "", "fare-rule");
+    section.open = open;
+    const body = flightElement("div", "", "fare-rule-body");
+    body.append(typeof content === "string" ? flightElement("p", flightText(content)) : content);
+    section.append(flightElement("summary", `${code}. ${flightText(title)}`), body);
+    return section;
+  }
+
+  function showRules(match, trigger) {
+    fareRulesTrigger = trigger;
+    const routes = $("#fare-rules-routes");
+    const dateFormat = new Intl.DateTimeFormat(flightLocale(), {
+      day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
     });
+    const emirates = usesEmiratesFareSelection(match, request);
+    const buttons = match.itinerary.map((leg, index) => {
+      const button = flightElement("button", "", "fare-rules-route");
+      button.type = "button";
+      button.setAttribute("aria-controls", "fare-rules-content");
+      const direction = request.trip === "multi" ? flightText("Flight {number}", { number: index + 1 })
+        : flightText(index === 0 ? "Outbound" : "Return");
+      button.append(flightElement("span", direction),
+        flightElement("strong", `${leg.from} – ${leg.to}`), flightElement("small", ""));
+      button.addEventListener("click", () => selectRoute(index));
+      return button;
+    });
+
+    function selectRoute(index) {
+      const leg = match.itinerary[index];
+      const date = $("#fare-rules-date");
+      date.dateTime = flightDetailTimeline(leg)[0].departure.date;
+      date.textContent = dateFormat.format(new Date(date.dateTime));
+      $("#fare-rules-airline").textContent = `${AIRLINES[leg.airline]} (${leg.airline})`;
+      buttons.forEach((button, buttonIndex) => {
+        const selected = buttonIndex === index;
+        button.setAttribute("aria-pressed", String(selected));
+        button.lastElementChild.textContent = flightText(selected ? "Viewing rules"
+          : request.trip === "multi" ? "View fare rules" : buttonIndex === 0 ? "View outbound rules" : "View return rules");
+      });
+      const fares = emirates ? new Map(match.plans.map(plan => [plan.legs[index].id, plan.legs[index]])).values()
+        : match.plans;
+      const penalties = document.createDocumentFragment();
+      for (const fare of fares) {
+        penalties.append(flightElement("h4", fareName(fare)), emirates ? emiratesFareTerms(fare) : fareTermsTable(fare));
+      }
+      const unavailable = "No details are available for this rule category.";
+      $("#fare-rules-content").replaceChildren(
+        fareRuleSection("VC", "Voluntary changes", "Voluntary change conditions may apply to reissue or revalidation. See Penalties for fare-specific fees and refund terms.", true),
+        fareRuleSection("PE", "Penalties", penalties),
+        fareRuleSection("RU", "Rule application", "These conditions apply to the selected route and the fare options shown under Penalties."),
+        fareRuleSection("MN", "Min stay", unavailable),
+        fareRuleSection("MX", "Max stay", unavailable),
+        fareRuleSection("BO", "Blackouts", unavailable),
+        fareRuleSection("DA", "Day/time", unavailable),
+      );
+    }
+
+    routes.replaceChildren(...buttons);
+    selectRoute(0);
+    fareRulesDialog.showModal();
+    fareRulesDialog.scrollTop = 0;
   }
 
   function fareBaggage(fare, match) {
@@ -1106,8 +1155,8 @@
     const details = flightElement("button", flightText("Details"), "result-link accent");
     rules.type = details.type = "button";
     rules.setAttribute("aria-haspopup", "dialog");
-    rules.setAttribute("aria-controls", "info-dialog");
-    rules.addEventListener("click", () => showRules(match));
+    rules.setAttribute("aria-controls", "fare-rules-dialog");
+    rules.addEventListener("click", () => showRules(match, rules));
     details.setAttribute("aria-label", flightText("View flight details"));
     details.setAttribute("aria-haspopup", "dialog");
     details.setAttribute("aria-controls", "flight-details-dialog");
