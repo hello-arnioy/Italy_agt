@@ -272,7 +272,7 @@
           amount: money(total), balance: money(balanceCents(workspaceBalance().available)),
         }),
         links: [["View in ledger", "ledger-statements.html?" + new URLSearchParams({ pnr: record.reference, ...(BOOKING_DEMO_PREVIEW ? { demo: "1" } : {}) })]],
-      }));
+      }), { autoDismiss: true });
     }, {
       dismiss: "Not now",
       proceed: affordable ? t("Issue ticket · {amount}", { amount: money(total) }) : "Issue Ticket",
