@@ -8,16 +8,16 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=shared-payment-pagination">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-date-summary">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-pagination" defer></script>
+  <script src="js/flight-language.js?v=ledger-date-summary" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=ledger-and-statements" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-pagination" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-date-summary" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -80,13 +80,22 @@
         <footer class="payments-footer">
           <div>
             <p id="ledger-count" role="status"></p>
-            <p class="ledger-sample-note" data-i18n>Sample ledger · Opening balance zero</p>
+            <p class="ledger-sample-note" data-i18n>Sample transactions</p>
           </div>
           <nav id="ledger-pages" class="payment-pages" aria-label="Transaction pages" data-i18n-aria hidden></nav>
           <div class="payments-per-page"><span id="ledger-page-size-label" data-i18n>Per page</span>
             <button id="ledger-page-size" class="payment-select payment-page-size" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="ledger-page-size-label ledger-page-size"></button>
           </div>
         </footer>
+        <section id="ledger-summary" class="ledger-summary" aria-labelledby="ledger-summary-title" hidden>
+          <h2 id="ledger-summary-title" data-i18n>Date range totals</h2>
+          <dl>
+            <div><dt data-i18n>Opening balance</dt><dd id="ledger-opening"></dd></div>
+            <div><dt data-i18n>Total debit</dt><dd id="ledger-total-debit"></dd></div>
+            <div><dt data-i18n>Total credit</dt><dd id="ledger-total-credit"></dd></div>
+            <div><dt data-i18n>Closing balance</dt><dd id="ledger-closing"></dd></div>
+          </dl>
+        </section>
       </main>
     </div>
   </div>

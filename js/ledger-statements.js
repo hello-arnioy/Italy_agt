@@ -53,17 +53,37 @@
   observer.observe(viewport);
   observer.observe(viewport.querySelector("table"));
 
+  function renderSummary(period, startDate, invalid) {
+    $("#ledger-summary").hidden = invalid;
+    if (invalid) return;
+    const opening = records.find(record => record.date < startDate)?.balance ?? 0;
+    let debit = 0;
+    let credit = 0;
+    for (const record of period) {
+      debit += record.debit;
+      credit += record.credit;
+    }
+    $("#ledger-opening").textContent = money(opening / 100);
+    $("#ledger-total-debit").textContent = money(debit / 100);
+    $("#ledger-total-credit").textContent = money(credit / 100);
+    $("#ledger-closing").textContent = money((opening + credit - debit) / 100);
+  }
+
   function render() {
     query.placeholder = flightText("Search transactions");
-    const invalid = Boolean(from.value && to.value && from.value > to.value);
+    const startDate = from.value;
+    const endDate = to.value;
+    const invalid = Boolean(startDate && endDate && startDate > endDate);
     $("#ledger-range-error").hidden = !invalid;
     to.setAttribute("aria-invalid", String(invalid));
     if (invalid) to.setAttribute("aria-describedby", "ledger-range-error");
     else to.removeAttribute("aria-describedby");
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    filtered = invalid ? [] : records.filter(record =>
+    const period = invalid ? [] : records.filter(record =>
+      record.date >= startDate && (!endDate || record.date <= endDate));
+    renderSummary(period, startDate, invalid);
+    filtered = period.filter(record =>
       (!transactionType.value || record.type === transactionType.value) &&
-      (!from.value || record.date >= from.value) && (!to.value || record.date <= to.value) &&
       terms.every(term => [record.reference, record.bank ?? "", flightText(record.description)]
         .some(value => value.toLocaleLowerCase().includes(term))));
     const date = new Intl.DateTimeFormat(flightLocale(), {

@@ -250,6 +250,28 @@
 #ledger-table td:is(:first-child, :nth-child(2), :nth-last-child(-n+3)) { font-family: var(--mono); }
 #ledger-table :is(th, td):nth-last-child(-n+3) { text-align: end; }
 .ledger-sample-note { margin-block-start: .25rem; color: var(--muted); }
+.ledger-summary {
+  margin-block-start: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+.ledger-summary h2 { font-size: 1rem; }
+.ledger-summary dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-start: .85rem;
+}
+.ledger-summary dt { color: var(--muted); font-size: .85rem; }
+.ledger-summary dd {
+  margin-block-start: .35rem;
+  font: 700 .95rem/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .ledger-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 1050px) {
   .ledger-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
