@@ -142,7 +142,7 @@ img { display: block; max-width: 100%; }
   background: var(--table-head);
   text-align: left;
 }
-.agency img { width: 40px; height: 40px; border-radius: 2px; }
+:is(.agency, .sidebar-compact-brand) img { width: 40px; height: 40px; border-radius: 2px; }
 .agency > span { min-width: 0; }
 .agency-menu-trigger {
   display: grid;
@@ -447,15 +447,6 @@ img { display: block; max-width: 100%; }
     width: 40px;
     height: 40px;
     margin-block: 24px 23px;
-    border-radius: 2px;
-    background: linear-gradient(#e6343a, #fa6e65);
-  }
-  .is-collapsed .sidebar-compact-brand::before {
-    content: "";
-    width: 30px;
-    height: 22px;
-    background: #fff;
-    clip-path: path("M7 0.5H30L27.5 7.5H19L15 3H14L16.5 7.5H12C8.5 7.5 6.2 5 7 0.5Z M19 9H23L20.5 16H10L8 21.5H0C3 12.8 6 9 13 9H16.5L12.4 13.5H14Z");
   }
   .is-collapsed .sidebar-pnr {
     width: 42px;

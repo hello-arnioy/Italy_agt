@@ -33,7 +33,9 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         <img class="ink-icon" src="${sidebarIcon}" alt="">
       </button>
     </div>
-    <a class="sidebar-compact-brand" href="flight-search.html" aria-label="Flight Search" data-i18n-aria></a>
+    <a class="sidebar-compact-brand" href="flight-search.html" aria-label="Flight Search" data-i18n-aria>
+      <img alt="">
+    </a>
     <div class="agency">
       <img alt="">
       <span><strong></strong><small data-i18n></small></span>
@@ -74,6 +76,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   agencyCard.querySelector("strong").textContent = organization.name;
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
   agencyCard.querySelector("img").src = organization.logo;
+  sidebar.querySelector(".sidebar-compact-brand img").src = organization.logo;
   if (companyOffice) {
     agencyTrigger.setAttribute("aria-label", "Company options");
     agencyMenu.setAttribute("aria-label", "Company options");
