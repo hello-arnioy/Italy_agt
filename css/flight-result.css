@@ -55,19 +55,9 @@
 :root:not(.is-finding-flights) .result-loading,
 .is-finding-flights .result-ready { display: none; }
 
-.is-finding-flights .results-header .topbar > * { display: none; }
-.is-finding-flights .results-header .topbar::before,
-.is-finding-flights .results-header .topbar::after {
-  content: "";
-  width: min(25%, 11rem);
-  height: 1rem;
-  background: var(--result-placeholder);
-}
 .result-loading-heading > div { width: min(60%, 25rem); }
-.result-loading-sidebar { display: grid; gap: 1.25rem; padding: 1.25rem; }
-.result-loading-sidebar span:first-child { height: 2.75rem; margin-bottom: 1rem; }
 .result-loading-list { display: grid; min-width: 0; gap: 1rem; }
-.result-loading-list .loading-map { height: clamp(13rem, 30vh, 23rem); }
+.result-loading-list .loading-map { height: clamp(8rem, 20dvh, 13rem); }
 .result-loading-panel { display: grid; gap: 1rem; padding: 1rem; background: var(--paper); }
 .result-loading-filters span:first-child { width: 100%; height: 2.5rem; }
 .result-loading-toolbar,

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-result.css?v=results-skeleton">
+  <link rel="stylesheet" href="css/flight-result.css?v=compact-search-map">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -30,18 +30,14 @@
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=results-skeleton" defer></script>
-  <script src="js/flight-loading.js?v=results-skeleton" defer></script>
+  <script src="js/flight-result.js?v=compact-search-map" defer></script>
+  <script src="js/flight-loading.js?v=compact-search-map" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
   <div class="workspace">
-    <aside id="sidebar" class="sidebar">
-      <div class="result-loading result-loading-sidebar" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </aside>
+    <aside id="sidebar" class="sidebar"></aside>
     <div class="work-area">
       <header class="results-header">
         <div class="topbar">

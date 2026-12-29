@@ -1,11 +1,13 @@
 "use strict";
 
-function mountFlightResults() {
-  document.documentElement.classList.remove("is-finding-flights");
+(() => {
+  const root = document.documentElement;
+  const searching = root.classList.contains("is-finding-flights");
+  let resultsReady = false;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  let submittedSearch = readFlightSearch(null);
+  let submittedSearch = readFlightSearch(searching ? structuredClone(DEFAULT_SEARCH) : null);
   const original = submittedSearch ?? { ...DEFAULT_SEARCH, flexible: false };
   let searchActivityId = history.state?.searchActivityId;
   let request = structuredClone(original);
@@ -67,9 +69,7 @@ function mountFlightResults() {
   const supportedAirlines = Object.keys(AIRLINES);
   let resultAirlines = new Set();
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
-  const expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
-    ? Math.min(providedExpiry, Date.now() + DEMO_OFFER_DURATION)
-    : Date.now() + DEMO_OFFER_DURATION;
+  let expiry;
   const expiryDialog = mountOfferExpiryDialog({
     onSearchAgain: () => refreshFlightSearch(request, serializeResultPreferences()),
     onCancel: () => location.replace(flightSearchUrl("flight-search.html", request)),
@@ -1299,22 +1299,32 @@ function mountFlightResults() {
       $("#find-airline").placeholder = flightText("Search airlines...");
       smartQuery.placeholder = flightText("What are you looking for? Try something like: I want to see flights with no layover under $300.");
       setSmartFeedback(smartFeedback);
-      render();
+      if (resultsReady) render();
     },
     onCurrencyChange(format) {
       money = format;
+      if (!resultsReady) return;
       renderFareCalendar();
       renderAdvancedFilters();
       renderList();
     },
   });
-  setSearchUrl();
-  window.addEventListener("pageshow", renderTimer);
-  setInterval(renderTimer, 1000);
-}
+  function revealResults() {
+    const latestExpiry = Date.now() + DEMO_OFFER_DURATION;
+    expiry = Number.isFinite(providedExpiry) && providedExpiry > 0
+      ? Math.min(providedExpiry, latestExpiry)
+      : latestExpiry;
+    resultsReady = true;
+    root.classList.remove("is-finding-flights");
+    render();
+    setSearchUrl();
+    window.addEventListener("pageshow", renderTimer);
+    setInterval(renderTimer, 1000);
+  }
 
-if (document.documentElement.classList.contains("is-finding-flights")) {
-  document.addEventListener("flight-search-animation-end", mountFlightResults, { once: true });
-} else {
-  mountFlightResults();
-}
+  if (searching) {
+    document.addEventListener("flight-search-animation-end", revealResults, { once: true });
+  } else {
+    revealResults();
+  }
+})();

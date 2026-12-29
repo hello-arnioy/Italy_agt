@@ -28,13 +28,7 @@
   document.documentElement.dataset.theme = readPreference("popular.theme", "light");
   document.title = flightText("Finding flights | Popular Travels & Tours");
 
-  const submitted = readFlightSearch(null);
-  const request = submitted ?? structuredClone(DEFAULT_SEARCH);
-  if (embedded && !submitted) {
-    const url = new URL(location.href);
-    url.searchParams.set("search", JSON.stringify(request));
-    history.replaceState(history.state, "", url);
-  }
+  const request = readFlightSearch();
   const routes = [...request.legs];
   if (request.trip === "round") {
     const { from, to } = routes[0];
