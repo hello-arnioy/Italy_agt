@@ -1,6 +1,7 @@
 "use strict";
 
-(() => {
+function mountFlightResults() {
+  document.documentElement.classList.remove("is-finding-flights");
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
@@ -1310,4 +1311,10 @@
   setSearchUrl();
   window.addEventListener("pageshow", renderTimer);
   setInterval(renderTimer, 1000);
-})();
+}
+
+if (document.documentElement.classList.contains("is-finding-flights")) {
+  document.addEventListener("flight-search-animation-end", mountFlightResults, { once: true });
+} else {
+  mountFlightResults();
+}

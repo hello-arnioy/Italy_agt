@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
+  <script>
+    if (new URLSearchParams(location.search).get("loading") === "1") {
+      document.documentElement.classList.add("is-finding-flights");
+    }
+  </script>
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/flight-result.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/flight-loading.css?v=type-scale">
+  <link rel="stylesheet" href="css/flight-result.css?v=results-skeleton">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -24,13 +30,18 @@
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=popup-pattern" defer></script>
+  <script src="js/flight-result.js?v=results-skeleton" defer></script>
+  <script src="js/flight-loading.js?v=results-skeleton" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
   <div class="workspace">
-    <aside id="sidebar" class="sidebar"></aside>
+    <aside id="sidebar" class="sidebar">
+      <div class="result-loading result-loading-sidebar" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </aside>
     <div class="work-area">
       <header class="results-header">
         <div class="topbar">
@@ -48,7 +59,11 @@
             <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/profile.jpg" alt=""></button>
           </div>
         </div>
-        <div class="result-heading">
+        <div class="result-heading result-loading result-loading-heading" aria-hidden="true">
+          <div><span></span><span></span></div>
+          <span></span>
+        </div>
+        <div class="result-heading result-ready">
           <div>
             <h1 id="route-title"></h1>
             <p id="trip-summary"></p>
@@ -59,7 +74,25 @@
         </div>
       </header>
       <main id="main">
-        <div class="result-body">
+        <div class="result-body result-loading">
+          <p id="loading-status" class="visually-hidden" role="status">Finding flights…</p>
+          <div class="result-layout" aria-hidden="true">
+            <div class="result-loading-filters result-loading-panel">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="result-loading-list">
+              <div id="loading-map" class="loading-map"></div>
+              <div class="result-loading-toolbar"><span></span><span></span></div>
+              <div class="result-loading-card result-loading-panel">
+                <span></span><div><span></span><span></span><span></span></div><span></span>
+              </div>
+              <div class="result-loading-card result-loading-panel">
+                <span></span><div><span></span><span></span><span></span></div><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="result-body result-ready">
           <div class="result-layout">
             <aside class="result-filters" data-i18n-aria aria-label="Flight filters">
               <div class="offer-timer">

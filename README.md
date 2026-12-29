@@ -1,6 +1,6 @@
 # Popular Travels & Tours · Flight Search
 
-A static travel-agent workspace for searching, filtering, and comparing flight itineraries. It includes a full-page animated route map, an English and Italian interface, and a flight details drawer.
+A static travel-agent workspace for searching, filtering, and comparing flight itineraries. It includes an animated route map and loading placeholders on the results page, an English and Italian interface, and a flight details drawer.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTM
 | File | Purpose |
 | --- | --- |
 | [flight-search.html](flight-search.html) | Search form and recent searches |
-| [flight-loading.html](flight-loading.html) | Full-page route animation before results |
+| [flight-loading.html](flight-loading.html) | Entry point for the flight results loading state |
 | [flight-result.html](flight-result.html) | Flight results, filters, fare cards, and flight details |
 | [flight-booking.html](flight-booking.html) | Selected flight segments, passenger and passport details, fare review and demo confirmation |
 | [dashboard.html](dashboard.html) | Booking summary, ticketing deadlines, and recent activity. Use `dashboard.html?demo=1` to preview sample reservations. |

@@ -50,6 +50,50 @@
 .modify-search { flex: none; display: grid; place-items: center; min-width: 11rem; text-decoration: none; font-size: var(--text-md); }
 
 .result-body { padding: 2rem var(--gutter) 3.5rem; background: var(--soft); }
+
+.flight-result-page { --result-placeholder: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+:root:not(.is-finding-flights) .result-loading,
+.is-finding-flights .result-ready { display: none; }
+
+.is-finding-flights .results-header .topbar > * { display: none; }
+.is-finding-flights .results-header .topbar::before,
+.is-finding-flights .results-header .topbar::after {
+  content: "";
+  width: min(25%, 11rem);
+  height: 1rem;
+  background: var(--result-placeholder);
+}
+.result-loading-heading > div { width: min(60%, 25rem); }
+.result-loading-sidebar { display: grid; gap: 1.25rem; padding: 1.25rem; }
+.result-loading-sidebar span:first-child { height: 2.75rem; margin-bottom: 1rem; }
+.result-loading-list { display: grid; min-width: 0; gap: 1rem; }
+.result-loading-list .loading-map { height: clamp(13rem, 30vh, 23rem); }
+.result-loading-panel { display: grid; gap: 1rem; padding: 1rem; background: var(--paper); }
+.result-loading-filters span:first-child { width: 100%; height: 2.5rem; }
+.result-loading-toolbar,
+.result-loading-card > div { display: flex; justify-content: space-between; gap: .75rem; }
+.result-loading-card > div { margin-block: .75rem; }
+.result-loading span {
+  display: block;
+  height: .8rem;
+  background: var(--result-placeholder);
+  animation: result-placeholder-pulse 1.6s ease-in-out infinite alternate;
+}
+.result-loading span:where(:nth-child(even)) { width: 64%; }
+.result-loading-heading > div span:first-child { height: 1.5rem; margin-bottom: .75rem; }
+.result-loading-heading > span:last-child { width: min(30%, 11rem); height: 2.75rem; }
+.result-loading-toolbar span:first-child { width: 32%; }
+.result-loading-toolbar span:last-child { width: 26%; }
+.result-loading-card > span { width: 26%; }
+.result-loading-card > div span { width: 24%; height: 1.5rem; }
+@keyframes result-placeholder-pulse { to { opacity: .52; } }
+@media (prefers-reduced-motion: reduce) {
+  .result-loading span { animation: none; }
+}
+@media (max-width: 700px) {
+  .result-loading-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .result-loading-filters span:nth-child(n + 3) { display: none; }
+}
 #fare-calendar {
   min-width: 0;
   margin-bottom: var(--fare-calendar-toolbar-gap);

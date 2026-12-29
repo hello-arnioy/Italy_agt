@@ -2,14 +2,39 @@
 
 (() => {
   const $ = selector => document.querySelector(selector);
+  const params = new URLSearchParams(location.search);
+  const preview = params.get("preview") === "1";
+  const embedded = document.documentElement.classList.contains("is-finding-flights");
+  if (!embedded && (!preview || !document.body.classList.contains("flight-loading-page"))) return;
+
+  const map = $("#loading-map");
+  map.innerHTML = `
+      <svg class="loading-map-graphic" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <image id="world-map" href="assets/images/search-world-map.svg" x="-180" y="-90" width="360" height="180"/>
+          <g id="plane-shape" transform="translate(9 12) rotate(90) scale(.024) translate(-480 480)"><path d="M340-80v-60l80-60v-220L80-320v-80l340-200v-220q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v220l340 200v80L540-420v220l80 60v60l-140-40-140 40Z"/></g>
+        </defs>
+        <g id="world-view">
+          <use href="#world-map" x="-360"/><use href="#world-map"/><use href="#world-map" x="360"/>
+        </g>
+        <g id="country-labels"></g>
+        <g id="flight-paths"></g>
+        <use id="route-plane" class="map-plane" href="#plane-shape"/>
+      </svg>
+      <div id="airport-markers"></div>
+  `;
   const language = readPreference("popular.language", "en");
   document.documentElement.lang = Object.hasOwn(FLIGHT_LANGUAGES, language) ? language : "en";
   document.documentElement.dataset.theme = readPreference("popular.theme", "light");
   document.title = flightText("Finding flights | Popular Travels & Tours");
 
-  const request = readFlightSearch();
-  const params = new URLSearchParams(location.search);
-  const preview = params.get("preview") === "1";
+  const submitted = readFlightSearch(null);
+  const request = submitted ?? structuredClone(DEFAULT_SEARCH);
+  if (embedded && !submitted) {
+    const url = new URL(location.href);
+    url.searchParams.set("search", JSON.stringify(request));
+    history.replaceState(history.state, "", url);
+  }
   const routes = [...request.legs];
   if (request.trip === "round") {
     const { from, to } = routes[0];
@@ -32,7 +57,6 @@
     ["Mauritania", -10, 20], ["Mali", -3, 17], ["Niger", 9, 17], ["Chad", 19, 16],
     ["Sudan", 30, 15], ["Nigeria", 8, 8], ["Ethiopia", 39, 8],
   ];
-  const map = $("#loading-map");
   const mapSvg = $(".loading-map-graphic");
   const mapPlane = $("#route-plane");
   const pathGroup = $("#flight-paths");
@@ -140,7 +164,8 @@
   function showRoute() {
     const { from, to } = routes[routeIndex];
     const title = `${city(from)} → ${city(to)}`;
-    $("#loading-route").textContent = title;
+    const heading = $("#loading-route");
+    if (heading) heading.textContent = title;
     $("#loading-status").textContent = `${flightText("Finding flights…")} ${title}`;
     elapsed = 0;
     drawMap();
@@ -162,12 +187,9 @@
       startedAt = undefined;
       showRoute();
       requestAnimationFrame(animate);
-    } else if (!preview) {
+    } else if (embedded) {
       observer.disconnect();
-      const target = new URL(flightSearchUrl("flight-result.html", request), location.href);
-      const preferences = params.get("resultPreferences");
-      if (preferences) target.searchParams.set("resultPreferences", preferences);
-      location.replace(target);
+      document.dispatchEvent(new Event("flight-search-animation-end"));
     }
   }
 
