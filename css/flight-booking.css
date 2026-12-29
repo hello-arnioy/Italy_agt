@@ -2,7 +2,7 @@
 [data-theme="dark"] .booking-page { --booking-placeholder: #969696; }
 .booking-page .work-area { background: var(--soft); min-width: 0; }
 .booking-header { position: sticky; top: 0; z-index: 3; }
-.booking-page :is(main, input, select, summary, #outcome) { scroll-margin-top: calc(var(--booking-header-height) + 1rem); }
+.booking-page :is(main, input, select, summary, #outcome, #form-errors) { scroll-margin-top: calc(var(--booking-header-height) + 1rem); }
 
 .booking-page .sidebar, .booking-page .topbar { background: var(--paper); }
 .booking-page .breadcrumb a { color: var(--muted); text-decoration: none; }
@@ -71,37 +71,11 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.passport-fields:has(.passport-body:not([hidden])) .passport-heading {
+.passport-heading {
   padding-block-end: 1.25rem;
   border-bottom: 1px solid var(--line);
 }
 .passport-heading .hint { margin-top: .35rem; }
-.passport-toggle {
-  flex: none;
-  position: relative;
-  display: grid;
-  align-items: center;
-  width: 44px;
-  min-height: 44px;
-}
-.passport-toggle::before {
-  content: "";
-  width: 42px;
-  height: 24px;
-  border-radius: 12px;
-  background: var(--muted);
-}
-.passport-toggle::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-}
-.passport-toggle[aria-checked="true"]::before { background: var(--red); }
-.passport-toggle[aria-checked="true"]::after { inset-inline-start: 21px; }
 .passport-body .booking-fields { margin-block: 2rem 0; gap: 1.4rem 1.5rem; }
 .booking-date-entry { display: grid; gap: .65rem; min-width: 0; }
 .passenger-content .booking-fields label { position: relative; color: var(--muted); gap: .65rem; }
@@ -194,3 +168,15 @@
 .booking-page #booking-error { margin-top: .65rem; color: var(--accent-text); }
 .draft-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 1rem; background: var(--paper); border-inline-start: .25rem solid var(--status-positive-ink); font-size: var(--text-md); line-height: 1.45; }
 .draft-note:empty { display: none; }
+.field { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.field:has(> label[hidden]) { display: none; }
+.field-error { color: var(--accent-text); font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.field-error:empty { display: none; }
+.booking-page :is(input, select)[aria-invalid="true"]:not([type="checkbox"]) { border-bottom-color: var(--accent-text); box-shadow: 0 1px 0 var(--accent-text); }
+.form-errors { grid-column: 1 / -1; padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--status-negative-ink); background: var(--status-negative-bg); }
+.form-errors:focus { outline: none; }
+.booking-page .form-errors h2 { color: var(--status-negative-ink); font-size: var(--text-lg); }
+.form-errors ul { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: .5rem 0 0; padding: 0; list-style: none; }
+.form-errors .inline-link { min-height: 2rem; color: var(--ink); font-size: var(--text-md); text-align: start; }
+.passenger.has-errors .passenger-status { color: var(--accent-text); }
+.fare-agreement + .field-error:not(:empty) { display: block; margin-block-end: .75rem; }

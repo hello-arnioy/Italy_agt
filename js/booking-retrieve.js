@@ -152,6 +152,7 @@
     for (const action of ["cancel", "requote"]) $("[data-action=" + action + "]").hidden = !booked;
     $('[data-action="ticket"]').disabled = record.status !== "Ticketed";
     $('[data-action="invoice"]').hidden = record.status === "Cancelled";
+    for (const action of ["change", "refund"]) $("[data-action=" + action + "]").hidden = !canRequest();
     renderActionBar();
     renderNotice();
   }
@@ -160,6 +161,10 @@
     $("#info-title").textContent = t(title);
     $("#info-body").replaceChildren(...content);
     if (!dialog.open) dialog.showModal();
+  }
+
+  function canRequest() {
+    return ["Ticketed", "Reissued"].includes(record.status) && !pendingBookingRequest(record);
   }
 
   // The bar keeps the deadline, the price and one next step in view.
@@ -190,7 +195,9 @@
   function updateDeadline() {
     const expired = bookingFareExpired(record);
     if (expired !== shownExpiry) { render(); return; }
-    let detail = record.ticketed ? t("Issued {time}", { time: time(record.ticketed) }) : "";
+    const pending = pendingBookingRequest(record);
+    let detail = pending ? t(pending.action) + " · " + time(pending.at)
+      : record.ticketed ? t("Issued {time}", { time: time(record.ticketed) }) : "";
     if (record.status === "Booked") {
       const seconds = Math.max(0, Math.ceil((record.expires - Date.now()) / 1000));
       const clock = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
@@ -283,6 +290,33 @@
       dismiss: "Not now", proceed: change ? "Accept new price" : "Hold this fare",
       summary: [["Previous price", money(before)], ["New price", money(after)],
         ["Difference", (change > 0 ? "+" : "") + money(change)]],
+    });
+  }
+
+  function requestAfterTicketing(kind) {
+    if (!canRequest()) return;
+    const refund = kind === "refund";
+    const label = refund ? "Request refund" : "Request date change";
+    const fees = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" });
+    const plans = record.fare.legs ?? [record.fare];
+    const terms = plans.flatMap((plan, index) => {
+      const amount = value => flightText("From {amount}", { amount: record.fare.legs ? fees.format(value) : money(balanceCents(value)) });
+      const prefix = record.fare.legs ? t(index ? "Return" : "Outbound") + " · " : "";
+      return refund ? [
+        [prefix + t("Refund"), t(plan.refundable ? "Partially refundable" : "Non-refundable")],
+        [prefix + t("Cancellation fee"), plan.cancellation ? amount(plan.cancellation) : t("No fee")],
+      ] : [[prefix + t("Change fee"), plan.changes ? amount(plan.changes) : t("No fee")]];
+    });
+    const refundable = plans.some(plan => plan.refundable);
+    confirm(label, !refund ? "Any fare difference is added to the fee. The ticket stays valid until the change is approved."
+      : refundable ? "The ticket stays valid until the refund is approved."
+        : "This fare is non-refundable, so the airline may decline. The ticket stays valid until then.", () => {
+      const requested = BOOKING_ACTION_REQUESTS[label];
+      if (!canRequest() || !update({}, requested)) return;
+      announce(() => ({ title: t(requested), detail: t("Saved to the booking history. The ticket stays valid until the request is approved.") }));
+    }, {
+      dismiss: "Not now", proceed: label,
+      summary: [["PNR", record.reference], ["Route", itinerary(record)], ["Total", money(record.pricing.total)], ...terms],
     });
   }
 
@@ -421,6 +455,8 @@
       { dismiss: "Keep booking", proceed: "Cancel booking" }),
     issue: issueTicket,
     requote,
+    change: () => requestAfterTicketing("change"),
+    refund: () => requestAfterTicketing("refund"),
     split,
   };
 
@@ -461,4 +497,5 @@
     }));
   }
   if (record?.status === "Booked" && ["issue", "requote"].includes(requestedAction)) actions[requestedAction]();
+  if (record && ["change", "refund"].includes(requestedAction)) actions[requestedAction]();
 })();

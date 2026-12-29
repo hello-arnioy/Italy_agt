@@ -31,6 +31,7 @@
   });
   const showFareRules = mountFareRulesPanel();
   let money, timerId, reference;
+  let attempted = false;
   const receiptKey = "popular.demoBooking." + location.search;
   if (fare) {
     try { reference = readBooking(sessionStorage.getItem(receiptKey))?.reference; } catch { /* Storage is optional. */ }
@@ -76,28 +77,16 @@
     const fileInput = $('input[type="file"]', card);
     const note = $(".scan-status", card);
     const scanButton = $(".choose", card);
-    const passportTitle = $(".passport-title", card);
-    const passportBody = $(".passport-body", card);
-    const passportToggle = $(".passport-toggle", card);
-    passportTitle.id = "passport-title-" + index;
-    passportBody.id = "passport-body-" + index;
-    passportToggle.setAttribute("aria-labelledby", passportTitle.id);
-    passportToggle.setAttribute("aria-controls", passportBody.id);
-    function revealPassport(visible) {
-      passportBody.hidden = !visible;
-      passportToggle.setAttribute("aria-checked", String(visible));
-    }
-    passportToggle.addEventListener("click", () => revealPassport(passportBody.hidden));
     const dateControls = {};
-    const entry = { card, fields, type, index, passportBody, revealPassport, dateControls };
+    const entry = { card, fields, type, index, dateControls };
     card.open = index === 1;
     $(".person-icon", card).dataset.type = type.toLowerCase();
     fields.expiry.min = lastDay;
     const today = new Date().toLocaleDateString("sv-SE");
     fields.birth.max = travelDay < today ? travelDay : today;
     const dateBounds = {
-      expiry: { title: "Passport Expiry Date", max: (Number(lastDay.slice(0, 4)) + 30) + "-12-31" },
-      birth: { title: "Date of Birth", min: (Number(today.slice(0, 4)) - 120) + "-01-01",
+      expiry: { title: "Passport Expiry Date", requiredMessage: FIELD_MESSAGES.expiry[0], max: (Number(lastDay.slice(0, 4)) + 30) + "-12-31" },
+      birth: { title: "Date of Birth", requiredMessage: FIELD_MESSAGES.birth[0], min: (Number(today.slice(0, 4)) - 120) + "-01-01",
         viewDate: type === "Child" ? flightBirthDateAnniversary(travelDay, childAge ?? 7)
           : (Number(travelDay.slice(0, 4)) - (type === "Adult" ? 30 : 1)) + "-01-01",
         validateDate(date) {
@@ -143,9 +132,9 @@
           else fields[key].value = value;
         }
         if (!scanned.given && !fields.given.value) { single.checked = true; singleName(); }
-        revealPassport(true);
         note.textContent = flightText("Review the imported details and complete any missing fields.");
         updateProgress();
+        renderErrors();
         saveDraft();
       } catch {
         note.textContent = flightText("Could not read the passport. Enter the details manually or choose another file.");
@@ -159,11 +148,95 @@
   }
 
   function validatePassenger({ fields }) {
-    for (const input of [fields.given, fields.surname]) {
-      input.setCustomValidity(input.required && !input.value.trim() ? flightText("Enter the name shown on the passport.") : "");
+    for (const [input, message] of [[fields.given, "Enter the given name shown on the passport."], [fields.surname, "Enter the surname shown on the passport."]]) {
+      input.setCustomValidity(input.required && !input.value.trim() ? flightText(message) : "");
     }
     return Object.values(fields).every(input => !input.willValidate || input.validity.valid);
   }
+  // Each message sits under its field once the form has been submitted, and clears as the field is fixed.
+  const FIELD_MESSAGES = {
+    "contact-email": ["Enter an email address.", "Enter a valid email address, such as name@example.com."],
+    title: ["Select a title."],
+    issuing: ["Select the issuing country."],
+    number: ["Enter the passport number.", "Use only letters and numbers."],
+    nationality: ["Select a nationality."],
+    gender: ["Select a gender."],
+    birth: ["Enter a date of birth."],
+    expiry: ["Enter the passport expiry date."],
+    agree: ["Accept the fare rules to continue."],
+  };
+  const fieldErrors = new Map();
+  function isDateField(input) { return ["birth", "expiry"].includes(input.dataset.key); }
+  function validatePhone() {
+    const number = contactNumber();
+    const valid = /^\+[\d\s().-]+$/.test(number) && /^\d{6,15}$/.test(number.replace(/\D/g, ""));
+    $("#contact-phone").setCustomValidity(valid ? "" : flightText("Enter a valid phone number including the country code."));
+  }
+  function fieldMessage(input) {
+    if (!input.willValidate || input.validity.valid) return "";
+    if (input.validity.customError) return input.validationMessage;
+    const [missing, invalid] = FIELD_MESSAGES[input.dataset.key ?? input.id] ?? [];
+    return flightText((input.validity.valueMissing ? missing : invalid) ?? missing);
+  }
+  function errorSlot(input) {
+    if (fieldErrors.has(input)) return fieldErrors.get(input);
+    const slot = flightElement("span", "", "field-error");
+    slot.id = "field-error-" + (fieldErrors.size + 1);
+    const label = input.closest(".booking-fields > label");
+    if (input.id === "agree") input.closest(".fare-agreement").after(slot);
+    else if (label) {
+      const wrapper = flightElement("div", "", "field" + (label.classList.contains("wide") ? " wide" : ""));
+      label.replaceWith(wrapper);
+      wrapper.append(label, slot);
+    } else input.closest(".phone-field").append(slot);
+    input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), slot.id].filter(Boolean).join(" "));
+    fieldErrors.set(input, slot);
+    return slot;
+  }
+  function invalidFields() {
+    validatePhone();
+    for (const entry of cards) validatePassenger(entry);
+    return [...form.elements].filter(input => input.willValidate && !input.validity.valid);
+  }
+  function renderErrors() {
+    if (!attempted) return;
+    const invalid = invalidFields();
+    for (const input of form.elements) {
+      if (!input.required && !fieldErrors.has(input) || isDateField(input)) continue;
+      const message = fieldMessage(input);
+      if (!message && !fieldErrors.has(input)) continue;
+      errorSlot(input).textContent = message;
+      if (message) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+    const summary = $("#form-errors");
+    summary.hidden = !invalid.length;
+    if (!invalid.length) { summary.replaceChildren(); return; }
+    const list = flightElement("ul", "");
+    const grouped = new Set();
+    for (const input of invalid) {
+      const entry = cards.find(({ card }) => card.contains(input));
+      if (grouped.has(entry)) continue;
+      const passenger = entry && flightText("Passenger {n}", { n: entry.index });
+      const count = entry && invalid.filter(field => entry.card.contains(field)).length;
+      // A mostly empty passenger gets one line that opens the first missing field.
+      if (count > 3) grouped.add(entry);
+      const button = flightElement("button", count > 3 ? flightText("{passenger}: {count} fields to complete", { passenger, count })
+        : (entry && partyCount > 1 ? passenger + ": " : "") + fieldMessage(input), "inline-link");
+      button.type = "button";
+      button.addEventListener("click", () => focusField(input));
+      const item = document.createElement("li");
+      item.append(button);
+      list.append(item);
+    }
+    summary.replaceChildren(flightElement("h2", flightText(invalid.length === 1 ? "1 field needs attention" : "{count} fields need attention", { count: invalid.length })), list);
+  }
+  function focusField(input) {
+    const card = input.closest("details");
+    if (card) card.open = true;
+    input.focus();
+  }
+
   function updateProgress() {
     let count = 0;
     for (const entry of cards) {
@@ -173,7 +246,8 @@
       if (complete) count++;
       const started = card.open || Object.values(fields).some(input => input.value);
       $(".passenger-name", card).textContent = flightText("Passenger {n} · {type}", { n: index, type: flightText(type).toUpperCase() });
-      $(".passenger-status", card).textContent = flightText(complete ? "Completed" : started ? "In progress" : "Not started");
+      card.classList.toggle("has-errors", attempted && !complete);
+      $(".passenger-status", card).textContent = flightText(complete ? "Completed" : attempted ? "Needs attention" : started ? "In progress" : "Not started");
       $(".passenger-note", card).textContent = complete ? passengerName(fields) : flightText(started ? "Enter details below" : "Details needed");
     }
     $("#progress").textContent = flightText("{count} of {total} completed", { count, total: partyCount });
@@ -341,24 +415,21 @@
     $("#draft-note").replaceChildren(flightElement("span",
       flightText("Your details were restored. Passport numbers and expiry dates aren’t saved, so enter them again.")), clear);
   }
-  form.addEventListener("input", () => { updateProgress(); saveDraft(); });
-  form.addEventListener("change", () => { updateProgress(); saveDraft(); });
+  form.addEventListener("input", () => { updateProgress(); renderErrors(); saveDraft(); });
+  form.addEventListener("change", () => { updateProgress(); renderErrors(); saveDraft(); });
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!offerActive()) { showOutcome(); return; }
-    updateProgress();
-    const phone = $("#contact-phone");
     const number = contactNumber();
-    const validPhone = /^\+[\d\s().-]+$/.test(number) && /^\d{6,15}$/.test(number.replace(/\D/g, ""));
-    phone.setCustomValidity(validPhone ? "" : flightText("Enter a valid phone number including the country code."));
-    const invalid = [...form.elements].find(input => input.willValidate && !input.validity.valid);
-    if (invalid) {
-      const card = invalid.closest("details");
-      if (card) card.open = true;
-      const entry = cards.find(({ passportBody }) => passportBody.contains(invalid));
-      entry?.revealPassport(true);
-      invalid.focus();
-      invalid.reportValidity();
+    const invalid = invalidFields();
+    if (invalid.length) {
+      attempted = true;
+      for (const input of invalid.filter(isDateField)) input.checkValidity();
+      updateProgress();
+      renderErrors();
+      const firstCard = cards.find(entry => !validatePassenger(entry));
+      if (firstCard) firstCard.card.open = true;
+      $("#form-errors").focus();
       return;
     }
     const record = {
@@ -414,6 +485,7 @@
       renderPrice(format);
       renderDraftNote();
       updateProgress();
+      renderErrors();
     },
     onCurrencyChange: renderPrice,
   });

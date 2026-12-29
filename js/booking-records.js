@@ -17,10 +17,17 @@ const BOOKING_ACTION_REQUESTS = {
   "Request refund": "Refund requested",
 };
 
+const BOOKING_REQUEST_LINKS = { "Request date change": "change", "Request refund": "refund" };
+
+function pendingBookingRequest(record) {
+  const latest = record.events?.at(-1);
+  return Object.values(BOOKING_ACTION_REQUESTS).includes(latest?.action) ? latest : null;
+}
+
 function bookingActionControls(record, { refresh, report, issueUrl }) {
   const latest = record.events?.at(-1)?.action;
   const group = flightElement("div", "", "booking-actions");
-  if (Object.values(BOOKING_ACTION_REQUESTS).includes(latest)) {
+  if (pendingBookingRequest(record)) {
     const badge = flightElement("span", flightText(latest), "booking-status-badge");
     badge.dataset.status = latest;
     group.append(badge);
@@ -30,16 +37,25 @@ function bookingActionControls(record, { refresh, report, issueUrl }) {
   const booked = record.status === "Booked";
   if (!booked && !["Ticketed", "Reissued"].includes(record.status)) return "—";
   const expired = bookingFareExpired(record);
+  function actionUrl(action) {
+    const target = new URL(issueUrl ?? bookingListUrl({ ref: record.reference }), location.href);
+    target.searchParams.set("action", action);
+    return target;
+  }
   if (booked) {
     const issue = flightElement("a", flightText(expired ? "Requote" : "Issue Ticket"), "booking-action booking-action-primary");
-    const target = new URL(issueUrl ?? bookingListUrl({ ref: record.reference }), location.href);
-    target.searchParams.set("action", expired ? "requote" : "issue");
-    issue.href = target;
+    issue.href = actionUrl(expired ? "requote" : "issue");
     group.append(issue);
   }
 
   const actions = expired ? [] : booked ? ["Request issue"] : ["Request date change", "Request refund"];
   for (const label of actions) {
+    if (BOOKING_REQUEST_LINKS[label]) {
+      const link = flightElement("a", flightText(label), "booking-action");
+      link.href = actionUrl(BOOKING_REQUEST_LINKS[label]);
+      group.append(link);
+      continue;
+    }
     const button = flightElement("button", flightText(label), "booking-action");
     button.type = "button";
     button.addEventListener("click", () => {

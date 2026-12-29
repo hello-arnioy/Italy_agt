@@ -8,21 +8,21 @@
   <title>Retrieve | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
   <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-booking.css?v=safe-ticketing">
+  <link rel="stylesheet" href="css/flight-booking.css?v=clear-form">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=type-scale">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=safe-ticketing">
   <link rel="stylesheet" href="css/booking-list.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=safe-ticketing" defer></script>
+  <script src="js/flight-language.js?v=clear-form" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=safe-ticketing" defer></script>
   <script src="js/flight-workspace.js?v=safe-ticketing" defer></script>
-  <script src="js/booking-records.js?v=safe-ticketing" defer></script>
+  <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-list.js?v=booking-newest-first" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-retrieve.js?v=safe-ticketing" defer></script>
+  <script src="js/booking-retrieve.js?v=clear-form" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -161,6 +161,8 @@
               <summary data-i18n>More actions</summary>
               <div>
                 <button type="button" data-action="requote" data-i18n>Requote PNR</button>
+                <button type="button" data-action="change" data-i18n>Request date change</button>
+                <button type="button" data-action="refund" data-i18n>Request refund</button>
                 <button type="button" data-action="invoice" data-i18n>Create Invoice</button>
                 <button type="button" class="booking-more-danger" data-action="cancel" data-i18n>Cancel PNR</button>
               </div>
