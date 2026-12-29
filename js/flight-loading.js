@@ -41,9 +41,8 @@
   const positions = airports.map(code => FLIGHT_MAP_LOCATIONS[code]).filter(Boolean);
   const wrapLongitude = (lon, reference) => lon + 360 * Math.round((reference - lon) / 360);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // The whole animation takes two seconds, however many flights the trip has.
-  const routeDuration = (reducedMotion ? 1000 : 2000) / routes.length;
-  const arrivalPause = routeDuration * .12;
+  const routeDuration = reducedMotion ? 2200 : 4100;
+  const arrivalPause = 450;
   let routeIndex = 0;
   let flightPath;
   let elapsed = 0;
