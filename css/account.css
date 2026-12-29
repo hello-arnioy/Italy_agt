@@ -11,19 +11,6 @@
 }
 .account-layout { display: grid; grid-template-columns: 1.04fr 1fr; min-height: 100dvh; }
 .account-layout:has(.account-registration:not([hidden])) { display: block; }
-.account-access, .account-registration { position: relative; isolation: isolate; }
-:is(.account-access, .account-registration)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: currentColor;
-  opacity: .027;
-  mask-image: url("../assets/icons/route-flight.svg"), url("../assets/icons/takeoff.svg");
-  mask-size: 42px 42px;
-  mask-repeat: space;
-  mask-position: center;
-}
 .account-access { padding: clamp(28px, 4.5vw, 68px) var(--account-gutter) 3rem; }
 .account-access > section, .account-brand { max-width: 470px; margin-inline: auto; }
 .account-brand {
@@ -132,13 +119,14 @@
   justify-content: space-between;
   gap: 56px;
   padding: clamp(72px, 10vw, 175px) clamp(30px, 4.4vw, 84px) 5vw;
-  color: #fff;
-  background: linear-gradient(180deg, rgb(8 24 32 / 75%), rgb(7 26 33 / 40%) 60%, rgb(7 20 26 / 85%)), #153440 url("../assets/images/account-hero.jpg") center / cover no-repeat;
+  border-inline-start: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
 }
 .account-hero h2 { max-width: 13em; font: 600 clamp(33px, 4.3vw, 66px)/1.12 var(--account-mono); text-wrap: balance; }
 .account-hero-copy p { max-width: 36em; margin-block: 25px; font-size: clamp(17px, 1.55vw, 24px); line-height: 1.55; }
-.account-hero-copy span { color: #ffce22; font: 600 13px/1.6 var(--account-mono); }
-.account-airlines p { border-bottom: 1px solid #fff8; padding-block-end: 14px; font: 600 13px/1.5 var(--account-mono); }
+.account-hero-copy span { color: var(--accent-text); font: 600 13px/1.6 var(--account-mono); }
+.account-airlines p { border-bottom: 1px solid var(--line); padding-block-end: 14px; font: 600 13px/1.5 var(--account-mono); }
 .account-airlines ul { display: flex; flex-wrap: wrap; gap: .7rem 1.15rem; list-style: none; margin: 15px 0 0; padding: 0; font-size: 12px; font-weight: 600; }
 
 .account-setup-bar {
