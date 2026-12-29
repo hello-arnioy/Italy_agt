@@ -113,15 +113,12 @@
   vertical-align: middle;
 }
 .retrieve-thanks { font-size: var(--text-md); line-height: 1.25rem; font-weight: 500; }
-.booking-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block-end: 32px; padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--status-positive-ink); background: var(--status-positive-bg); }
-.booking-notice:has(> .symbol-action) { padding-inline-end: 4rem; }
-.booking-notice:focus { outline: none; }
+.booking-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block-end: 32px; padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--status-positive-ink); background: var(--status-positive-bg); }
 .booking-notice:empty { display: none; }
 .booking-notice > div { flex: 1 1 16rem; min-width: 0; }
 .booking-notice strong { color: var(--status-positive-ink); font-size: var(--text-lg); font-weight: 700; }
 .booking-notice p { margin-top: .25rem; color: var(--ink); font-size: var(--text-md); line-height: 1.45; }
 .booking-notice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: var(--text-md); font-weight: 600; text-underline-offset: .2em; }
-.booking-notice .symbol-action { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; min-width: 44px; min-height: 44px; }
 .booking-action-bar {
   position: sticky;
   z-index: 2;

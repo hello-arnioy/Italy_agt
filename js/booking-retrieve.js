@@ -221,7 +221,7 @@
   function renderNotice() {
     const target = $("#booking-notice");
     if (!notice) { target.replaceChildren(); return; }
-    const { title, detail, links = [] } = notice.build();
+    const { title, detail, links = [] } = notice();
     const copy = flightElement("div", "");
     copy.append(flightElement("strong", title), flightElement("p", detail));
     target.replaceChildren(copy, ...links.map(([label, href]) => {
@@ -229,22 +229,13 @@
       link.href = href;
       return link;
     }));
-    if (!notice.autoDismiss) {
-      const close = flightElement("button", "", "symbol-action");
-      close.type = "button";
-      close.setAttribute("aria-label", t("Close"));
-      close.append(flightIcon("close", "ink-icon"));
-      close.addEventListener("click", dismissNotice);
-      target.append(close);
-    }
   }
-  function announce(build, { autoDismiss = false } = {}) {
+  function announce(build) {
     clearTimeout(noticeTimeout);
-    notice = { build, autoDismiss };
+    notice = build;
     renderNotice();
     scrollTo({ top: 0 });
-    if (autoDismiss) noticeTimeout = setTimeout(dismissNotice, 30_000);
-    else $("#booking-notice").focus({ preventScroll: true });
+    noticeTimeout = setTimeout(dismissNotice, 30_000);
   }
 
   const balanceCents = euros => Math.round(euros * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100);
@@ -272,7 +263,7 @@
           amount: money(total), balance: money(balanceCents(workspaceBalance().available)),
         }),
         links: [["View in ledger", "ledger-statements.html?" + new URLSearchParams({ pnr: record.reference, ...(BOOKING_DEMO_PREVIEW ? { demo: "1" } : {}) })]],
-      }), { autoDismiss: true });
+      }));
     }, {
       dismiss: "Not now",
       proceed: affordable ? t("Issue ticket · {amount}", { amount: money(total) }) : "Issue Ticket",
@@ -298,7 +289,7 @@
       announce(() => ({
         title: t("New fare held"),
         detail: t("{amount} is held until {time}. Issue the ticket before then.", { amount: money(record.pricing.total), time: time(record.expires) }),
-      }), { autoDismiss: true });
+      }));
     }, {
       dismiss: "Not now", proceed: change ? "Accept new price" : "Hold this fare",
       summary: [["Previous price", money(before)], ["New price", money(after)],
@@ -507,7 +498,7 @@
     announce(() => ({
       title: t("Booking confirmed · PNR {reference}", { reference: record.reference }),
       detail: t("Issue the ticket by {time} to keep this fare.", { time: time(record.expires) }),
-    }), { autoDismiss: true });
+    }));
   }
   if (record?.status === "Booked" && ["issue", "requote"].includes(requestedAction)) actions[requestedAction]();
   if (record && ["change", "refund"].includes(requestedAction)) actions[requestedAction]();
