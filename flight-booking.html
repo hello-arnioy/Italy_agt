@@ -8,7 +8,7 @@
   <title>Book Flight | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
   <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-booking.css?v=clear-form">
+  <link rel="stylesheet" href="css/flight-booking.css?v=optional-passport">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=type-scale">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
@@ -23,7 +23,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/offer-expiry-dialog.js" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-booking.js?v=clear-form" defer></script>
+  <script src="js/flight-booking.js?v=optional-passport" defer></script>
 </head>
 <body class="booking-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -122,8 +122,9 @@
               <h3 class="passport-title" data-i18n>Passport details</h3>
               <p class="hint" data-i18n>Passport should be valid for 6 months from the date of entry</p>
             </div>
+            <button class="passport-toggle" type="button" role="switch" aria-checked="false"></button>
           </div>
-          <div class="passport-body">
+          <div class="passport-body" hidden>
             <div class="booking-fields">
               <label class="wide"><span data-i18n>Issue country</span><select data-key="issuing" required></select></label>
               <label><span data-i18n>Passport Number</span><input data-key="number" data-placeholder="Enter passport number" required maxlength="20" pattern="[A-Za-z0-9]+" autocapitalize="characters" spellcheck="false"></label>

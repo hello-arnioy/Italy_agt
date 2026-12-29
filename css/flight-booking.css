@@ -71,11 +71,37 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.passport-heading {
+.passport-fields:has(.passport-body:not([hidden])) .passport-heading {
   padding-block-end: 1.25rem;
   border-bottom: 1px solid var(--line);
 }
 .passport-heading .hint { margin-top: .35rem; }
+.passport-toggle {
+  flex: none;
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 44px;
+  min-height: 44px;
+}
+.passport-toggle::before {
+  content: "";
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--muted);
+}
+.passport-toggle::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+.passport-toggle[aria-checked="true"]::before { background: var(--red); }
+.passport-toggle[aria-checked="true"]::after { inset-inline-start: 21px; }
 .passport-body .booking-fields { margin-block: 2rem 0; gap: 1.4rem 1.5rem; }
 .booking-date-entry { display: grid; gap: .65rem; min-width: 0; }
 .passenger-content .booking-fields label { position: relative; color: var(--muted); gap: .65rem; }

@@ -72,10 +72,11 @@
     table($("#passenger-table"), "Passenger Details", ["", "Passenger Name", "Type", "Date Of Birth", "Ticket Number", "Ticketing Date"].map(label => t(label)), rows);
 
     const regions = new Intl.DisplayNames([flightLocale()], { type: "region" });
+    const region = code => code ? regions.of(code).toLocaleUpperCase(flightLocale()) : na;
     table($("#documents"), "Document Information",
       ["Passenger Name", "Passport Number", "P. Expiry Date", "Issue country", "Nationality", "Gender", "Date of birth"].map(label => t(label)),
-      record.passengers.map(person => [bookingPassengerName(person) || na, person.number, date(person.expiry), regions.of(person.issuing).toLocaleUpperCase(flightLocale()),
-        regions.of(person.nationality).toLocaleUpperCase(flightLocale()), t(person.gender === "X" ? "Unspecified" : person.gender), date(person.birth)]));
+      record.passengers.map(person => [bookingPassengerName(person) || na, person.number || na, date(person.expiry), region(person.issuing),
+        region(person.nationality), person.gender ? t(person.gender === "X" ? "Unspecified" : person.gender) : na, date(person.birth)]));
   }
 
   function renderSegments() {

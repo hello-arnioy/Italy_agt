@@ -77,8 +77,29 @@
     const fileInput = $('input[type="file"]', card);
     const note = $(".scan-status", card);
     const scanButton = $(".choose", card);
+    const passportTitle = $(".passport-title", card);
+    const passportBody = $(".passport-body", card);
+    const passportToggle = $(".passport-toggle", card);
+    passportTitle.id = "passport-title-" + index;
+    passportBody.id = "passport-body-" + index;
+    passportToggle.setAttribute("aria-labelledby", passportTitle.id);
+    passportToggle.setAttribute("aria-controls", passportBody.id);
+    // Not every airline needs a passport, so these fields only count while the switch is on.
+    function setPassport(on) {
+      passportBody.hidden = !on;
+      passportToggle.setAttribute("aria-checked", String(on));
+      for (const input of passportBody.querySelectorAll("[data-key]")) input.disabled = !on;
+    }
+    setPassport(false);
+    passportToggle.addEventListener("click", () => {
+      if (!invalidFields().length) attempted = false; // New fields stay neutral until the next submit.
+      setPassport(passportBody.hidden);
+      updateProgress();
+      renderErrors();
+      saveDraft();
+    });
     const dateControls = {};
-    const entry = { card, fields, type, index, dateControls };
+    const entry = { card, fields, type, index, dateControls, setPassport };
     card.open = index === 1;
     $(".person-icon", card).dataset.type = type.toLowerCase();
     fields.expiry.min = lastDay;
@@ -132,6 +153,7 @@
           else fields[key].value = value;
         }
         if (!scanned.given && !fields.given.value) { single.checked = true; singleName(); }
+        setPassport(true);
         note.textContent = flightText("Review the imported details and complete any missing fields.");
         updateProgress();
         renderErrors();
@@ -260,7 +282,7 @@
   // Entry rules vary by country, so a short validity warns the agent without blocking the booking.
   function updatePassportWarning({ card, fields }) {
     const expiry = FlightSearchPicker.parseTypedDate(fields.expiry.value);
-    const short = expiry && fields.expiry.validity.valid && expiry < sixMonthsAfter(entryDay);
+    const short = expiry && !fields.expiry.disabled && fields.expiry.validity.valid && expiry < sixMonthsAfter(entryDay);
     const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(entryDay));
     const message = short
       ? flightText("This passport expires less than 6 months after arrival on {date}. Check the entry rules before booking.", { date }) : "";
@@ -375,6 +397,7 @@
     if (!draftReady || !offerActive()) return;
     const passengers = cards.map(({ card, fields }) => ({
       single: $(".single-name input", card).checked,
+      passport: !fields.number.disabled,
       ...Object.fromEntries(Object.entries(fields).filter(([key]) => !DRAFT_SKIP.includes(key)).map(([key, input]) => [key, input.value])),
     }));
     const draft = { trip: draftTrip, email: $("#contact-email").value, phone: $("#contact-phone").value, code: callingCode.value, passengers };
@@ -393,11 +416,12 @@
     $("#contact-phone").value = draft.phone;
     callingCode.value = draft.code;
     updateCallingFlag();
-    cards.forEach(({ card, fields, dateControls }, index) => {
-      const { single, birth, ...values } = draft.passengers[index];
+    cards.forEach(({ card, fields, dateControls, setPassport }, index) => {
+      const { single, birth, passport, ...values } = draft.passengers[index];
       for (const [key, value] of Object.entries(values)) if (fields[key]) fields[key].value = value;
       const date = FlightSearchPicker.parseTypedDate(birth);
       if (date) dateControls.birth.write(date);
+      setPassport(Boolean(passport));
       const singleName = $(".single-name input", card);
       if (singleName.checked !== single) singleName.click();
     });
@@ -440,6 +464,8 @@
       passengers: cards.map(({ fields, type, dateControls }) => {
         const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.disabled ? "" : input.value.trim()]));
         for (const key of Object.keys(dateControls)) values[key] = FlightSearchPicker.parseTypedDate(values[key]);
+        // A birth date chosen in the search still applies when passport details are left out.
+        values.birth ||= FlightSearchPicker.parseTypedDate(fields.birth.value);
         return { ...values, type, preferences: {} };
       }),
     };
