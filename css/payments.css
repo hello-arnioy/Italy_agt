@@ -269,96 +269,20 @@
   background: var(--selected);
   white-space: normal;
 }
-.ledger-account { margin-block-end: 1.5rem; }
-#ledger-account-title { scroll-margin-block-start: 5.5rem; }
-.ledger-account-heading, .ledger-day-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .75rem;
-}
-.ledger-account-heading { margin-block-end: 1rem; }
-.ledger-account-heading h2 { font-size: 1rem; text-transform: uppercase; }
-.ledger-account-heading > span, .ledger-day-heading > span { color: var(--muted); font-size: .85rem; }
-.ledger-account-balances {
-  display: grid;
-  grid-template-columns: minmax(15rem, 1.1fr) minmax(0, 1fr);
-  gap: 0 1.5rem;
-}
-.ledger-available {
-  --wallet-blue: #387cf0;
-  position: relative;
-  grid-row: span 2;
-  display: grid;
-  align-content: center;
-  gap: .45rem;
-  padding: 1rem 4.75rem 1rem 1.1rem;
-  background: color-mix(in srgb, var(--wallet-blue) 10%, var(--paper));
-}
-.ledger-available::before, .ledger-available::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-}
-.ledger-available::before {
-  inset-inline-end: 1rem;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--wallet-blue);
-}
-.ledger-available::after {
-  inset-inline-end: 1.625rem;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: #fff;
-  mask: var(--symbol-payments) center / contain no-repeat;
-}
-.ledger-available dd {
-  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.ledger-account-detail {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  padding-block: .8rem;
-  border-block-end: 1px solid var(--line);
-}
-.ledger-account-detail dd { font-weight: 600; text-align: end; font-variant-numeric: tabular-nums; }
-#ledger-outstanding { color: var(--accent-text); }
+#ledger-history-title { scroll-margin-block-start: 5.5rem; }
 .ledger-history-title { margin-block-end: .85rem; font-size: 1.2rem; }
 .ledger-mobile-history { display: none; }
-.ledger-summary {
-  margin-block-end: 1.5rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  background: var(--soft);
-}
-.ledger-summary h2 { font-size: 1rem; }
-.ledger-summary dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin-block-start: .85rem;
-}
-.ledger-summary dt { color: var(--muted); font-size: .85rem; }
-.ledger-summary dd {
-  margin-block-start: .35rem;
-  font: 700 .95rem/1.4 var(--mono);
-  overflow-wrap: anywhere;
-}
 @media (max-width: 700px) {
-  .ledger-account-balances { grid-template-columns: minmax(0, 1fr); }
-  .ledger-available { grid-row: auto; margin-block-end: .45rem; }
-  .ledger-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :is(#ledger-table, #ledger-table-hint) { display: none; }
   .ledger-mobile-history { display: block; margin-block-start: 1.25rem; }
   .ledger-day { padding-block: .85rem; border-block-end: 1px solid var(--line); }
+  .ledger-day-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .75rem;
+  }
+  .ledger-day-heading > span { color: var(--muted); font-size: .85rem; }
   .ledger-day-heading h3 { font-size: .95rem; }
   .ledger-day-transactions { display: grid; gap: .9rem; padding: 0; margin: .9rem 0 0; list-style: none; }
   .ledger-mobile-transaction {

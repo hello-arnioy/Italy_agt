@@ -63,8 +63,8 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         <div><dt data-i18n>Due balance</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.outstanding}">€0.00</dd></div>
       </dl>
     </section>
-    <a class="sidebar-wallet icon-button" href="ledger-statements.html${demoSuffix}#ledger-account-title"
-      aria-label="Available balance" data-i18n-aria>
+    <a class="sidebar-wallet icon-button" href="ledger-statements.html${demoSuffix}#ledger-history-title"
+      aria-label="Ledger and statements" data-i18n-aria>
       <img class="ink-icon" src="assets/icons/payments.svg" alt="">
     </a>`;
 

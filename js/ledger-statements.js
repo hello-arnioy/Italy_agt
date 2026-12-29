@@ -43,7 +43,7 @@
     .map(record => {
       balance += record.credit - record.debit;
       return { ...record, ...sampleTickets[record.reference], date: record.postedAt.slice(0, 10), balance };
-    }).reverse();
+    });
   let filtered = [];
   let page = 1;
   let pageSize = PAYMENT_PAGE_SIZES[0];
@@ -60,21 +60,6 @@
   const observer = new ResizeObserver(updateScrollHint);
   observer.observe(viewport);
   observer.observe(viewport.querySelector("table"));
-
-  function renderSummary(period) {
-    $("#ledger-summary").hidden = false;
-    const opening = records.find(record => record.date < startDate)?.balance ?? 0;
-    let debit = 0;
-    let credit = 0;
-    for (const record of period) {
-      debit += record.debit;
-      credit += record.credit;
-    }
-    $("#ledger-opening").textContent = money(opening / 100);
-    $("#ledger-total-debit").textContent = money(debit / 100);
-    $("#ledger-total-credit").textContent = money(credit / 100);
-    $("#ledger-closing").textContent = money((opening + credit - debit) / 100);
-  }
 
   function paymentDetail(record) {
     return record.depositor ? flightText("Payment received · Depositor: {name}", { name: record.depositor })
@@ -149,7 +134,6 @@
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const period = records.filter(record =>
       record.date >= startDate && (!endDate || record.date <= endDate));
-    renderSummary(period);
     filtered = period.filter(record => {
       const searchable = [record.reference, record.bank, record.depositor, ...ticketFields(record),
         flightText(record.indicator), flightText(record.description)].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -198,7 +182,7 @@
     }
     picker.calendar(rangeButton, {
       title: flightText("Date range"),
-      start: startDate, end: endDate, value: startDate, viewDate: records[0]?.date,
+      start: startDate, end: endDate, value: startDate, viewDate: records.at(-1)?.date,
       twoMonths: matchMedia("(min-width: 701px)").matches,
       rangeStartPrompt: "Select start date", rangeEndPrompt: "Select end date",
       onRangeSelect(from, to) {
@@ -239,13 +223,6 @@
   });
   function renderWithCurrency(format) {
     money = format;
-    const code = $("#currency-button").textContent;
-    const symbol = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
-      .formatToParts(0).find(part => part.type === "currency").value;
-    $("#ledger-account-currency").textContent = code === symbol ? code : `${code} / ${symbol}`;
-    $("#ledger-available").textContent = money(WORKSPACE_ACCOUNT_BALANCE.available);
-    $("#ledger-credit-limit").textContent = money(WORKSPACE_ACCOUNT_BALANCE.creditLimit);
-    $("#ledger-outstanding").textContent = money(WORKSPACE_ACCOUNT_BALANCE.outstanding);
     render();
   }
   setupFlightWorkspace(picker, {

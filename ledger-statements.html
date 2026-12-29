@@ -8,16 +8,16 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-agency-logo">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-ticket-columns">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-chronological">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=ledger-ticket-columns" defer></script>
   <script src="js/search-picker.js?v=ledger-date-range" defer></script>
-  <script src="js/workspace-sidebar.js?v=sidebar-agency-logo" defer></script>
+  <script src="js/workspace-sidebar.js?v=ledger-history-link" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-ticket-columns" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-chronological" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -47,28 +47,6 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export statement</span>
           </button>
         </header>
-        <section class="ledger-account" aria-labelledby="ledger-account-title">
-          <header class="ledger-account-heading">
-            <h2 id="ledger-account-title" data-i18n>Current account</h2>
-            <span id="ledger-account-currency"></span>
-          </header>
-          <dl class="ledger-account-balances">
-            <div class="ledger-available">
-              <dt data-i18n>Available balance</dt><dd id="ledger-available"></dd>
-            </div>
-            <div class="ledger-account-detail"><dt data-i18n>Credit limit</dt><dd id="ledger-credit-limit"></dd></div>
-            <div class="ledger-account-detail"><dt data-i18n>Outstanding balance</dt><dd id="ledger-outstanding"></dd></div>
-          </dl>
-        </section>
-        <section id="ledger-summary" class="ledger-summary" aria-labelledby="ledger-summary-title" hidden>
-          <h2 id="ledger-summary-title" data-i18n>Date range totals</h2>
-          <dl>
-            <div><dt data-i18n>Opening balance</dt><dd id="ledger-opening"></dd></div>
-            <div><dt data-i18n>Total debit</dt><dd id="ledger-total-debit"></dd></div>
-            <div><dt data-i18n>Total credit</dt><dd id="ledger-total-credit"></dd></div>
-            <div><dt data-i18n>Closing balance</dt><dd id="ledger-closing"></dd></div>
-          </dl>
-        </section>
         <h2 id="ledger-history-title" class="ledger-history-title" data-i18n>Transaction history</h2>
         <form id="ledger-filters" class="payment-filters ledger-filters" role="search">
           <label class="payment-search">
@@ -89,7 +67,7 @@
         <div id="ledger-table" role="region" aria-labelledby="ledger-history-title" tabindex="0" hidden>
           <table>
             <thead><tr>
-              <th scope="col" data-i18n>Date</th>
+              <th scope="col" aria-sort="ascending" data-i18n>Date</th>
               <th scope="col" data-i18n>Indicator</th>
               <th scope="col">PNR</th>
               <th scope="col" aria-label="Passenger type code" data-i18n-aria>PTC</th>
