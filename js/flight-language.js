@@ -49,6 +49,8 @@ const ITALIAN_FLIGHT_TEXT = {
   Credit: "Avere",
   "Running balance": "Saldo progressivo",
   "Date range totals": "Totali del periodo",
+  "Current account": "Conto corrente",
+  "Outstanding balance": "Saldo dovuto",
   "Opening balance": "Saldo iniziale",
   "Total debit": "Totale dare",
   "Total credit": "Totale avere",

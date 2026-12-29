@@ -9,6 +9,7 @@
   const from = $("#ledger-from");
   const to = $("#ledger-to");
   const viewport = $("#ledger-table");
+  const mobileHistory = $("#ledger-mobile-history");
   const hint = $("#ledger-table-hint");
   const pagination = $("#ledger-pages");
   const sizeButton = $("#ledger-page-size");
@@ -69,6 +70,39 @@
     $("#ledger-closing").textContent = money((opening + credit - debit) / 100);
   }
 
+  function renderMobileHistory(visible, date) {
+    const groups = new Map();
+    for (const record of visible) {
+      if (!groups.has(record.date)) groups.set(record.date, []);
+      groups.get(record.date).push(record);
+    }
+    mobileHistory.replaceChildren(...Array.from(groups, ([day, transactions]) => {
+      const group = flightElement("section", "", "ledger-day");
+      const heading = flightElement("header", "", "ledger-day-heading");
+      const count = transactions.length;
+      heading.append(flightElement("h3", date.format(new Date(day))),
+        flightElement("span", flightText(count === 1 ? "{count} transaction" : "{count} transactions", { count })));
+      const list = flightElement("ul", "", "ledger-day-transactions");
+      for (const record of transactions) {
+        const row = flightElement("li", "", "ledger-mobile-transaction");
+        row.dataset.type = record.type;
+        const icon = flightElement("span", "", "ledger-transaction-icon");
+        icon.setAttribute("aria-hidden", "true");
+        const details = flightElement("div", "", "ledger-transaction-detail");
+        details.append(flightElement("strong", flightText(record.description)),
+          flightElement("small", [record.reference, record.bank].filter(Boolean).join(" · ")));
+        const amounts = flightElement("div", "", "ledger-transaction-amounts");
+        const signed = record.debit ? `− ${money(record.debit / 100)}` : `+ ${money(record.credit / 100)}`;
+        amounts.append(flightElement("strong", signed),
+          flightElement("small", `${flightText("Running balance")} ${money(record.balance / 100)}`));
+        row.append(icon, details, amounts);
+        list.append(row);
+      }
+      group.append(heading, list);
+      return group;
+    }));
+  }
+
   function render() {
     query.placeholder = flightText("Search transactions");
     const startDate = from.value;
@@ -94,6 +128,7 @@
     page = Math.min(page, Math.max(1, pages));
     const start = (page - 1) * pageSize;
     const visible = filtered.slice(start, start + pageSize);
+    renderMobileHistory(visible, date);
     $("#ledger-rows").replaceChildren(...visible.map(record => {
       const row = document.createElement("tr");
       const amount = cents => money(cents / 100);
@@ -104,7 +139,7 @@
       }
       return row;
     }));
-    viewport.hidden = exportButton.disabled = !total;
+    mobileHistory.hidden = viewport.hidden = exportButton.disabled = !total;
     $("#ledger-empty").hidden = invalid || total > 0;
     $("#ledger-count").textContent = total
       ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
@@ -148,6 +183,13 @@
   });
   function renderWithCurrency(format) {
     money = format;
+    const code = $("#currency-button").textContent;
+    const symbol = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+      .formatToParts(0).find(part => part.type === "currency").value;
+    $("#ledger-account-currency").textContent = code === symbol ? code : `${code} / ${symbol}`;
+    $("#ledger-available").textContent = money(WORKSPACE_ACCOUNT_BALANCE.available);
+    $("#ledger-credit-limit").textContent = money(WORKSPACE_ACCOUNT_BALANCE.creditLimit);
+    $("#ledger-outstanding").textContent = money(WORKSPACE_ACCOUNT_BALANCE.outstanding);
     render();
   }
   setupFlightWorkspace(picker, {

@@ -1,5 +1,7 @@
 "use strict";
 
+const WORKSPACE_ACCOUNT_BALANCE = Object.freeze({ available: 12450, creditLimit: 2980, outstanding: 0 });
+
 function mountWorkspaceSidebar(picker, showInfo, organization) {
   const sidebar = document.querySelector("#sidebar");
   const workspace = sidebar.closest(".workspace");
@@ -52,10 +54,10 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     </form>
     <section class="balance" data-i18n-aria aria-label="Available balance">
       <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
-      <p data-balance-amount="12450">€12,450.00</p>
+      <p data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.available}">€12,450.00</p>
       <dl>
-        <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="2980">€2,980.00</dd></div>
-        <div><dt data-i18n>Due balance</dt><dd data-balance-amount="0">€0.00</dd></div>
+        <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.creditLimit}">€2,980.00</dd></div>
+        <div><dt data-i18n>Due balance</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.outstanding}">€0.00</dd></div>
       </dl>
     </section>`;
 

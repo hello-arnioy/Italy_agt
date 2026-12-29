@@ -8,16 +8,16 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-summary-placement">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-account">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-date-summary" defer></script>
+  <script src="js/flight-language.js?v=ledger-account" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
-  <script src="js/workspace-sidebar.js?v=ledger-and-statements" defer></script>
+  <script src="js/workspace-sidebar.js?v=ledger-account" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-date-summary" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-account" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -47,6 +47,19 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export statement</span>
           </button>
         </header>
+        <section class="ledger-account" aria-labelledby="ledger-account-title">
+          <header class="ledger-account-heading">
+            <h2 id="ledger-account-title" data-i18n>Current account</h2>
+            <span id="ledger-account-currency"></span>
+          </header>
+          <dl class="ledger-account-balances">
+            <div class="ledger-available">
+              <dt data-i18n>Available balance</dt><dd id="ledger-available"></dd>
+            </div>
+            <div class="ledger-account-detail"><dt data-i18n>Credit limit</dt><dd id="ledger-credit-limit"></dd></div>
+            <div class="ledger-account-detail"><dt data-i18n>Outstanding balance</dt><dd id="ledger-outstanding"></dd></div>
+          </dl>
+        </section>
         <section id="ledger-summary" class="ledger-summary" aria-labelledby="ledger-summary-title" hidden>
           <h2 id="ledger-summary-title" data-i18n>Date range totals</h2>
           <dl>
@@ -56,6 +69,7 @@
             <div><dt data-i18n>Closing balance</dt><dd id="ledger-closing"></dd></div>
           </dl>
         </section>
+        <h2 id="ledger-history-title" class="ledger-history-title" data-i18n>Transaction history</h2>
         <form id="ledger-filters" class="payment-filters ledger-filters" role="search">
           <label class="payment-search">
             <img class="ink-icon" src="assets/icons/search.svg" alt="">
@@ -73,7 +87,7 @@
         </form>
         <p id="ledger-range-error" class="error" role="alert" data-i18n hidden>Choose a to date on or after the from date.</p>
         <p id="ledger-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
-        <div id="ledger-table" role="region" aria-label="Transaction history" data-i18n-aria tabindex="0" hidden>
+        <div id="ledger-table" role="region" aria-labelledby="ledger-history-title" tabindex="0" hidden>
           <table>
             <thead><tr>
               <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Reference</th>
@@ -85,6 +99,7 @@
             <tbody id="ledger-rows"></tbody>
           </table>
         </div>
+        <div id="ledger-mobile-history" class="ledger-mobile-history" hidden></div>
         <div id="ledger-empty" class="payments-empty" hidden><h2 data-i18n>No transactions match your filters.</h2></div>
         <footer class="payments-footer">
           <div>
