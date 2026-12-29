@@ -2,6 +2,7 @@
 
 function fareName(fare) {
   if (fare.seatIncluded !== undefined) return `${flightText(fare.category)} · ${flightText(fare.detail)}`;
+  if (!fare.detail) return flightText(fare.category);
   return flightText(`{cabin} ${fare.detail}`, { cabin: flightText(fare.category) });
 }
 
@@ -13,6 +14,37 @@ function renderFareTermList(items, className = "fare-terms") {
     terms.append(row);
   }
   return terms;
+}
+
+function fareTerms(fare, money) {
+  return [
+    ["Seat selection", flightText("With charges")],
+    ["Carry-on Baggage", fare.cabinBaggage == null ? flightText("Unconfirmed") : flightText("{weight} kg / piece", {
+      weight: fare.cabinBaggage,
+    })],
+    ["Flight changes", fare.changes ? flightText("From {amount}", { amount: money(fare.changes) }) : flightText("No change fee")],
+    ["Refund", flightText(fare.refundable ? "Partially refundable" : "Non-refundable")],
+    ["Cancellation", fare.cancellation ? flightText("From {amount}", { amount: money(fare.cancellation) }) : flightText("Complimentary")],
+  ];
+}
+
+function emiratesFareTerms(fare) {
+  const usd = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" });
+  const miles = new Intl.NumberFormat(flightLocale());
+  const fee = amount => amount ? usd.format(amount) : flightText("Complimentary");
+  const benefits = [
+    ["Seat selection", flightText(fare.seatIncluded ? "Complimentary" : "With charges")],
+    ["Checked baggage", flightText("{weight} kg", { weight: fare.baggage })],
+    ["Change fee", fee(fare.changes)],
+    ["Refund fee", fee(fare.cancellation)],
+    ["Skywards Miles", miles.format(fare.miles)],
+  ];
+  if (fare.category.startsWith("Economy")) {
+    benefits.push(["Upgrade to Business", flightText(fare.detail === "Saver" ? "From check-in · {miles} miles" : "{miles} miles", {
+      miles: miles.format(fare.upgradeMiles),
+    })]);
+  }
+  return renderFareTermList(benefits, "fare-terms emirates-fare-terms");
 }
 
 function mountFareRulesPanel() {
@@ -71,7 +103,7 @@ function mountFareRulesPanel() {
     function selectRoute(index) {
       const leg = itinerary[index];
       const date = $("#fare-rules-date");
-      date.dateTime = flightDetailTimeline(leg)[0].departure.date;
+      date.dateTime = leg.departureDate ?? flightDetailTimeline(leg)[0].departure.date;
       date.textContent = dateFormat.format(new Date(date.dateTime));
       $("#fare-rules-airline").textContent = `${AIRLINES[leg.airline]} (${leg.airline})`;
       buttons.forEach((button, buttonIndex) => {

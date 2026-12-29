@@ -250,14 +250,36 @@
     });
   }
 
+  // Fare rules open in the same panel as flight results, limited to the fare that was booked.
+  const showFareRules = record && mountFareRulesPanel();
+  function bookedItinerary() {
+    const { trip, legs, returnDate } = record.request;
+    const journeys = trip === "round" ? [legs[0], { from: legs[0].to, to: legs[0].from, date: returnDate }] : legs;
+    const segments = record.segments ?? [];
+    return journeys.map((leg, index) => {
+      const first = segments.find(segment => (segment.journeyIndex ?? 0) === index)
+        ?? segments.find(segment => segment.from === leg.from);
+      return { from: leg.from, to: leg.to, airline: first?.code ?? segments[0]?.code, departureDate: first?.departure.date ?? leg.date };
+    });
+  }
+  function bookedFareTerms(index) {
+    const plan = record.fare.legs?.[index] ?? record.fare;
+    const terms = plan.seatIncluded !== undefined ? emiratesFareTerms(plan) : renderFareTermList([
+      ["Checked baggage", flightText("{weight} kg", { weight: plan.baggage })],
+      ...fareTerms(plan, amount => money(Math.round(amount * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100))),
+    ]);
+    const content = document.createDocumentFragment();
+    content.append(flightElement("h4", fareName(plan)), terms);
+    return content;
+  }
+
   const actions = {
     ledger: () => show("Booking Ledger", flightElement("p", t("Reservation total") + " · " + money(record.pricing.total)),
       flightElement("p", t("Demo booking. No payment was collected."))),
     history: () => show("Booking History", ...bookingHistory(record)
       .map(event => flightElement("p", time(event.at) + " · " + t(event.action)))),
     lifecycle: () => show("PNR Lifecycle", flightElement("p", t(record.status)), flightElement("p", t("Fare Time Limit") + " · " + time(record.expires))),
-    rules: () => show("Fare Rules", ...bookingFareRuleElements(record.fare, value =>
-      money(Math.round(value * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100)))),
+    rules: trigger => showFareRules(bookedItinerary(), record.request.trip, trigger, bookedFareTerms),
     pnr: () => download("Booking PNR"),
     ticket: () => download("Ticket"),
     invoice: () => download("Invoice", ["Demo booking. No payment was collected."]),
@@ -276,7 +298,7 @@
   if (record) {
     $("#reservation").addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");
-      if (button && !button.disabled) actions[button.dataset.action]();
+      if (button && !button.disabled) actions[button.dataset.action](button);
     });
   }
   setupFlightWorkspace(picker, {

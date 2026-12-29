@@ -111,7 +111,7 @@ function dashboardSampleSearches(records) {
           arrival: { date: departure, time: "18:40" },
         }],
         passengers: [passenger],
-        fare: { category: "Economy", baggage: 25, refundable: false, changes: 45, cancellation: 80 },
+        fare: { category: "Economy", detail: "light", baggage: 25, cabinBaggage: 7, refundable: false, changes: 45, cancellation: 80 },
         pricing: bookingPricing(request.travelers, farePrice, "EUR"),
         events: reference === "SK7A2L" ? [{ action: "Issue requested", at: actionAt }]
           : status === "Booked" ? [] : [{ action: status, at: actionAt }],

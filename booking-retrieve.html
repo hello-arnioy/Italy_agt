@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
   <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
   <link rel="stylesheet" href="css/flight-booking.css?v=type-scale">
+  <link rel="stylesheet" href="css/fare-rules-panel.css?v=type-scale">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=type-scale">
   <link rel="stylesheet" href="css/booking-list.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
@@ -17,10 +18,11 @@
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=demo-ready" defer></script>
   <script src="js/flight-workspace.js?v=demo-ready" defer></script>
-  <script src="js/booking-records.js?v=booking-action-size" defer></script>
-  <script src="js/dashboard-sample.js?v=booking-charts" defer></script>
+  <script src="js/booking-records.js?v=booked-fare-rules" defer></script>
+  <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-list.js?v=booking-newest-first" defer></script>
-  <script src="js/booking-retrieve.js?v=demo-ready" defer></script>
+  <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
+  <script src="js/booking-retrieve.js?v=booked-fare-rules" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -118,7 +120,7 @@
               <button type="button" data-action="ledger"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/ledger.svg" alt=""><span data-i18n>Booking Ledger</span></button>
               <button type="button" data-action="history"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/history.svg" alt=""><span data-i18n>Booking History</span></button>
               <button type="button" data-action="lifecycle"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/lifecycle.svg" alt=""><span data-i18n>PNR Lifecycle</span></button>
-              <button type="button" data-action="rules"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/rules.svg" alt=""><span data-i18n>Fare Rules</span></button>
+              <button type="button" data-action="rules" aria-haspopup="dialog" aria-controls="fare-rules-dialog"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/rules.svg" alt=""><span data-i18n>Fare Rules</span></button>
             </div>
             <div class="retrieve-downloads">
               <button type="button" data-action="pnr"><img class="retrieve-action-icon ink-icon" src="assets/retrieve/pnr.svg" alt=""><span data-i18n>Download Booking PNR</span></button>
