@@ -80,9 +80,16 @@ function mountProfileMenu(picker, organization, showInfo) {
   profileMenu.popover = "auto";
   profileMenu.setAttribute("role", "group");
   profileMenu.setAttribute("aria-labelledby", "profile-menu-name");
-  const profileName = flightElement("p", organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName, "profile-menu-name");
+  const profileHeader = flightElement("div", "", "profile-menu-profile");
+  const profileImage = profileButton.querySelector("img").cloneNode();
+  const profileIdentity = document.createElement("div");
+  const profileName = flightElement("strong", organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName);
   profileName.id = "profile-menu-name";
-  profileMenu.append(profileName);
+  const profileRole = flightElement("small", organization.role);
+  profileRole.setAttribute("data-i18n", "");
+  profileIdentity.append(profileName, profileRole);
+  profileHeader.append(profileImage, profileIdentity);
+  profileMenu.append(profileHeader);
 
   const demo = new URLSearchParams(location.search).get("demo") === "1";
   const profileActions = [
