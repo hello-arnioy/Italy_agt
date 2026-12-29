@@ -10,7 +10,7 @@ From the project directory, start a local HTTP server with Python 3.
 python3 -m http.server 8769 --bind 127.0.0.1
 ```
 
-Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTML, CSS, and JavaScript and runs without a build step.
+Open [Sign in](http://127.0.0.1:8769/) to try the account flow. Use **Use demo credentials** to sign in, or use **Open demo dashboard** to open the dashboard directly. The app uses HTML, CSS, and JavaScript and runs without a build step.
 
 ## What you can do
 
@@ -29,7 +29,9 @@ Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTM
 | [flight-result.html](flight-result.html) | Flight results, filters, fare cards, and flight details |
 | [flight-booking.html](flight-booking.html) | Selected flight segments, passenger and passport details, fare review and demo confirmation |
 | [dashboard.html](dashboard.html) | Booking summary, ticketing deadlines, and recent activity. Use `dashboard.html?demo=1` to preview sample reservations. |
-| [index.html](index.html) | Entry point that opens the Dashboard with sample reservations |
+| [index.html](index.html) | Demo sign-in, account verification, password recovery, and agent registration |
+
+The account flow simulates sign-in, verification, password recovery, and manual registration review in the browser. Use sample details. Any demo password change lasts only until you leave or refresh the page.
 
 The flight schedules, fares, availability, balances, and currency rates are demo data. Live inventory and booking require a flight provider integration.
 

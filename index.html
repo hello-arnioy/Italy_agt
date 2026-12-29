@@ -2,12 +2,250 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
-  <meta http-equiv="refresh" content="0; url=dashboard.html?demo=1">
-  <title>Popular Travels &amp; Tours</title>
+  <title>Sign in | Popular Travels &amp; Tours</title>
+  <link rel="icon" href="assets/icons/favicon.png">
+  <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
+  <link rel="stylesheet" href="css/workspace-popups.css?v=1">
+  <link rel="stylesheet" href="css/account.css?v=1">
+  <script src="js/account.js?v=1" defer></script>
 </head>
-<body>
-  <a href="dashboard.html?demo=1">Open Dashboard</a>
+<body class="account-page">
+  <main id="account" class="account-layout">
+    <div class="account-access" id="account-access">
+      <a class="account-brand" href="#sign-in">
+        <img src="assets/icons/favicon.png" alt="" width="40" height="40">
+        <span>Popular Travels &amp; Tours</span>
+      </a>
+
+      <section data-screen="sign-in" aria-labelledby="sign-in-title">
+        <h1 id="sign-in-title" tabindex="-1">Hey, Journey Maker!</h1>
+        <p class="account-intro">Sign in to access your dashboard, manage reservations, and book flights.</p>
+        <form id="sign-in-form" class="account-fields">
+          <div class="account-field">
+            <label for="sign-in-username">Username</label>
+            <div class="account-input"><span class="account-icon" data-icon="person" aria-hidden="true"></span><input id="sign-in-username" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60" placeholder="Enter your username"></div>
+          </div>
+          <div class="account-field">
+            <label for="sign-in-password">Password</label>
+            <div class="account-input"><span class="account-icon" data-icon="lock" aria-hidden="true"></span><input id="sign-in-password" type="password" autocomplete="off" required maxlength="128" placeholder="Enter your password"><button type="button" class="account-toggle" aria-controls="sign-in-password" aria-label="Show password" aria-pressed="false"><span class="account-icon" data-icon="eye" aria-hidden="true"></span></button></div>
+          </div>
+          <div class="account-inline">
+            <label class="account-check"><input id="remember-demo" type="checkbox"> Remember demo username</label>
+            <a href="#recover" class="account-link">Forgot password?</a>
+          </div>
+          <p id="sign-in-feedback" class="account-feedback" role="alert"></p>
+          <button class="primary account-submit" type="submit">Sign in</button>
+        </form>
+        <p class="account-register">Don’t have an account? <a href="#register" class="account-link">Register</a></p>
+        <div class="account-demo">
+          <p>Demo workspace. Use sample details only.</p>
+          <button id="fill-demo" type="button" class="account-link">Use demo credentials</button>
+          <a href="dashboard.html?demo=1" class="account-link">Open demo dashboard</a>
+        </div>
+      </section>
+
+      <section data-screen="recover" aria-labelledby="recover-title" hidden>
+        <a class="account-back" href="#sign-in">← Back to sign in</a>
+        <p class="account-kicker">Password recovery</p>
+        <h1 id="recover-title" tabindex="-1">Forgot your password?</h1>
+        <p class="account-stage">Step 1 of 2 · Request code</p>
+        <p class="account-intro">Use the demo email to try the verification step.</p>
+        <form id="recovery-form" class="account-fields">
+          <div class="account-field">
+            <label for="recovery-email">Your email</label>
+            <div class="account-input"><span class="account-icon" data-icon="mail" aria-hidden="true"></span><input id="recovery-email" type="email" autocomplete="off" required maxlength="254" placeholder="Enter your email"></div>
+          </div>
+          <p class="account-help">Demo email <strong>agent@example.invalid</strong></p>
+          <p id="recovery-feedback" class="account-feedback" role="alert"></p>
+          <button class="primary account-submit" type="submit">Request verification code</button>
+        </form>
+      </section>
+
+      <section data-screen="verify" aria-labelledby="verify-title" hidden>
+        <a class="account-back" href="#sign-in">← Back to sign in</a>
+        <h1 id="verify-title" tabindex="-1">Verify your account</h1>
+        <p class="account-intro">Enter the six-digit demo code to continue.</p>
+        <p id="verification-email" class="account-recipient"></p>
+        <form id="verification-form" class="account-fields">
+          <fieldset class="account-code" aria-describedby="demo-code-note">
+            <legend>Verification code</legend>
+            <div id="code-digits">
+              <input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" pattern="[0-9]" placeholder="–" required>
+              <input type="text" inputmode="numeric" aria-label="Digit 2" pattern="[0-9]" placeholder="–" required>
+              <input type="text" inputmode="numeric" aria-label="Digit 3" pattern="[0-9]" placeholder="–" required>
+              <input type="text" inputmode="numeric" aria-label="Digit 4" pattern="[0-9]" placeholder="–" required>
+              <input type="text" inputmode="numeric" aria-label="Digit 5" pattern="[0-9]" placeholder="–" required>
+              <input type="text" inputmode="numeric" aria-label="Digit 6" pattern="[0-9]" placeholder="–" required>
+            </div>
+          </fieldset>
+          <p id="demo-code-note" class="account-help">Demo code <strong id="demo-code"></strong>. This preview sends no email.</p>
+          <div class="account-inline">
+            <button id="resend-code" class="account-link" type="button" disabled>Resend code</button>
+            <span id="resend-countdown" role="timer"></span>
+          </div>
+          <p id="verify-feedback" class="account-feedback" role="alert"></p>
+          <button class="primary account-submit" type="submit">Verify code</button>
+        </form>
+      </section>
+
+      <section data-screen="reset" aria-labelledby="reset-title" hidden>
+        <a class="account-back" href="#sign-in">← Back to sign in</a>
+        <p class="account-kicker">Password recovery</p>
+        <h1 id="reset-title" tabindex="-1">Create a new password</h1>
+        <p class="account-stage" data-step="2">Step 2 of 2 · Set new password</p>
+        <p class="account-intro" id="password-guidance">Use at least 12 characters, including a number and a special character. Your demo password lasts for this page visit.</p>
+        <form id="reset-form" class="account-fields">
+          <div class="account-field">
+            <label for="new-password">New password</label>
+            <div class="account-input"><span class="account-icon" data-icon="lock" aria-hidden="true"></span><input id="new-password" type="password" autocomplete="off" required minlength="12" maxlength="128" aria-describedby="password-guidance"><button type="button" class="account-toggle" aria-controls="new-password" aria-label="Show password" aria-pressed="false"><span class="account-icon" data-icon="eye" aria-hidden="true"></span></button></div>
+          </div>
+          <div class="account-field">
+            <label for="confirm-password">Confirm password</label>
+            <div class="account-input"><span class="account-icon" data-icon="lock" aria-hidden="true"></span><input id="confirm-password" type="password" autocomplete="off" required minlength="12" maxlength="128"><button type="button" class="account-toggle" aria-controls="confirm-password" aria-label="Show password" aria-pressed="false"><span class="account-icon" data-icon="eye" aria-hidden="true"></span></button></div>
+          </div>
+          <p id="reset-feedback" class="account-feedback" role="alert"></p>
+          <button class="primary account-submit" type="submit">Reset password</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="account-hero" id="account-hero" aria-label="Popular Travels &amp; Tours">
+      <div class="account-hero-copy">
+        <h2 id="hero-title">Your gateway to smarter travel booking.</h2>
+        <p>Discover fares, manage reservations, and book flights in one workspace built for travel professionals.</p>
+        <span>✓ Simplify bookings. Accelerate your business.</span>
+      </div>
+      <div class="account-airlines">
+        <p>Connected by leading airlines.</p>
+        <ul aria-label="Airlines">
+          <li>Etihad</li><li>Qatar Airways</li><li>Gulf Air</li><li>ITA Airways</li><li>Saudia</li><li>Singapore Airlines</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="account-registration" data-screen="register" aria-labelledby="registration-title" hidden>
+      <header class="account-setup-bar">
+        <h1 id="registration-title">Create a new agent account</h1>
+        <div class="account-setup-actions">
+          <button id="registration-back" class="account-secondary" type="button" hidden>← Back</button>
+          <a class="account-secondary" href="#sign-in">Close</a>
+          <button id="registration-next" type="submit" form="registration-form" class="primary">Next →</button>
+        </div>
+      </header>
+      <ol class="account-progress" aria-label="Registration progress">
+        <li><span class="visually-hidden">Company details</span></li>
+        <li><span class="visually-hidden">Office address</span></li>
+        <li><span class="visually-hidden">Tax information</span></li>
+        <li><span class="visually-hidden">Contact details</span></li>
+      </ol>
+      <form id="registration-form" class="account-setup-content">
+        <section data-registration-step aria-labelledby="company-title">
+          <p class="account-kicker">Account setup</p>
+          <h2 id="company-title" tabindex="-1">Company Details</h2>
+          <p class="account-intro">Enter your company’s essential details to set up your business account.</p>
+          <div class="account-fields">
+            <label class="account-field">Company type
+              <select name="companyType" required>
+                <option value="">Select company type</option>
+                <option>Sole Proprietorship</option><option>Partnership</option><option>Limited Company</option><option>Other</option>
+              </select>
+            </label>
+            <label class="account-field">Legal name <input name="legalName" required maxlength="120" placeholder="Enter the registered company name"></label>
+            <label class="account-field">Username <input name="username" required minlength="3" maxlength="60" autocapitalize="none" spellcheck="false" placeholder="Choose a username" aria-describedby="registration-username-hint"></label>
+            <p id="registration-username-hint" class="account-help">Use this username when you sign in after activation.</p>
+          </div>
+        </section>
+        <section data-registration-step aria-labelledby="address-title" hidden>
+          <p class="account-kicker">Account setup</p>
+          <h2 id="address-title" tabindex="-1">Office Address</h2>
+          <p class="account-intro">Provide your registered office address to complete your business profile.</p>
+          <div class="account-fields">
+            <label class="account-field">Office address <input name="address" required maxlength="160" placeholder="Street and building number"></label>
+            <label class="account-field">Country <input name="country" value="Italy" readonly aria-describedby="account-country-hint"></label>
+            <p id="account-country-hint" class="account-help">This application is for offices in Italy.</p>
+            <label class="account-field">City <input name="city" required maxlength="100" placeholder="Enter your city"></label>
+            <div class="account-field-pair">
+              <label class="account-field">Province <input name="province" required maxlength="100" placeholder="Enter province or abbreviation"></label>
+              <label class="account-field">Region <select name="region" required>
+                <option value="">Select region</option>
+                <option>Abruzzo</option><option>Basilicata</option><option>Calabria</option><option>Campania</option>
+                <option>Emilia-Romagna</option><option>Friuli-Venezia Giulia</option><option>Lazio</option><option>Liguria</option>
+                <option>Lombardia</option><option>Marche</option><option>Molise</option><option>Piemonte</option>
+                <option>Puglia</option><option>Sardegna</option><option>Sicilia</option><option>Toscana</option>
+                <option>Trentino-Alto Adige/Südtirol</option><option>Umbria</option><option>Valle d’Aosta</option><option>Veneto</option>
+              </select></label>
+            </div>
+            <label class="account-field">Postal code <input name="postal" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Enter a five-digit postal code" placeholder="Five digits"></label>
+          </div>
+        </section>
+        <section data-registration-step aria-labelledby="tax-title" hidden>
+          <p class="account-kicker">Account setup</p>
+          <h2 id="tax-title" tabindex="-1">Tax Information</h2>
+          <p class="account-intro">Add the company’s tax details for review.</p>
+          <div class="account-fields">
+            <label class="account-field">VAT number <input name="vat" required maxlength="13" pattern="([Ii][Tt])?[0-9]{11}" title="Enter 11 digits, with an optional IT prefix" placeholder="IT followed by 11 digits"></label>
+            <label class="account-field">Tax identification code <input name="taxCode" required maxlength="16" pattern="([A-Za-z0-9]{16}|[0-9]{11})" title="Enter an 11-digit company code or 16-character personal code" placeholder="Enter the tax identification code"></label>
+          </div>
+        </section>
+        <section data-registration-step aria-labelledby="contact-title" hidden>
+          <p class="account-kicker">Account setup</p>
+          <h2 id="contact-title" tabindex="-1">Contact Details</h2>
+          <p class="account-intro">Add the email and phone number for this application.</p>
+          <div class="account-fields">
+            <label class="account-field">Email address <input name="email" type="email" required maxlength="254" placeholder="agent@example.invalid"></label>
+            <div class="account-field">
+              <label for="registration-phone">Phone number</label>
+              <div class="account-phone">
+                <select name="dialCode" aria-label="Calling code">
+                  <option value="+39">Italy +39</option><option value="+880">Bangladesh +880</option><option value="+44">UK +44</option><option value="+1">US / Canada +1</option><option value="+33">France +33</option><option value="+49">Germany +49</option><option value="+34">Spain +34</option>
+                </select>
+                <input id="registration-phone" name="phone" type="tel" required pattern="(?:[ +.\(\)\-]*[0-9]){6,15}[ .\(\)\-]*" title="Enter 6 to 15 digits" maxlength="25" placeholder="Enter phone number">
+              </div>
+            </div>
+            <div class="account-check">
+              <input id="registration-agreement" type="checkbox" aria-describedby="registration-policies" required>
+              <div>
+                <label for="registration-agreement">I agree to the terms and privacy policy.</label>
+                <div id="registration-policies">
+                  <button type="button" class="account-link" data-account-info="terms">Terms &amp; Conditions</button>
+                  · <button type="button" class="account-link" data-account-info="privacy">Privacy Policy</button>
+                </div>
+              </div>
+            </div>
+            <p class="account-help">Use sample details only. This demo does not send an application.</p>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    <section class="account-registration" data-screen="received" aria-labelledby="received-title" hidden>
+      <header class="account-setup-bar">
+        <strong>Business, together.</strong>
+        <a href="#sign-in" class="primary">Back to sign in</a>
+      </header>
+      <div class="account-setup-content">
+        <p class="account-kicker">Registration received · Demo</p>
+        <h1 id="received-title" tabindex="-1">Thank you. We’ll take it from here.</h1>
+        <p class="account-intro">You’ve completed the demo application. In the live workflow, the team would review it before activating the account.</p>
+        <ol class="account-review">
+          <li><strong>Manual review pending</strong><p>The company and tax information would be checked.</p></li>
+          <li><strong>Activation comes later</strong><p>A new agent account becomes available after approval.</p></li>
+        </ol>
+        <h2 class="account-channels-title">Update channels</h2>
+        <dl class="account-channels">
+          <div><dt>Email address</dt><dd id="received-email"></dd></div>
+          <div><dt>Phone number</dt><dd id="received-phone"></dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="popup" id="account-information" aria-labelledby="account-information-title">
+    <header class="popup-heading"><h2 id="account-information-title"></h2></header>
+    <p id="account-information-copy"></p>
+    <form class="popup-actions" method="dialog"><button type="submit">Close</button></form>
+  </dialog>
 </body>
 </html>
