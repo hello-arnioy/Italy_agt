@@ -195,4 +195,5 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
   updateTheme(readPreference("popular.theme", "light"));
   applyLanguage(savedLanguage);
+  return { refreshBalance: sidebar.refreshBalance };
 }

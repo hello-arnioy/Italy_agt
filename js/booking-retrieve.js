@@ -5,6 +5,7 @@
   const t = (label, values) => flightText(label, values);
   const params = new URLSearchParams(location.search);
   const reference = params.get("ref");
+  const justBooked = params.get("done") === "booked";
   const duplicates = params.get("view") === "duplicates";
   const listTitle = duplicates ? "Duplicate Booking List" : "Booking List";
   $("#list-crumb").href = bookingListUrl(duplicates ? { view: "duplicates" } : {});
@@ -148,9 +149,11 @@
 
     const booked = record.status === "Booked";
     $('[data-action="split"]').disabled = !booked || record.passengers.length < 2;
-    for (const action of ["cancel", "requote", "issue"]) $("[data-action=" + action + "]").disabled = !booked;
+    for (const action of ["cancel", "requote"]) $("[data-action=" + action + "]").hidden = !booked;
     $('[data-action="ticket"]').disabled = record.status !== "Ticketed";
-    $('[data-action="invoice"]').disabled = record.status === "Cancelled";
+    $('[data-action="invoice"]').hidden = record.status === "Cancelled";
+    renderActionBar();
+    renderNotice();
   }
 
   function show(title, ...content) {
@@ -159,7 +162,134 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  function confirm(title, caption, action, { dismiss = "Cancel", proceed = "Confirm" } = {}) {
+  // The bar keeps the deadline, the price and one next step in view.
+  let shownExpiry;
+  function renderActionBar() {
+    const expired = bookingFareExpired(record);
+    const departed = record.status === "Booked" && bookingDeparted(record);
+    shownExpiry = expired;
+    const next = $("#booking-next-step");
+    const steps = {
+      Booked: departed ? null : expired ? ["Requote", "requote"] : ["Issue Ticket", "issue"],
+      Ticketed: ["Download Ticket", "ticket"],
+    };
+    const step = steps[record.status];
+    $('[data-action="requote"]').hidden = record.status !== "Booked" || departed;
+    next.hidden = !step;
+    if (step) {
+      next.textContent = t(step[0]);
+      next.dataset.action = step[1];
+    }
+    $("#booking-action-bar").dataset.state = expired || departed ? "expired" : record.status;
+    $("#booking-action-title").textContent = t(departed ? "This flight has departed"
+      : expired ? "Fare expired" : record.status === "Booked" ? "Ready to ticket" : record.status);
+    $("#booking-action-total").textContent = money(record.pricing.total);
+    $(".booking-more").hidden = ![...document.querySelectorAll(".booking-more button")].some(button => !button.hidden);
+    updateDeadline();
+  }
+  function updateDeadline() {
+    const expired = bookingFareExpired(record);
+    if (expired !== shownExpiry) { render(); return; }
+    let detail = record.ticketed ? t("Issued {time}", { time: time(record.ticketed) }) : "";
+    if (record.status === "Booked") {
+      const seconds = Math.max(0, Math.ceil((record.expires - Date.now()) / 1000));
+      const clock = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+      detail = bookingDeparted(record) ? t("Create a new search to rebook this trip.")
+        : expired ? t("Requote to get the current price before ticketing.")
+          : seconds < 3600 ? t("Fare held for {time}", { time: clock }) : t("Fare held until {time}", { time: time(record.expires) });
+      $("#booking-action-bar").toggleAttribute("data-urgent", !expired && seconds < 120);
+    }
+    if ($("#booking-action-detail").textContent !== detail) $("#booking-action-detail").textContent = detail;
+  }
+
+  let notice;
+  function renderNotice() {
+    const target = $("#booking-notice");
+    if (!notice) { target.replaceChildren(); return; }
+    const { title, detail, links = [] } = notice();
+    const copy = flightElement("div", "");
+    copy.append(flightElement("strong", title), flightElement("p", detail));
+    const close = flightElement("button", "", "symbol-action");
+    close.type = "button";
+    close.setAttribute("aria-label", t("Close"));
+    close.append(flightIcon("close", "ink-icon"));
+    close.addEventListener("click", () => { notice = null; renderNotice(); });
+    target.replaceChildren(copy, ...links.map(([label, href]) => {
+      const link = flightElement("a", t(label));
+      link.href = href;
+      return link;
+    }), close);
+  }
+  function announce(build) {
+    notice = build;
+    renderNotice();
+    scrollTo({ top: 0 });
+    $("#booking-notice").focus({ preventScroll: true });
+  }
+
+  const balanceCents = euros => Math.round(euros * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100);
+  function issueTicket() {
+    if (record.status !== "Booked") return;
+    if (bookingFareExpired(record)) { requote(); return; }
+    const { available, spendable } = workspaceBalance();
+    const total = record.pricing.total;
+    const left = balanceCents(available) - total;
+    const affordable = total <= balanceCents(spendable);
+    const count = record.passengers.length;
+    confirm("Issue Ticket", affordable ? "Check the details. The total is charged to your agency balance."
+      : "Your balance and credit limit don’t cover this ticket. Top up before issuing.", () => {
+      if (bookingFareExpired(record)) { render(); requote(); return; }
+      const saved = update({
+        status: "Ticketed", ticketed: Date.now(),
+        charge: { amount: Math.round(total / SAMPLE_CURRENCY_RATES[record.pricing.currency]), at: Date.now() },
+        passengers: record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) })),
+      }, "Ticketed");
+      if (!saved) return;
+      workspace.refreshBalance();
+      announce(() => ({
+        title: t(count === 1 ? "Ticket issued" : "{count} tickets issued", { count }),
+        detail: t("{amount} was charged. Available balance: {balance}.", {
+          amount: money(total), balance: money(balanceCents(workspaceBalance().available)),
+        }),
+        links: [["View in ledger", "ledger-statements.html?" + new URLSearchParams({ pnr: record.reference, ...(BOOKING_DEMO_PREVIEW ? { demo: "1" } : {}) })]],
+      }));
+    }, {
+      dismiss: "Not now",
+      proceed: affordable ? t("Issue ticket · {amount}", { amount: money(total) }) : "Issue Ticket",
+      allowed: affordable,
+      summary: [
+        ["PNR", record.reference], ["Route", itinerary(record)],
+        [count === 1 ? "Passenger" : "Passengers", record.passengers.map(bookingPassengerName).join(", ")],
+        ["Total", money(total)], ["Available balance", money(balanceCents(available))],
+        ...(affordable ? [["Balance after issuing", money(Math.max(0, left))]] : []),
+        ...(affordable && left < 0 ? [["Taken from credit", money(-left)]] : []),
+      ],
+    });
+  }
+  function requote() {
+    if (record.status !== "Booked" || bookingDeparted(record)) return;
+    const quote = requotedBooking(record);
+    const before = record.pricing.total;
+    const after = quote.pricing.total;
+    const change = after - before;
+    confirm("Requote PNR", change > 0 ? "The fare has gone up. Accept the new price to continue."
+      : change < 0 ? "The fare has gone down. Accept the new price to continue." : "The price hasn’t changed. You can hold it and continue.", () => {
+      if (!update({ ...quote, expires: Math.max(record.expires, Date.now() + REQUOTE_HOLD) }, "Requoted")) return;
+      announce(() => ({
+        title: t("New fare held"),
+        detail: t("{amount} is held until {time}. Issue the ticket before then.", { amount: money(record.pricing.total), time: time(record.expires) }),
+      }));
+    }, {
+      dismiss: "Not now", proceed: change ? "Accept new price" : "Hold this fare",
+      summary: [["Previous price", money(before)], ["New price", money(after)],
+        ["Difference", (change > 0 ? "+" : "") + money(change)]],
+    });
+  }
+
+  function confirm(title, caption, action, { dismiss = "Cancel", proceed = "Confirm", summary = [], allowed = true } = {}) {
+    details($("#booking-confirmation-summary"), summary);
+    $("#booking-confirmation-summary").hidden = !summary.length;
+    $("#booking-confirmation-proceed").disabled = !allowed;
     $("#booking-confirmation-title").textContent = t(title);
     $("#booking-confirmation-message").textContent = t(caption);
     $("#booking-confirmation-dismiss").textContent = t(dismiss);
@@ -184,10 +314,11 @@
     const next = { ...record, ...changes, events: [...(record.events ?? []), event] };
     try { saveBooking(next); } catch {
       show("Reservation Information", flightElement("p", t("Could not save changes in this tab.")));
-      return;
+      return false;
     }
     Object.assign(record, next);
     render();
+    return true;
   }
 
   function download(title, extra = []) {
@@ -275,7 +406,7 @@
 
   const actions = {
     ledger: () => show("Booking Ledger", flightElement("p", t("Reservation total") + " · " + money(record.pricing.total)),
-      flightElement("p", t("Demo booking. No payment was collected."))),
+      flightElement("p", record.charge ? t("Charged to your agency balance on {time}.", { time: time(record.charge.at) }) : t("Demo booking. No payment was collected."))),
     history: () => show("Booking History", ...bookingHistory(record)
       .map(event => flightElement("p", time(event.at) + " · " + t(event.action)))),
     lifecycle: () => show("PNR Lifecycle", flightElement("p", t(record.status)), flightElement("p", t("Fare Time Limit") + " · " + time(record.expires))),
@@ -283,13 +414,13 @@
     pnr: () => download("Booking PNR"),
     ticket: () => download("Ticket"),
     invoice: () => download("Invoice", ["Demo booking. No payment was collected."]),
-    cancel: () => confirm("Cancel PNR", "Cancel this demo reservation?", () => update({ status: "Cancelled" }, "Cancelled"),
+    cancel: () => confirm("Cancel PNR", "Cancel this demo reservation?", () => {
+      if (!update({ status: "Cancelled" }, "Cancelled")) return;
+      announce(() => ({ title: t("Booking cancelled"), detail: t("PNR {reference} is cancelled. Nothing was charged.", { reference: record.reference }) }));
+    },
       { dismiss: "Keep booking", proceed: "Cancel booking" }),
-    issue: () => confirm("Issue Ticket", "Generate sample ticket numbers for this demo reservation?", () => update({
-      status: "Ticketed", ticketed: Date.now(),
-      passengers: record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) })),
-    }, "Ticketed")),
-    requote: () => show("Requote PNR", flightElement("p", t("Current demo fare") + " · " + money(record.pricing.total))),
+    issue: issueTicket,
+    requote,
     split,
   };
 
@@ -298,18 +429,36 @@
   if (record) {
     $("#reservation").addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");
-      if (button && !button.disabled) actions[button.dataset.action](button);
+      if (!button || button.disabled) return;
+      const more = button.closest(".booking-more");
+      if (more) more.open = false;
+      actions[button.dataset.action](button);
     });
+    const more = $(".booking-more");
+    document.addEventListener("click", event => { if (!more.contains(event.target)) more.open = false; });
+    more.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !more.open) return;
+      more.open = false;
+      $("summary", more).focus();
+    });
+    setInterval(updateDeadline, 1000);
   }
-  setupFlightWorkspace(picker, {
+  const workspace = setupFlightWorkspace(picker, {
     title: record ? "Retrieve | Popular Travels & Tours" : listTitle + " | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
   const requestedAction = params.get("action");
-  if (requestedAction === "issue" && record?.status === "Booked") {
+  if (record && (requestedAction || justBooked)) {
     const target = new URL(location.href);
     target.searchParams.delete("action");
+    target.searchParams.delete("done");
     history.replaceState(history.state, "", target);
-    actions.issue();
   }
+  if (record && justBooked) {
+    announce(() => ({
+      title: t("Booking confirmed · PNR {reference}", { reference: record.reference }),
+      detail: t("Issue the ticket by {time} to keep this fare.", { time: time(record.expires) }),
+    }));
+  }
+  if (record?.status === "Booked" && ["issue", "requote"].includes(requestedAction)) actions[requestedAction]();
 })();

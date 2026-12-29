@@ -36,6 +36,38 @@
     { postedAt: demoPaymentDate("2027-02-12") + "T15:45:00Z", reference: "TKT-0002", type: "refund",
       indicator: "Refund", description: "Refund", debit: 0, credit: 21000 },
   ];
+  // Sample group tickets bring the closing balance to the main account balance shown in the sidebar.
+  const net = [...payments, ...ticketTransactions].reduce((sum, record) => sum + record.credit - record.debit, 0);
+  const groupTickets = [
+    ["B4T8WK", "Ricci/Paolo", 6, "11T11:20", 11], ["N2F7QD", "Hossain/Farid", 5, "11T12:05", 9],
+    ["R9C3LX", "Greco/Marta", 8, "11T14:40", 14], ["K6J1VP", "Ahmed/Tania", 4, "11T16:10", 8],
+    ["D7M5ZH", "Bruno/Carlo", 7, "12T08:30", 13], ["T3W9GB", "Islam/Rafiq", 6, "12T09:55", 12],
+    ["F8Y2NC", "Sala/Giorgia", 9, "12T11:15", 17], ["P5H6RS", "Karim/Yusuf", 8, "12T14:20", 16],
+  ];
+  let remaining = net - WORKSPACE_ACCOUNT_BALANCE.available * 100;
+  groupTickets.forEach(([pnr, passenger, travelers, time, share], index) => {
+    const amount = index === groupTickets.length - 1 ? remaining
+      : Math.round((net - WORKSPACE_ACCOUNT_BALANCE.available * 100) * share / 100);
+    remaining -= amount;
+    const reference = "GRP-" + String(index + 1).padStart(4, "0");
+    const [day, clock] = time.split("T");
+    sampleTickets[reference] = { pnr, ptc: "ADT", passenger: `${passenger} +${travelers - 1}`, ticketNumber: "001-000000200" + (index + 1) };
+    ticketTransactions.push({ postedAt: demoPaymentDate("2027-02-" + day) + "T" + clock + ":00Z", reference, type: "ticket-charge",
+      indicator: "Sales", description: "Ticket charge", debit: amount, credit: 0 });
+  });
+  const PASSENGER_CODES = { Adult: "ADT", Child: "CHD", Infant: "INF" };
+  for (const booking of chargedBookings()) {
+    const [lead] = booking.passengers;
+    sampleTickets[booking.reference] = {
+      pnr: booking.reference, ptc: PASSENGER_CODES[lead.type], ticketNumber: lead.ticket,
+      passenger: [lead.surname, lead.given].filter(Boolean).join("/")
+        + (booking.passengers.length > 1 ? ` +${booking.passengers.length - 1}` : ""),
+    };
+    ticketTransactions.push({
+      postedAt: new Date(booking.charge.at).toISOString(), reference: booking.reference, type: "ticket-charge",
+      indicator: "Sales", description: "Ticket charge", debit: booking.charge.amount, credit: 0,
+    });
+  }
   let balance = 0;
   const records = [...payments, ...ticketTransactions]
     .sort((first, second) => first.postedAt.localeCompare(second.postedAt)
@@ -173,6 +205,7 @@
     viewport.scrollTop = 0;
   }
 
+  query.value = new URLSearchParams(location.search).get("pnr") ?? "";
   form.addEventListener("input", applyFilters);
   form.addEventListener("submit", event => event.preventDefault());
   rangeButton.addEventListener("click", () => {

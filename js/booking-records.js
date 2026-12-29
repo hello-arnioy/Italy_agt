@@ -29,13 +29,16 @@ function bookingActionControls(record, { refresh, report, issueUrl }) {
 
   const booked = record.status === "Booked";
   if (!booked && !["Ticketed", "Reissued"].includes(record.status)) return "—";
+  const expired = bookingFareExpired(record);
   if (booked) {
-    const issue = flightElement("a", flightText("Issue Ticket"), "booking-action booking-action-primary");
-    issue.href = issueUrl ?? bookingListUrl({ ref: record.reference, action: "issue" });
+    const issue = flightElement("a", flightText(expired ? "Requote" : "Issue Ticket"), "booking-action booking-action-primary");
+    const target = new URL(issueUrl ?? bookingListUrl({ ref: record.reference }), location.href);
+    target.searchParams.set("action", expired ? "requote" : "issue");
+    issue.href = target;
     group.append(issue);
   }
 
-  const actions = booked ? ["Request issue"] : ["Request date change", "Request refund"];
+  const actions = expired ? [] : booked ? ["Request issue"] : ["Request date change", "Request refund"];
   for (const label of actions) {
     const button = flightElement("button", flightText(label), "booking-action");
     button.type = "button";
@@ -150,6 +153,33 @@ function listBookings() {
   } catch {
     return [];
   }
+}
+
+const REQUOTE_HOLD = 15 * 60_000;
+
+function bookingFareExpired(record) {
+  return record.status === "Booked" && record.expires <= Date.now();
+}
+
+function bookingDeparted(record) {
+  return bookingDeparture(record) < flightToday();
+}
+
+// Demo repricing: an expired fare moves by up to 6%, always the same amount for the same booking and deadline.
+function requotedBooking(record) {
+  if (!bookingFareExpired(record)) return { fare: record.fare, pricing: record.pricing };
+  const seed = [...record.reference + record.expires].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7);
+  const rate = 1 + (seed % 9 - 2) / 100;
+  const groups = record.pricing.groups.map(group => {
+    const subtotal = Math.round(group.subtotal * rate);
+    const each = Math.round(subtotal / group.count);
+    const tax = Math.round(each * .20);
+    return { ...group, subtotal, each, tax, base: each - tax };
+  });
+  return {
+    fare: record.fare.price ? { ...record.fare, price: Math.round(record.fare.price * rate * 100) / 100 } : record.fare,
+    pricing: { ...record.pricing, groups, total: groups.reduce((sum, group) => sum + group.subtotal, 0) },
+  };
 }
 
 function bookingListUrl(filters = {}) {

@@ -2,6 +2,7 @@
 
 const DEMO_OFFER_DURATION = 15 * 60_000;
 const DAY_MS = 86_400_000;
+const BOOKING_CUTOFF = 2 * 3_600_000;
 const MAX_CARRY_ON_PIECES = 2;
 const BAGGAGE_FILTERS = [20, 25, 30, 40, 50];
 const FLIGHT_TIME_RANGES = ["00:00–05:59", "06:00–11:59", "12:00–17:59", "18:00–23:59"];
@@ -194,7 +195,9 @@ function demoItinerary(legs, code, carrierIndex, service) {
   return itinerary;
 }
 
-function matchingItineraries(request) {
+// Sales close two hours before departure, measured from when the offers were made so a chosen offer stays valid.
+function matchingItineraries(request, { offeredAt = Date.now() } = {}) {
+  const salesClose = offeredAt + BOOKING_CUTOFF;
   const requestedLegs = [...request.legs];
   if (request.trip === "round") {
     const [first] = requestedLegs;
@@ -223,6 +226,7 @@ function matchingItineraries(request) {
     const services = eligible.filter(service => service.airline === code);
     const candidates = requestedLegs.map(leg => services.flatMap(service => {
       if (service.from !== leg.from || service.to !== leg.to) return [];
+      if (schedule(service).departureTimestamp < salesClose) return [];
       const offset = Math.abs((Date.parse(service.date) - Date.parse(leg.date)) / DAY_MS);
       return offset <= tolerance ? [{ ...service, offset }] : [];
     }).sort((first, second) => first.offset - second.offset || first.fare - second.fare));
@@ -254,7 +258,7 @@ function matchingItineraries(request) {
     for (const [carrierIndex, code] of carriers.entries()) {
       if (!airlines.includes(code)) continue;
       const itinerary = demoItinerary(windows, code, carrierIndex, service);
-      if (!itinerary || (request.directOnly && itinerary.some(flightStops))) continue;
+      if (!itinerary || itinerary[0].departureTimestamp < salesClose || (request.directOnly && itinerary.some(flightStops))) continue;
       const basePrice = itinerary.reduce((sum, leg) => sum + leg.fare, 0) * equivalentAdults;
       const duration = itinerary.reduce((sum, leg) => sum + leg.minutes, 0);
       // Give generated demo offers both published and private fare examples.

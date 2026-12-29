@@ -16,10 +16,10 @@ function saveFlightHistory({ childDetailsId, ...request }) {
   savePreference(FLIGHT_HISTORY_KEY, [request, ...previous].slice(0, 4));
 }
 
-// Reopening a past search keeps its trip length but moves it to start today.
+// Reopening a past search keeps its trip length but moves it to start tomorrow.
 function upcomingFlightSearch(item) {
-  const days = daysBetween(item.legs[0].date, flightToday());
-  if (days <= 0) return item;
+  if (item.legs[0].date >= flightToday()) return item;
+  const days = daysBetween(item.legs[0].date, flightTomorrow());
   const { displayEnd, ...search } = item;
   return {
     ...search,
@@ -30,7 +30,7 @@ function upcomingFlightSearch(item) {
 
 function newFlightSearchDraft() {
   const draft = structuredClone(DEFAULT_SEARCH);
-  draft.legs = [{ from: "FCO", to: "DAC", date: FlightSearchPicker.dateKey(new Date()) }];
+  draft.legs = [{ from: "FCO", to: "DAC", date: flightTomorrow() }];
   draft.returnDate = "";
   draft.flexible = false;
   draft.travelers.adults = 1;

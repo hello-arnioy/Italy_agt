@@ -176,7 +176,8 @@
   function searchInventory(search) {
     const airlines = original.airlines.length && search.airlines.length
       ? [...new Set([...original.airlines, ...search.airlines])] : [];
-    return matchingItineraries({ ...search, airlines, directOnly: original.directOnly && search.directOnly });
+    return matchingItineraries({ ...search, airlines, directOnly: original.directOnly && search.directOnly },
+      { offeredAt: expiry - DEMO_OFFER_DURATION });
   }
 
   function visibleMatches(search) {

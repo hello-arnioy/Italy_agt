@@ -192,3 +192,5 @@
 
 #booking-error:empty { display: none; }
 .booking-page #booking-error { margin-top: .65rem; color: var(--accent-text); }
+.draft-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 1rem; background: var(--paper); border-inline-start: .25rem solid var(--status-positive-ink); font-size: var(--text-md); line-height: 1.45; }
+.draft-note:empty { display: none; }

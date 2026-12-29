@@ -72,6 +72,9 @@ function daysBetween(from, to) {
 function flightToday() {
   return new Date().toLocaleDateString("sv-SE");
 }
+function flightTomorrow() {
+  return shiftDate(flightToday(), 1);
+}
 function demoDate(value, writtenFor = DEMO_TODAY) {
   return shiftDate(value, daysBetween(writtenFor, flightToday()));
 }

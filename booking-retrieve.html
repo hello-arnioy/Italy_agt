@@ -8,21 +8,21 @@
   <title>Retrieve | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
   <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-booking.css?v=type-scale">
+  <link rel="stylesheet" href="css/flight-booking.css?v=safe-ticketing">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=type-scale">
-  <link rel="stylesheet" href="css/booking-retrieve.css?v=type-scale">
+  <link rel="stylesheet" href="css/booking-retrieve.css?v=safe-ticketing">
   <link rel="stylesheet" href="css/booking-list.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
-  <script src="js/flight-data.js?v=demo-ready" defer></script>
-  <script src="js/flight-language.js?v=demo-ready" defer></script>
+  <script src="js/flight-data.js?v=safe-ticketing" defer></script>
+  <script src="js/flight-language.js?v=safe-ticketing" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
-  <script src="js/workspace-sidebar.js?v=demo-ready" defer></script>
-  <script src="js/flight-workspace.js?v=demo-ready" defer></script>
-  <script src="js/booking-records.js?v=booked-fare-rules" defer></script>
+  <script src="js/workspace-sidebar.js?v=safe-ticketing" defer></script>
+  <script src="js/flight-workspace.js?v=safe-ticketing" defer></script>
+  <script src="js/booking-records.js?v=safe-ticketing" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-list.js?v=booking-newest-first" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-retrieve.js?v=booked-fare-rules" defer></script>
+  <script src="js/booking-retrieve.js?v=safe-ticketing" defer></script>
 </head>
 <body class="booking-page retrieve-page">
   <a class="skip-link" href="#main" data-i18n>Skip to booking</a>
@@ -114,6 +114,7 @@
             </div>
           </footer>
         </section>
+        <div class="booking-notice" id="booking-notice" role="status" tabindex="-1"></div>
         <div class="retrieve-layout" id="reservation" hidden>
           <nav class="retrieve-toolbar" aria-label="Reservation actions" data-i18n-aria>
             <div>
@@ -150,12 +151,22 @@
           <section class="booking-card"><h2 data-i18n>Additional Preferences</h2><div id="preferences"></div></section>
           <section class="booking-card"><h2 data-i18n>Reservation Recap</h2><div id="recap"></div></section>
           <p class="retrieve-thanks" data-i18n>Thank you for placing your trust in us!</p>
-          <div class="retrieve-footer">
-            <button type="button" class="primary" data-action="cancel" data-i18n>Cancel PNR</button>
-            <button type="button" class="yellow-action" data-action="requote" data-i18n>Requote PNR</button>
-            <button type="button" class="invoice" data-action="invoice" data-i18n>Create Invoice</button>
-            <button type="button" class="rebook" data-action="issue" data-i18n>Issue Ticket</button>
-          </div>
+          <section class="booking-action-bar" id="booking-action-bar" aria-label="Next step" data-i18n-aria>
+            <div class="booking-action-state">
+              <strong id="booking-action-title"></strong>
+              <span id="booking-action-detail"></span>
+            </div>
+            <strong class="booking-action-total" id="booking-action-total"></strong>
+            <details class="booking-more">
+              <summary data-i18n>More actions</summary>
+              <div>
+                <button type="button" data-action="requote" data-i18n>Requote PNR</button>
+                <button type="button" data-action="invoice" data-i18n>Create Invoice</button>
+                <button type="button" class="booking-more-danger" data-action="cancel" data-i18n>Cancel PNR</button>
+              </div>
+            </details>
+            <button type="button" class="primary" id="booking-next-step"></button>
+          </section>
         </div>
       </main>
     </div>
@@ -204,6 +215,7 @@
     </header>
     <form method="dialog">
       <p id="booking-confirmation-message"></p>
+      <dl id="booking-confirmation-summary" hidden></dl>
       <footer class="booking-confirmation-actions">
         <button class="booking-export" id="booking-confirmation-dismiss" type="button" data-close autofocus>Cancel</button>
         <button id="booking-confirmation-proceed" class="primary" type="submit">Confirm</button>

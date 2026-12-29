@@ -4,11 +4,11 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const params = new URLSearchParams(location.search);
   const request = readFlightSearch(null);
-  const match = request && matchingItineraries(request).find(item => item.id === params.get("offer"));
+  const expires = Number(params.get("expires"));
+  const match = request && matchingItineraries(request, { offeredAt: expires - DEMO_OFFER_DURATION }).find(item => item.id === params.get("offer"));
   const fareId = params.get("fare")?.replaceAll("Economy Standard-", "Economy-");
   const fare = match && (bookableFarePlans(match, request).find(item => item.id === fareId)
     ?? resultFarePlans(match, request.travelers.cabin).find(item => item.id === fareId));
-  const expires = Number(params.get("expires"));
   const form = $("#booking-form");
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const outcome = $("#outcome");
@@ -146,6 +146,7 @@
         revealPassport(true);
         note.textContent = flightText("Review the imported details and complete any missing fields.");
         updateProgress();
+        saveDraft();
       } catch {
         note.textContent = flightText("Could not read the passport. Enter the details manually or choose another file.");
       } finally {
@@ -291,8 +292,57 @@
     updateCallingFlag();
     if (prefix) event.target.value = value.slice(prefix.value.length).trim();
   });
-  form.addEventListener("input", updateProgress);
-  form.addEventListener("change", updateProgress);
+  // Unfinished forms are kept for this trip only, without passport numbers or expiry dates.
+  const DRAFT_KEY = "popular.bookingDraft";
+  const DRAFT_SKIP = ["number", "expiry"];
+  const draftTrip = request && JSON.stringify([request.legs, request.returnDate, request.travelers]);
+  let draftReady = false;
+  function saveDraft() {
+    if (!draftReady || !offerActive()) return;
+    const passengers = cards.map(({ card, fields }) => ({
+      single: $(".single-name input", card).checked,
+      ...Object.fromEntries(Object.entries(fields).filter(([key]) => !DRAFT_SKIP.includes(key)).map(([key, input]) => [key, input.value])),
+    }));
+    const draft = { trip: draftTrip, email: $("#contact-email").value, phone: $("#contact-phone").value, code: callingCode.value, passengers };
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* Drafts are optional. */ }
+  }
+  function clearDraft() {
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Drafts are optional. */ }
+  }
+  function restoreDraft() {
+    let draft;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY)); } catch { /* Start with an empty form. */ }
+    draftReady = true;
+    if (draft?.trip !== draftTrip || draft.passengers?.length !== cards.length) return;
+    if (!draft.email && !draft.phone && !draft.passengers.some(person => person.given || person.surname)) return;
+    $("#contact-email").value = draft.email;
+    $("#contact-phone").value = draft.phone;
+    callingCode.value = draft.code;
+    updateCallingFlag();
+    cards.forEach(({ card, fields, dateControls }, index) => {
+      const { single, birth, ...values } = draft.passengers[index];
+      for (const [key, value] of Object.entries(values)) if (fields[key]) fields[key].value = value;
+      const date = FlightSearchPicker.parseTypedDate(birth);
+      if (date) dateControls.birth.write(date);
+      const singleName = $(".single-name input", card);
+      if (singleName.checked !== single) singleName.click();
+    });
+    renderDraftNote(true);
+    updateProgress();
+  }
+  function renderDraftNote(visible = $("#draft-note").childElementCount > 0) {
+    if (!visible) { $("#draft-note").replaceChildren(); return; }
+    const clear = flightElement("button", flightText("Clear form"), "inline-link");
+    clear.type = "button";
+    clear.addEventListener("click", () => {
+      clearDraft();
+      location.reload();
+    });
+    $("#draft-note").replaceChildren(flightElement("span",
+      flightText("Your details were restored. Passport numbers and expiry dates aren’t saved, so enter them again.")), clear);
+  }
+  form.addEventListener("input", () => { updateProgress(); saveDraft(); });
+  form.addEventListener("change", () => { updateProgress(); saveDraft(); });
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (!offerActive()) { showOutcome(); return; }
@@ -331,8 +381,10 @@
     }
     reference = record.reference;
     try { sessionStorage.setItem(receiptKey, reference); } catch { /* The reservation was saved. */ }
+    clearDraft();
+    draftReady = false;
     form.reset();
-    location.assign(bookingUrl(reference));
+    location.assign(bookingListUrl({ ref: reference, done: "booked" }));
   });
   if (offerActive()) {
     const childBirthDates = readFlightChildBirthDates(request);
@@ -360,9 +412,11 @@
       renderRegions();
       renderSegments();
       renderPrice(format);
+      renderDraftNote();
       updateProgress();
     },
     onCurrencyChange: renderPrice,
   });
+  if (offerActive()) restoreDraft();
   window.addEventListener("pageshow", tick);
 })();

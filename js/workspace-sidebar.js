@@ -2,6 +2,30 @@
 
 const WORKSPACE_ACCOUNT_BALANCE = Object.freeze({ available: 12450, creditLimit: 2980, outstanding: 0 });
 
+// Each issued ticket stores its charge on the booking, so the balance and ledger always agree with the bookings.
+function chargedBookings() {
+  const preview = new URLSearchParams(location.search).get("demo") === "1";
+  const prefix = preview ? "popular.dashboardSample.reservation." : "popular.reservation.";
+  try {
+    return Object.keys(sessionStorage).filter(key => key.startsWith(prefix))
+      .map(key => JSON.parse(sessionStorage.getItem(key))).filter(record => record?.charge)
+      .sort((first, second) => first.charge.at - second.charge.at);
+  } catch {
+    return [];
+  }
+}
+
+function workspaceBalance() {
+  const spent = chargedBookings().reduce((sum, record) => sum + record.charge.amount, 0) / 100;
+  const { available, creditLimit, outstanding } = WORKSPACE_ACCOUNT_BALANCE;
+  return {
+    available: Math.max(0, available - spent),
+    creditLimit,
+    outstanding: outstanding + Math.max(0, spent - available),
+    spendable: available + creditLimit - outstanding - spent,
+  };
+}
+
 function mountWorkspaceSidebar(picker, showInfo, organization) {
   const sidebar = document.querySelector("#sidebar");
   const workspace = sidebar.closest(".workspace");
@@ -20,6 +44,9 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const mobile = matchMedia("(max-width: 800px)");
   const submenus = [];
   let expandedSubmenu;
+
+  const balance = workspaceBalance();
+  let formatBalance;
 
   sidebar.setAttribute("aria-label", "Workspace navigation");
   sidebar.setAttribute("data-i18n-aria", "");
@@ -57,10 +84,10 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     </form>
     <section class="balance" data-i18n-aria aria-label="Available balance">
       <div><strong data-i18n>Available balance</strong><span data-balance-currency>EUR</span></div>
-      <p data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.available}">€12,450.00</p>
+      <p data-balance="available" data-balance-amount="${balance.available}">€12,450.00</p>
       <dl>
-        <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.creditLimit}">€2,980.00</dd></div>
-        <div><dt data-i18n>Due balance</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.outstanding}">€0.00</dd></div>
+        <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="${balance.creditLimit}">€2,980.00</dd></div>
+        <div><dt data-i18n>Due balance</dt><dd data-balance="outstanding" data-balance-amount="${balance.outstanding}">€0.00</dd></div>
       </dl>
     </section>
     <a class="sidebar-wallet icon-button" href="ledger-statements.html${demoSuffix}#ledger-history-title"
@@ -369,16 +396,26 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   });
   setSidebar(!mobile.matches);
 
+  function renderAmounts() {
+    for (const amount of sidebar.querySelectorAll("[data-balance-amount]")) {
+      amount.textContent = formatBalance(Number(amount.dataset.balanceAmount));
+    }
+  }
+
   return {
+    refreshBalance() {
+      const current = workspaceBalance();
+      for (const amount of sidebar.querySelectorAll("[data-balance]")) amount.dataset.balanceAmount = current[amount.dataset.balance];
+      renderAmounts();
+    },
     updateLanguage() {
       pnrInput.placeholder = flightText("Search PNR…");
       setSidebar(collapse.getAttribute("aria-expanded") === "true");
     },
     renderCurrency(currency, format) {
       sidebar.querySelector("[data-balance-currency]").textContent = currency;
-      for (const amount of sidebar.querySelectorAll("[data-balance-amount]")) {
-        amount.textContent = format(Number(amount.dataset.balanceAmount));
-      }
+      formatBalance = format;
+      renderAmounts();
     },
   };
 }
