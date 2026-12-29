@@ -69,7 +69,7 @@
   animation: result-placeholder-pulse 1.6s ease-in-out infinite alternate;
 }
 .result-loading span:where(:not(.loading-map *)):where(:nth-child(even)) { width: 64%; }
-.result-loading-filters { align-self: start; gap: 1rem; }
+.result-loading-filters { align-self: start; gap: 24px; }
 .result-loading-filter-group {
   display: grid;
   gap: .625rem;
