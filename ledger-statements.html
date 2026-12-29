@@ -8,16 +8,16 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-agency-logo">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-compact-sidebar">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-ticket-columns">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-date-range" defer></script>
+  <script src="js/flight-language.js?v=ledger-ticket-columns" defer></script>
   <script src="js/search-picker.js?v=ledger-date-range" defer></script>
   <script src="js/workspace-sidebar.js?v=sidebar-agency-logo" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-date-range" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-ticket-columns" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -89,11 +89,15 @@
         <div id="ledger-table" role="region" aria-labelledby="ledger-history-title" tabindex="0" hidden>
           <table>
             <thead><tr>
-              <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Reference</th>
-              <th scope="col" data-i18n>Description</th>
-              <th scope="col" data-i18n>Bank Name</th>
-              <th scope="col" data-i18n>Debit</th><th scope="col" data-i18n>Credit</th>
-              <th scope="col" data-i18n>Running balance</th>
+              <th scope="col" data-i18n>Date</th>
+              <th scope="col" data-i18n>Indicator</th>
+              <th scope="col">PNR</th>
+              <th scope="col" aria-label="Passenger type code" data-i18n-aria>PTC</th>
+              <th scope="col" data-i18n>Passenger Name</th>
+              <th scope="col" data-i18n>Ticket No.</th>
+              <th scope="col" class="ledger-money" data-i18n>Credit</th>
+              <th scope="col" class="ledger-money" data-i18n>Debit</th>
+              <th scope="col" class="ledger-money" data-i18n>Balance</th>
             </tr></thead>
             <tbody id="ledger-rows"></tbody>
           </table>

@@ -261,8 +261,14 @@
 }
 .ledger-date-range button:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
 .ledger-date-range button:focus-visible { outline-offset: -2px; }
-#ledger-table td:is(:first-child, :nth-child(2), :nth-last-child(-n+3)) { font-family: var(--mono); }
-#ledger-table :is(th, td):nth-last-child(-n+3) { text-align: end; }
+#ledger-table :is(th, td) { height: 42px; }
+#ledger-table td:is(:first-child, .ledger-code, .ledger-money) { font-family: var(--mono); }
+#ledger-table .ledger-money { text-align: end; }
+#ledger-table tbody tr:nth-child(even) { background: var(--soft); }
+#ledger-table .ledger-payment-detail {
+  background: var(--selected);
+  white-space: normal;
+}
 .ledger-account { margin-block-end: 1.5rem; }
 #ledger-account-title { scroll-margin-block-start: 5.5rem; }
 .ledger-account-heading, .ledger-day-heading {

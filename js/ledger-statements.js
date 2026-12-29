@@ -15,20 +15,26 @@
   const exportButton = $("#export-statement");
   const columns = [...viewport.querySelectorAll("th")].map(header => header.textContent);
   const payments = samplePayments().filter(record => record.status === "Approved")
-    .map(({ verifiedAt, reference, bank, amount }) => ({
-      postedAt: verifiedAt, reference, bank, type: "payment", description: "Payment received", debit: 0, credit: amount,
+    .map(({ verifiedAt, reference, bank, depositor, amount }) => ({
+      postedAt: verifiedAt, reference, bank, depositor, type: "payment", indicator: "Received",
+      description: "Payment received", debit: 0, credit: amount,
     }));
+  const sampleTickets = {
+    "TKT-0001": { pnr: "L7Q2MX", ptc: "ADT", passenger: "Marin/Luca", ticketNumber: "001-0000001001" },
+    "TKT-0002": { pnr: "V8K4RD", ptc: "ADT", passenger: "Costa/Nora", ticketNumber: "001-0000001002" },
+    "TKT-0003": { pnr: "H3N9BF", ptc: "CHD", passenger: "Khan/Maya", ticketNumber: "001-0000001003" },
+  };
   const ticketTransactions = [
     { postedAt: "2026-12-17T09:30:00Z", reference: "TKT-0001", type: "ticket-charge",
-      description: "Ticket charge", debit: 32500, credit: 0 },
+      indicator: "Sales", description: "Ticket charge", debit: 32500, credit: 0 },
     { postedAt: "2026-12-19T11:00:00Z", reference: "TKT-0002", type: "ticket-charge",
-      description: "Ticket charge", debit: 47000, credit: 0 },
+      indicator: "Sales", description: "Ticket charge", debit: 47000, credit: 0 },
     { postedAt: "2026-12-23T09:10:00Z", reference: "TKT-0001", type: "refund",
-      description: "Refund", debit: 0, credit: 32500 },
+      indicator: "Refund", description: "Refund", debit: 0, credit: 32500 },
     { postedAt: "2027-02-11T10:15:00Z", reference: "TKT-0003", type: "ticket-charge",
-      description: "Ticket charge", debit: 71500, credit: 0 },
+      indicator: "Sales", description: "Ticket charge", debit: 71500, credit: 0 },
     { postedAt: "2027-02-12T15:45:00Z", reference: "TKT-0002", type: "refund",
-      description: "Refund", debit: 0, credit: 21000 },
+      indicator: "Refund", description: "Refund", debit: 0, credit: 21000 },
   ];
   let balance = 0;
   const records = [...payments, ...ticketTransactions]
@@ -36,7 +42,7 @@
       || first.reference.localeCompare(second.reference))
     .map(record => {
       balance += record.credit - record.debit;
-      return { ...record, date: record.postedAt.slice(0, 10), balance };
+      return { ...record, ...sampleTickets[record.reference], date: record.postedAt.slice(0, 10), balance };
     }).reverse();
   let filtered = [];
   let page = 1;
@@ -70,6 +76,39 @@
     $("#ledger-closing").textContent = money((opening + credit - debit) / 100);
   }
 
+  function paymentDetail(record) {
+    return record.depositor ? flightText("Payment received · Depositor: {name}", { name: record.depositor })
+      : flightText(record.description);
+  }
+
+  function ticketFields(record) {
+    return [record.pnr, record.ptc, record.passenger, record.ticketNumber];
+  }
+
+  function renderRow(record, date) {
+    const row = document.createElement("tr");
+    row.insertCell().textContent = date.format(new Date(record.date));
+    row.insertCell().textContent = flightText(record.indicator);
+    if (record.type === "payment") {
+      const detail = row.insertCell();
+      detail.className = "ledger-payment-detail";
+      detail.colSpan = 4;
+      detail.textContent = paymentDetail(record);
+    } else {
+      ticketFields(record).forEach((value, index) => {
+        const cell = row.insertCell();
+        if (index !== 2) cell.className = "ledger-code";
+        cell.textContent = value || "—";
+      });
+    }
+    for (const value of [record.credit || null, record.debit || null, record.balance]) {
+      const cell = row.insertCell();
+      cell.className = "ledger-money";
+      cell.textContent = value === null ? "—" : money(value / 100);
+    }
+    return row;
+  }
+
   function renderMobileHistory(visible, date) {
     const groups = new Map();
     for (const record of visible) {
@@ -89,8 +128,10 @@
         const icon = flightElement("span", "", "ledger-transaction-icon");
         icon.setAttribute("aria-hidden", "true");
         const details = flightElement("div", "", "ledger-transaction-detail");
+        const payment = record.type === "payment";
+        const detail = payment ? [record.depositor, record.bank] : ticketFields(record);
         details.append(flightElement("strong", flightText(record.description)),
-          flightElement("small", [record.reference, record.bank].filter(Boolean).join(" · ")));
+          flightElement("small", detail.filter(Boolean).join(" · ")));
         const amounts = flightElement("div", "", "ledger-transaction-amounts");
         const signed = record.debit ? `− ${money(record.debit / 100)}` : `+ ${money(record.credit / 100)}`;
         amounts.append(flightElement("strong", signed),
@@ -109,9 +150,11 @@
     const period = records.filter(record =>
       record.date >= startDate && (!endDate || record.date <= endDate));
     renderSummary(period);
-    filtered = period.filter(record =>
-      terms.every(term => [record.reference, record.bank ?? "", flightText(record.description)]
-        .some(value => value.toLocaleLowerCase().includes(term))));
+    filtered = period.filter(record => {
+      const searchable = [record.reference, record.bank, record.depositor, ...ticketFields(record),
+        flightText(record.indicator), flightText(record.description)].filter(Boolean).join(" ").toLocaleLowerCase();
+      return terms.every(term => searchable.includes(term));
+    });
     const date = new Intl.DateTimeFormat(flightLocale(), {
       day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
     });
@@ -125,16 +168,7 @@
     const start = (page - 1) * pageSize;
     const visible = filtered.slice(start, start + pageSize);
     renderMobileHistory(visible, date);
-    $("#ledger-rows").replaceChildren(...visible.map(record => {
-      const row = document.createElement("tr");
-      const amount = cents => money(cents / 100);
-      for (const value of [date.format(new Date(record.date)), record.reference,
-        flightText(record.description), record.bank ?? "—",
-        record.debit ? amount(record.debit) : "—", record.credit ? amount(record.credit) : "—", amount(record.balance)]) {
-        row.insertCell().textContent = value;
-      }
-      return row;
-    }));
+    $("#ledger-rows").replaceChildren(...visible.map(record => renderRow(record, date)));
     mobileHistory.hidden = viewport.hidden = exportButton.disabled = !total;
     $("#ledger-empty").hidden = total > 0;
     $("#ledger-count").textContent = total
@@ -196,9 +230,11 @@
   });
   exportButton.addEventListener("click", () => {
     const amount = cents => `EUR ${(cents / 100).toFixed(2)}`;
-    const statement = filtered.map(record => [record.date, record.reference,
-      flightText(record.description), record.bank ?? "",
-      record.debit ? amount(record.debit) : "", record.credit ? amount(record.credit) : "", amount(record.balance)]);
+    const statement = filtered.map(record => [
+      record.date, record.type === "payment" ? paymentDetail(record) : flightText(record.indicator),
+      ...ticketFields(record).map(value => value ?? ""),
+      record.credit ? amount(record.credit) : "", record.debit ? amount(record.debit) : "", amount(record.balance),
+    ]);
     downloadWorkspaceCsv("ledger-statement.csv", [columns.map(label => flightText(label)), ...statement]);
   });
   function renderWithCurrency(format) {
