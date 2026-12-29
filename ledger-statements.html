@@ -8,7 +8,7 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-date-summary">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-summary-placement">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=ledger-date-summary" defer></script>
@@ -47,6 +47,15 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export statement</span>
           </button>
         </header>
+        <section id="ledger-summary" class="ledger-summary" aria-labelledby="ledger-summary-title" hidden>
+          <h2 id="ledger-summary-title" data-i18n>Date range totals</h2>
+          <dl>
+            <div><dt data-i18n>Opening balance</dt><dd id="ledger-opening"></dd></div>
+            <div><dt data-i18n>Total debit</dt><dd id="ledger-total-debit"></dd></div>
+            <div><dt data-i18n>Total credit</dt><dd id="ledger-total-credit"></dd></div>
+            <div><dt data-i18n>Closing balance</dt><dd id="ledger-closing"></dd></div>
+          </dl>
+        </section>
         <form id="ledger-filters" class="payment-filters ledger-filters" role="search">
           <label class="payment-search">
             <img class="ink-icon" src="assets/icons/search.svg" alt="">
@@ -87,15 +96,6 @@
             <button id="ledger-page-size" class="payment-select payment-page-size" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-labelledby="ledger-page-size-label ledger-page-size"></button>
           </div>
         </footer>
-        <section id="ledger-summary" class="ledger-summary" aria-labelledby="ledger-summary-title" hidden>
-          <h2 id="ledger-summary-title" data-i18n>Date range totals</h2>
-          <dl>
-            <div><dt data-i18n>Opening balance</dt><dd id="ledger-opening"></dd></div>
-            <div><dt data-i18n>Total debit</dt><dd id="ledger-total-debit"></dd></div>
-            <div><dt data-i18n>Total credit</dt><dd id="ledger-total-credit"></dd></div>
-            <div><dt data-i18n>Closing balance</dt><dd id="ledger-closing"></dd></div>
-          </dl>
-        </section>
       </main>
     </div>
   </div>
