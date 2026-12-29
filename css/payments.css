@@ -222,8 +222,18 @@
 }
 
 .ledger-filters {
-  grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
   align-items: stretch;
+}
+#ledger-type {
+  appearance: none;
+  min-width: 0;
+  min-height: 42px;
+  padding-inline: .85rem 2.5rem;
+  border: 1px solid var(--line);
+  background: var(--paper) var(--select-icon-image) right .85rem center / var(--icon-control) no-repeat;
+  font-size: 14px;
+  text-overflow: ellipsis;
 }
 .ledger-date {
   display: flex;
@@ -251,5 +261,7 @@
 }
 @media (max-width: 1050px) {
   .ledger-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ledger-filters .payment-search { grid-column: 1 / -1; }
+}
+@media (max-width: 550px) {
+  #ledger-type { grid-column: 1 / -1; }
 }

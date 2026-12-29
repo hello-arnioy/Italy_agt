@@ -8,15 +8,15 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-running-balance">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-transaction-types">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-running-balance" defer></script>
+  <script src="js/flight-language.js?v=ledger-transaction-types" defer></script>
   <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
   <script src="js/workspace-sidebar.js?v=ledger-and-statements" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-running-balance" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-transaction-types" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -52,6 +52,12 @@
             <span class="visually-hidden" data-i18n>Search transactions</span>
             <input id="ledger-query" type="search" autocomplete="off" placeholder="Search transactions">
           </label>
+          <select id="ledger-type" aria-label="Transaction Type" data-i18n-aria>
+            <option value="" data-i18n>All transactions</option>
+            <option value="payment" data-i18n>Payments</option>
+            <option value="ticket-charge" data-i18n>Ticket charges</option>
+            <option value="refund" data-i18n>Refunds</option>
+          </select>
           <label class="ledger-date"><span data-i18n>From date</span><input id="ledger-from" type="date"></label>
           <label class="ledger-date"><span data-i18n>To date</span><input id="ledger-to" type="date"></label>
         </form>
@@ -61,7 +67,7 @@
           <table>
             <thead><tr>
               <th scope="col" data-i18n>Date</th><th scope="col" data-i18n>Reference</th>
-              <th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Description</th>
+              <th scope="col" data-i18n>Description</th>
               <th scope="col" data-i18n>Bank Name</th>
               <th scope="col" data-i18n>Debit</th><th scope="col" data-i18n>Credit</th>
               <th scope="col" data-i18n>Running balance</th>
