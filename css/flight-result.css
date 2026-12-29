@@ -496,47 +496,13 @@
 .result-footer-links button { text-align: start; }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }
 #flight-details-dialog {
-  --detail-inset: 2rem;
   --detail-card-inset: 1.25rem;
   --detail-row-inset: 1.75rem;
   --detail-track-center: .25rem;
   --detail-row-divider: color-mix(in srgb, var(--accent-text) 9%, var(--soft));
   --detail-highlight: color-mix(in srgb, var(--accent-text) 11%, var(--paper));
 }
-:is(#flight-details-dialog, #fare-rules-dialog) {
-  --panel-inset: var(--detail-inset, 2rem);
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: 30rem;
-  max-width: 100%;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0 var(--panel-inset) var(--panel-inset);
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-:is(#flight-details-dialog, #fare-rules-dialog)::backdrop { background: rgb(0 0 0 / 40%); }
-body:has(:is(#flight-details-dialog, #fare-rules-dialog)[open]) { overflow: hidden; }
-.flight-details-heading {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
-  padding: var(--space-2xl) 0 var(--space-lg);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
-.flight-details-heading h2, .detail-route { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
-.flight-details-close { display: grid; place-items: center; width: 2rem; height: 2rem; flex: none; }
-.flight-details-close img { width: 1.75rem; height: 1.75rem; }
+.detail-route { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .detail-journey { padding-top: var(--space-2xl); }
 .detail-journey + .detail-journey { border-top: 1px solid var(--line); margin-top: var(--space-2xl); }
 .detail-carrier {
@@ -631,10 +597,6 @@ body:has(:is(#flight-details-dialog, #fare-rules-dialog)[open]) { overflow: hidd
   font-weight: 650;
 }
 .detail-layover p { margin-top: var(--space-sm); font-size: .75rem; line-height: 1.45; }
-@media (max-width: 600px) {
-  :is(#flight-details-dialog, #fare-rules-dialog) { --panel-inset: var(--space-lg); width: 100%; }
-  .flight-details-heading { padding-top: var(--space-lg); }
-}
 @media (max-width: 400px) {
   #flight-details-dialog { --detail-card-inset: .875rem; --detail-row-inset: 1.25rem; }
   .detail-timeline > li { gap: var(--space-sm); }
@@ -877,74 +839,6 @@ body:has(:is(#flight-details-dialog, #fare-rules-dialog)[open]) { overflow: hidd
   box-shadow: 0 4px 14px #0002;
   font-size: .8rem;
 }
-.fare-terms { border-top: 1px solid var(--line); }
-.fare-terms > div { display: grid; grid-template-columns: 1fr 1.05fr; gap: .38rem; padding: var(--space-sm) 0; font-size: var(--result-text-small); }
-.fare-terms dt { font-weight: 600; }
-.fare-terms > div + div { border-top: 1px solid var(--line); }
-.fare-rules-meta, .fare-rules-meta > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem;
-}
-.fare-rules-meta { justify-content: space-between; margin-block: 1.75rem 1rem; font-size: .95rem; }
-.fare-rules-meta time { color: var(--muted); }
-.fare-rules-meta img { width: var(--icon-control); height: var(--icon-control); }
-#fare-rules-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-#fare-rules-routes:has(button:only-child) { grid-template-columns: minmax(0, 1fr); }
-.fare-rules-route {
-  position: relative;
-  display: grid;
-  gap: .65rem;
-  min-width: 0;
-  padding: .95rem;
-  border: 1px solid var(--line);
-  text-align: start;
-}
-.fare-rules-route[aria-pressed="true"] { border-color: var(--red); background: var(--red); color: white; }
-.fare-rules-route[aria-pressed="true"] > :first-child { padding-inline-end: 1.35rem; }
-.fare-rules-route[aria-pressed="true"]::before,
-.fare-rules-route[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset-block-start: .95rem;
-  inset-inline-end: .95rem;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-.fare-rules-route[aria-pressed="true"]::before { border-radius: 50%; background: white; }
-.fare-rules-route[aria-pressed="true"]::after { background: var(--red); mask: var(--symbol-check) center / 1.05rem no-repeat; }
-.fare-rules-route strong { font-size: 1.2rem; }
-.fare-rules-route small { font-size: .85rem; }
-.fare-rules-note { margin-block: 1rem 1.75rem; padding: 1.2rem; background: var(--soft); }
-.fare-rules-note h3 { margin-block-end: .65rem; font-size: 1rem; }
-.fare-rules-note p, .fare-rule-body > p { color: var(--body-ink); font-size: .9rem; line-height: 1.55; }
-.fare-rule + .fare-rule { border-block-start: 1px solid var(--line); }
-.fare-rule summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  min-height: 3.5rem;
-  padding: .85rem 1.2rem;
-  list-style: none;
-  cursor: pointer;
-  font-size: .95rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-.fare-rule summary::-webkit-details-marker { display: none; }
-.fare-rule summary::after {
-  content: "";
-  flex: 0 0 var(--icon-large);
-  height: var(--icon-large);
-  background: currentColor;
-  mask: var(--symbol-add) center / contain no-repeat;
-}
-.fare-rule[open] summary::after { mask-image: var(--symbol-close); }
-.fare-rule-body { padding: 1.2rem; border-block-start: 1px solid var(--line); }
-.fare-rule-body h4 { margin-block: 0 .5rem; }
-.fare-rule-body .fare-terms + h4 { margin-block-start: 1rem; }
 .fare-options .fare-terms > div { padding-block: .3rem; font-size: .75rem; }
 .emirates-fare-options { container-type: inline-size; }
 .emirates-fare-heading p { font-size: .76rem; color: var(--muted); }

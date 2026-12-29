@@ -8,7 +8,8 @@
   <title>Flight Result | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=child-age-chevron">
-  <link rel="stylesheet" href="css/flight-result.css?v=fare-rules-panel">
+  <link rel="stylesheet" href="css/fare-rules-panel.css">
+  <link rel="stylesheet" href="css/flight-result.css?v=shared-fare-rules">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=child-age-dropdown" defer></script>
@@ -22,7 +23,8 @@
   <script src="js/smart-flight-filters.js?v=navbar-guide" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/offer-expiry-dialog.js" defer></script>
-  <script src="js/flight-result.js?v=fare-rules-panel" defer></script>
+  <script src="js/fare-rules-panel.js" defer></script>
+  <script src="js/flight-result.js?v=shared-fare-rules" defer></script>
 </head>
 <body class="flight-result-page">
   <a class="skip-link" href="#main" data-i18n>Skip to flight results</a>
@@ -298,7 +300,7 @@
     </div>
     <div id="picker-body"></div>
   </div>
-  <dialog id="flight-details-dialog" aria-labelledby="flight-details-title">
+  <dialog id="flight-details-dialog" class="flight-side-panel" aria-labelledby="flight-details-title">
     <header class="flight-details-heading">
       <h2 id="flight-details-title" data-i18n>Flight Details</h2>
       <button type="button" class="flight-details-close" data-close data-i18n-aria aria-label="Close" autofocus>
@@ -306,24 +308,6 @@
       </button>
     </header>
     <div id="flight-details-body"></div>
-  </dialog>
-  <dialog id="fare-rules-dialog" aria-labelledby="fare-rules-title">
-    <header class="flight-details-heading">
-      <h2 id="fare-rules-title" data-i18n>Fare rules</h2>
-      <button type="button" class="flight-details-close" data-close data-i18n-aria aria-label="Close" autofocus>
-        <img class="ink-icon" src="assets/icons/close.svg" alt="">
-      </button>
-    </header>
-    <div class="fare-rules-meta">
-      <strong id="fare-rules-airline"></strong>
-      <div><img class="ink-icon" src="assets/icons/calendar-month.svg" alt=""><time id="fare-rules-date"></time></div>
-    </div>
-    <div id="fare-rules-routes" role="group" aria-label="Flight direction" data-i18n-aria></div>
-    <div class="fare-rules-note">
-      <h3 data-i18n>Before you confirm</h3>
-      <p data-i18n>Fare rules follow the airline’s conditions and may vary by fare type. Review the applicable rules before confirming your booking.</p>
-    </div>
-    <div id="fare-rules-content"></div>
   </dialog>
   <dialog id="info-dialog" aria-labelledby="info-title">
     <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>

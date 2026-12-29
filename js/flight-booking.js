@@ -26,6 +26,7 @@
     onSearchAgain: () => refreshFlightSearch(request, resultPreferences),
     onCancel: () => location.replace(searchUrl),
   });
+  const showFareRules = mountFareRulesPanel();
   let money, timerId, reference;
   const receiptKey = "popular.demoBooking." + location.search;
   if (fare) {
@@ -42,6 +43,7 @@
   function showOutcome() {
     clearInterval(timerId);
     if ($("#info-dialog").open) $("#info-dialog").close();
+    if ($("#fare-rules-dialog").open) $("#fare-rules-dialog").close();
     $("#booking-content").hidden = $("#timer").hidden = true;
     outcome.hidden = false;
     const message = reference ? "Demo booking confirmed" : fare ? "Offer expired" : "This offer is unavailable.";
@@ -241,10 +243,17 @@
     $("#total").textContent = money(fare.price);
   }
 
-  $("#rules").addEventListener("click", () => {
-    $("#info-title").textContent = flightText("Fare rules");
-    $("#info-body").replaceChildren(...bookingFareRuleElements(fare, money, { showName: true }));
-    $("#info-dialog").showModal();
+  $("#rules").addEventListener("click", event => {
+    if (!offerActive()) { showOutcome(); return; }
+    const format = fare.legs
+      ? new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" }).format
+      : money;
+    showFareRules(match.itinerary, request.trip, event.currentTarget, index => {
+      const plan = fare.legs?.[index] ?? fare;
+      const penalties = document.createDocumentFragment();
+      penalties.append(flightElement("h4", fareName(plan)), renderFareTermList(bookingFareRules(plan, format)));
+      return penalties;
+    });
   });
   const callingCode = $("#calling-code");
   function updateCallingFlag() {
