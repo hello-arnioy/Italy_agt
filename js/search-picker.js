@@ -345,6 +345,7 @@ class FlightSearchPicker {
   calendarContent({
     value, start = value, end, min, max, viewDate, openOnToday = false,
     twoMonths = false, selectReturn = false, onRangeSelect, onSelect,
+    rangeStartPrompt = "Select departure date", rangeEndPrompt = "Select return date",
   }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
@@ -437,7 +438,7 @@ class FlightSearchPicker {
         );
       }
       if (onRangeSelect) {
-        rangePrompt.textContent = flightText(choosingReturn ? "Select return date" : "Select departure date");
+        rangePrompt.textContent = flightText(choosingReturn ? rangeEndPrompt : rangeStartPrompt);
       }
       const labels = [];
       for (let offset = 0; offset < (twoMonths ? 2 : 1); offset++) {

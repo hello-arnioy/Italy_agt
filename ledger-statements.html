@@ -8,16 +8,16 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=wide-workspace">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-account">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-date-range">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
-  <script src="js/flight-language.js?v=ledger-account" defer></script>
-  <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
+  <script src="js/flight-language.js?v=ledger-date-range" defer></script>
+  <script src="js/search-picker.js?v=ledger-date-range" defer></script>
   <script src="js/workspace-sidebar.js?v=ledger-account" defer></script>
   <script src="js/flight-workspace.js?v=company-super-admin" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=ledger-account" defer></script>
+  <script src="js/ledger-statements.js?v=ledger-date-range" defer></script>
 </head>
 <body class="payments-page ledger-page">
   <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
@@ -76,16 +76,15 @@
             <span class="visually-hidden" data-i18n>Search transactions</span>
             <input id="ledger-query" type="search" autocomplete="off" placeholder="Search transactions">
           </label>
-          <select id="ledger-type" aria-label="Transaction Type" data-i18n-aria>
-            <option value="" data-i18n>All transactions</option>
-            <option value="payment" data-i18n>Payments</option>
-            <option value="ticket-charge" data-i18n>Ticket charges</option>
-            <option value="refund" data-i18n>Refunds</option>
-          </select>
-          <label class="ledger-date"><span data-i18n>From date</span><input id="ledger-from" type="date"></label>
-          <label class="ledger-date"><span data-i18n>To date</span><input id="ledger-to" type="date"></label>
+          <div class="ledger-date-range">
+            <button id="ledger-range" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+              <span id="ledger-range-label"></span><img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
+            </button>
+            <button id="clear-ledger-range" type="button" class="symbol-action" aria-label="Clear date range" data-i18n-aria hidden>
+              <img class="ink-icon" src="assets/icons/close.svg" alt="">
+            </button>
+          </div>
         </form>
-        <p id="ledger-range-error" class="error" role="alert" data-i18n hidden>Choose a to date on or after the from date.</p>
         <p id="ledger-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="ledger-table" role="region" aria-labelledby="ledger-history-title" tabindex="0" hidden>
           <table>

@@ -5,9 +5,8 @@
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const form = $("#ledger-filters");
   const query = $("#ledger-query");
-  const transactionType = $("#ledger-type");
-  const from = $("#ledger-from");
-  const to = $("#ledger-to");
+  const rangeButton = $("#ledger-range");
+  const clearRange = $("#clear-ledger-range");
   const viewport = $("#ledger-table");
   const mobileHistory = $("#ledger-mobile-history");
   const hint = $("#ledger-table-hint");
@@ -42,6 +41,8 @@
   let filtered = [];
   let page = 1;
   let pageSize = PAYMENT_PAGE_SIZES[0];
+  let startDate = "";
+  let endDate = "";
   let money;
 
   function updateScrollHint() {
@@ -54,9 +55,8 @@
   observer.observe(viewport);
   observer.observe(viewport.querySelector("table"));
 
-  function renderSummary(period, startDate, invalid) {
-    $("#ledger-summary").hidden = invalid;
-    if (invalid) return;
+  function renderSummary(period) {
+    $("#ledger-summary").hidden = false;
     const opening = records.find(record => record.date < startDate)?.balance ?? 0;
     let debit = 0;
     let credit = 0;
@@ -105,24 +105,20 @@
 
   function render() {
     query.placeholder = flightText("Search transactions");
-    const startDate = from.value;
-    const endDate = to.value;
-    const invalid = Boolean(startDate && endDate && startDate > endDate);
-    $("#ledger-range-error").hidden = !invalid;
-    to.setAttribute("aria-invalid", String(invalid));
-    if (invalid) to.setAttribute("aria-describedby", "ledger-range-error");
-    else to.removeAttribute("aria-describedby");
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const period = invalid ? [] : records.filter(record =>
+    const period = records.filter(record =>
       record.date >= startDate && (!endDate || record.date <= endDate));
-    renderSummary(period, startDate, invalid);
+    renderSummary(period);
     filtered = period.filter(record =>
-      (!transactionType.value || record.type === transactionType.value) &&
       terms.every(term => [record.reference, record.bank ?? "", flightText(record.description)]
         .some(value => value.toLocaleLowerCase().includes(term))));
     const date = new Intl.DateTimeFormat(flightLocale(), {
       day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
     });
+    const rangeLabel = startDate ? date.formatRange(new Date(startDate), new Date(endDate)) : flightText("Select date range");
+    $("#ledger-range-label").textContent = rangeLabel;
+    rangeButton.setAttribute("aria-label", startDate ? `${flightText("Date range")}, ${rangeLabel}` : rangeLabel);
+    clearRange.hidden = !startDate;
     const total = filtered.length;
     const pages = Math.ceil(total / pageSize);
     page = Math.min(page, Math.max(1, pages));
@@ -140,7 +136,7 @@
       return row;
     }));
     mobileHistory.hidden = viewport.hidden = exportButton.disabled = !total;
-    $("#ledger-empty").hidden = invalid || total > 0;
+    $("#ledger-empty").hidden = total > 0;
     $("#ledger-count").textContent = total
       ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
       : flightText("{count} transactions", { count: 0 });
@@ -161,6 +157,30 @@
 
   form.addEventListener("input", applyFilters);
   form.addEventListener("submit", event => event.preventDefault());
+  rangeButton.addEventListener("click", () => {
+    if (picker.anchor === rangeButton) {
+      picker.close(true);
+      return;
+    }
+    picker.calendar(rangeButton, {
+      title: flightText("Date range"),
+      start: startDate, end: endDate, value: startDate, viewDate: records[0]?.date,
+      twoMonths: matchMedia("(min-width: 701px)").matches,
+      rangeStartPrompt: "Select start date", rangeEndPrompt: "Select end date",
+      onRangeSelect(from, to) {
+        startDate = from;
+        endDate = to;
+        picker.close(true);
+        applyFilters();
+      },
+    });
+  });
+  clearRange.addEventListener("click", () => {
+    if (picker.anchor === rangeButton) picker.close();
+    startDate = endDate = "";
+    applyFilters();
+    rangeButton.focus({ preventScroll: true });
+  });
   sizeButton.addEventListener("click", () => {
     if (picker.anchor === sizeButton) {
       picker.close(true);
