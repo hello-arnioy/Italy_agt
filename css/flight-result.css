@@ -56,7 +56,7 @@
 .is-finding-flights .result-ready { display: none; }
 
 .result-loading-heading > div { width: min(60%, 25rem); }
-.result-loading-list { display: grid; min-width: 0; gap: 1rem; }
+.result-loading-list, .result-loading-cards { display: grid; min-width: 0; gap: 1rem; }
 .result-loading-list .loading-map { height: clamp(8rem, 20dvh, 13rem); }
 .result-loading-panel { display: grid; gap: 1rem; padding: 1rem; background: var(--paper); }
 .result-loading-filters span:first-child { width: 100%; height: 2.5rem; }

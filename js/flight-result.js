@@ -1323,7 +1323,24 @@
   }
 
   if (searching) {
-    document.addEventListener("flight-search-animation-end", revealResults, { once: true });
+    const placeholders = $(".result-loading-cards");
+    const card = placeholders.firstElementChild;
+
+    function fillLoadingCards() {
+      const gap = parseFloat(getComputedStyle(placeholders).rowGap);
+      const cardHeight = card.getBoundingClientRect().height;
+      const availableHeight = innerHeight - placeholders.getBoundingClientRect().top - scrollY;
+      const count = Math.max(2, Math.ceil((availableHeight + gap) / (cardHeight + gap)));
+      if (placeholders.childElementCount === count) return;
+      placeholders.replaceChildren(card, ...Array.from({ length: count - 1 }, () => card.cloneNode(true)));
+    }
+
+    fillLoadingCards();
+    window.addEventListener("resize", fillLoadingCards);
+    document.addEventListener("flight-search-animation-end", () => {
+      window.removeEventListener("resize", fillLoadingCards);
+      revealResults();
+    }, { once: true });
   } else {
     revealResults();
   }

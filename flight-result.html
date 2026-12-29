@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/flight-loading.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-result.css?v=compact-search-map">
+  <link rel="stylesheet" href="css/flight-loading.css?v=visible-route">
+  <link rel="stylesheet" href="css/flight-result.css?v=full-loading-cards">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -30,7 +30,7 @@
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=compact-search-map" defer></script>
+  <script src="js/flight-result.js?v=full-loading-cards" defer></script>
   <script src="js/flight-loading.js?v=compact-search-map" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -79,11 +79,10 @@
             <div class="result-loading-list">
               <div id="loading-map" class="loading-map"></div>
               <div class="result-loading-toolbar"><span></span><span></span></div>
-              <div class="result-loading-card result-loading-panel">
-                <span></span><div><span></span><span></span><span></span></div><span></span>
-              </div>
-              <div class="result-loading-card result-loading-panel">
-                <span></span><div><span></span><span></span><span></span></div><span></span>
+              <div class="result-loading-cards">
+                <div class="result-loading-card result-loading-panel">
+                  <span></span><div><span></span><span></span><span></span></div><span></span>
+                </div>
               </div>
             </div>
           </div>
