@@ -298,7 +298,7 @@
       announce(() => ({
         title: t("New fare held"),
         detail: t("{amount} is held until {time}. Issue the ticket before then.", { amount: money(record.pricing.total), time: time(record.expires) }),
-      }));
+      }), { autoDismiss: true });
     }, {
       dismiss: "Not now", proceed: change ? "Accept new price" : "Hold this fare",
       summary: [["Previous price", money(before)], ["New price", money(after)],
