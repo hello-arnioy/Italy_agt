@@ -2,6 +2,7 @@
 
 const POPULAR_TRAVELS_ACCOUNT = Object.freeze({
   name: "Popular Travels",
+  profileName: "ArghyaRaj Niloy",
   username: "popular.admin",
   type: "Company office",
   role: "Super Admin",
@@ -72,10 +73,84 @@ function openWorkspaceRecord(dialog) {
   dialog.scrollTop = 0;
 }
 
+function mountProfileMenu(picker, organization, showInfo) {
+  const profileButton = document.querySelector('[data-info="profile"]');
+  const profileMenu = flightElement("div", "", "profile-menu");
+  profileMenu.id = "profile-menu";
+  profileMenu.popover = "auto";
+  profileMenu.setAttribute("role", "group");
+  profileMenu.setAttribute("aria-labelledby", "profile-menu-name");
+  const profileName = flightElement("p", organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName, "profile-menu-name");
+  profileName.id = "profile-menu-name";
+  profileMenu.append(profileName);
+
+  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  const profileActions = [
+    ["Profile Settings", "account-circle", () => {
+      const content = document.createDocumentFragment();
+      for (const line of [profileName.textContent, organization.role, organization.office]) {
+        content.append(flightElement("p", flightText(line)));
+      }
+      if (organization.usersHref !== null) {
+        const link = flightElement("a", flightText("Users"));
+        link.href = organization.usersHref ?? (demo ? "users.html?demo=1" : "users.html");
+        const row = document.createElement("p");
+        row.append(link);
+        content.append(row);
+      }
+      showInfo("Profile Settings", content);
+    }],
+    ["Password & security", "shield", () => showInfo("Password & security",
+      flightElement("p", flightText("Password settings are unavailable in this demo.")))],
+    ["Log out", "log-out", () => {
+      if (demo) location.assign("dashboard.html");
+      else showInfo("Log out", flightElement("p", flightText("There is no active sign-in session.")));
+    }],
+  ];
+  for (const [label, icon, action] of profileActions) {
+    const button = flightElement("button", "", "profile-menu-option");
+    button.type = "button";
+    const symbol = flightElement("span", "", "profile-menu-icon");
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.style.setProperty("--profile-icon", `var(--symbol-${icon})`);
+    const caption = flightElement("span", label);
+    caption.setAttribute("data-i18n", "");
+    button.append(symbol, caption);
+    button.addEventListener("click", () => {
+      profileMenu.hidePopover();
+      profileButton.focus({ preventScroll: true });
+      action();
+    });
+    profileMenu.append(button);
+  }
+  profileButton.after(profileMenu);
+  profileButton.setAttribute("popovertarget", profileMenu.id);
+  profileButton.setAttribute("aria-controls", profileMenu.id);
+  profileButton.setAttribute("aria-expanded", "false");
+  profileButton.addEventListener("click", () => picker.close());
+  function positionProfileMenu() {
+    if (!profileMenu.matches(":popover-open")) return;
+    const bounds = profileButton.getBoundingClientRect();
+    const edge = 8;
+    const viewport = document.documentElement;
+    const left = Math.max(edge, Math.min(bounds.right, viewport.clientWidth - edge) - profileMenu.offsetWidth);
+    const top = Math.max(edge, Math.min(bounds.bottom + edge, viewport.clientHeight - profileMenu.offsetHeight - edge));
+    profileMenu.style.left = `${left}px`;
+    profileMenu.style.top = `${top}px`;
+  }
+  profileMenu.addEventListener("toggle", () => {
+    profileButton.setAttribute("aria-expanded", String(profileMenu.matches(":popover-open")));
+    positionProfileMenu();
+  });
+  window.addEventListener("resize", positionProfileMenu);
+  window.addEventListener("scroll", positionProfileMenu, { passive: true, capture: true });
+}
+
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization = POPULAR_TRAVELS_ACCOUNT }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const sidebar = mountWorkspaceSidebar(picker, showInfo, organization);
+  mountProfileMenu(picker, organization, showInfo);
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
@@ -99,23 +174,13 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
       "Search for flights by route, dates, and travelers. Compare fares and baggage allowances before selecting a flight.",
       "Find an existing reservation with Search PNR in the sidebar."],
     notifications: ["Notifications", "You have no new notifications."],
-    profile: [organization.name, organization.role, organization.office],
   };
 
-  for (const button of $$("[data-info]")) {
+  for (const button of $$('[data-info]:not([data-info="profile"])')) {
     button.addEventListener("click", () => {
       const [title, ...paragraphs] = messages[button.dataset.info];
       const content = document.createDocumentFragment();
       for (const paragraph of paragraphs) content.append(flightElement("p", flightText(paragraph)));
-      if (button.dataset.info === "profile" && organization?.usersHref !== null) {
-        const users = flightElement("a", flightText("Users"));
-        const params = new URLSearchParams();
-        if (new URLSearchParams(location.search).get("demo") === "1") params.set("demo", "1");
-        users.href = organization?.usersHref ?? (params.size ? `users.html?${params}` : "users.html");
-        const link = document.createElement("p");
-        link.append(users);
-        content.append(link);
-      }
       showInfo(title, content);
     });
   }

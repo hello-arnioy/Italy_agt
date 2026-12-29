@@ -132,12 +132,12 @@
 }
 .booking-page .fare-group-heading { margin-bottom: 1.25rem; font-size: var(--text-lg); font-weight: 700; text-transform: uppercase; }
 .fare-group-amount { margin-inline-start: auto; text-align: right; font-family: var(--mono); }
-.fare-component { margin-bottom: .55rem; color: var(--muted); font-size: var(--text-base); }
+.fare-component { margin-bottom: .55rem; color: var(--muted); font-size: var(--text-md); }
 .fare-group .unit {
   border-top: 1px dashed var(--line);
   padding-top: .7rem;
   color: var(--body-ink);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: .1em;
 }
