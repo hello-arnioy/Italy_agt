@@ -211,28 +211,40 @@
   }
 
   let notice;
+  let noticeTimeout;
+  function dismissNotice() {
+    clearTimeout(noticeTimeout);
+    notice = null;
+    renderNotice();
+  }
+
   function renderNotice() {
     const target = $("#booking-notice");
     if (!notice) { target.replaceChildren(); return; }
-    const { title, detail, links = [] } = notice();
+    const { title, detail, links = [] } = notice.build();
     const copy = flightElement("div", "");
     copy.append(flightElement("strong", title), flightElement("p", detail));
-    const close = flightElement("button", "", "symbol-action");
-    close.type = "button";
-    close.setAttribute("aria-label", t("Close"));
-    close.append(flightIcon("close", "ink-icon"));
-    close.addEventListener("click", () => { notice = null; renderNotice(); });
     target.replaceChildren(copy, ...links.map(([label, href]) => {
       const link = flightElement("a", t(label));
       link.href = href;
       return link;
-    }), close);
+    }));
+    if (!notice.autoDismiss) {
+      const close = flightElement("button", "", "symbol-action");
+      close.type = "button";
+      close.setAttribute("aria-label", t("Close"));
+      close.append(flightIcon("close", "ink-icon"));
+      close.addEventListener("click", dismissNotice);
+      target.append(close);
+    }
   }
-  function announce(build) {
-    notice = build;
+  function announce(build, { autoDismiss = false } = {}) {
+    clearTimeout(noticeTimeout);
+    notice = { build, autoDismiss };
     renderNotice();
     scrollTo({ top: 0 });
-    $("#booking-notice").focus({ preventScroll: true });
+    if (autoDismiss) noticeTimeout = setTimeout(dismissNotice, 30_000);
+    else $("#booking-notice").focus({ preventScroll: true });
   }
 
   const balanceCents = euros => Math.round(euros * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100);
@@ -495,7 +507,7 @@
     announce(() => ({
       title: t("Booking confirmed · PNR {reference}", { reference: record.reference }),
       detail: t("Issue the ticket by {time} to keep this fare.", { time: time(record.expires) }),
-    }));
+    }), { autoDismiss: true });
   }
   if (record?.status === "Booked" && ["issue", "requote"].includes(requestedAction)) actions[requestedAction]();
   if (record && ["change", "refund"].includes(requestedAction)) actions[requestedAction]();

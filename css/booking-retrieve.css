@@ -1,6 +1,7 @@
 .retrieve-page { --booking-header-height: 4.5rem; --retrieve-table-head: var(--table-head); --retrieve-border: #e5e5e5; }
 [data-theme="dark"] .retrieve-page { --retrieve-border: var(--line); }
 .retrieve-page main { padding-block: 1.75rem 0; }
+.retrieve-page main:has(.booking-notice:empty + .retrieve-layout:not([hidden])) { padding-block-start: 32px; }
 .retrieve-layout { display: grid; gap: 1rem; }
 .retrieve-page .retrieve-layout :is(h1,h2), .retrieve-page #booking-list h1 {
   font: 600 var(--text-xl)/1.4 "Plus Jakarta Sans", sans-serif;
@@ -15,7 +16,7 @@
   gap: .625rem;
   flex-wrap: wrap;
 }
-.retrieve-toolbar { justify-content: space-between; margin-bottom: 1rem; }
+.retrieve-toolbar { justify-content: space-between; margin-block-end: calc(20px - 1rem); }
 .retrieve-toolbar button {
   display: inline-flex;
   align-items: center;
@@ -112,7 +113,8 @@
   vertical-align: middle;
 }
 .retrieve-thanks { font-size: var(--text-md); line-height: 1.25rem; font-weight: 500; }
-.booking-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block-end: 1rem; padding: 1rem 4rem 1rem 1.25rem; border-inline-start: .25rem solid var(--status-positive-ink); background: var(--status-positive-bg); }
+.booking-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block-end: 32px; padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--status-positive-ink); background: var(--status-positive-bg); }
+.booking-notice:has(> .symbol-action) { padding-inline-end: 4rem; }
 .booking-notice:focus { outline: none; }
 .booking-notice:empty { display: none; }
 .booking-notice > div { flex: 1 1 16rem; min-width: 0; }
@@ -168,7 +170,7 @@
 .retrieve-feedback { margin-top: .75rem; }
 @media (max-width: 700px) {
   .retrieve-layout .booking-card:has(.reservation-meta) { order: -1; }
-  .retrieve-toolbar { margin-bottom: 0; }
+  .retrieve-toolbar { margin-block-start: calc(32px - 1rem); }
   .reservation-meta { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
   .retrieve-details { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .booking-action-bar { flex-wrap: wrap; margin-inline: -.5rem; padding: .75rem; }
