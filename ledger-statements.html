@@ -8,7 +8,7 @@
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=sidebar-agency-logo">
   <link rel="stylesheet" href="css/flight-search.css?v=shared-calendar-popup">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-table-style">
+  <link rel="stylesheet" href="css/payments.css?v=ledger-heading-spacing">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=navbar-guide" defer></script>
   <script src="js/flight-language.js?v=ledger-ticket-columns" defer></script>
@@ -38,7 +38,7 @@
         </div>
       </header>
       <main id="main" aria-labelledby="ledger-title">
-        <header class="payments-heading">
+        <header id="ledger-history-title" class="payments-heading">
           <div>
             <h1 id="ledger-title" data-i18n>Ledger and statements</h1>
             <p data-i18n>View transaction history and export a statement for a date range.</p>
@@ -47,7 +47,6 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export statement</span>
           </button>
         </header>
-        <h2 id="ledger-history-title" class="ledger-history-title" data-i18n>Transaction history</h2>
         <form id="ledger-filters" class="payment-filters ledger-filters" role="search">
           <label class="payment-search">
             <img class="ink-icon" src="assets/icons/search.svg" alt="">
@@ -64,7 +63,7 @@
           </div>
         </form>
         <p id="ledger-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
-        <div id="ledger-table" role="region" aria-labelledby="ledger-history-title" tabindex="0" hidden>
+        <div id="ledger-table" role="region" aria-label="Transaction history" data-i18n-aria tabindex="0" hidden>
           <table>
             <thead><tr>
               <th scope="col" aria-sort="ascending" data-i18n>Date</th>

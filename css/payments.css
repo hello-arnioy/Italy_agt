@@ -265,7 +265,6 @@
 #ledger-table .ledger-money { text-align: end; }
 #ledger-table .ledger-payment-detail { white-space: normal; }
 #ledger-history-title { scroll-margin-block-start: 5.5rem; }
-.ledger-history-title { margin-block-end: .85rem; font-size: 1.2rem; }
 .ledger-mobile-history { display: none; }
 @media (max-width: 700px) {
   :is(#ledger-table, #ledger-table-hint) { display: none; }
