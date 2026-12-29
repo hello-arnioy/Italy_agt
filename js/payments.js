@@ -3,7 +3,6 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const statuses = ["Approved", "Pending", "Rejected"];
-  const pageSizes = [10, 25, 50, 100];
   const records = samplePayments();
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const form = $("#payment-filters");
@@ -22,7 +21,7 @@
     { key: "received", label: "Receiving Date", input: $("#receiving-date"), value: "" },
   ];
   let status = "";
-  let pageSize = pageSizes[0];
+  let pageSize = PAYMENT_PAGE_SIZES[0];
   let page = 1;
   let filtered = [];
   let openDisclosure = null;
@@ -41,21 +40,6 @@
   const tableObserver = new ResizeObserver(updateScrollHint);
   tableObserver.observe(viewport);
   tableObserver.observe(viewport.querySelector("table"));
-
-  function pageButton(target, label, direction) {
-    const button = flightElement("button", direction ? "" : String(target));
-    button.type = "button";
-    button.setAttribute("aria-label", label);
-    if (direction) button.dataset.direction = direction;
-    if (target === page) button.setAttribute("aria-current", "page");
-    button.disabled = target < 1 || target > Math.ceil(filtered.length / pageSize);
-    button.addEventListener("click", () => {
-      page = target;
-      render();
-      pagination.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
-    });
-    return button;
-  }
 
   function setDetailsOpen(disclosure, open) {
     disclosure.button.setAttribute("aria-expanded", String(open));
@@ -168,16 +152,10 @@
     $("#payment-count").textContent = total
       ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
       : flightText("0 payments");
-    pagination.hidden = pages < 2;
-    pagination.replaceChildren();
-    if (pages > 1) {
-      const first = Math.max(1, Math.min(page - 1, pages - 3));
-      pagination.append(pageButton(page - 1, flightText("Previous page"), "previous"));
-      for (let number = first; number <= Math.min(first + 3, pages); number++) {
-        pagination.append(pageButton(number, flightText("Page {page}", { page: number })));
-      }
-      pagination.append(pageButton(page + 1, flightText("Next page"), "next"));
-    }
+    renderPaymentPages(pagination, page, pages, target => {
+      page = target;
+      render();
+    });
     updateScrollHint();
   }
 
@@ -205,7 +183,7 @@
   }
   bindOptions(statusButton, "Payment status (all)", [["", "Payment status (all)"],
     ...statuses.map(value => [value, value])], () => status, value => { status = value; });
-  bindOptions(sizeButton, "Per page", pageSizes.map(value => [value, String(value)]),
+  bindOptions(sizeButton, "Per page", PAYMENT_PAGE_SIZES.map(value => [value, String(value)]),
     () => pageSize, value => { pageSize = value; });
 
   for (const filter of dates) {

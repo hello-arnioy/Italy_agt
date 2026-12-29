@@ -496,6 +496,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Clear payment date": "Cancella la data di pagamento",
   "Clear receiving date": "Cancella la data di ricezione",
   "Payment pages": "Pagine dei pagamenti",
+  "Transaction pages": "Pagine delle transazioni",
   "0 payments": "0 pagamenti",
   "No payments match your filters.": "Nessun pagamento corrisponde ai filtri.",
   "{agency}, payment {reference}": "{agency}, pagamento {reference}",

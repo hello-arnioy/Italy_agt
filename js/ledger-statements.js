@@ -10,6 +10,8 @@
   const to = $("#ledger-to");
   const viewport = $("#ledger-table");
   const hint = $("#ledger-table-hint");
+  const pagination = $("#ledger-pages");
+  const sizeButton = $("#ledger-page-size");
   const exportButton = $("#export-statement");
   const columns = [...viewport.querySelectorAll("th")].map(header => header.textContent);
   const payments = samplePayments().filter(record => record.status === "Approved")
@@ -37,6 +39,8 @@
       return { ...record, date: record.postedAt.slice(0, 10), balance };
     }).reverse();
   let filtered = [];
+  let page = 1;
+  let pageSize = PAYMENT_PAGE_SIZES[0];
   let money;
 
   function updateScrollHint() {
@@ -65,7 +69,12 @@
     const date = new Intl.DateTimeFormat(flightLocale(), {
       day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
     });
-    $("#ledger-rows").replaceChildren(...filtered.map(record => {
+    const total = filtered.length;
+    const pages = Math.ceil(total / pageSize);
+    page = Math.min(page, Math.max(1, pages));
+    const start = (page - 1) * pageSize;
+    const visible = filtered.slice(start, start + pageSize);
+    $("#ledger-rows").replaceChildren(...visible.map(record => {
       const row = document.createElement("tr");
       const amount = cents => money(cents / 100);
       for (const value of [date.format(new Date(record.date)), record.reference,
@@ -75,15 +84,41 @@
       }
       return row;
     }));
-    viewport.hidden = exportButton.disabled = !filtered.length;
-    $("#ledger-empty").hidden = invalid || filtered.length > 0;
-    $("#ledger-count").textContent = flightText(filtered.length === 1 ? "{count} transaction" : "{count} transactions",
-      { count: new Intl.NumberFormat(flightLocale()).format(filtered.length) });
+    viewport.hidden = exportButton.disabled = !total;
+    $("#ledger-empty").hidden = invalid || total > 0;
+    $("#ledger-count").textContent = total
+      ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
+      : flightText("{count} transactions", { count: 0 });
+    sizeButton.textContent = String(pageSize);
+    renderPaymentPages(pagination, page, pages, target => {
+      page = target;
+      render();
+      viewport.scrollTop = 0;
+    });
     updateScrollHint();
   }
 
-  form.addEventListener("input", render);
+  function applyFilters() {
+    page = 1;
+    render();
+    viewport.scrollTop = 0;
+  }
+
+  form.addEventListener("input", applyFilters);
   form.addEventListener("submit", event => event.preventDefault());
+  sizeButton.addEventListener("click", () => {
+    if (picker.anchor === sizeButton) {
+      picker.close(true);
+      return;
+    }
+    picker.preferences(sizeButton, flightText("Per page"),
+      PAYMENT_PAGE_SIZES.map(value => ({ value, label: String(value) })), pageSize, value => {
+        picker.close(true);
+        pageSize = value;
+        applyFilters();
+      });
+    picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
   exportButton.addEventListener("click", () => {
     const amount = cents => `EUR ${(cents / 100).toFixed(2)}`;
     const statement = filtered.map(record => [record.date, record.reference,
