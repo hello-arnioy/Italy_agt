@@ -1335,10 +1335,35 @@
       placeholders.replaceChildren(card, ...Array.from({ length: count - 1 }, () => card.cloneNode(true)));
     }
 
-    fillLoadingCards();
-    window.addEventListener("resize", fillLoadingCards);
+    const filterPlaceholders = $(".result-loading-filters");
+    const filterRows = [...filterPlaceholders.children];
+    const repeatFilterRow = $("[data-repeat-filter-placeholder]", filterPlaceholders);
+
+    function fillLoadingFilters() {
+      let extraRows = 0;
+      if (stickyFiltersLayout.matches) {
+        const style = getComputedStyle(filterPlaceholders);
+        const lastRowBottom = filterRows.at(-1).getBoundingClientRect().bottom;
+        const availableHeight = innerHeight - scrollY - lastRowBottom - parseFloat(style.paddingBlockEnd);
+        const rowHeight = repeatFilterRow.getBoundingClientRect().height + parseFloat(style.rowGap);
+        extraRows = Math.max(0, Math.ceil(availableHeight / rowHeight));
+      }
+      if (filterPlaceholders.childElementCount === filterRows.length + extraRows) return;
+      filterPlaceholders.replaceChildren(
+        ...filterRows,
+        ...Array.from({ length: extraRows }, () => repeatFilterRow.cloneNode(true))
+      );
+    }
+
+    function fillLoadingPlaceholders() {
+      fillLoadingCards();
+      fillLoadingFilters();
+    }
+
+    fillLoadingPlaceholders();
+    window.addEventListener("resize", fillLoadingPlaceholders);
     document.addEventListener("flight-search-animation-end", () => {
-      window.removeEventListener("resize", fillLoadingCards);
+      window.removeEventListener("resize", fillLoadingPlaceholders);
       revealResults();
     }, { once: true });
   } else {
