@@ -51,7 +51,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
     departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
   };
-  let sort = "created";
+  let sort = "deadline";
   let direction = sortFields[sort].direction;
   let exportRows = [];
   const missing = "—";
@@ -239,8 +239,7 @@ function setupBookingList(unavailable, picker, duplicates) {
   function render() {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
-    sortButton.textContent = sort === "created" ? flightText("Default")
-      : flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
+    sortButton.textContent = flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
     for (const button of sortHeaders) {
       if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
       else button.closest("th").removeAttribute("aria-sort");
@@ -375,9 +374,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       picker.close(true);
       return;
     }
-    const options = Object.entries(sortFields).map(([value, field]) => ({
-      value, label: flightText(value === "created" ? "Default" : field.label),
-    }));
+    const options = Object.entries(sortFields).map(([value, field]) => ({ value, label: flightText(field.label) }));
     openBookingFilter({ anchor: sortButton, title: "Sort bookings", value: sort }, options, setSort);
   });
   exportButton.addEventListener("click", () => {
