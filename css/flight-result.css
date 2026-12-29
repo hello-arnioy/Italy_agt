@@ -57,9 +57,8 @@
 
 .result-loading-heading > div { width: min(60%, 25rem); }
 .result-loading-list, .result-loading-cards { display: grid; min-width: 0; gap: 1rem; }
-.result-loading-list .loading-map { height: clamp(10rem, 26dvh, 17rem); }
+.result-loading-list .loading-map { height: clamp(12rem, 32dvh, 21rem); }
 .result-loading-panel { display: grid; gap: 1rem; padding: 1rem; background: var(--paper); }
-.result-loading-filters span:first-child { width: 100%; height: 2.5rem; }
 .result-loading-toolbar,
 .result-loading-card > div { display: flex; justify-content: space-between; gap: .75rem; }
 .result-loading-card > div { margin-block: .75rem; }
@@ -70,6 +69,27 @@
   animation: result-placeholder-pulse 1.6s ease-in-out infinite alternate;
 }
 .result-loading span:where(:nth-child(even)) { width: 64%; }
+.result-loading-filters { align-self: stretch; align-content: space-between; }
+.result-loading-filter-group {
+  display: grid;
+  gap: .75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--faint-line);
+}
+.result-loading-filters .result-loading-filter-control { width: 100%; height: 2.5rem; }
+.result-loading-filters .result-loading-filter-label { width: 55%; height: 1rem; }
+.result-loading-filter-options { display: grid; gap: .85rem; padding-inline-start: 1.25rem; }
+.result-loading-filter-options span { position: relative; }
+.result-loading-filter-options span::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1.25rem;
+  width: .8rem;
+  height: .8rem;
+  background: inherit;
+}
+.result-loading-filter-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.result-loading-filter-chips span { width: 100%; height: 1.75rem; }
 .result-loading-heading > div span:first-child { height: 1.5rem; margin-bottom: .75rem; }
 .result-loading-heading > span:last-child { width: min(30%, 11rem); height: 2.75rem; }
 .result-loading-toolbar span:first-child { width: 32%; }
@@ -81,9 +101,11 @@
   .result-loading span { animation: none; }
 }
 @media (max-width: 700px) {
-  .result-loading-list .loading-map { height: clamp(9rem, 24dvh, 14rem); }
+  .result-loading-list .loading-map { height: clamp(10rem, 28dvh, 16rem); }
   .result-loading-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-  .result-loading-filters span:nth-child(n + 3) { display: none; }
+  .result-loading-filter-group { display: none; }
+  .result-loading-filter-group:first-of-type { display: block; padding: 0; border: 0; }
+  .result-loading-filter-group:first-of-type > :not(.result-loading-filter-control) { display: none; }
 }
 #fare-calendar {
   min-width: 0;

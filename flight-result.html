@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=flight-map-contrast">
-  <link rel="stylesheet" href="css/flight-result.css?v=flight-map-contrast">
+  <link rel="stylesheet" href="css/flight-result.css?v=filter-skeletons">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -31,7 +31,7 @@
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/flight-result.js?v=full-loading-cards" defer></script>
-  <script src="js/flight-loading.js?v=compact-search-map" defer></script>
+  <script src="js/flight-loading.js?v=larger-plane" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="flight-result-page">
@@ -74,7 +74,24 @@
           <p id="loading-status" class="visually-hidden" role="status">Finding flights…</p>
           <div class="result-layout" aria-hidden="true">
             <div class="result-loading-filters result-loading-panel">
-              <span></span><span></span><span></span><span></span><span></span>
+              <span class="result-loading-filter-control"></span>
+              <div class="result-loading-filter-group">
+                <span class="result-loading-filter-label"></span>
+                <span class="result-loading-filter-control"></span>
+                <div class="result-loading-filter-options"><span></span><span></span><span></span></div>
+              </div>
+              <div class="result-loading-filter-group">
+                <span class="result-loading-filter-label"></span>
+                <div class="result-loading-filter-options"><span></span><span></span></div>
+              </div>
+              <div class="result-loading-filter-group">
+                <span class="result-loading-filter-label"></span>
+                <div class="result-loading-filter-chips"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="result-loading-filter-group">
+                <span class="result-loading-filter-label"></span>
+                <span></span>
+              </div>
             </div>
             <div class="result-loading-list">
               <div id="loading-map" class="loading-map"></div>
