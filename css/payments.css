@@ -263,8 +263,8 @@
 .ledger-date-range button:focus-visible { outline-offset: -2px; }
 #ledger-table td:is(:first-child, :nth-child(2), :nth-last-child(-n+3)) { font-family: var(--mono); }
 #ledger-table :is(th, td):nth-last-child(-n+3) { text-align: end; }
-.ledger-sample-note { margin-block-start: .25rem; color: var(--muted); }
 .ledger-account { margin-block-end: 1.5rem; }
+#ledger-account-title { scroll-margin-block-start: 5.5rem; }
 .ledger-account-heading, .ledger-day-heading {
   display: flex;
   justify-content: space-between;

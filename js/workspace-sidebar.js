@@ -33,6 +33,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         <img class="ink-icon" src="${sidebarIcon}" alt="">
       </button>
     </div>
+    <a class="sidebar-compact-brand" href="flight-search.html" aria-label="Popular Travels &amp; Tours"></a>
     <div class="agency">
       <img alt="">
       <span><strong></strong><small data-i18n></small></span>
@@ -59,7 +60,11 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         <div><dt data-i18n>Credit limit</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.creditLimit}">€2,980.00</dd></div>
         <div><dt data-i18n>Due balance</dt><dd data-balance-amount="${WORKSPACE_ACCOUNT_BALANCE.outstanding}">€0.00</dd></div>
       </dl>
-    </section>`;
+    </section>
+    <a class="sidebar-wallet icon-button" href="ledger-statements.html${demoSuffix}#ledger-account-title"
+      aria-label="Available balance" data-i18n-aria>
+      <img class="ink-icon" src="assets/icons/payments.svg" alt="">
+    </a>`;
 
   const agencyCard = sidebar.querySelector(".agency");
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
@@ -282,6 +287,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     group.append(title);
     for (const { label, href, current, icon, id, items: children } of items) {
       const control = flightElement(href ? "a" : "button", "");
+      control.dataset.navIcon = icon;
       control.setAttribute("aria-label", label);
       control.setAttribute("data-i18n-aria", "");
       if (href) control.href = href;

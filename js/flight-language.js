@@ -42,7 +42,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Transaction history": "Storico delle transazioni",
   "Payment received": "Pagamento ricevuto",
   "No transactions match your filters.": "Nessuna transazione corrisponde ai filtri selezionati.",
-  "Sample transactions": "Transazioni di esempio",
   "Sample ledger · Opening balance zero": "Registro di esempio · Saldo iniziale zero",
   "Ticket charge": "Addebito biglietto",
   Debit: "Dare",
