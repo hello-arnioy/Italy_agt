@@ -143,6 +143,7 @@ img { display: block; max-width: 100%; }
   text-align: left;
 }
 .agency img { width: 40px; height: 40px; border-radius: 2px; }
+.sidebar-compact-brand img { width: 40px; height: 40px; border-radius: 2px; }
 .agency > span { min-width: 0; }
 .agency-menu-trigger {
   display: grid;
@@ -447,23 +448,6 @@ img { display: block; max-width: 100%; }
     width: 40px;
     height: 40px;
     margin-block: 24px 23px;
-    border-radius: 2px;
-    background: linear-gradient(#e6343a, #fa6e65);
-  }
-  .sidebar-compact-brand::before, .sidebar-compact-brand::after {
-    content: "";
-    grid-area: 1 / 1;
-    width: 30px;
-    height: 22px;
-    background: #fff;
-  }
-  .sidebar-compact-brand::before {
-    clip-path: polygon(23% 2%, 100% 2%, 91% 33%, 64% 33%, 51% 14%, 46% 14%, 55% 33%, 38% 33%,
-      29% 30%, 24% 22%, 22% 12%);
-  }
-  .sidebar-compact-brand::after {
-    clip-path: polygon(23% 45%, 32% 41%, 55% 39%, 41% 61%, 47% 61%, 64% 39%, 76% 39%, 67% 70%,
-      33% 70%, 26% 96%, 0 96%, 10% 64%, 15% 53%);
   }
   .is-collapsed :is(.sidebar-pnr, .sidebar-wallet) {
     width: 42px;
@@ -476,7 +460,6 @@ img { display: block; max-width: 100%; }
   .is-collapsed .sidebar-wallet { display: grid; flex: none; margin-top: auto; }
   .is-collapsed .sidebar-wallet:hover { background: var(--selected); }
   .is-collapsed .sidebar > .navigation {
-    --nav-icon-size: 16px;
     --nav-row-gap: 0px;
     width: 40px;
     margin: 0;
@@ -484,12 +467,6 @@ img { display: block; max-width: 100%; }
     border-top: 1px solid var(--sidebar-search-line, var(--line));
   }
   .is-collapsed .navigation > :is(a, button) { justify-content: center; min-height: 32px; padding-inline: 0; }
-  .is-collapsed .navigation [data-nav-icon="payments"] .navigation-icon {
-    mask-image: url("../assets/icons/sidebar-payment-card.svg");
-  }
-  .is-collapsed .navigation [data-nav-icon="agreement"] .navigation-icon {
-    mask-image: url("../assets/icons/sidebar-document.svg");
-  }
   :root:not([data-theme="dark"]) .is-collapsed .navigation { --selected: #fdeaea; }
 }
 [data-theme="dark"] .ink-icon { filter: invert(1); }
