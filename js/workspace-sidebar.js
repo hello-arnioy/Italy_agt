@@ -33,9 +33,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         <img class="ink-icon" src="${sidebarIcon}" alt="">
       </button>
     </div>
-    <a class="sidebar-compact-brand" href="flight-search.html" aria-label="Flight Search" data-i18n-aria>
-      <img alt="">
-    </a>
+    <a class="sidebar-compact-brand" href="flight-search.html" aria-label="Flight Search" data-i18n-aria></a>
     <div class="agency">
       <img alt="">
       <span><strong></strong><small data-i18n></small></span>
@@ -76,7 +74,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   agencyCard.querySelector("strong").textContent = organization.name;
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
   agencyCard.querySelector("img").src = organization.logo;
-  sidebar.querySelector(".sidebar-compact-brand img").src = organization.logo;
   if (companyOffice) {
     agencyTrigger.setAttribute("aria-label", "Company options");
     agencyMenu.setAttribute("aria-label", "Company options");
@@ -297,6 +294,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       if (current) control.setAttribute("aria-current", "page");
       const image = flightElement("span", "", "navigation-icon");
       image.setAttribute("aria-hidden", "true");
+      image.dataset.icon = icon;
       image.style.setProperty("--navigation-icon", `var(--symbol-${icon})`);
       const caption = flightElement("span", label, "navigation-label");
       caption.setAttribute("data-i18n", "");
