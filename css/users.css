@@ -198,7 +198,6 @@
 .user-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem 1rem; }
 .user-details dt { color: var(--muted); }
 .user-details dd { overflow-wrap: anywhere; }
-.catalog-confirmation-copy { padding-left: 1.25rem; border-left: .25rem solid var(--red); }
 .user-name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .catalog-field { display: grid; align-content: start; gap: .55rem; min-width: 0; }
 .catalog-field label, .record-image-upload h3, .catalog-station-field label { font-size: var(--text-base); font-weight: 500; }
@@ -302,28 +301,6 @@
 .catalog-station-field { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.25rem; background: var(--soft); }
 .catalog-station-field label { font-weight: 600; font-size: var(--text-base); }
 .catalog-station-field p { margin-top: .55rem; }
-.catalog-confirmation {
-  width: min(30rem, calc(100% - 2rem));
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border: 0;
-}
-.catalog-confirmation::backdrop { background: rgb(0 0 0 / 40%); }
-.catalog-confirmation-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: .5rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-.catalog-confirmation-heading h2 { font-weight: 600; font-size: var(--text-xl); }
-.catalog-confirmation-heading p { margin-top: .5rem; color: var(--muted); font-size: var(--text-base); overflow-wrap: anywhere; }
-.catalog-confirmation-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.92fr);
-  gap: .5rem;
-  padding-top: 1.25rem;
-}
 :is(#user-form-feedback, #catalog-form-feedback, .record-image-feedback) { color: var(--accent-text); font-size: var(--text-sm); }
 :is(#user-form-feedback, #catalog-form-feedback):empty { display: none; }
 #catalog-form-feedback:not(:empty), .record-image-feedback:not(:empty) { margin-top: .65rem; }

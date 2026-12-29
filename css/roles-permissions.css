@@ -102,30 +102,15 @@
 .role-bulk { margin-bottom: .75rem; font-size: var(--text-md); }
 #role-feedback:not(:empty) { margin: -1.5rem 0 1rem; color: var(--muted); font-size: var(--text-md); }
 .role-empty { padding-block: 1rem; border-block-start: 1px solid var(--line); color: var(--muted); }
-#role-assignment {
-  width: min(45.25rem, calc(100% - 2rem));
-  padding: 1.65rem 1.5rem 2rem;
-  border: 0;
-}
-#role-assignment::backdrop { background: rgb(0 0 0 / 40%); }
-.role-assignment-heading { padding-bottom: 1.35rem; border-bottom: 1px solid var(--line); }
-.role-assignment-heading h2 { font-size: var(--text-xl); font-weight: 600; }
-.role-assignment-heading h2:focus { outline: none; }
-.role-assignment-heading p { margin-top: .55rem; color: var(--muted); font-size: var(--text-base); }
-.role-assignment-field { display: grid; gap: .3rem; margin-top: 2rem; font-size: var(--text-base); font-weight: 500; }
+.role-assignment-field { display: grid; gap: .3rem; font-size: var(--text-base); font-weight: 500; }
 #role-assignment-help { margin-top: .65rem; color: var(--muted); font-size: var(--text-sm); }
 #role-assignment-help a { color: var(--ink); font-weight: 600; text-underline-offset: .15em; }
 #role-assignment .role-error:not(:empty) { margin: .75rem 0 0; }
-#role-assignment .role-actions { margin-top: 2rem; flex-wrap: wrap; }
-#role-assignment .role-actions button { min-height: 2.75rem; font-size: var(--text-base); }
-#role-assignment .primary { min-width: 10rem; }
-#role-assignment .role-outline { min-width: 6.25rem; }
-#linked-permission-dialog { width: min(34rem, calc(100% - 2rem)); }
+#linked-permission-dialog { --popup-width: 34rem; }
 #linked-permission-dialog h3 { margin-top: .75rem; font-size: var(--text-md); }
 #linked-permission-dialog ul { margin: .75rem 0 1.25rem; padding-inline-start: 1.3rem; font-size: var(--text-md); }
 #linked-permission-dialog li { padding-block: .35rem; overflow-wrap: anywhere; }
 #linked-permission-dialog li + li { border-top: 1px solid var(--line); }
-#linked-permission-dialog .role-actions { flex-wrap: wrap; }
 .role-error { color: var(--accent-text); font-size: var(--text-md); }
 .role-error:empty { display: none; }
 #role-form {

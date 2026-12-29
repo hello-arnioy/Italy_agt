@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#ffffff">
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
-  <link rel="stylesheet" href="css/users.css?v=type-scale">
-  <link rel="stylesheet" href="css/workspace-setup.css?v=type-scale">
+  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/users.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/workspace-setup.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=clear-form" defer></script>
-  <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
+  <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=safe-ticketing" defer></script>
   <script src="js/flight-workspace.js?v=safe-ticketing" defer></script>
   <script src="js/demo-users.js?popular-travels-team" defer></script>
@@ -21,6 +21,7 @@
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/users.js?agency-default-roles" defer></script>
+  <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="users-page">
   <a class="skip-link" href="#main" data-i18n>Skip to users</a>
@@ -169,8 +170,8 @@
       </div>
     </form>
   </dialog>
-  <dialog id="info-dialog" aria-labelledby="info-title">
-    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+  <dialog id="info-dialog" class="popup" aria-labelledby="info-title">
+    <div class="popup-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
     <div id="info-body"></div>
   </dialog>
 </body>

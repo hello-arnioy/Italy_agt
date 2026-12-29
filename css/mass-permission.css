@@ -409,45 +409,8 @@ main.mass-permission {
   .bulkbar b {
     margin-right: auto;
   }
-  dialog {
-    border: 1px solid var(--line);
-    padding: 0;
-    max-width: calc(100vw - 32px);
-    width: 560px;
-    max-height: 85vh;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 16px 80px #0002;
-  }
-  dialog::backdrop {
-    background: #0005;
-  }
-  .modalhead {
-    padding: 24px 24px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-  .modalhead p {
-    margin-top: 4px;
-  }
-  .close {
-    font-size: var(--text-2xl);
-    width: 32px;
-    height: 32px;
-  }
-  .modalbody {
-    padding: 0 24px 24px;
-    overflow: auto;
-    max-height: 55vh;
-  }
-  .modalfoot {
-    padding: 16px 24px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-  }
+  #modal { --popup-width: 35rem; }
+  .modalbody { min-width: 0; }
   .reviewperson {
     border: 1px solid var(--line);
     padding: 16px;
@@ -565,9 +528,6 @@ main.mass-permission {
     .bulkbar, .savebar { flex-wrap: wrap; }
     .savebar { gap: 8px; }
     .saveactions { flex-wrap: wrap; }
-    .modalhead, .modalfoot { padding: 16px; }
-    .modalbody { padding-inline: 16px; }
-    .modalfoot { flex-wrap: wrap; }
     .formrow { flex-wrap: wrap; gap: 6px; }
     .diff { gap: 8px; }
   }

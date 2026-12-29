@@ -1,28 +1,5 @@
 .retrieve-page { --booking-header-height: 4.5rem; --retrieve-table-head: var(--table-head); --retrieve-border: #e5e5e5; }
 [data-theme="dark"] .retrieve-page { --retrieve-border: var(--line); }
-#booking-confirmation { padding: 0; }
-#booking-confirmation .dialog-heading {
-  margin: 0;
-  padding: 1rem 1.5rem;
-  border-block-end: 1px solid var(--line);
-}
-#booking-confirmation h2 { margin: 0; font-size: var(--text-xl); line-height: 1.3; }
-#booking-confirmation .symbol-action { flex: none; }
-#booking-confirmation-message { padding: 1.25rem 1.5rem; font-size: var(--text-md); line-height: 1.5; }
-.booking-confirmation-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: .75rem;
-  padding: 1rem 1.5rem;
-  border-block-start: 1px solid var(--line);
-}
-.booking-confirmation-actions button {
-  min-height: 2.75rem;
-  padding: .6rem 1.15rem;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
 .retrieve-page main { padding-block: 1.75rem 0; }
 .retrieve-layout { display: grid; gap: 1rem; }
 .retrieve-page .retrieve-layout :is(h1,h2), .retrieve-page #booking-list h1 {
@@ -171,7 +148,7 @@
 .booking-more > div button:hover { background: var(--selected); }
 .booking-more-danger { color: var(--accent-text); }
 .retrieve-page :is(button, a, select, input) { scroll-margin-block-end: 7rem; }
-#booking-confirmation-summary { display: grid; margin: 0 1.5rem 1.25rem; border-block-start: 1px solid var(--line); }
+#booking-confirmation-summary { display: grid; margin: 0; }
 #booking-confirmation-summary[hidden] { display: none; }
 #booking-confirmation-summary > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .6rem; border-block-end: 1px solid var(--line); font-size: var(--text-md); }
 #booking-confirmation-summary dt { flex: none; color: var(--muted); }

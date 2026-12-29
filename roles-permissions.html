@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#ffffff">
   <title>Roles &amp; Permissions | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=type-scale">
-  <link rel="stylesheet" href="css/flight-search.css?v=type-scale">
-  <link rel="stylesheet" href="css/roles-permissions.css?agency-breadcrumb">
+  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
   <link rel="stylesheet" href="css/searchable-select.css?v=type-scale">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=clear-form" defer></script>
-  <script src="js/search-picker.js?v=shared-calendar-popup" defer></script>
+  <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=safe-ticketing" defer></script>
   <script src="js/flight-workspace.js?v=safe-ticketing" defer></script>
   <script src="js/demo-users.js?popular-travels-team" defer></script>
@@ -22,6 +22,7 @@
   <script src="js/agency-permission-policy.js?agency-header" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/roles-permissions.js?configuration-breadcrumb" defer></script>
+  <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="roles-page">
   <a class="skip-link" href="#main" data-i18n>Skip to roles</a>
@@ -147,8 +148,8 @@
     </div>
     <div id="picker-body"></div>
   </div>
-  <dialog id="role-assignment" aria-labelledby="role-assignment-title" aria-describedby="role-assignment-message">
-    <header class="role-assignment-heading">
+  <dialog id="role-assignment" class="popup popup-wide" aria-labelledby="role-assignment-title" aria-describedby="role-assignment-message">
+    <header class="popup-heading">
       <h2 id="role-assignment-title" tabindex="-1" autofocus data-i18n>Add user</h2>
       <p id="role-assignment-message" data-i18n>Assign an existing user to this role. Their previous role will be replaced.</p>
     </header>
@@ -166,14 +167,14 @@
         <span data-i18n>if they’re not already listed.</span>
       </p>
       <p class="role-error" role="alert"></p>
-      <div class="role-actions">
+      <div class="popup-actions">
         <button class="primary" type="submit" data-i18n>Add user</button>
         <button type="button" data-close class="role-outline" data-i18n>Cancel</button>
       </div>
     </form>
   </dialog>
-  <dialog id="linked-permission-dialog" aria-labelledby="linked-permission-title" aria-describedby="linked-permission-message">
-    <header class="role-assignment-heading">
+  <dialog id="linked-permission-dialog" class="popup" aria-labelledby="linked-permission-title" aria-describedby="linked-permission-message">
+    <header class="popup-heading">
       <h2 id="linked-permission-title"></h2>
       <p id="linked-permission-message"></p>
     </header>
@@ -185,13 +186,13 @@
       <h3 id="removed-permission-heading" data-i18n>Permissions to remove</h3>
       <ul id="linked-permission-list"></ul>
     </div>
-    <form class="role-actions" method="dialog">
-      <button id="linked-permission-cancel" class="role-outline role-action" type="submit" value="cancel" autofocus></button>
+    <form class="popup-actions" method="dialog">
       <button id="linked-permission-confirm" class="primary role-action" type="submit" value="confirm"></button>
+      <button id="linked-permission-cancel" class="role-outline role-action" type="submit" value="cancel" autofocus></button>
     </form>
   </dialog>
-  <dialog id="info-dialog" aria-labelledby="info-title">
-    <div class="dialog-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+  <dialog id="info-dialog" class="popup" aria-labelledby="info-title">
+    <div class="popup-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
     <div id="info-body"></div>
   </dialog>
 </body>

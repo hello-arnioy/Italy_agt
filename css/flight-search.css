@@ -208,12 +208,6 @@ h2 { font-size: var(--text-xl); font-weight: 600; }
 .plain-link { color: var(--accent-text); font-weight: 600; }
 .error { margin-top: .6rem; color: var(--accent-text); }
 .error:empty { margin-top: 0; }
-dialog { width: min(30rem, calc(100vw - 2rem)); max-height: 85dvh; padding: 1.3rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-dialog::backdrop { background: #0007; }
-.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.dialog-heading button { font-size: var(--text-2xl); line-height: 1; width: 2rem; height: 2rem; }
-.dialog-field { display: grid; gap: .35rem; margin-bottom: .85rem; font-size: var(--text-md); }
-.dialog-field :is(input, select) { min-width: 0; min-height: 2.45rem; padding: .45rem; border: 1px solid var(--line); background: var(--paper); }
 #info-body p + p { margin-top: .7rem; }
 
 @container flight-search-form (max-width: 53rem) {
@@ -264,7 +258,6 @@ dialog::backdrop { background: #0007; }
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--red);
   box-shadow: 0 .55rem 1.6rem #0002;
   overflow: hidden;
 }

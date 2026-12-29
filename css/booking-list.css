@@ -40,25 +40,10 @@
 .booking-export img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .booking-export:hover:not(:disabled) { background: var(--soft); }
 .booking-export:disabled { opacity: .5; cursor: default; }
-#pnr-retrieval {
-  width: min(45.25rem, calc(100% - 2rem));
-  padding: clamp(1rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.5rem) clamp(1.25rem, 4vw, 2rem);
-  border: 0;
-}
-#pnr-retrieval::backdrop { background: rgb(0 0 0 / 40%); }
-.pnr-retrieval-heading {
-  display: grid;
-  gap: .55rem;
-  padding-bottom: 1.3rem;
-  border-bottom: 1px solid var(--line);
-}
-.pnr-retrieval-heading h2 { font-size: var(--text-xl); font-weight: 700; }
-.pnr-retrieval-heading p { color: var(--muted); font-size: var(--text-md); line-height: 1.55; }
 .pnr-retrieval-fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 1.5rem;
-  margin-top: 2rem;
 }
 .pnr-retrieval-fields label { display: grid; gap: .5rem; font-size: var(--text-md); }
 .pnr-retrieval-fields label:has(select) > span { color: var(--muted); }
@@ -85,13 +70,8 @@
 #pnr-retrieval-hint { margin-top: .65rem; color: var(--muted); }
 #pnr-retrieval-feedback { color: var(--accent-text); }
 #pnr-retrieval-feedback:not(:empty) { margin-top: .4rem; }
-.pnr-retrieval-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
-.pnr-retrieval-actions button { min-height: 44px; padding-inline: 1.4rem; font-size: var(--text-md); }
-.pnr-retrieval-actions .primary { min-width: 10rem; }
 @media (max-width: 550px) {
-  .pnr-retrieval-fields { grid-template-columns: 1fr; gap: 1rem; margin-top: 1.25rem; }
-  .pnr-retrieval-actions { margin-top: 1.25rem; }
-  .pnr-retrieval-actions .primary { min-width: 0; }
+  .pnr-retrieval-fields { grid-template-columns: 1fr; gap: 1rem; }
 }
 #booking-list-search {
   display: grid;

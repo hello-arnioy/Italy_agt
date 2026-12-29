@@ -93,8 +93,9 @@ function review(ids = changedPeople().map((p) => p.id), single = false) {
         ],
   );
   if (!single && sens) {
-    $("modalFoot").lastElementChild.disabled = true;
-    $("sensOk").onchange = () => ($("modalFoot").lastElementChild.disabled = !$("sensOk").checked);
+    const confirm = $("modalFoot").querySelector(".primary");
+    confirm.disabled = true;
+    $("sensOk").onchange = () => (confirm.disabled = !$("sensOk").checked);
   }
 }
 

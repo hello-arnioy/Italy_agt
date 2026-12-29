@@ -936,21 +936,18 @@
   color: var(--ink);
   overscroll-behavior: contain;
 }
-#modify-search-dialog::backdrop { background: rgb(0 0 0 / 40%); }
-.modify-search-topbar { position: sticky; z-index: 1; top: 0; background: var(--paper); }
-.modify-search-brand { display: grid; gap: .45rem; }
-.modify-search-brand img:first-child { width: 5.4rem; }
-.modify-search-brand img:last-child { width: 6rem; }
+.modify-search-topbar { position: sticky; z-index: 1; top: 0; height: auto; min-height: 4.5rem; background: var(--paper); }
+.modify-search-topbar .toolbar { margin-inline-start: auto; }
 #modify-search-dialog #flight-search {
   width: min(68.5rem, calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
   padding-block: 1.6rem 2.5rem;
 }
-body:has(#modify-search-dialog[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   .result-segment-route { column-gap: 16px; }
   .flight-result-page .sidebar { z-index: 3; }
 }
 @media (max-width: 520px) {
   #modify-search-dialog #flight-search { padding-block: .85rem 1.25rem; }
+  .modify-search-topbar { flex-wrap: wrap; gap: .5rem; padding-block: .75rem; }
 }

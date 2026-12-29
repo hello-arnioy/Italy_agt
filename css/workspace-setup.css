@@ -16,21 +16,8 @@
 .workspace-setup-shell {
   --setup-gutter: clamp(1rem, 4.45vw, 4rem);
   position: relative;
-  isolation: isolate;
   min-height: 100%;
   padding-bottom: 4rem;
-}
-.workspace-setup-shell::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  opacity: .035;
-  background-color: currentColor;
-  mask-image: url("../assets/icons/flight.svg"), url("../assets/icons/route-flight.svg");
-  mask-size: 43px 43px, 36px 36px;
-  mask-position: 20px 34px, 90px 104px;
-  mask-repeat: space;
 }
 .workspace-setup-header {
   position: sticky;
@@ -45,9 +32,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
-.workspace-setup-header h2 { font-size: var(--text-xl); font-weight: 700; }
-.workspace-setup-actions { display: flex; gap: .75rem; }
-.workspace-setup-actions button { padding-inline: clamp(.75rem, 2.5vw, 2.5rem); }
+.workspace-setup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .workspace-setup .workspace-setup-content {
   width: min(47rem, max(50%, min(32rem, 100% - 2 * var(--setup-gutter))));
   margin: clamp(2rem, 4.55vw, 4.5rem) auto 0;
@@ -81,7 +66,6 @@
 }
 .workspace-setup .workspace-setup-input::placeholder { color: var(--muted); }
 
-body:has(.workspace-setup[open]) { overflow: hidden; }
 .workspace-record-fields, .workspace-record-fields .catalog-form-fields {
   display: grid;
   align-content: start;

@@ -6,7 +6,8 @@ function openModal(title, subtitle, body, buttons) {
   $("modalSubtitle").textContent = subtitle || "";
   $("modalBody").innerHTML = body;
   $("modalFoot").innerHTML = "";
-  buttons.forEach((b) => {
+  const ordered = [...buttons.filter(button => button.primary), ...buttons.filter(button => !button.primary)];
+  ordered.forEach((b) => {
     const e = document.createElement("button");
     e.className = "btn " + (b.primary ? "primary" : "");
     e.textContent = b.label;

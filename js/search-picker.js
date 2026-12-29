@@ -206,7 +206,7 @@ class FlightSearchPicker {
     const empty = make("p", flightText("No matching airlines."), "airline-empty");
     const footer = make("div", "", "airline-footer");
     const clear = button(flightText("Clear all"), "plain-link airline-clear");
-    const apply = button(flightText("Continue"), "yellow-action");
+    const apply = button(flightText("Continue"), "primary");
     const draft = new Set(selected);
     const rows = [];
 
@@ -730,7 +730,7 @@ class FlightSearchPicker {
     }
 
     const footer = make("div", "", "traveler-footer");
-    const done = button(flightText("Done"), "traveler-done yellow-action");
+    const done = button(flightText("Done"), "traveler-done primary");
     done.type = "submit";
     footer.append(done);
     content.append(footer);
