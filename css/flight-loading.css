@@ -1,5 +1,5 @@
 .loading-map {
-  --map-accent: #92171b;
+  --map-accent: var(--red);
   position: relative;
   overflow: hidden;
   height: 100vh;
@@ -9,6 +9,7 @@
 .loading-map-graphic { display: block; width: 100%; height: 100%; }
 #country-labels text { fill: #555964; font-size: var(--text-2xs); font-weight: 600; }
 .map-route { fill: none; stroke: var(--map-accent); stroke-width: 2.75; stroke-linecap: round; }
+.map-route-ahead { stroke-width: 1.5; stroke-dasharray: 4 5; stroke-opacity: .45; }
 .map-plane { fill: var(--map-accent); stroke: #fff; stroke-width: 4; paint-order: stroke; }
 .airport-marker { position: absolute; left: var(--x); top: var(--y); }
 .airport-marker::before, .airport-marker::after {
@@ -22,7 +23,7 @@
   width: 1.75rem;
   height: 1.75rem;
   background: #ffffff66;
-  border: 2px solid #92171b44;
+  border: 2px solid color-mix(in srgb, var(--map-accent) 27%, transparent);
 }
 .airport-marker::after {
   width: .7rem;

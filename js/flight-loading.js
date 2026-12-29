@@ -66,12 +66,18 @@
   let elapsed = 0;
 
   function updatePlane() {
-    if (reducedMotion || !flightPath) {
+    if (!flightPath) {
       mapPlane.setAttribute("visibility", "hidden");
       return;
     }
-    const { path, length } = flightPath;
+    const { path, trail, length } = flightPath;
+    if (reducedMotion) {
+      mapPlane.setAttribute("visibility", "hidden");
+      return;
+    }
     const distance = length * Math.min(1, elapsed / (routeDuration - arrivalPause));
+    trail.setAttribute("stroke-dasharray", `${distance} ${length + 1}`);
+    trail.setAttribute("visibility", distance > 0 ? "visible" : "hidden");
     mapPlane.removeAttribute("visibility");
     const point = path.getPointAtLength(distance);
     const before = path.getPointAtLength(Math.max(0, distance - 2));
@@ -129,11 +135,14 @@
       const controlX = (fromX + toX) / 2 + side * dy / distance * bend;
       const controlY = (fromY + toY) / 2 - side * dx / distance * bend;
       const path = svgElement("path", {
-        class: "map-route",
+        class: reducedMotion ? "map-route" : "map-route map-route-ahead",
         d: `M${fromX} ${fromY} Q${controlX} ${controlY} ${toX} ${toY}`,
       });
-      pathGroup.append(path);
-      flightPath = { path, length: path.getTotalLength() };
+      const trail = path.cloneNode();
+      trail.setAttribute("class", "map-route");
+      trail.setAttribute("visibility", "hidden");
+      pathGroup.append(path, trail);
+      flightPath = { path, trail, length: path.getTotalLength() };
     }
 
     markerGroup.replaceChildren();
