@@ -1037,10 +1037,10 @@
     grid-template-rows: auto repeat(var(--fare-benefits), auto) auto;
     row-gap: 0;
   }
-  .is-outbound .round-trip-fare-grid.has-shared-labels {
+  .is-inbound .round-trip-fare-grid.has-shared-labels {
     grid-template-columns: repeat(var(--fare-columns), minmax(0, 1fr)) minmax(7rem, .76fr);
   }
-  .is-outbound .round-trip-fare-labels {
+  .is-inbound .round-trip-fare-labels {
     order: 1;
     text-align: start;
   }

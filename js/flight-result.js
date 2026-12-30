@@ -946,7 +946,7 @@
 
     function renderStep(moveFocus = false) {
       const selected = outboundFares.get(selectedOutboundFareId);
-      section.classList.toggle("is-outbound", !selected);
+      section.classList.toggle("is-inbound", Boolean(selected));
       const leg = match.itinerary[selected ? 1 : 0];
       const route = flightText("{from} to {to}", {
         from: flightText(AIRPORTS[leg.from][0]), to: flightText(AIRPORTS[leg.to][0]),
