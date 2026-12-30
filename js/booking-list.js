@@ -44,16 +44,26 @@ function setupBookingList(unavailable, picker, duplicates) {
   const pagination = $("#booking-list-pagination");
   const reset = $("#reset-booking-search");
   const exportButton = $("#export-booking-list");
-  const sortButton = $("#booking-sort");
-  const createdHeading = $("#booking-created-heading");
+  const dateInput = $("#booking-date");
+  const clearDate = $("#clear-booking-date");
+  const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
+  let bookingDate = "";
+  const dateControl = picker.dateField(dateInput, dateInput.parentElement, {
+    title: "Booking Date",
+    feedbackAnchor: dateInput.closest(".booking-date-filter"),
+    onDate(value) {
+      bookingDate = value;
+      search();
+    },
+  });
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
   const sortFields = {
-    created: { label: "Date", value: record => record.created, direction: "descending" },
-    deadline: { label: "Time Limit", value: record => record.expires, direction: "descending" },
-    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "descending" },
+    created: record => record.created,
+    deadline: record => record.expires,
+    departure: record => Date.parse(bookingDeparture(record)),
   };
   let sort = "created";
-  let direction = sortFields[sort].direction;
+  let direction = "descending";
   let exportRows = [];
   const missing = "—";
   const queryPlaceholder = query.placeholder;
@@ -240,9 +250,8 @@ function setupBookingList(unavailable, picker, duplicates) {
   function render() {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
-    sortButton.textContent = flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
-    if (sort === "created") createdHeading.setAttribute("aria-sort", direction);
-    else createdHeading.removeAttribute("aria-sort");
+    dateControl.translate();
+    clearDate.hidden = !dateInput.value;
     for (const button of sortHeaders) {
       if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
       else button.closest("th").removeAttribute("aria-sort");
@@ -269,12 +278,13 @@ function setupBookingList(unavailable, picker, duplicates) {
     clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
     const filtered = bookings.filter(booking =>
       matchesDashboardFilter(booking.record, scope, today) &&
+      (!bookingDate || isoDate(booking.record.created) === bookingDate) &&
       (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
       (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
     filtered.sort((a, b) => {
-      const read = sortFields[sort].value;
+      const read = sortFields[sort];
       const first = read(a.record);
       const second = read(b.record);
       const hasFirst = Number.isFinite(first);
@@ -329,6 +339,13 @@ function setupBookingList(unavailable, picker, duplicates) {
     search();
   });
   query.addEventListener("input", search);
+  dateInput.addEventListener("input", () => { clearDate.hidden = !dateInput.value; });
+  clearDate.addEventListener("click", () => {
+    bookingDate = "";
+    dateControl.write("");
+    search();
+    dateInput.focus();
+  });
   const retrievalDialog = $("#pnr-retrieval");
   const retrievalForm = $("#pnr-retrieval-form");
   const retrievalInput = $("#pnr-retrieval-input");
@@ -364,25 +381,16 @@ function setupBookingList(unavailable, picker, duplicates) {
     retrievalFeedback.textContent = flightText(wrongGds ? "No booking found for this PNR and GDS." : "No booking found for this PNR.");
     invalidField.focus();
   });
-  function setSort(field, toggle = false) {
-    direction = toggle && sort === field
-      ? (direction === "ascending" ? "descending" : "ascending")
-      : sortFields[field].direction;
-    sort = field;
-    search();
+  for (const button of sortHeaders) {
+    button.addEventListener("click", () => {
+      const field = button.dataset.bookingSort;
+      direction = sort === field && direction === "descending" ? "ascending" : "descending";
+      sort = field;
+      search();
+    });
   }
-  for (const button of sortHeaders) button.addEventListener("click", () => setSort(button.dataset.bookingSort, true));
-  sortButton.addEventListener("click", () => {
-    if (picker.anchor === sortButton) {
-      picker.close(true);
-      return;
-    }
-    const options = Object.entries(sortFields).map(([value, field]) => ({ value, label: flightText(field.label) }));
-    openBookingFilter({ anchor: sortButton, title: "Sort bookings", value: sort }, options, setSort);
-  });
   exportButton.addEventListener("click", () => {
     const headers = ["Date", "PNR", "Passenger Name", "Route", "Time Limit", "Departure", "Ticket Number", "Status", "Total"];
-    const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
     const values = exportRows.map(({ record, names, route, tickets }) => [
       isoDate(record.created), record.reference, names.join(", "), route, isoDate(record.expires),
       bookingDeparture(record), tickets.join(", "), flightText(record.status),
@@ -397,6 +405,8 @@ function setupBookingList(unavailable, picker, duplicates) {
   });
   reset.addEventListener("click", () => {
     form.reset();
+    bookingDate = "";
+    dateControl.write("");
     scope = "";
     for (const filter of Object.values(filters)) {
       if (filter.selected) filter.selected.clear();

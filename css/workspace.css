@@ -632,3 +632,31 @@ img { display: block; max-width: 100%; }
 .booking-action:not(.booking-action-primary):hover { border-color: var(--accent-text); color: var(--accent-text); }
 .booking-action-primary { background: var(--red); border-color: var(--red); color: #fff; }
 .booking-action-primary:hover { background: #bb1c1d; }
+
+.table-sort-icon {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: var(--icon-control);
+  height: var(--icon-control);
+}
+.table-sort-icon::before,
+.table-sort-icon::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 2px 0 0 2px;
+  transform: rotate(45deg);
+}
+.table-sort-icon::after { transform: rotate(225deg); }
+[aria-sort="ascending"] .table-sort-icon::before,
+[aria-sort="descending"] .table-sort-icon::after {
+  color: var(--accent-text);
+}
+[aria-sort="ascending"] .table-sort-icon::after,
+[aria-sort="descending"] .table-sort-icon::before {
+  opacity: .35;
+}

@@ -103,6 +103,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "N/A": "N/D",
   "Search": "Cerca",
   "Date": "Data",
+  "Booking Date": "Data di prenotazione",
+  "Clear booking date": "Cancella data di prenotazione",
   "Agency": "Agenzia",
   "Route": "Itinerario",
   "Time Limit": "Scadenza",

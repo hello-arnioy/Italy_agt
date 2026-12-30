@@ -6,21 +6,21 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Retrieve | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
+  <link rel="stylesheet" href="css/workspace.css?v=table-sort-icons">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-booking.css?v=profile-menu">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=action-bar-padding">
-  <link rel="stylesheet" href="css/booking-list.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/booking-list.css?v=booking-date-filter">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=profile-menu" defer></script>
+  <script src="js/flight-language.js?v=booking-date-filter" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=safe-ticketing" defer></script>
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-list.js?v=dates-descending" defer></script>
+  <script src="js/booking-list.js?v=booking-date-filter" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-retrieve.js?v=success-notices" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
@@ -71,7 +71,12 @@
               </label>
               <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
               <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <button id="booking-sort" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+              <div class="filter-date">
+                <div class="booking-date-filter">
+                  <div class="filter-date-entry"><input id="booking-date" aria-label="Booking Date" data-i18n-aria data-date-placeholder="Booking Date"></div>
+                  <button id="clear-booking-date" type="button" aria-label="Clear booking date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+                </div>
+              </div>
             </form>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
             <p id="booking-action-feedback" class="visually-hidden" role="status"></p>
@@ -79,10 +84,10 @@
             <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
                 <thead><tr>
-                  <th id="booking-created-heading" scope="col" data-i18n>Date</th><th scope="col">PNR</th>
+                  <th scope="col" aria-sort="descending"><button type="button" data-booking-sort="created"><span data-i18n>Date</span><span class="table-sort-icon" aria-hidden="true"></span></button></th><th scope="col">PNR</th>
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
-                  <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
-                  <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span><span class="table-sort-icon" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span><span class="table-sort-icon" aria-hidden="true"></span></button></th>
                   <th scope="col" data-i18n>Ticket Number</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Total</th><th scope="col" class="booking-action-column" data-i18n>Action</th>
                 </tr></thead>
                 <tbody id="booking-list-rows"></tbody>
