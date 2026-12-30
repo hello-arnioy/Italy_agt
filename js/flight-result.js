@@ -219,7 +219,8 @@
     return value <= (selection?.max ?? Infinity);
   }
 
-  function updateResultFilters() {
+  function updateResultFilters(anchor) {
+    const anchorTop = anchor?.getBoundingClientRect().top;
     const connectionFilters = request.trip === "round"
       ? [filters.outbound.stops, filters.return.stops] : [filters.stops];
     request.directOnly = connectionFilters.every(stops => stops?.size === 1 && stops.has(0));
@@ -228,6 +229,7 @@
     renderFareCalendar();
     renderAdvancedFilters();
     renderList();
+    if (anchor) keepFilterInPlace(anchor, anchorTop);
   }
 
   function setSearchUrl() {
@@ -585,7 +587,10 @@
         const button = flightElement("button", label);
         button.type = "button";
         button.dataset[attribute] = key;
-        button.addEventListener("click", () => { change(key); updateResultFilters(); });
+        button.addEventListener("click", () => {
+          change(key);
+          updateResultFilters(button);
+        });
         $(`#${id}`).append(button);
       }
     }
@@ -594,7 +599,7 @@
       $(`#${id}`).addEventListener("change", event => {
         filters[key] = event.currentTarget.checked;
         if (!filters.confirmed) filters.cabinPieces = null;
-        updateResultFilters();
+        updateResultFilters(event.currentTarget);
       });
     }
     for (const button of $$("[data-direction]")) button.addEventListener("click", () => {
@@ -1361,12 +1366,30 @@
     lastScroll = currentScroll;
   }
 
-  function measureStickyFilters() {
-    const pinnedToBottom = bottomEdge < headerEdge && Math.abs(lastFilterTop - bottomEdge) < 1;
+  function updateStickyFilterEdges() {
     headerEdge = resultsHeader.getBoundingClientRect().height + 32;
     bottomEdge = Math.min(headerEdge, window.innerHeight - resultFilters.getBoundingClientRect().height);
+  }
+
+  function measureStickyFilters() {
+    const pinnedToBottom = bottomEdge < headerEdge && Math.abs(lastFilterTop - bottomEdge) < 1;
+    updateStickyFilterEdges();
     if (pinnedToBottom) lastFilterTop = bottomEdge;
     positionStickyFilters();
+  }
+
+  function keepFilterInPlace(anchor, top) {
+    updateStickyFilterEdges();
+    if (stickyFiltersLayout.matches) {
+      // Offset the layout change before the resize observer can move the sidebar.
+      lastScroll = Math.max(0, window.scrollY);
+      lastFilterTop = resultFilters.getBoundingClientRect().top + top - anchor.getBoundingClientRect().top;
+      positionStickyFilters();
+    }
+    const remainingShift = anchor.getBoundingClientRect().top - top;
+    if (Math.abs(remainingShift) > 1) {
+      window.scrollBy({ top: remainingShift, behavior: "instant" });
+    }
   }
 
   const stickyFiltersObserver = new ResizeObserver(measureStickyFilters);
