@@ -793,7 +793,16 @@
     });
     const amount = cents => flightElement("span", format.format(cents / 100), "detail-price-amount");
     const summary = flightElement("div", "", "detail-price");
-    summary.append(flightElement("h3", flightText("Fare summary")));
+    const travelers = travelerCount(request.travelers);
+    const total = flightElement("section", "", "detail-price-total");
+    const totalHeading = flightElement("h3", "", "detail-price-row");
+    const totalLabel = flightElement("span", flightText("Total"));
+    totalLabel.append(" ", flightElement("small", flightText(travelers === 1 ? "(for {count} Traveler)" : "(for {count} Travelers)", { count: travelers })));
+    totalHeading.append(totalLabel, flightElement("span", currency));
+    const digitsOnly = new Intl.NumberFormat(flightLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    total.append(totalHeading, flightElement("strong", digitsOnly.format(fare.price * SAMPLE_CURRENCY_RATES[currency])));
+    summary.append(total);
+    summary.append(flightElement("h3", flightText("Fare summary"), "detail-price-title"));
     for (const { label, count, subtotal, each, base, tax } of bookingPricing(request.travelers, fare.price, currency).groups) {
       const group = flightElement("section", "", "detail-price-group");
       const heading = flightElement("h4", "", "detail-price-row");
@@ -811,15 +820,6 @@
       group.append(unit);
       summary.append(group);
     }
-    const count = travelerCount(request.travelers);
-    const total = flightElement("section", "", "detail-price-total");
-    const heading = flightElement("h4", "", "detail-price-row");
-    const label = flightElement("span", flightText("Total"));
-    label.append(" ", flightElement("small", flightText(count === 1 ? "(for {count} Traveler)" : "(for {count} Travelers)", { count })));
-    heading.append(label, flightElement("span", currency));
-    const digitsOnly = new Intl.NumberFormat(flightLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    total.append(heading, flightElement("strong", digitsOnly.format(fare.price * SAMPLE_CURRENCY_RATES[currency])));
-    summary.append(total);
     return summary;
   }
 

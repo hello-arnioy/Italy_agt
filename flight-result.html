@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=brand-route-trail">
-  <link rel="stylesheet" href="css/flight-result.css?v=title-divider">
+  <link rel="stylesheet" href="css/flight-result.css?v=price-breakdown">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=fare-summary" defer></script>
+  <script src="js/flight-language.js?v=price-breakdown" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=segment-tickets" defer></script>
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
@@ -31,7 +31,7 @@
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=fare-summary" defer></script>
+  <script src="js/flight-result.js?v=price-breakdown" defer></script>
   <script src="js/flight-loading.js?v=brand-route-trail" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -335,8 +335,8 @@
         <img class="ink-icon" src="assets/icons/close.svg" alt="">
       </button>
       <div class="detail-tabs" role="tablist" aria-labelledby="flight-details-title">
-        <button type="button" role="tab" id="price-details-tab" aria-controls="price-details-body" data-i18n>Price details</button>
-        <button type="button" role="tab" id="flight-details-tab" aria-controls="flight-details-body" data-i18n>Flight details</button>
+        <button type="button" role="tab" id="price-details-tab" aria-controls="price-details-body" data-i18n>Price Breakdown</button>
+        <button type="button" role="tab" id="flight-details-tab" aria-controls="flight-details-body" data-i18n>Flight Details</button>
       </div>
     </header>
     <div id="price-details-body" role="tabpanel" aria-labelledby="price-details-tab" tabindex="0"></div>
