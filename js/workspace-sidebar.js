@@ -112,10 +112,9 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
   const sidebarImages = [agencyCard.querySelector("img"), sidebar.querySelector(".sidebar-compact-brand img"),
     agencyMenu.querySelector(".agency-menu-profile img")];
-  let officeLogo = companyOffice ? readPreference(WORKSPACE_COMPANY_LOGO_KEY, organization.logo) : organization.logo;
+  const officeLogo = companyOffice ? readPreference(WORKSPACE_COMPANY_LOGO_KEY, organization.logo) : organization.logo;
 
   function updateOfficeLogo(source) {
-    officeLogo = source;
     for (const image of sidebarImages) image.src = source;
   }
 
@@ -127,7 +126,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
   agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
   const agencyOptions = [
-    [settingsLabel, "storefront"],
+    [settingsLabel, "storefront", companyOffice ? workspaceSettingsUrl("company") : null],
     ...(organization?.usersHref === null ? [] : [["Users", "account-circle", organization?.usersHref ?? "users.html" + demoSuffix]]),
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
@@ -138,7 +137,9 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     const item = flightElement(href ? "a" : "button", "", "agency-menu-option");
     if (href) {
       item.href = href;
-      if (href.split("?")[0] === page && !onAllUsers) item.setAttribute("aria-current", "page");
+      if (href.split("?")[0] === page && !onAllUsers && (page !== "workspace-settings.html" || params.get("view") !== "profile")) {
+        item.setAttribute("aria-current", "page");
+      }
     } else item.type = "button";
     const icon = flightElement("span", "", "agency-menu-icon");
     icon.setAttribute("aria-hidden", "true");
@@ -158,10 +159,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       closeAgencyMenu();
       agencyTrigger.focus({ preventScroll: true });
       let content;
-      if (label === settingsLabel && companyOffice) {
-        showInfo(label, companySettingsPanel(officeLogo, updateOfficeLogo), { wide: true });
-        return;
-      }
       if (label === settingsLabel) {
         content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
       } else {
@@ -422,6 +419,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   }
 
   return {
+    updateOfficeLogo,
     refreshBalance() {
       const current = workspaceBalance();
       for (const amount of sidebar.querySelectorAll("[data-balance]")) amount.dataset.balanceAmount = current[amount.dataset.balance];

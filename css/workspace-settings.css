@@ -1,0 +1,48 @@
+.settings-page .work-area {
+  min-width: 0;
+  background: var(--soft);
+}
+.settings-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+}
+.settings-page main { padding-block: 2rem; }
+.settings-heading { display: grid; gap: 1rem; margin-block-end: 1.25rem; }
+.settings-heading h1 { font-size: var(--text-2xl); font-weight: 700; line-height: 1.4; }
+.settings-navigation { display: flex; flex-wrap: wrap; gap: .5rem; }
+.settings-navigation a {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: .4rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+.settings-navigation a:hover { background: var(--selected); }
+.settings-navigation a[aria-current="page"] {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.settings-page .workspace-settings-summary,
+.settings-page .workspace-settings-section,
+.settings-page .workspace-profile-edit {
+  padding: 1.25rem;
+  border: 0;
+  background: var(--paper);
+}
+.settings-page .workspace-settings-sections { grid-template-columns: minmax(0, 1fr); }
+.settings-page .workspace-settings-section h3 { font-size: var(--text-xl); }
+.settings-page .workspace-settings-section dl,
+.settings-page .workspace-profile-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+.settings-page .workspace-settings-field dt { font: 700 var(--text-xs)/1.5 var(--mono); }
+.settings-page .workspace-settings-field:has(a) { grid-column: auto; }
+.settings-page .workspace-settings-feedback { padding-inline: .25rem; }

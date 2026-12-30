@@ -82,6 +82,16 @@ function openWorkspaceRecord(dialog) {
   dialog.scrollTop = 0;
 }
 
+function workspaceSettingsUrl(view) {
+  const params = new URLSearchParams({ view });
+  if (new URLSearchParams(location.search).get("demo") === "1") params.set("demo", "1");
+  return `workspace-settings.html?${params}`;
+}
+
+function savedWorkspaceProfile() {
+  return { ...DEFAULT_WORKSPACE_PROFILE, ...readPreference(WORKSPACE_PROFILE_KEY, {}) };
+}
+
 function workspaceSettingsPanel(name, image, sections, { label, description, status, action } = {}) {
   const content = flightElement("div", "", "workspace-settings");
   const summary = flightElement("header", "", "workspace-settings-summary");
@@ -176,7 +186,7 @@ function companySettingsPanel(logo, updateLogo) {
     } finally {
       trigger.disabled = false;
     }
-    if (!source || !content.closest("dialog")?.open) return;
+    if (!source || !content.isConnected || content.closest("dialog")?.open === false) return;
     try {
       localStorage.setItem(WORKSPACE_COMPANY_LOGO_KEY, JSON.stringify(source));
     } catch {
@@ -272,11 +282,16 @@ function mountProfileMenu(picker, organization, showInfo) {
   const profileHeader = flightElement("div", "", "profile-menu-profile");
   const profileImage = profileButton.querySelector("img").cloneNode();
   const profileIdentity = document.createElement("div");
-  let profile = organization.officeType === "company"
-    ? { ...DEFAULT_WORKSPACE_PROFILE, ...readPreference(WORKSPACE_PROFILE_KEY, {}) }
-    : null;
-  const name = profile ? `${profile.firstName} ${profile.lastName}` : organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName;
-  const profileName = flightElement("strong", name);
+  const profileName = flightElement("strong", "");
+  function updateProfileName() {
+    if (organization.officeType === "company") {
+      const { firstName, lastName } = savedWorkspaceProfile();
+      profileName.textContent = `${firstName} ${lastName}`;
+    } else {
+      profileName.textContent = organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName;
+    }
+  }
+  updateProfileName();
   profileName.id = "profile-menu-name";
   const profileRole = flightElement("small", organization.role);
   profileRole.setAttribute("data-i18n", "");
@@ -285,34 +300,26 @@ function mountProfileMenu(picker, organization, showInfo) {
   profileMenu.append(profileHeader);
 
   const demo = new URLSearchParams(location.search).get("demo") === "1";
-  function openProfileSettings(focusEdit = false) {
-    const panel = profileSettingsPanel(organization, profileImage.cloneNode(), profile, openProfileEditor);
-    showInfo("Profile Settings", panel, { wide: true });
-    if (focusEdit) panel.querySelector(".workspace-settings-edit")?.focus({ preventScroll: true });
-  }
-
-  function openProfileEditor() {
-    const form = profileEditForm(profile, updated => {
-      profile = updated;
-      profileName.textContent = `${profile.firstName} ${profile.lastName}`;
-      openProfileSettings(true);
-    }, () => openProfileSettings(true));
-    showInfo("Edit profile", form, { wide: true });
-    form.elements.namedItem("firstName").focus({ preventScroll: true });
-  }
-
+  const profileHref = organization.officeType === "company" ? workspaceSettingsUrl("profile") : null;
   const profileActions = [
-    ["Profile Settings", "account-circle", () => openProfileSettings()],
-    ["Password & security", "shield", () => openPasswordDialog(() => showInfo("Password & security",
+    ["Profile Settings", "account-circle", profileHref, () => {
+      showInfo("Profile Settings", profileSettingsPanel(organization, profileImage.cloneNode()), { wide: true });
+    }],
+    ["Password & security", "shield", null, () => openPasswordDialog(() => showInfo("Password & security",
       flightElement("p", flightText("Your new password meets all the rules. This demo has no sign-in, so nothing was changed."))))],
-    ["Log out", "log-out", () => {
+    ["Log out", "log-out", null, () => {
       if (demo) location.assign("dashboard.html");
       else showInfo("Log out", flightElement("p", flightText("There is no active sign-in session.")));
     }],
   ];
-  for (const [label, icon, action] of profileActions) {
-    const button = flightElement("button", "", "profile-menu-option");
-    button.type = "button";
+  for (const [label, icon, href, action] of profileActions) {
+    const button = flightElement(href ? "a" : "button", "", "profile-menu-option");
+    if (href) {
+      button.href = href;
+      if (location.pathname.endsWith("/workspace-settings.html") && new URLSearchParams(location.search).get("view") === "profile") {
+        button.setAttribute("aria-current", "page");
+      }
+    } else button.type = "button";
     const symbol = flightElement("span", "", "profile-menu-icon");
     symbol.setAttribute("aria-hidden", "true");
     symbol.style.setProperty("--profile-icon", `var(--symbol-${icon})`);
@@ -321,8 +328,10 @@ function mountProfileMenu(picker, organization, showInfo) {
     button.append(symbol, caption);
     button.addEventListener("click", () => {
       profileMenu.hidePopover();
-      profileButton.focus({ preventScroll: true });
-      action();
+      if (action && !href) {
+        profileButton.focus({ preventScroll: true });
+        action();
+      }
     });
     profileMenu.append(button);
   }
@@ -347,13 +356,14 @@ function mountProfileMenu(picker, organization, showInfo) {
   });
   window.addEventListener("resize", positionProfileMenu);
   window.addEventListener("scroll", positionProfileMenu, { passive: true, capture: true });
+  return updateProfileName;
 }
 
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization = POPULAR_TRAVELS_ACCOUNT }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const sidebar = mountWorkspaceSidebar(picker, showInfo, organization);
-  mountProfileMenu(picker, organization, showInfo);
+  const refreshProfile = mountProfileMenu(picker, organization, showInfo);
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
@@ -465,5 +475,5 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
   updateTheme(readPreference("popular.theme", "light"));
   applyLanguage(savedLanguage);
-  return { refreshBalance: sidebar.refreshBalance };
+  return { refreshBalance: sidebar.refreshBalance, updateOfficeLogo: sidebar.updateOfficeLogo, refreshProfile };
 }
