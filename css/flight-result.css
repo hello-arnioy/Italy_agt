@@ -910,6 +910,9 @@
   gap: var(--fare-card-gap);
   scroll-snap-type: x proximity;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .fare-carousel-track:not(.is-dragging) { scroll-behavior: smooth; }
+}
 .fare-carousel-track:has(> :only-child) { grid-auto-columns: min(100%, 21rem); }
 .fare-option {
   display: grid;

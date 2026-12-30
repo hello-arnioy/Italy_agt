@@ -67,8 +67,8 @@ function pairRoundTripFares(outbound, inbound) {
   })));
 }
 
-function airArabiaFarePlans(match, request, count = demoFareOptionCount(match)) {
-  const { adults, children, infants, cabin } = request.travelers;
+function airArabiaFarePlans(match, request, count, cabin = request.travelers.cabin) {
+  const { adults, children, infants } = request.travelers;
   const travelers = adults + children * .75 + infants * .1;
   const [outbound, inbound] = match.itinerary;
   function legFares(leg, category, limit) {
@@ -81,9 +81,14 @@ function airArabiaFarePlans(match, request, count = demoFareOptionCount(match)) 
 
 function bookableFarePlans(match, request) {
   const { adults, children, cabin } = request.travelers;
-  return usesAirArabiaFareSelection(match, request)
-    ? airArabiaFarePlans(match, request)
-    : resultFarePlans(match, cabin, adults + children);
+  if (match.code === "G9") {
+    const fareCabin = cabin === "All" ? "Economy" : cabin;
+    const count = 3;
+    return usesAirArabiaFareSelection(match, request)
+      ? airArabiaFarePlans(match, request, count, fareCabin)
+      : resultFarePlans(match, fareCabin, adults + children, count);
+  }
+  return resultFarePlans(match, cabin, adults + children);
 }
 
 function findBookableFarePlan(match, request, fareId) {
