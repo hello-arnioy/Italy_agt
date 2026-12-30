@@ -57,12 +57,11 @@
   gap: .5rem;
   min-height: 2.65rem;
   padding: .4rem .55rem;
-  border: 1px solid transparent;
   background: var(--soft);
   text-align: start;
 }
 .log-file:hover, .log-file[aria-current="true"] { background: var(--selected); }
-.log-file[aria-current="true"] { border-color: var(--focus-ring); color: var(--accent-text); }
+.log-file[aria-current="true"] { color: var(--accent-text); }
 .log-file-name { font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
 .log-file-size { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 .log-file:focus-visible { outline-offset: -2px; }
@@ -188,21 +187,9 @@
 #log-results .log-item { cursor: pointer; }
 #log-results .log-item:is(:hover, :focus-within, .is-expanded) { background: var(--soft); }
 .log-detail-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: .375rem;
   min-height: 2rem;
   text-align: start;
 }
-.log-detail-toggle::after {
-  content: "";
-  flex: 0 0 var(--icon-small);
-  height: var(--icon-small);
-  background: currentColor;
-  mask: var(--icon-expand) center / contain no-repeat;
-  opacity: .6;
-}
-.log-detail-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
 #log-results .log-detail-row td {
   height: auto;
   padding: 0;
@@ -292,6 +279,4 @@
   .log-file { flex: none; }
   #log-results :is(th, td) { padding-inline: .35rem; }
   #log-results .log-detail-row td { padding: 0; }
-  .log-detail-toggle { display: block; }
-  .log-detail-toggle::after { display: none; }
 }
