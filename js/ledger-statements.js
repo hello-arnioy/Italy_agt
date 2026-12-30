@@ -59,8 +59,10 @@
   const PASSENGER_CODES = { Adult: "ADT", Child: "CHD", Infant: "INF" };
   for (const booking of chargedBookings()) {
     const [lead] = booking.passengers;
+    const tickets = booking.passengers.flatMap(person => bookingTickets(booking, person));
     sampleTickets[booking.reference] = {
-      pnr: booking.reference, ptc: PASSENGER_CODES[lead.type], ticketNumber: lead.ticket,
+      pnr: booking.reference, ptc: PASSENGER_CODES[lead.type], 
+      ticketNumber: tickets[0].number + (tickets.length > 1 ? ` +${tickets.length - 1}` : ""),
       passenger: [lead.surname, lead.given].filter(Boolean).join("/")
         + (booking.passengers.length > 1 ? ` +${booking.passengers.length - 1}` : ""),
     };

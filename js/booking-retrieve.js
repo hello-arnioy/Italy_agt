@@ -58,6 +58,19 @@
     return link;
   }
 
+  function ticketNumbers(person) {
+    const tickets = bookingTickets(record, person);
+    if (!tickets.length) return t("N/A");
+    if (tickets.length === 1) return tickets[0].number;
+    const list = flightElement("ul", "", "ticket-numbers");
+    for (const { number, segment } of tickets) {
+      const item = document.createElement("li");
+      item.append(flightElement("span", number), flightElement("small", segment.from + " → " + segment.to));
+      list.append(item);
+    }
+    return list;
+  }
+
   function renderPassengers() {
     const rows = record.passengers.map((person, index) => {
       const check = document.createElement("input");
@@ -67,7 +80,7 @@
       check.disabled = record.status !== "Booked" || person.type === "Infant";
       check.setAttribute("aria-label", t("Select {name}", { name: bookingPassengerName(person) || na }));
       return [check, bookingPassengerName(person) || na, t(person.type), date(person.birth),
-        person.ticket || t("N/A"), record.ticketed ? time(record.ticketed) : t("N/A")];
+        ticketNumbers(person), record.ticketed ? time(record.ticketed) : t("N/A")];
     });
     table($("#passenger-table"), "Passenger Details", ["", "Passenger Name", "Type", "Date Of Birth", "Ticket Number", "Ticketing Date"].map(label => t(label)), rows);
 
@@ -257,8 +270,9 @@
       }, "Ticketed");
       if (!saved) return;
       workspace.refreshBalance();
+      const issued = record.passengers.flatMap(person => bookingTickets(record, person)).length;
       announce(() => ({
-        title: t(count === 1 ? "Ticket issued" : "{count} tickets issued", { count }),
+        title: t(issued === 1 ? "Ticket issued" : "{count} tickets issued", { count: issued }),
         detail: t("{amount} was charged. Available balance: {balance}.", {
           amount: money(total), balance: money(balanceCents(workspaceBalance().available)),
         }),
@@ -363,7 +377,8 @@
     const text = [
       title + " (DEMO)", record.reference, itinerary(record), "Total: " + money(record.pricing.total),
       ...record.passengers.map(person => [person.given, person.surname].filter(Boolean).join(" ")
-        + (person.ticket && title === "Ticket" ? " · " + person.ticket : "")),
+        + (title === "Ticket" ? bookingTickets(record, person)
+          .map(({ number, segment }) => "\n  " + number + (segment ? " · " + segment.from + " → " + segment.to : "")).join("") : "")),
       ...extra,
     ].join("\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));

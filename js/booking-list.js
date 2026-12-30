@@ -160,7 +160,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     }
     const names = passengers.map(bookingPassengerName);
     const originalNames = passengers.map(person => [person.title, person.given, person.surname].filter(Boolean).join(" "));
-    const tickets = passengers.map(person => person.ticket).filter(Boolean);
+    const tickets = passengers.flatMap(person => bookingTickets(record, person).map(ticket => ticket.number));
     const agency = record.agency || "Sky Air Travels";
     const fields = [reference, record.legacyReference, agency, record.office, record.username, contact?.email, contact?.phone, ...names, ...originalNames, ...tickets, ...route];
     return {

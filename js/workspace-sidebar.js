@@ -15,6 +15,14 @@ function chargedBookings() {
   }
 }
 
+// A passenger holds one ticket number per flight segment, built from the number stored when the ticket was issued.
+function bookingTickets(record, passenger) {
+  if (!passenger.ticket) return [];
+  const segments = record.segments ?? [];
+  if (segments.length < 2) return [{ number: passenger.ticket, segment: segments[0] }];
+  return segments.map((segment, index) => ({ number: passenger.ticket + "-" + (index + 1), segment }));
+}
+
 function workspaceBalance() {
   const spent = chargedBookings().reduce((sum, record) => sum + record.charge.amount, 0) / 100;
   const { available, creditLimit, outstanding } = WORKSPACE_ACCOUNT_BALANCE;
