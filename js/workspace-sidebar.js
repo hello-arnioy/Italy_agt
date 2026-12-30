@@ -151,6 +151,10 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       closeAgencyMenu();
       agencyTrigger.focus({ preventScroll: true });
       let content;
+      if (label === settingsLabel && companyOffice) {
+        showInfo(label, companySettingsPanel(organization), { wide: true });
+        return;
+      }
       if (label === settingsLabel) {
         content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
       } else {

@@ -73,6 +73,97 @@ function openWorkspaceRecord(dialog) {
   dialog.scrollTop = 0;
 }
 
+function workspaceSettingsPanel(name, image, sections, { label, description, status, usersHref } = {}) {
+  const content = flightElement("div", "", "workspace-settings");
+  const summary = flightElement("header", "", "workspace-settings-summary");
+  const identity = flightElement("div", "", "workspace-settings-identity");
+  if (label) identity.append(flightElement("small", flightText(label)));
+  identity.append(flightElement("strong", name));
+  if (description) identity.append(flightElement("small", flightText(description)));
+  summary.append(image, identity);
+  if (status) {
+    const badge = flightElement("span", "", "workspace-settings-status");
+    badge.append(flightElement("span", flightText("Status") + " ", "visually-hidden"), flightText(status));
+    summary.append(badge);
+  }
+  content.append(summary);
+
+  const grid = flightElement("div", "", "workspace-settings-sections");
+  for (const [heading, fields] of sections) {
+    const section = flightElement("section", "", "workspace-settings-section");
+    const list = document.createElement("dl");
+    for (const [key, value, href] of fields) {
+      const field = flightElement("div", "", "workspace-settings-field");
+      const detail = flightElement("dd", "");
+      if (href) {
+        const link = flightElement("a", value);
+        link.href = href;
+        detail.append(link);
+      } else {
+        detail.textContent = flightText(value ?? "Not provided");
+        detail.classList.toggle("is-missing", value == null);
+      }
+      field.append(flightElement("dt", flightText(key)), detail);
+      list.append(field);
+    }
+    section.append(flightElement("h3", flightText(heading)), list);
+    grid.append(section);
+  }
+  content.append(grid);
+  if (usersHref) {
+    const footer = flightElement("footer", "", "workspace-settings-footer");
+    const usersLink = flightElement("a", flightText("Users"));
+    usersLink.href = usersHref;
+    footer.append(usersLink);
+    content.append(footer);
+  }
+  return content;
+}
+
+function companySettingsPanel(organization) {
+  const image = flightElement("img", "");
+  image.src = organization.logo;
+  image.alt = "";
+  return workspaceSettingsPanel("Popular Travels & Tours", image, [
+    ["Company details", [
+      ["Entity type"], ["Legal representative"], ["Trading number"], ["Office type", "Company"],
+    ]],
+    ["Address", [
+      ["Office address", "Via Principe Amadeo 269, 00185"], ["Country", "Italy"], ["City", "Rome"],
+      ["Province"], ["Region"], ["Postal code"],
+    ]],
+    ["Contact details", [
+      ["Email", "ptt@populartravels.it", "mailto:ptt@populartravels.it"],
+      ["Phone", "+39 06 44704905", "tel:+390644704905"],
+    ]],
+    ["Tax details", [
+      ["VAT number"], ["Codice Univoco"], ["Codice Fiscale", "RSSMRA85T10A562S"],
+    ]],
+    ["Bank details", [["Account number"]]],
+  ], { label: "Legal name", status: "Active" });
+}
+
+function profileSettingsPanel(organization, image, usersHref) {
+  const isCompany = organization.officeType === "company";
+  const fields = isCompany
+    ? [
+      ["First Name", "ArghyaRaj"], ["Last Name", "Niloy"], ["Username", "arniloy_2027"],
+      ["Designation", "Office Staff"], ["Office", "Bangladesh"],
+    ]
+    : [["Username", organization.username], ["Designation", organization.role], ["Office", organization.office]];
+  const sections = [["Personal information", fields]];
+  if (isCompany) {
+    sections.push(["Contact details", [
+      ["Email", "hello.arniloy@gmail.com", "mailto:hello.arniloy@gmail.com"],
+      ["Mobile", "+880 1303 373938", "tel:+8801303373938"],
+    ]]);
+  }
+  return workspaceSettingsPanel(organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName, image, sections, {
+    description: organization.name,
+    usersHref,
+  });
+}
+
 function mountProfileMenu(picker, organization, showInfo) {
   const profileButton = document.querySelector('[data-info="profile"]');
   const profileMenu = flightElement("div", "", "profile-menu");
@@ -94,18 +185,10 @@ function mountProfileMenu(picker, organization, showInfo) {
   const demo = new URLSearchParams(location.search).get("demo") === "1";
   const profileActions = [
     ["Profile Settings", "account-circle", () => {
-      const content = document.createDocumentFragment();
-      for (const line of [profileName.textContent, organization.role, organization.office]) {
-        content.append(flightElement("p", flightText(line)));
-      }
-      if (organization.usersHref !== null) {
-        const link = flightElement("a", flightText("Users"));
-        link.href = organization.usersHref ?? (demo ? "users.html?demo=1" : "users.html");
-        const row = document.createElement("p");
-        row.append(link);
-        content.append(row);
-      }
-      showInfo("Profile Settings", content);
+      const usersHref = organization.usersHref === null
+        ? null
+        : organization.usersHref ?? (demo ? "users.html?demo=1" : "users.html");
+      showInfo("Profile Settings", profileSettingsPanel(organization, profileImage.cloneNode(), usersHref), { wide: true });
     }],
     ["Password & security", "shield", () => openPasswordDialog(() => showInfo("Password & security",
       flightElement("p", flightText("Your new password meets all the rules. This demo has no sign-in, so nothing was changed."))))],
@@ -170,10 +253,11 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   const savedCurrency = readPreference("popular.currency", defaultCurrency);
   let currency = Object.hasOwn(SAMPLE_CURRENCY_RATES, savedCurrency) ? savedCurrency : defaultCurrency;
 
-  function showInfo(title, content) {
+  function showInfo(title, content, { wide = false } = {}) {
+    infoDialog.classList.toggle("popup-wide", wide);
     $("#info-title").textContent = flightText(title);
     $("#info-body").replaceChildren(content);
-    infoDialog.showModal();
+    openWorkspaceRecord(infoDialog);
   }
 
   const messages = {
