@@ -107,8 +107,8 @@ function mountProfileMenu(picker, organization, showInfo) {
       }
       showInfo("Profile Settings", content);
     }],
-    ["Password & security", "shield", () => showInfo("Password & security",
-      flightElement("p", flightText("Password settings are unavailable in this demo.")))],
+    ["Password & security", "shield", () => openPasswordDialog(() => showInfo("Password & security",
+      flightElement("p", flightText("Your new password meets all the rules. This demo has no sign-in, so nothing was changed."))))],
     ["Log out", "log-out", () => {
       if (demo) location.assign("dashboard.html");
       else showInfo("Log out", flightElement("p", flightText("There is no active sign-in session.")));

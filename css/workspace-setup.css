@@ -91,6 +91,47 @@
 .workspace-record-setup .banner-expiry-field .date-calendar-trigger:not(:hover, [aria-expanded="true"]) {
   background-color: transparent;
 }
+.password-setup .workspace-setup-shell { max-width: none; }
+.password-setup .workspace-setup-content { margin-top: clamp(1.75rem, 2.8vw, 2.6rem); }
+.password-setup .workspace-setup-heading { margin-bottom: 2.6rem; }
+.password-setup .workspace-setup-actions { gap: .75rem; }
+.password-setup .workspace-setup-actions > button { min-width: 7.5rem; height: 44px; }
+.password-setup .workspace-setup-actions > .primary { min-width: 13.75rem; }
+.password-setup .workspace-setup-label { margin-bottom: .6rem; color: var(--accent-text); font-size: var(--text-xs); }
+.password-setup .workspace-setup-title { margin: 0; }
+.password-setup .workspace-setup-description { margin-top: .65rem; }
+.password-setup :is(.workspace-setup-field-label, .workspace-setup-input) { font-size: var(--text-md); }
+.password-field { display: grid; gap: .5rem; }
+.password-field + .password-field { margin-top: 1.5rem; }
+.password-setup .password-field:first-of-type > label { color: var(--muted); }
+.password-control { position: relative; }
+.password-setup .password-control .workspace-setup-input { padding-inline-end: 3.5rem; }
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+}
+.password-toggle::before {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  mask: var(--symbol-visibility-off) center / contain no-repeat;
+}
+.password-toggle[aria-pressed="true"]::before { mask-image: var(--symbol-visibility); }
+.password-toggle:focus-visible { outline-offset: -4px; }
+.password-setup .password-hint { margin-block: .8rem 2.1rem; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
+.password-setup .password-control [aria-invalid="true"] { border-color: var(--accent-text); }
+.password-error { color: var(--accent-text); font-size: var(--text-sm); line-height: 1.4; }
+.password-error:empty { display: none; }
+@media (max-width: 550px) {
+  .password-setup .workspace-setup-actions { width: 100%; }
+  .password-setup .workspace-setup-actions > button, .password-setup .workspace-setup-actions > .primary { flex: 1 1 auto; min-width: 0; }
+  .password-setup .workspace-setup-input { font-size: var(--text-base); }
+}
 @media (max-width: 550px) {
   .workspace-setup-header { padding-block: .75rem; }
   .workspace-record-setup .user-name-fields { grid-template-columns: minmax(0, 1fr); }
