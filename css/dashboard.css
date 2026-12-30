@@ -64,7 +64,7 @@
 .daily-booking-day { display: block; margin-top: .5rem; color: var(--muted); font-size: var(--text-xs); }
 #booking-status-bars { display: grid; gap: .95rem; padding-block: .45rem; }
 .status-chart-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; font-size: var(--text-md); }
-.status-chart-track { height: .45rem; background: var(--line); }
+.status-chart-track { height: .45rem; background: var(--status-bg); }
 .status-chart-track span { display: block; height: 100%; width: var(--status-share); background: var(--status-ink); }
 .dashboard-table { overflow: auto; }
 .dashboard-scroll-hint { margin-bottom: .5rem; color: var(--muted); font-size: var(--text-sm); }
