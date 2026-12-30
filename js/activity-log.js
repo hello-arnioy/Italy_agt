@@ -6,12 +6,8 @@
   const view = backend ? "backend" : "search-engine";
   const title = backend ? "Backend Log" : "Search Engine Log";
   document.body.dataset.activityView = view;
-  $(`[data-log-view="${view}"]`).setAttribute("aria-current", "page");
   $("#log-title").textContent = title;
   $("#log-crumb").textContent = backend ? "Backend" : "Search Engine";
-  $("#log-scope").textContent = backend
-    ? "Demo reservation events in this tab."
-    : "Flight searches run in this tab.";
 
   const form = $("#log-filters");
   const query = $("#log-query");
@@ -37,6 +33,13 @@
     ? ["Date and time", "Action", "PNR", "Route"]
     : ["Date and time", "Route", "Trip type", "Departure", "Results"];
   const dateKey = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
+  const sampleSearches = ["15:36:22", "15:20:43", "12:54:44", "12:38:34"].map(time => ({
+    at: Date.parse(`2026-12-30T${time}`),
+    route: "FCO → DAC → FCO",
+    trip: "round",
+    departure: "2026-12-31",
+    results: 40,
+  }));
   const timeKey = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   let page = 1;
@@ -79,13 +82,13 @@
   function renderDates(dayCounts, format) {
     const total = [...dayCounts.values()].reduce((sum, value) => sum + value, 0);
     const buttons = ["", ...dayCounts.keys()].map(day => {
-      const button = flightElement("button");
+      const button = flightElement("button", "", "role-list-choice");
       const label = day ? format.format(new Date(`${day}T12:00:00`)) : flightText("All dates");
       button.type = "button";
       button.dataset.day = day;
-      button.setAttribute("aria-pressed", String(day ? day === activeDay : !applied.days));
+      if (day ? day === activeDay : !applied.days) button.setAttribute("aria-current", "true");
       button.append(flightElement("span", label),
-        flightElement("span", String(day ? dayCounts.get(day) : total)));
+        flightElement("span", String(day ? dayCounts.get(day) : total), "role-count"));
       return button;
     });
     const focusedDay = dates.contains(document.activeElement) ? document.activeElement.dataset.day : undefined;
@@ -101,9 +104,11 @@
   }
 
   function render() {
-    const entries = (backend ? backendEntries() : readSearchActivity())
-      .filter(entry => Number.isFinite(entry?.at))
-      .sort((first, second) => second.at - first.at);
+    const recorded = (backend ? backendEntries() : readSearchActivity()).filter(entry => Number.isFinite(entry?.at));
+    const showSample = !backend && !recorded.length;
+    const entries = (showSample ? sampleSearches : recorded).sort((first, second) => second.at - first.at);
+    $("#log-scope").textContent = flightText(backend ? "Demo reservation events in this tab."
+      : showSample ? "Sample flight search activity." : "Flight searches run in this tab.");
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
     const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
     const dayCounts = new Map();

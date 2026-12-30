@@ -1,6 +1,11 @@
 .activity-page :is(.work-area, .activity-card) { min-width: 0; }
-.activity-page main { padding-block: 1.75rem 1.5rem; }
-.log-actions, .log-views, .log-time-row, .log-time-row label, .log-page-size {
+.activity-page main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 4.5rem);
+  padding-block: 1.75rem 1.5rem;
+}
+.log-actions, .log-time-row, .log-time-row label, .log-page-size {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -11,51 +16,13 @@
   display: grid;
   grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
   gap: 1.5rem;
-  min-height: min(35rem, 68dvh);
+  flex: 1;
+  grid-template-rows: minmax(auto, 1fr);
 }
-.log-sidebar {
-  min-width: 0;
-  align-self: start;
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-.log-views {
-  display: grid;
-  grid-template-columns: .9fr 1.1fr;
-  gap: .25rem;
-  padding: .35rem;
-  background: var(--soft);
-}
-.log-views a {
-  display: grid;
-  place-items: center;
-  min-height: 2.5rem;
-  padding: .35rem;
-  color: var(--ink);
-  text-align: center;
-  text-decoration: none;
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.log-views a:hover { background: var(--selected); }
-.log-views a[aria-current="page"] { background: var(--red); color: white; }
-#log-dates-title { padding: 1rem .85rem .5rem; font-size: var(--text-md); }
-#log-dates { display: grid; max-height: 29rem; overflow: auto; padding: 0 .75rem .75rem; }
-#log-dates button {
-  display: flex;
-  justify-content: space-between;
-  gap: .5rem;
-  align-items: center;
-  min-height: 2.35rem;
-  padding: .35rem .55rem;
-  border: 1px solid transparent;
-  border-bottom-color: var(--line);
-  text-align: start;
-  font-size: var(--text-sm);
-}
-#log-dates button span:last-child { color: var(--muted); font: var(--text-xs) var(--mono); }
-#log-dates button:hover, #log-dates button[aria-pressed="true"] { background: var(--selected); }
-#log-dates button[aria-pressed="true"] { border-color: var(--focus-ring); color: var(--accent-text); font-weight: 600; }
+.log-sidebar { min-width: 0; padding-block-start: 0; }
+.log-sidebar .navigation { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+#log-dates { display: grid; gap: var(--nav-row-gap); max-height: 29rem; overflow: auto; }
+#log-dates .role-list-choice + .role-list-choice { margin-block-start: 0; }
 .activity-card { display: flex; flex-direction: column; }
 #log-filters { display: grid; gap: .75rem; padding: 14px; background: var(--soft); }
 .log-search-row {
@@ -123,11 +90,13 @@
 }
 @media (max-width: 1050px) {
   .activity-layout { grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); gap: 1rem; }
+  .log-sidebar { padding-inline-end: 1rem; }
   .log-search-row { grid-template-columns: minmax(0, 1fr) auto; }
   .log-search-row .payment-search { grid-column: 1 / -1; }
 }
-@media (max-width: 760px) {
-  .activity-layout { grid-template-columns: minmax(0, 1fr); }
-  #log-dates { display: flex; gap: .35rem; }
-  #log-dates button { flex: none; border: 1px solid var(--line); }
+@media (max-width: 800px) {
+  .activity-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(auto, 1fr); }
+  .log-sidebar { padding: 0 0 .75rem; border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  #log-dates { display: flex; }
+  #log-dates button { flex: none; width: auto; }
 }

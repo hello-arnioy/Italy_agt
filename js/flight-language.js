@@ -598,6 +598,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Flight searches run in this tab.": "Ricerche di voli eseguite in questa scheda.",
   "Demo reservation events in this tab.": "Eventi delle prenotazioni demo in questa scheda.",
   "Backend Log": "Registro backend",
+  "Sample flight search activity.": "Attività di ricerca voli di esempio.",
   "Search Engine Log": "Registro del motore di ricerca",
   "Log dates": "Date del registro",
   "All dates": "Tutte le date",
