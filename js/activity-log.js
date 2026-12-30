@@ -20,7 +20,8 @@
   const reset = $("#log-reset");
   const results = $("#log-results");
   const rows = $("#log-rows");
-  const dates = $("#log-dates");
+  const files = $("#log-files");
+  const fileOrder = $("#log-file-order");
   const download = $("#log-download");
   const pageSize = $("#log-page-size");
   const previous = $("#log-prev");
@@ -31,6 +32,15 @@
   const choices = ["All levels", "Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Info", "Debug"];
   const headings = ["Severity", "Datetime", "Env", "Message", "#"];
   const dateKey = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
+  const backendFileSizes = ["171.3 KB", "1.06 MB", "1.11 MB", "1.25 MB", "782.9 KB", "1.13 MB", "881.3 KB", "739.5 KB"];
+  const searchFileSizes = [
+    "1.27 MB", "4.95 MB", "3.28 MB", "3.94 MB", "3.28 MB", "950.8 KB", "2.68 MB", "5.35 MB",
+    "2.96 MB", "2.61 MB", "1.73 MB", "1.30 MB", "1.43 MB", "1.65 MB", "694.31 MB", "2.61 MB",
+    "3.46 MB", "2.94 MB", "4.01 MB", "2.09 MB", "1.99 MB", "2.88 MB",
+  ];
+  const fileSizes = new Map((backend ? backendFileSizes : searchFileSizes).map((size, index) =>
+    [`2026-12-${String(30 - index).padStart(2, "0")}`, size]));
+  const fileOrders = ["Newest first", "Oldest first"];
   const sampleSearches = [
     [3859, "10:38:49", "Filter execution", 4],
     [3858, "10:38:47", "Filter execution", 4],
@@ -82,7 +92,9 @@
   const timeKey = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   let page = 1;
-  let activeDay = "";
+  let activeDay = fileSizes.keys().next().value;
+  let sortFiles = fileOrders[0];
+  days.value = "1";
   let applied = readFilters();
   let matches = [];
   let refreshTimer;
@@ -104,6 +116,7 @@
   function updatePickerLabels() {
     filterButton.textContent = filter.selectedOptions[0].textContent;
     daysButton.textContent = days.selectedOptions[0].textContent;
+    fileOrder.textContent = flightText(sortFiles);
   }
 
   function bindOptions(button, select, title) {
@@ -125,6 +138,20 @@
 
   bindOptions(filterButton, filter, "Filter activity");
   bindOptions(daysButton, days, "Days");
+  fileOrder.addEventListener("click", () => {
+    if (picker.anchor === fileOrder) {
+      picker.close(true);
+      return;
+    }
+    const options = fileOrders.map(value => ({ value, label: flightText(value) }));
+    picker.preferences(fileOrder, flightText("Log file order"), options, sortFiles, value => {
+      sortFiles = value;
+      updatePickerLabels();
+      picker.close(true);
+      render();
+    });
+    picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
 
   function readFilters() {
     return {
@@ -154,21 +181,24 @@
     return [...sampleBackend, ...bookings];
   }
 
-  function renderDates(dayCounts, format) {
-    const total = [...dayCounts.values()].reduce((sum, value) => sum + value, 0);
-    const buttons = ["", ...dayCounts.keys()].map(day => {
-      const button = flightElement("button", "", "role-list-choice");
-      const label = day ? format.format(new Date(`${day}T12:00:00`)) : flightText("All dates");
+  function renderFiles(dayCounts) {
+    const dates = [...new Set([...fileSizes.keys(), ...dayCounts.keys()])].sort();
+    if (sortFiles === fileOrders[0]) dates.reverse();
+    const format = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium" });
+    const buttons = dates.map(day => {
+      const size = fileSizes.get(day);
+      const label = size ? `laravel-${day}.log` : format.format(new Date(`${day}T12:00:00`));
+      const button = flightElement("button", "", "log-file");
       button.type = "button";
       button.dataset.day = day;
-      if (day ? day === activeDay : !applied.days) button.setAttribute("aria-current", "true");
-      button.append(flightElement("span", label),
-        flightElement("span", String(day ? dayCounts.get(day) : total), "role-count"));
+      if (day === activeDay) button.setAttribute("aria-current", "true");
+      button.append(flightElement("span", label, "log-file-name"),
+        flightElement("span", size ?? String(dayCounts.get(day)), "log-file-size"));
       return button;
     });
-    const focusedDay = dates.contains(document.activeElement) ? document.activeElement.dataset.day : undefined;
-    dates.replaceChildren(...buttons);
-    buttons.find(button => focusedDay !== undefined && button.dataset.day === focusedDay)?.focus({ preventScroll: true });
+    const focusedDay = files.contains(document.activeElement) ? document.activeElement.dataset.day : undefined;
+    files.replaceChildren(...buttons);
+    if (focusedDay) buttons.find(button => button.dataset.day === focusedDay)?.focus({ preventScroll: true });
   }
 
   function dateWindow(latestDay) {
@@ -190,7 +220,7 @@
       const key = dateKey.format(entry.at);
       dayCounts.set(key, (dayCounts.get(key) ?? 0) + 1);
     }
-    renderDates(dayCounts, new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium" }));
+    renderFiles(dayCounts);
     const range = dateWindow(activeDay || dayCounts.keys().next().value);
     matches = [];
     for (const entry of entries) {
@@ -208,7 +238,9 @@
       if (applied.terms.every(term => text.includes(term))) matches.push({ cells, category, entry, fieldCount });
     }
 
-    empty.textContent = entries.length ? flightText("No matching activity.") : flightText("No activity in this tab yet.");
+    empty.textContent = activeDay && fileSizes.has(activeDay) && !dayCounts.has(activeDay) && applied.days === 1
+      ? flightText("No sample entries are available for this file.")
+      : flightText(entries.length ? "No matching activity." : "No activity in this tab yet.");
     renderPage();
   }
 
@@ -278,12 +310,12 @@
   form.addEventListener("input", () => {
     reset.disabled = !query.value && !filter.value && !Number(days.value) && !from.value && !to.value;
   });
-  dates.addEventListener("click", event => {
+  files.addEventListener("click", event => {
     const button = event.target.closest("[data-day]");
     if (!button) return;
     activeDay = button.dataset.day;
-    days.value = activeDay ? "1" : "0";
-    applied.days = Number(days.value);
+    days.value = "1";
+    applied.days = 1;
     updatePickerLabels();
     page = 1;
     render();

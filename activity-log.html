@@ -10,17 +10,17 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=log-controls">
+  <link rel="stylesheet" href="css/activity-log.css?v=log-files">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=log-controls" defer></script>
+  <script src="js/flight-language.js?v=log-files" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=segment-tickets" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=password-screen" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/activity-log.js?v=log-controls" defer></script>
+  <script src="js/activity-log.js?v=log-files" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -57,9 +57,13 @@
         </header>
         <div class="activity-layout">
           <aside class="roles-list log-sidebar">
-            <section class="navigation" aria-labelledby="log-dates-title">
-              <h2 id="log-dates-title" data-i18n>Log dates</h2>
-              <div id="log-dates" role="group" aria-labelledby="log-dates-title"></div>
+            <section aria-labelledby="log-files-title">
+              <header class="log-files-header">
+                <h2 id="log-files-title" data-i18n>Log files</h2>
+                <button id="log-file-order" class="log-filter-picker" type="button" aria-haspopup="dialog"
+                  aria-expanded="false" aria-controls="search-picker"></button>
+              </header>
+              <div id="log-files" role="group" aria-labelledby="log-files-title"></div>
             </section>
           </aside>
           <section class="activity-card" aria-labelledby="log-title">
