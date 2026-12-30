@@ -263,7 +263,7 @@
 .fare-carousel-track::-webkit-scrollbar { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .fare-carousel-track { cursor: grab; user-select: none; }
-  .fare-carousel-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .fare-carousel-track.is-dragging { cursor: grabbing; }
   .fare-carousel-track.is-dragging button { cursor: grabbing; }
 }
 
@@ -908,7 +908,6 @@
   grid-auto-flow: column;
   grid-auto-columns: min(88%, max(13rem, calc((100% - 2 * var(--fare-card-gap)) / 3)));
   gap: var(--fare-card-gap);
-  scroll-snap-type: x proximity;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fare-carousel-track:not(.is-dragging) { scroll-behavior: smooth; }
@@ -921,7 +920,6 @@
   gap: var(--space-md);
   padding: var(--fare-card-inset);
   background: var(--soft);
-  scroll-snap-align: start;
 }
 .fare-option-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-sm); }
 .fare-option-amount { display: grid; gap: var(--space-xs); }
