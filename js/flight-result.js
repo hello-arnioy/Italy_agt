@@ -951,7 +951,7 @@
         from: flightText(AIRPORTS[leg.from][0]), to: flightText(AIRPORTS[leg.to][0]),
       });
       const heading = flightElement("header", "", "round-trip-fare-heading");
-      const title = flightElement("h3", flightText(selected ? "Choose your return fare" : "Choose your outbound fare"));
+      const title = flightElement("h3", flightText(selected ? "Choose your inbound fare" : "Choose your outbound fare"));
       title.id = titleId;
       title.tabIndex = -1;
       heading.append(flightElement("p", route), title,
@@ -1017,11 +1017,7 @@
         }
         section.append(grid);
       }
-      if (moveFocus) {
-        title.focus({ preventScroll: true });
-        section.style.scrollMarginTop = `${$(".results-header").offsetHeight + 12}px`;
-        section.scrollIntoView({ block: "start" });
-      }
+      if (moveFocus) title.focus({ preventScroll: true });
     }
     renderStep();
     return section;
