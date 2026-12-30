@@ -117,6 +117,8 @@
     filterButton.textContent = filter.selectedOptions[0].textContent;
     daysButton.textContent = days.selectedOptions[0].textContent;
     fileOrder.textContent = flightText(sortFiles);
+    $("#log-from-value").textContent = from.value || flightText("Any time");
+    $("#log-to-value").textContent = to.value || flightText("Any time");
   }
 
   function bindOptions(button, select, title) {
@@ -152,6 +154,68 @@
     });
     picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   });
+
+  function timeOptions(name, label, limit, selected) {
+    const field = flightElement("fieldset", "", "log-time-field");
+    const list = flightElement("div", "", "log-time-options");
+    field.append(flightElement("legend", flightText(label)), list);
+    for (let index = 0; index < limit; index++) {
+      const value = String(index).padStart(2, "0");
+      const option = flightElement("label", "", "log-time-option");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = name;
+      radio.value = value;
+      radio.checked = value === selected;
+      radio.className = "visually-hidden";
+      option.append(radio, flightElement("span", value));
+      list.append(option);
+    }
+    return field;
+  }
+
+  function bindTimePicker(button, input, title, initial) {
+    button.addEventListener("click", () => {
+      if (picker.anchor === button) {
+        picker.close(true);
+        return;
+      }
+      const [hour, minute] = (input.value || initial).split(":");
+      const content = flightElement("form", "", "log-time-picker");
+      const fields = flightElement("div", "", "log-time-fields");
+      fields.append(timeOptions("hour", "Hour", 24, hour), timeOptions("minute", "Minute", 60, minute));
+      const actions = flightElement("div", "", "log-time-actions");
+      const clear = flightElement("button", flightText("Clear time"), "payment-export");
+      clear.type = "button";
+      clear.disabled = !input.value;
+      const set = flightElement("button", flightText("Set time"), "yellow-action");
+      set.type = "submit";
+      actions.append(clear, set);
+      content.append(fields, actions);
+
+      function commit(value) {
+        input.value = value;
+        updatePickerLabels();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        picker.close(true);
+      }
+
+      clear.addEventListener("click", () => commit(""));
+      content.addEventListener("submit", event => {
+        event.preventDefault();
+        const selected = new FormData(content);
+        commit(`${selected.get("hour")}:${selected.get("minute")}`);
+      });
+      picker.show(button, "log-time", flightText(title), content);
+      for (const list of fields.querySelectorAll(".log-time-options")) {
+        list.scrollTop = list.querySelector(":checked").parentElement.offsetTop;
+      }
+      content.querySelector(":checked").focus({ preventScroll: true });
+    });
+  }
+
+  bindTimePicker($("#log-from-picker"), from, "From time", "00:00");
+  bindTimePicker($("#log-to-picker"), to, "To time", "23:59");
 
   function readFilters() {
     return {

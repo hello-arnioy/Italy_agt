@@ -10,17 +10,17 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=full-log-sidebar">
+  <link rel="stylesheet" href="css/activity-log.css?v=log-time-picker">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=log-files" defer></script>
+  <script src="js/flight-language.js?v=log-time-picker" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=segment-tickets" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=password-screen" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/activity-log.js?v=log-files" defer></script>
+  <script src="js/activity-log.js?v=log-time-picker" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -89,8 +89,22 @@
                   <button id="log-days-picker" class="payment-select log-filter-picker" type="button" aria-haspopup="dialog"
                     aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-days-label log-days-picker"></button>
                 </div>
-                <label><span data-i18n>From</span><input id="log-from" type="time"></label>
-                <label><span data-i18n>To</span><input id="log-to" type="time"></label>
+                <div class="log-time-control">
+                  <span id="log-from-label" data-i18n>From</span>
+                  <input id="log-from" type="hidden">
+                  <button id="log-from-picker" class="log-time-button" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-from-label log-from-value">
+                    <span id="log-from-value"></span><img class="ink-icon" src="assets/icons/clock.svg" alt="">
+                  </button>
+                </div>
+                <div class="log-time-control">
+                  <span id="log-to-label" data-i18n>To</span>
+                  <input id="log-to" type="hidden">
+                  <button id="log-to-picker" class="log-time-button" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-to-label log-to-value">
+                    <span id="log-to-value"></span><img class="ink-icon" src="assets/icons/clock.svg" alt="">
+                  </button>
+                </div>
                 <label class="log-auto-refresh"><input id="log-auto-refresh" type="checkbox"><span data-i18n>Refresh every 15 seconds</span></label>
                 <button type="button" id="log-reset" data-i18n>Clear filters</button>
               </div>
