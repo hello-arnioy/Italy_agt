@@ -291,7 +291,14 @@
   function render() {
     const entries = (backend ? backendEntries() : [...sampleSearches])
       .filter(entry => Number.isFinite(entry.at))
-      .sort((first, second) => second.at - first.at);
+      .sort((first, second) => {
+        if (first.time === null || second.time === null) {
+          const byDay = dateKey.format(second.at).localeCompare(dateKey.format(first.at));
+          // Put date-only entries at the top of their day without assigning a time.
+          return byDay || Number(second.time === null) - Number(first.time === null);
+        }
+        return second.at - first.at;
+      });
     $("#log-scope").textContent = flightText(backend ? "Sample backend entries and reservation events from this tab."
       : "Sample search engine entries.");
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
