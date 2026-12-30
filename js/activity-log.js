@@ -26,20 +26,32 @@
   const previous = $("#log-prev");
   const next = $("#log-next");
   const tripLabels = { one: "One way", round: "Round trip", multi: "Multi-city" };
-  const choices = backend
-    ? ["All levels", "Info", "Warning"]
-    : ["All results", "Flights found", "No flights found"];
-  const headings = backend
-    ? ["Severity", "Datetime", "Env", "Message", "#"]
-    : ["Date and time", "Route", "Trip type", "Departure", "Results"];
+  const choices = backend ? ["All levels", "Info", "Warning"] : ["All levels", "Info"];
+  const headings = ["Severity", "Datetime", "Env", "Message", "#"];
   const dateKey = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
-  const sampleSearches = ["15:36:22", "15:20:43", "12:54:44", "12:38:34"].map(time => ({
-    at: Date.parse(`2026-12-30T${time}`),
-    route: "FCO → DAC → FCO",
-    trip: "round",
-    departure: "2026-12-31",
-    results: 40,
-  }));
+  const sampleSearches = [
+    [3859, "10:38:49", "Filter execution", 4],
+    [3858, "10:38:47", "Filter execution", 4],
+    [3857, "10:38:45", "Filter execution", 4],
+    [3856, "10:38:44", "Filter execution", 4],
+    [3855, "10:38:41", "Amadeus calendar timing", 5],
+    [3854, "10:38:41", "Calendar fan-out settled", 5],
+    [3853, "10:38:39", "Filter execution", 4],
+    [3852, "10:38:37", "Provider response", 4],
+    [3851, "10:38:37", "Fan-out settled", 11],
+    [3850, "10:38:37", "Sorting started", 1],
+    [3849, "10:38:37", "Sorting completed", 1],
+    [3848, "10:38:37", "Search job completed", 16],
+    [3847, "10:38:36", "Filter execution", 4],
+    [3846, "10:38:34", "GDS exchanges archived", 7],
+    [3845, "10:38:32", "Amadeus timing", 5],
+    [3844, "10:38:32", "Provider response", 4],
+    [3843, "10:38:32", "Fan-out settled", 11],
+    [3842, "10:38:32", "Sorting started", 1],
+    [3841, "10:38:32", "Sorting completed", 1],
+    [3840, "10:38:32", "Search job completed", 16],
+    [3839, "10:38:32", "GDS exchanges archived", 7],
+  ].map(([number, time, message, fields]) => sampleLogEntry(number, time, "Info", message, fields));
   const idleTimeout = "[auth.idle_timeout] session ended after inactivity";
   const invoiceFailed = "invoice.ptt_v2.call_failed";
   const sampleBackend = [
@@ -64,11 +76,7 @@
     [309, "10:30:42", "Info", "invoice.create.completed", 16],
     [308, "10:30:29", "Warning", invoiceFailed, 9],
     [307, "10:30:08", "Warning", "auth.login.failed", 14],
-  ].map(([number, time, severity, message, fields]) => ({
-    at: Date.parse(`2026-12-30T${time}`),
-    timestamp: `2026-12-30 ${time}`,
-    severity, env: "production", message, fields, number,
-  }));
+  ].map(([number, time, severity, message, fields]) => sampleLogEntry(number, time, severity, message, fields));
   const timeKey = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   let page = 1;
@@ -86,7 +94,7 @@
   for (const [index, heading] of headings.entries()) {
     const cell = flightElement("th", heading);
     cell.scope = "col";
-    if (index === (backend ? 1 : 0)) cell.setAttribute("aria-sort", "descending");
+    if (index === 1) cell.setAttribute("aria-sort", "descending");
     cell.setAttribute("data-i18n", "");
     $("#log-head").append(cell);
   }
@@ -101,6 +109,14 @@
     };
   }
 
+  function sampleLogEntry(number, time, severity, message, fields) {
+    return {
+      at: Date.parse(`2026-12-30T${time}`),
+      timestamp: `2026-12-30 ${time}`,
+      severity, env: "production", message, fields, number,
+    };
+  }
+
   function backendEntries() {
     const bookings = listBookings().flatMap(record => {
       const route = activityRoute(record.request);
@@ -111,8 +127,20 @@
     return [...sampleBackend, ...bookings];
   }
 
-  function backendMessage(entry) {
-    return entry.message ?? [flightText(entry.action), entry.reference, entry.route].filter(Boolean).join(" · ");
+  function searchEntries() {
+    const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
+    const recorded = readSearchActivity().filter(entry => Number.isFinite(entry?.at)).map(entry => {
+      const departure = new Date(entry.departure);
+      const message = [
+        flightText("Search job completed"),
+        entry.route,
+        flightText(tripLabels[entry.trip] ?? entry.trip ?? ""),
+        Number.isFinite(departure.getTime()) ? date.format(departure) : "",
+        flightText(entry.results === 1 ? "{count} flight found" : "{count} flights found", { count: entry.results }),
+      ].filter(Boolean).join(" · ");
+      return { at: entry.at, severity: "Info", env: "demo", message };
+    });
+    return [...sampleSearches, ...recorded];
   }
 
   function renderDates(dayCounts, format) {
@@ -140,13 +168,12 @@
   }
 
   function render() {
-    const recorded = (backend ? backendEntries() : readSearchActivity()).filter(entry => Number.isFinite(entry?.at));
-    const showSample = !backend && !recorded.length;
-    const entries = (showSample ? sampleSearches : recorded).sort((first, second) => second.at - first.at);
+    const entries = (backend ? backendEntries() : searchEntries())
+      .filter(entry => Number.isFinite(entry.at))
+      .sort((first, second) => second.at - first.at);
     $("#log-scope").textContent = flightText(backend ? "Sample backend entries and reservation events from this tab."
-      : showSample ? "Sample flight search activity." : "Flight searches run in this tab.");
+      : "Sample search engine entries and flight searches from this tab.");
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
-    const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
     const dayCounts = new Map();
     for (const entry of entries) {
       const key = dateKey.format(entry.at);
@@ -156,18 +183,17 @@
     const range = dateWindow(activeDay || dayCounts.keys().next().value);
     matches = [];
     for (const entry of entries) {
-      const category = backend ? entry.severity : entry.results ? "Flights found" : "No flights found";
+      const category = entry.severity;
       if (applied.category && applied.category !== category) continue;
       const day = dateKey.format(entry.at);
       if (range && (day < range.first || day > range.last)) continue;
       const time = timeKey.format(entry.at);
       if ((applied.from && time < applied.from) || (applied.to && time > applied.to)) continue;
       const timestamp = entry.timestamp ?? dateTime.format(entry.at);
-      const fieldCount = entry.fields ? flightText("{count} fields", { count: entry.fields }) : "";
-      const cells = backend
-        ? [flightText(category), timestamp, entry.env, [backendMessage(entry), fieldCount].filter(Boolean).join(" · "), entry.number ?? "—"]
-        : [timestamp, entry.route, flightText(tripLabels[entry.trip]), date.format(new Date(entry.departure)), String(entry.results)];
-      const text = [...cells, flightText(category)].join(" ").toLocaleLowerCase();
+      const message = entry.message ?? [flightText(entry.action), entry.reference, entry.route].filter(Boolean).join(" · ");
+      const fieldCount = entry.fields ? flightText(entry.fields === 1 ? "{count} field" : "{count} fields", { count: entry.fields }) : "";
+      const cells = [flightText(category), timestamp, entry.env, [message, fieldCount].filter(Boolean).join(" · "), entry.number ?? "—"];
+      const text = cells.join(" ").toLocaleLowerCase();
       if (applied.terms.every(term => text.includes(term))) matches.push({ cells, category, entry, fieldCount });
     }
 
@@ -179,7 +205,7 @@
     const row = document.createElement("tr");
     for (const [index, value] of cells.entries()) {
       const cell = flightElement("td", value);
-      if (backend && index === 3) {
+      if (index === 3) {
         if (entry.reference) {
           const link = flightElement("a", value);
           link.href = bookingUrl(entry.reference);
@@ -189,10 +215,8 @@
           cell.append(flightElement("span", ` · ${fieldCount}`, "log-field-count"));
         }
       }
-      if (index === (backend ? 0 : 4)) {
+      if (index === 0) {
         const badge = flightElement("span", value, "log-badge");
-        if (category === "Flights found") badge.dataset.tone = "positive";
-        if (category === "No flights found") badge.dataset.tone = "negative";
         if (category === "Warning") badge.dataset.tone = "warning";
         cell.replaceChildren(badge);
       }
