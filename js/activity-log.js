@@ -26,7 +26,7 @@
   const previous = $("#log-prev");
   const next = $("#log-next");
   const tripLabels = { one: "One way", round: "Round trip", multi: "Multi-city" };
-  const choices = backend ? ["All levels", "Info", "Warning"] : ["All levels", "Info"];
+  const choices = ["All levels", "Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Info", "Debug"];
   const headings = ["Severity", "Datetime", "Env", "Message", "#"];
   const dateKey = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
   const sampleSearches = [
