@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=brand-route-trail">
-  <link rel="stylesheet" href="css/flight-result.css?v=flight-card-type">
+  <link rel="stylesheet" href="css/flight-result.css?v=sidebar-filters">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -30,7 +30,7 @@
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/offer-expiry-dialog.js?v=popup-pattern" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=full-loading-filters" defer></script>
+  <script src="js/flight-result.js?v=sidebar-filters" defer></script>
   <script src="js/flight-loading.js?v=brand-route-trail" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -139,6 +139,10 @@
                 <button id="browse-airlines" class="result-link accent" type="button" aria-controls="result-airlines" aria-expanded="false"></button>
               </section>
               <div id="advanced-filters">
+                <div id="direction-options" class="filter-chip-grid direction-options" role="group" aria-label="Flight direction" data-i18n-aria>
+                  <button type="button" data-direction="return" aria-pressed="false" data-i18n>Inbound</button>
+                  <button type="button" data-direction="outbound" aria-pressed="true" data-i18n>Outbound</button>
+                </div>
                 <section class="result-filter-section">
                   <h2 data-i18n>Connections</h2>
                   <div id="connection-options"></div>
@@ -155,27 +159,23 @@
                 </section>
                 <section class="result-filter-section">
                   <h2 data-i18n>Transit time &amp; departure</h2>
-                  <div id="direction-options" class="filter-chip-grid direction-options" role="group" aria-label="Flight direction" data-i18n-aria>
-                    <button type="button" data-direction="outbound" aria-pressed="true" data-i18n>Outbound</button>
-                    <button type="button" data-direction="return" aria-pressed="false" data-i18n>Inbound</button>
-                  </div>
                   <div id="transit-controls" class="filter-box transit-box">
-                    <span class="filter-range-label" data-i18n>Transit time range</span>
-                    <div id="transit-slider" class="filter-slider">
-                      <input id="transit-lower" class="filter-range" type="range" step="1" aria-label="Minimum transit time" data-i18n-aria>
-                      <input id="transit-upper" class="filter-range" type="range" step="1" aria-label="Maximum transit time" data-i18n-aria>
-                      <div class="filter-slider-track" aria-hidden="true">
-                        <span class="filter-thumb filter-thumb-lower"></span>
-                        <span class="filter-thumb filter-thumb-upper"></span>
-                      </div>
-                    </div>
-                    <output id="transit-value" for="transit-lower transit-upper" class="filter-amount">
-                      <span id="transit-selected-min"></span>
-                      <span id="transit-selected-max"></span>
-                    </output>
+                    <span class="filter-range-label" data-i18n>Maximum transit time</span>
+                    <output id="transit-value" for="transit-upper" class="filter-amount"></output>
+                    <input id="transit-upper" class="filter-range" type="range" step="1" aria-label="Maximum transit time" data-i18n-aria>
+                    <div class="filter-scale" aria-hidden="true"><span id="transit-min"></span><span id="transit-max"></span></div>
                   </div>
                   <p id="departure-local-time" class="filter-help local-time"></p>
                   <div id="time-options" class="filter-chip-grid" role="group" aria-label="Departure time" data-i18n-aria></div>
+                </section>
+                <section class="result-filter-section">
+                  <div class="filter-box budget-box">
+                    <h2 data-i18n>Your total budget</h2>
+                    <p id="budget-passengers" class="filter-range-label"></p>
+                    <output id="budget-value" for="budget-upper" class="filter-amount"></output>
+                    <input id="budget-upper" class="filter-range" type="range" step="0.01" aria-label="Maximum fare" data-i18n-aria aria-describedby="budget-passengers">
+                    <div class="filter-scale" aria-hidden="true"><span id="budget-min"></span><span id="budget-max"></span></div>
+                  </div>
                 </section>
                 <section class="result-filter-section">
                   <h2 data-i18n>A little more flexibility</h2>
@@ -183,24 +183,6 @@
                     <span><strong data-i18n>Refundable fares only</strong><small data-i18n>Cancellation fees may still apply.</small></span>
                     <input id="refundable-fares" class="filter-switch" type="checkbox" role="switch">
                   </label>
-                </section>
-                <section class="result-filter-section">
-                  <div class="filter-box budget-box">
-                    <h2 data-i18n>Your total budget</h2>
-                    <p id="budget-passengers" class="filter-range-label"></p>
-                    <div id="budget-slider" class="filter-slider">
-                      <input id="budget-lower" class="filter-range" type="range" step="0.01" aria-label="Minimum fare" aria-describedby="budget-passengers" data-i18n-aria>
-                      <input id="budget-upper" class="filter-range" type="range" step="0.01" aria-label="Maximum fare" aria-describedby="budget-passengers" data-i18n-aria>
-                      <div class="filter-slider-track" aria-hidden="true">
-                        <span class="filter-thumb filter-thumb-lower"></span>
-                        <span class="filter-thumb filter-thumb-upper"></span>
-                      </div>
-                    </div>
-                    <output id="budget-value" for="budget-lower budget-upper" class="filter-amount">
-                      <span id="budget-selected-min"></span>
-                      <span id="budget-selected-max"></span>
-                    </output>
-                  </div>
                 </section>
               </div>
               </div>
