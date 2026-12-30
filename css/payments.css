@@ -212,7 +212,7 @@
 }
 @media (max-width: 1050px) {
   .payment-filters, #payment-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .payment-search-submit { grid-column: 1 / -1; }
+  #payment-filters .payment-search-submit { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
   .payments-heading { margin-bottom: 1.25rem; }
@@ -231,7 +231,7 @@
 }
 
 .ledger-filters {
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.35fr) minmax(0, .7fr);
   align-items: stretch;
 }
 .ledger-date-range {
@@ -329,8 +329,6 @@
   .ledger-mobile-transaction:not([data-type="ticket-charge"]) .ledger-transaction-amounts strong { color: var(--status-positive-ink); }
 }
 @media (max-width: 1050px) {
-  .ledger-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 550px) {
-  .ledger-filters { grid-template-columns: minmax(0, 1fr); }
+  .ledger-filters { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .ledger-filters .payment-search { grid-column: 1 / -1; }
 }

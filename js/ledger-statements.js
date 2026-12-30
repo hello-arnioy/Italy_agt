@@ -5,6 +5,7 @@
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const form = $("#ledger-filters");
   const query = $("#ledger-query");
+  query.value = new URLSearchParams(location.search).get("pnr") ?? "";
   const rangeButton = $("#ledger-range");
   const clearRange = $("#clear-ledger-range");
   const viewport = $("#ledger-table");
@@ -83,6 +84,7 @@
   let pageSize = PAYMENT_PAGE_SIZES[0];
   let startDate = "";
   let endDate = "";
+  let applied = { query: query.value, start: "", end: "" };
   let money;
 
   function updateScrollHint() {
@@ -163,23 +165,31 @@
     }));
   }
 
+  function ledgerDateFormatter() {
+    return new Intl.DateTimeFormat(flightLocale(), {
+      day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
+    });
+  }
+
+  function updateRangeLabel(format = ledgerDateFormatter()) {
+    const rangeLabel = startDate ? format.formatRange(new Date(startDate), new Date(endDate)) : flightText("Select date range");
+    $("#ledger-range-label").textContent = rangeLabel;
+    rangeButton.setAttribute("aria-label", startDate ? `${flightText("Date range")}, ${rangeLabel}` : rangeLabel);
+    clearRange.hidden = !startDate;
+  }
+
   function render() {
     query.placeholder = flightText("Search transactions");
-    const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const period = records.filter(record =>
-      record.date >= startDate && (!endDate || record.date <= endDate));
+      record.date >= applied.start && (!applied.end || record.date <= applied.end));
     filtered = period.filter(record => {
       const searchable = [record.reference, record.bank, record.depositor, ...ticketFields(record),
         flightText(record.indicator), flightText(record.description)].filter(Boolean).join(" ").toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-    const date = new Intl.DateTimeFormat(flightLocale(), {
-      day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
-    });
-    const rangeLabel = startDate ? date.formatRange(new Date(startDate), new Date(endDate)) : flightText("Select date range");
-    $("#ledger-range-label").textContent = rangeLabel;
-    rangeButton.setAttribute("aria-label", startDate ? `${flightText("Date range")}, ${rangeLabel}` : rangeLabel);
-    clearRange.hidden = !startDate;
+    const date = ledgerDateFormatter();
+    updateRangeLabel(date);
     const total = filtered.length;
     const pages = Math.ceil(total / pageSize);
     page = Math.min(page, Math.max(1, pages));
@@ -201,15 +211,18 @@
     updateScrollHint();
   }
 
-  function applyFilters() {
+  function showFirstPage() {
     page = 1;
     render();
     viewport.scrollTop = 0;
   }
 
-  query.value = new URLSearchParams(location.search).get("pnr") ?? "";
-  form.addEventListener("input", applyFilters);
-  form.addEventListener("submit", event => event.preventDefault());
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    applied = { query: query.value, start: startDate, end: endDate };
+    picker.close();
+    showFirstPage();
+  });
   rangeButton.addEventListener("click", () => {
     if (picker.anchor === rangeButton) {
       picker.close(true);
@@ -224,14 +237,14 @@
         startDate = from;
         endDate = to;
         picker.close(true);
-        applyFilters();
+        updateRangeLabel();
       },
     });
   });
   clearRange.addEventListener("click", () => {
     if (picker.anchor === rangeButton) picker.close();
     startDate = endDate = "";
-    applyFilters();
+    updateRangeLabel();
     rangeButton.focus({ preventScroll: true });
   });
   sizeButton.addEventListener("click", () => {
@@ -243,7 +256,7 @@
       PAYMENT_PAGE_SIZES.map(value => ({ value, label: String(value) })), pageSize, value => {
         picker.close(true);
         pageSize = value;
-        applyFilters();
+        showFirstPage();
       });
     picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   });
