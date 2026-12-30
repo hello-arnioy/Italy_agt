@@ -8,17 +8,18 @@
   <title>Activity Log | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=type-scale">
+  <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
+  <link rel="stylesheet" href="css/activity-log.css?v=log-viewer">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=password-screen" defer></script>
+  <script src="js/flight-language.js?v=log-viewer" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=segment-tickets" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=password-screen" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
-  <script src="js/activity-log.js?v=dates-descending" defer></script>
+  <script src="js/activity-log.js?v=log-viewer" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -41,23 +42,70 @@
         </div>
       </header>
       <main id="main">
-        <h1 id="log-title" data-i18n></h1>
-        <p id="log-scope" data-i18n></p>
-        <section class="activity-card" aria-labelledby="log-title">
-          <form id="log-filters" role="search">
-            <label class="log-search"><span data-i18n>Search activity</span><input id="log-query" type="search" autocomplete="off"></label>
-            <label><span data-i18n>Filter activity</span><select id="log-filter"></select></label>
-            <button type="button" id="log-reset" data-i18n>Clear filters</button>
-          </form>
-          <div id="log-results" role="region" aria-labelledby="log-title" tabindex="0" hidden>
-            <table aria-labelledby="log-title">
-              <thead><tr id="log-head"></tr></thead>
-              <tbody id="log-rows"></tbody>
-            </table>
+        <header class="payments-heading">
+          <div>
+            <h1 id="log-title" data-i18n></h1>
+            <p id="log-scope" data-i18n></p>
           </div>
-          <p id="log-empty"></p>
-          <p id="log-count" role="status"></p>
-        </section>
+          <div class="log-actions">
+            <button class="payment-export" id="log-refresh" type="button" data-i18n>Refresh</button>
+            <button class="payment-export" id="log-download" type="button" disabled>
+              <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span>
+            </button>
+          </div>
+        </header>
+        <div class="activity-layout">
+          <aside class="log-sidebar">
+            <nav class="log-views" aria-label="Activity Log" data-i18n-aria>
+              <a href="activity-log.html?view=backend" data-log-view="backend" data-i18n>Backend</a>
+              <a href="activity-log.html?view=search-engine" data-log-view="search-engine" data-i18n>Search Engine</a>
+            </nav>
+            <h2 id="log-dates-title" data-i18n>Log dates</h2>
+            <div id="log-dates" role="group" aria-labelledby="log-dates-title"></div>
+          </aside>
+          <section class="activity-card" aria-labelledby="log-title">
+            <form id="log-filters" role="search">
+              <div class="log-search-row">
+                <label class="payment-search">
+                  <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                  <span class="visually-hidden" data-i18n>Search activity</span>
+                  <input id="log-query" type="search" autocomplete="off">
+                </label>
+                <select id="log-filter" class="log-select" aria-label="Filter activity" data-i18n-aria></select>
+                <button class="yellow-action payment-search-submit" type="submit" data-i18n>Search</button>
+              </div>
+              <div class="log-time-row">
+                <label><span data-i18n>Days</span>
+                  <select id="log-days" class="log-select">
+                    <option value="0" data-i18n>All days</option><option value="1">1</option><option value="3">3</option><option value="7">7</option>
+                  </select>
+                </label>
+                <label><span data-i18n>From</span><input id="log-from" type="time"></label>
+                <label><span data-i18n>To</span><input id="log-to" type="time"></label>
+                <label class="log-auto-refresh"><input id="log-auto-refresh" type="checkbox"><span data-i18n>Refresh every 15 seconds</span></label>
+                <button type="button" id="log-reset" data-i18n>Clear filters</button>
+              </div>
+            </form>
+            <div id="log-results" role="region" aria-labelledby="log-title" tabindex="0" hidden>
+              <table aria-labelledby="log-title">
+                <thead><tr id="log-head"></tr></thead>
+                <tbody id="log-rows"></tbody>
+              </table>
+            </div>
+            <p id="log-empty" hidden></p>
+            <footer class="log-footer">
+              <p id="log-count" role="status"></p>
+              <nav class="payment-pages" id="log-pages" aria-label="Activity log pages" data-i18n-aria hidden>
+                <button id="log-prev" type="button" data-direction="previous" aria-label="Previous page" data-i18n-aria></button>
+                <span id="log-page"></span>
+                <button id="log-next" type="button" data-direction="next" aria-label="Next page" data-i18n-aria></button>
+              </nav>
+              <label class="log-page-size"><span data-i18n>Per page</span>
+                <select id="log-page-size" class="log-select"><option>10</option><option selected>25</option><option>50</option></select>
+              </label>
+            </footer>
+          </section>
+        </div>
       </main>
     </div>
   </div>
