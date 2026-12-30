@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=log-pagination">
+  <link rel="stylesheet" href="css/activity-log.css?v=log-sidebar-cleanup">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=last-15-days" defer></script>
@@ -21,7 +21,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/activity-log.js?v=last-15-days" defer></script>
+  <script src="js/activity-log.js?v=log-sidebar-cleanup" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -61,8 +61,6 @@
             <section aria-labelledby="log-files-title">
               <header class="log-files-header">
                 <h2 id="log-files-title" data-i18n>Log files</h2>
-                <button id="log-file-order" class="log-filter-picker" type="button" aria-haspopup="dialog"
-                  aria-expanded="false" aria-controls="search-picker"></button>
               </header>
               <div id="log-files" role="group" aria-labelledby="log-files-title"></div>
             </section>

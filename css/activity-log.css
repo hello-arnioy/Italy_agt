@@ -23,27 +23,10 @@
 .log-files-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
+  min-height: 2.25rem;
   margin-bottom: .5rem;
 }
 .log-files-header h2 { font-size: var(--text-md); }
-#log-file-order {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  min-height: 2.25rem;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-#log-file-order::after {
-  content: "";
-  width: var(--icon-small);
-  height: var(--icon-small);
-  background: currentColor;
-  mask: var(--icon-expand) center / contain no-repeat;
-}
-#log-file-order[aria-expanded="true"]::after { transform: rotate(180deg); }
 #log-files { display: grid; align-content: start; gap: .375rem; overflow: auto; }
 @media (min-width: 801px) {
   .log-sidebar, .log-sidebar > section { display: flex; flex-direction: column; min-height: 0; }

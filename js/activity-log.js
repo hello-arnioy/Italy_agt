@@ -21,7 +21,6 @@
   const results = $("#log-results");
   const rows = $("#log-rows");
   const files = $("#log-files");
-  const fileOrder = $("#log-file-order");
   const download = $("#log-download");
   const pageSize = $("#log-page-size");
   const pagination = $("#log-pages");
@@ -39,7 +38,6 @@
   ];
   const fileSizes = new Map((backend ? backendFileSizes : searchFileSizes).map((size, index) =>
     [`2026-12-${String(30 - index).padStart(2, "0")}`, size]));
-  const fileOrders = ["Newest first", "Oldest first"];
   const logDayLimit = 15;
   const sampleSearches = [
     [3859, "10:38:49", "Filter execution", 4],
@@ -107,7 +105,6 @@
 
   let page = 1;
   let activeDay = "";
-  let sortFiles = fileOrders[0];
   let applied = readFilters();
   let matches = [];
   let refreshTimer;
@@ -130,7 +127,6 @@
   function updatePickerLabels() {
     filterButton.textContent = filter.selectedOptions[0].textContent;
     daysButton.textContent = days.selectedOptions[0].textContent;
-    fileOrder.textContent = flightText(sortFiles);
     $("#log-from-value").textContent = from.value || flightText("Any time");
     $("#log-to-value").textContent = to.value || flightText("Any time");
   }
@@ -154,20 +150,6 @@
 
   bindOptions(filterButton, filter, "Filter activity");
   bindOptions(daysButton, days, "Days");
-  fileOrder.addEventListener("click", () => {
-    if (picker.anchor === fileOrder) {
-      picker.close(true);
-      return;
-    }
-    const options = fileOrders.map(value => ({ value, label: flightText(value) }));
-    picker.preferences(fileOrder, flightText("Log file order"), options, sortFiles, value => {
-      sortFiles = value;
-      updatePickerLabels();
-      picker.close(true);
-      render();
-    });
-    picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-  });
 
   function timeOptions(name, label, limit, selected) {
     const field = flightElement("fieldset", "", "log-time-field");
@@ -261,8 +243,9 @@
   }
 
   function renderFiles(dayCounts, cutoff) {
-    const dates = [...new Set([...fileSizes.keys(), ...dayCounts.keys()])].filter(day => day >= cutoff).sort();
-    if (sortFiles === fileOrders[0]) dates.reverse();
+    const dates = [...new Set([...fileSizes.keys(), ...dayCounts.keys()])]
+      .filter(day => day >= cutoff)
+      .sort((first, second) => second.localeCompare(first));
     const format = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium" });
     const buttons = dates.map(day => {
       const size = fileSizes.get(day);
