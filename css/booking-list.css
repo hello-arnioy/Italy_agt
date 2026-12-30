@@ -271,6 +271,24 @@
 }
 #booking-list-rows tr:is(:hover, :focus-within) td.booking-action-column { background: var(--selected); }
 .booking-missing { color: var(--muted); }
+/* Total stays pinned beside the Action column, so prices are readable at any width or language. */
+@media (min-width: 801px) {
+  #booking-list .segment-scroll :is(th, td):nth-child(9) {
+    position: sticky;
+    inset-inline-end: var(--booking-action-width, 0);
+    background: var(--paper);
+    box-shadow: inset 1px 0 var(--retrieve-border);
+  }
+  #booking-list .segment-scroll td:nth-child(9) { z-index: 1; }
+  #booking-list .segment-scroll th:nth-child(9) { z-index: 2; background: var(--retrieve-table-head); box-shadow: inset 1px -1px var(--retrieve-border); }
+  #booking-list-rows tr:is(:hover, :focus-within) td:nth-child(9) { background: var(--selected); }
+}
+@media (min-width: 801px) and (max-width: 1500px) {
+  #booking-list .booking-actions:has(> :nth-child(2)) { display: grid; grid-auto-flow: row; inline-size: max-content; min-width: 0; }
+}
+@media (min-width: 801px) and (max-width: 1365px) {
+  #booking-list .segment-scroll :is(th, td) { padding-inline: .4rem; }
+}
 #booking-list-rows tr { cursor: pointer; }
 #booking-list-rows tr:is(:hover, :focus-within) { background: var(--selected); }
 .booking-reference { color: var(--ink); font-weight: 600; text-decoration: none; text-underline-offset: .15em; }

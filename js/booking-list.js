@@ -84,6 +84,8 @@ function setupBookingList(unavailable, picker, duplicates) {
   compactLayout.addEventListener("change", updatePlaceholder);
 
   const tableObserver = new ResizeObserver(() => {
+    const actionWidth = tableViewport.querySelector("th.booking-action-column").getBoundingClientRect().width;
+    tableViewport.style.setProperty("--booking-action-width", actionWidth + "px");
     const horizontalOverflow = rows.childElementCount > 0 && tableViewport.scrollWidth > tableViewport.clientWidth;
     tableHint.hidden = !horizontalOverflow;
     if (horizontalOverflow) tableViewport.setAttribute("aria-describedby", tableHint.id);
@@ -91,6 +93,7 @@ function setupBookingList(unavailable, picker, duplicates) {
   });
   tableObserver.observe(tableViewport);
   tableObserver.observe(tableViewport.querySelector("table"));
+  tableObserver.observe(tableViewport.querySelector("th.booking-action-column"));
 
   function filterOptions(filter) {
     const options = filter.options.map(value => ({ value, label: flightText(value) }));

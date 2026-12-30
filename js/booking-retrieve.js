@@ -242,13 +242,21 @@
       link.href = href;
       return link;
     }));
+    if (!links.length) return;
+    const close = flightElement("button", "", "symbol-action booking-notice-close");
+    close.type = "button";
+    close.setAttribute("aria-label", t("Close"));
+    close.append(flightIcon("close", "ink-icon"));
+    close.addEventListener("click", dismissNotice);
+    target.append(close);
   }
+  // A notice with a link stays until it is closed, so the link is never lost.
   function announce(build) {
     clearTimeout(noticeTimeout);
     notice = build;
     renderNotice();
     scrollTo({ top: 0 });
-    noticeTimeout = setTimeout(dismissNotice, 30_000);
+    if (!build().links) noticeTimeout = setTimeout(dismissNotice, 30_000);
   }
 
   const balanceCents = euros => Math.round(euros * SAMPLE_CURRENCY_RATES[record.pricing.currency] * 100);

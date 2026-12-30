@@ -118,6 +118,8 @@
 }
 .retrieve-thanks { font-size: var(--text-md); line-height: 1.25rem; font-weight: 500; }
 .booking-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-block-end: 32px; padding: 1rem 1.25rem; border-inline-start: .25rem solid var(--status-positive-ink); background: var(--status-positive-bg); }
+.booking-notice:has(.booking-notice-close) { position: relative; padding-inline-end: 4rem; }
+.booking-notice-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; min-width: 44px; min-height: 44px; }
 .booking-notice:empty { display: none; }
 .booking-notice > div { flex: 1 1 16rem; min-width: 0; }
 .booking-notice strong { color: var(--status-positive-ink); font-size: var(--text-lg); font-weight: 700; }
