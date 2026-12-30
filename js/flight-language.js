@@ -399,7 +399,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Choose your inbound fare": "Scegli la tariffa di ritorno",
   "Change outbound fare": "Modifica la tariffa di andata",
   "Sample fare benefits per person": "Vantaggi della tariffa di esempio per persona",
-  "Outbound · {fare} · {amount}": "Andata · {fare} · {amount}",
+  "Outbound fare selected": "Tariffa di andata selezionata",
   "Select {fare}": "Seleziona {fare}",
   "Checked baggage": "Bagaglio da stiva",
   "Change fee": "Costo di modifica",

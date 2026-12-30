@@ -974,13 +974,36 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .25rem var(--space-sm);
+  gap: var(--space-sm) var(--space-lg);
   margin-bottom: var(--space-lg);
-  padding: var(--space-sm) var(--space-md);
-  border-inline-start: 2px solid var(--red);
-  background: var(--selected);
-  font-size: var(--text-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  background: var(--soft);
+  font-size: var(--text-sm);
 }
+.round-trip-outbound-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.round-trip-outbound-check {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--status-positive-bg);
+  color: var(--status-positive-ink);
+}
+.round-trip-outbound-amount { color: var(--accent-text); }
+.round-trip-outbound-summary button {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-decoration: none;
+}
+.round-trip-outbound-summary button:hover { text-decoration: underline; }
 .round-trip-fare-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -1013,6 +1036,13 @@
     grid-template-columns: minmax(7rem, .76fr) repeat(var(--fare-columns), minmax(0, 1fr));
     grid-template-rows: auto repeat(var(--fare-benefits), auto) auto;
     row-gap: 0;
+  }
+  .is-outbound .round-trip-fare-grid.has-shared-labels {
+    grid-template-columns: repeat(var(--fare-columns), minmax(0, 1fr)) minmax(7rem, .76fr);
+  }
+  .is-outbound .round-trip-fare-labels {
+    order: 1;
+    text-align: start;
   }
   .has-shared-labels > :is(.round-trip-fare-labels, .round-trip-fare-card) {
     position: relative;

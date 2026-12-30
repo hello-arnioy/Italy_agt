@@ -946,6 +946,7 @@
 
     function renderStep(moveFocus = false) {
       const selected = outboundFares.get(selectedOutboundFareId);
+      section.classList.toggle("is-outbound", !selected);
       const leg = match.itinerary[selected ? 1 : 0];
       const route = flightText("{from} to {to}", {
         from: flightText(AIRPORTS[leg.from][0]), to: flightText(AIRPORTS[leg.to][0]),
@@ -966,9 +967,13 @@
           selectedOutboundFareId = null;
           renderStep(true);
         });
-        summary.append(flightElement("strong", flightText("Outbound · {fare} · {amount}", {
-          fare: fareName(selected), amount: money(selected.price),
-        })), change);
+        const check = flightElement("span", "✓", "round-trip-outbound-check");
+        check.setAttribute("aria-hidden", "true");
+        const selection = flightElement("div", "", "round-trip-outbound-selection");
+        selection.append(check, flightElement("span", flightText("Outbound fare selected")),
+          flightElement("strong", fareName(selected)),
+          flightElement("strong", money(selected.price), "round-trip-outbound-amount"));
+        summary.append(selection, change);
         section.append(summary);
       }
       const choices = selected
