@@ -979,7 +979,10 @@
       for (const [category, cabinChoices] of cabins) {
         const grid = flightElement("div", "", "round-trip-fare-grid");
         if (cabins.size > 1) section.append(flightElement("h4", flightText(category), "round-trip-fare-cabin"));
-        grid.style.setProperty("--fare-columns", cabinChoices.length);
+        if (cabinChoices.length <= 3) {
+          grid.classList.add("has-shared-labels");
+          grid.style.setProperty("--fare-columns", cabinChoices.length);
+        }
         for (const [index, [fare, combined]] of cabinChoices.entries()) {
           const card = flightElement("article", "", "round-trip-fare-card");
           const label = flightElement("header", "", "round-trip-fare-card-heading");
@@ -996,7 +999,7 @@
             }
           });
           const terms = airArabiaFareTerms(fare);
-          if (index === 0) {
+          if (index === 0 && grid.classList.contains("has-shared-labels")) {
             grid.style.setProperty("--fare-benefits", terms.children.length);
             const labels = flightElement("div", "", "round-trip-fare-labels");
             labels.setAttribute("aria-hidden", "true");

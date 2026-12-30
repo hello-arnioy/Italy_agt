@@ -26,18 +26,29 @@ const DEMO_BOOKING_CLASSES = { Economy: "NOYB", "Economy Premium": "WTEP", Busin
 
 function demoFareInventory(category, fareIndex, seatsNeeded) {
   return {
-    bookingClass: DEMO_BOOKING_CLASSES[category][fareIndex],
+    bookingClass: DEMO_BOOKING_CLASSES[category][fareIndex % DEMO_BOOKING_CLASSES[category].length],
     availableSeats: Math.max(seatsNeeded, 4 + fareIndex),
   };
 }
 
-function resultFarePlans(match, cabin, seatsNeeded = 1) {
-  const lightOnly = match.singleFare || match.itinerary.some(leg => leg.lightOnlyDates?.includes(leg.date));
-  const plans = cabin === "All"
-    ? Object.entries(CABIN_MULTIPLIERS).flatMap(([category, multiplier]) =>
-      cabinFarePlans(match.code, category, match.basePrice * multiplier, seatsNeeded))
-    : cabinFarePlans(match.code, cabin, match.price, seatsNeeded);
-  return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
+const MAX_DEMO_FARE_OPTIONS = 9;
+
+function demoFareOptionCount(match) {
+  const key = [...match.id].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  return 4 + key % (MAX_DEMO_FARE_OPTIONS - 3);
+}
+
+function fareOptionsPerCabin(cabin, count) {
+  if (cabin !== "All") return [[cabin, count]];
+  const cabins = Object.keys(CABIN_MULTIPLIERS);
+  return cabins.map((category, index) => [category, Math.ceil((count - index) / cabins.length)]);
+}
+
+function resultFarePlans(match, cabin, seatsNeeded, count = demoFareOptionCount(match)) {
+  return fareOptionsPerCabin(cabin, count).flatMap(([category, limit]) => {
+    const price = cabin === "All" ? match.basePrice * CABIN_MULTIPLIERS[category] : match.price;
+    return cabinFarePlans(match.code, category, price, seatsNeeded).slice(0, limit);
+  });
 }
 
 function usesAirArabiaFareSelection(match, request) {
@@ -56,19 +67,39 @@ function pairRoundTripFares(outbound, inbound) {
   })));
 }
 
-function bookableFarePlans(match, request) {
+function airArabiaFarePlans(match, request, count = demoFareOptionCount(match)) {
   const { adults, children, infants, cabin } = request.travelers;
-  const seatsNeeded = adults + children;
-  if (!usesAirArabiaFareSelection(match, request)) return resultFarePlans(match, cabin, seatsNeeded);
-
   const travelers = adults + children * .75 + infants * .1;
-  const cabins = cabin === "All" ? Object.keys(CABIN_MULTIPLIERS) : [cabin];
   const [outbound, inbound] = match.itinerary;
-  function legFares(leg, category) {
+  function legFares(leg, category, limit) {
     const price = Math.round(leg.fare * travelers * CABIN_MULTIPLIERS[category] * 100) / 100;
-    return cabinFarePlans(match.code, category, price, seatsNeeded);
+    return cabinFarePlans(match.code, category, price, adults + children).slice(0, limit);
   }
-  return cabins.flatMap(category => pairRoundTripFares(legFares(outbound, category), legFares(inbound, category)));
+  return fareOptionsPerCabin(cabin, count).flatMap(([category, limit]) =>
+    pairRoundTripFares(legFares(outbound, category, limit), legFares(inbound, category, count)));
+}
+
+function bookableFarePlans(match, request) {
+  const { adults, children, cabin } = request.travelers;
+  return usesAirArabiaFareSelection(match, request)
+    ? airArabiaFarePlans(match, request)
+    : resultFarePlans(match, cabin, adults + children);
+}
+
+function findBookableFarePlan(match, request, fareId) {
+  if (!fareId) return;
+  const current = bookableFarePlans(match, request).find(plan => plan.id === fareId);
+  if (current) return current;
+
+  // Preserve older booking links when a fare no longer appears among the displayed choices.
+  const { cabin, adults, children } = request.travelers;
+  const allOptions = MAX_DEMO_FARE_OPTIONS * Object.keys(CABIN_MULTIPLIERS).length;
+  const plans = fareId.includes("~")
+    ? usesAirArabiaFareSelection(match, request)
+      ? airArabiaFarePlans(match, request, allOptions)
+      : legacyEmiratesFarePlans(match, request)
+    : resultFarePlans(match, cabin, adults + children, allOptions);
+  return plans.find(plan => plan.id === fareId);
 }
 
 // Air Arabia now uses the two-step selection. Older Emirates booking links still resolve their original fares.
@@ -108,9 +139,19 @@ function cabinFarePlans(code, category, price, seatsNeeded) {
     { detail: "flex", price: Math.round(price * 1.06 * 100) / 100,
       baggage: Math.max(40, baggage), cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 0, cancellation: 45, refundable: true },
   ];
-  if (code === "BG" || code === "QR") {
-    plans.push({ detail: "flex plus", price: Math.round(price * 1.12 * 100) / 100,
-      baggage: 50, cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES, changes: 0, cancellation: 20, refundable: true });
+  for (const [detail, multiplier, weight, changes, cancellation] of [
+    ["flex plus", 1.12, 50, 0, 20],
+    ["comfort", 1.16, 50, 0, 18],
+    ["comfort plus", 1.2, 55, 0, 15],
+    ["flex max", 1.25, 55, 0, 10],
+    ["premium flex", 1.32, 60, 0, 5],
+    ["flex complete", 1.4, 65, 0, 0],
+  ]) {
+    plans.push({
+      detail, price: Math.round(price * multiplier * 100) / 100,
+      baggage: Math.max(weight, baggage), cabinBaggage: 7, cabinPieces: MAX_CARRY_ON_PIECES,
+      changes, cancellation, refundable: true,
+    });
   }
   return plans.map((plan, fareIndex) => ({
     ...plan, ...demoFareInventory(category, fareIndex, seatsNeeded),
@@ -280,7 +321,7 @@ function matchingItineraries(request, { offeredAt = Date.now() } = {}) {
       // Give generated demo offers both published and private fare examples.
       const fareType = (carrierIndex + service) % 2 === 0 ? "Private" : "Public";
       matches.push({ id: `demo-${code}-${service}`, code, itinerary, duration, basePrice,
-        price: basePrice * cabinMultiplier, fareType, singleFare: (carrierIndex + service) % 4 === 0 });
+        price: basePrice * cabinMultiplier, fareType });
       if (matches.length >= DEMO_RESULT_TARGET) break;
     }
   }

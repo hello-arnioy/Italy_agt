@@ -982,7 +982,7 @@
 }
 .round-trip-fare-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: var(--fare-card-gap);
 }
 .round-trip-fare-cabin { margin: .75rem 0 .35rem; font-size: var(--text-md); }
@@ -1007,13 +1007,13 @@
   margin: var(--space-sm) var(--fare-card-inset) var(--fare-card-inset);
 }
 @container (min-width: 39rem) {
-  .round-trip-fare-heading small { display: none; }
-  .round-trip-fare-grid {
+  .round-trip-fare-options:has(.has-shared-labels) .round-trip-fare-heading small { display: none; }
+  .round-trip-fare-grid.has-shared-labels {
     grid-template-columns: minmax(7rem, .76fr) repeat(var(--fare-columns), minmax(0, 1fr));
     grid-template-rows: auto repeat(var(--fare-benefits), auto) auto;
     row-gap: 0;
   }
-  .round-trip-fare-labels, .round-trip-fare-card {
+  .has-shared-labels > :is(.round-trip-fare-labels, .round-trip-fare-card) {
     position: relative;
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
@@ -1026,13 +1026,13 @@
     font-weight: 600;
   }
   .round-trip-fare-labels span:first-child { color: var(--muted); font-weight: 500; }
-  .round-trip-fare-card .fare-terms {
+  .has-shared-labels .round-trip-fare-card .fare-terms {
     display: grid;
     grid-row: span var(--fare-benefits);
     grid-template-rows: subgrid;
   }
-  .round-trip-fare-card .fare-terms > div { grid-template-columns: minmax(0, 1fr); }
-  .round-trip-fare-card .fare-terms dt { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .has-shared-labels .round-trip-fare-card .fare-terms > div { grid-template-columns: minmax(0, 1fr); }
+  .has-shared-labels .round-trip-fare-card .fare-terms dt { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 }
 @media (max-width: 700px) {
   #flight-filter-options { grid-column: 1 / -1; }

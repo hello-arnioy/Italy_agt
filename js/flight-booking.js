@@ -7,9 +7,7 @@
   const expires = Number(params.get("expires"));
   const match = request && matchingItineraries(request, { offeredAt: expires - DEMO_OFFER_DURATION }).find(item => item.id === params.get("offer"));
   const fareId = params.get("fare")?.replaceAll("Economy Standard-", "Economy-");
-  const fare = match && (bookableFarePlans(match, request).find(item => item.id === fareId)
-    ?? (fareId?.includes("~") ? legacyEmiratesFarePlans(match, request) : resultFarePlans(match, request.travelers.cabin))
-      .find(item => item.id === fareId));
+  const fare = match && findBookableFarePlan(match, request, fareId);
   const form = $("#booking-form");
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const outcome = $("#outcome");
