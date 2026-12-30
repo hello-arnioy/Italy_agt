@@ -92,7 +92,7 @@ function savedWorkspaceProfile() {
   return { ...DEFAULT_WORKSPACE_PROFILE, ...readPreference(WORKSPACE_PROFILE_KEY, {}) };
 }
 
-function workspaceSettingsPanel(name, image, sections, { label, description, status, action } = {}) {
+function workspaceSettingsPanel(name, image, sections, { label, description, status } = {}) {
   const content = flightElement("div", "", "workspace-settings");
   const summary = flightElement("header", "", "workspace-settings-summary");
   const identity = flightElement("div", "", "workspace-settings-identity");
@@ -105,7 +105,6 @@ function workspaceSettingsPanel(name, image, sections, { label, description, sta
     badge.append(flightElement("span", flightText("Status") + " ", "visually-hidden"), flightText(status));
     summary.append(badge);
   }
-  if (action) summary.append(action);
   content.append(summary);
 
   const grid = flightElement("div", "", "workspace-settings-sections");
@@ -200,7 +199,7 @@ function companySettingsPanel(logo, updateLogo) {
   return content;
 }
 
-function profileSettingsPanel(organization, image, profile, onEdit) {
+function profileSettingsPanel(organization, image, profile) {
   image.classList.add("workspace-settings-avatar");
   const fields = profile
     ? [
@@ -209,67 +208,14 @@ function profileSettingsPanel(organization, image, profile, onEdit) {
     ]
     : [["Username", organization.username], ["Designation", organization.role], ["Office", organization.office]];
   const sections = [["Personal information", fields]];
-  let action;
   if (profile) {
     sections.push(["Contact details", [
       ["Email", profile.email || null, profile.email ? `mailto:${profile.email}` : null],
       ["Mobile", profile.mobile || null, profile.mobile ? `tel:${profile.mobile.replace(/[^+\d]/g, "")}` : null],
     ]]);
-    action = flightElement("button", flightText("Edit"), "workspace-settings-edit");
-    action.type = "button";
-    action.addEventListener("click", onEdit);
   }
   const name = profile ? `${profile.firstName} ${profile.lastName}` : organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName;
-  return workspaceSettingsPanel(name, image, sections, { description: organization.name, action });
-}
-
-function profileEditForm(profile, onSave, onCancel) {
-  const form = flightElement("form", "", "workspace-profile-edit");
-  const fields = flightElement("div", "", "workspace-profile-fields");
-  for (const [name, label, type, autocomplete] of [
-    ["firstName", "First Name", "text", "given-name"],
-    ["lastName", "Last Name", "text", "family-name"],
-    ["email", "Email", "email", "email"],
-    ["mobile", "Mobile", "tel", "tel"],
-  ]) {
-    const field = flightElement("label", "");
-    const input = document.createElement("input");
-    input.name = name;
-    input.type = type;
-    input.autocomplete = autocomplete;
-    input.value = profile[name];
-    input.required = type === "text";
-    input.maxLength = type === "email" ? 254 : type === "tel" ? 32 : 80;
-    field.append(flightElement("span", flightText(label)), input);
-    fields.append(field);
-  }
-  const feedback = flightElement("p", "", "workspace-settings-feedback");
-  feedback.setAttribute("role", "status");
-  const actions = flightElement("div", "", "popup-actions workspace-profile-actions");
-  const cancel = flightElement("button", flightText("Cancel"));
-  cancel.type = "button";
-  cancel.addEventListener("click", onCancel);
-  const save = flightElement("button", flightText("Save changes"), "primary");
-  save.type = "submit";
-  actions.append(cancel, save);
-  form.append(fields, feedback, actions);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const updated = Object.fromEntries(Array.from(new FormData(form), ([name, value]) => [name, value.trim()]));
-    if (!updated.firstName || !updated.lastName) {
-      feedback.textContent = flightText("Enter a first name and last name.");
-      form.elements.namedItem(updated.firstName ? "lastName" : "firstName").focus();
-      return;
-    }
-    try {
-      localStorage.setItem(WORKSPACE_PROFILE_KEY, JSON.stringify(updated));
-    } catch {
-      feedback.textContent = flightText("Could not save changes in this browser.");
-      return;
-    }
-    onSave(updated);
-  });
-  return form;
+  return workspaceSettingsPanel(name, image, sections, { description: organization.name });
 }
 
 function mountProfileMenu(picker, organization, showInfo) {
@@ -282,16 +228,9 @@ function mountProfileMenu(picker, organization, showInfo) {
   const profileHeader = flightElement("div", "", "profile-menu-profile");
   const profileImage = profileButton.querySelector("img").cloneNode();
   const profileIdentity = document.createElement("div");
-  const profileName = flightElement("strong", "");
-  function updateProfileName() {
-    if (organization.officeType === "company") {
-      const { firstName, lastName } = savedWorkspaceProfile();
-      profileName.textContent = `${firstName} ${lastName}`;
-    } else {
-      profileName.textContent = organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName;
-    }
-  }
-  updateProfileName();
+  const profile = organization.officeType === "company" ? savedWorkspaceProfile() : null;
+  const name = profile ? `${profile.firstName} ${profile.lastName}` : organization.profileName ?? POPULAR_TRAVELS_ACCOUNT.profileName;
+  const profileName = flightElement("strong", name);
   profileName.id = "profile-menu-name";
   const profileRole = flightElement("small", organization.role);
   profileRole.setAttribute("data-i18n", "");
@@ -356,14 +295,13 @@ function mountProfileMenu(picker, organization, showInfo) {
   });
   window.addEventListener("resize", positionProfileMenu);
   window.addEventListener("scroll", positionProfileMenu, { passive: true, capture: true });
-  return updateProfileName;
 }
 
 function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChange = () => {}, organization = POPULAR_TRAVELS_ACCOUNT }) {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const sidebar = mountWorkspaceSidebar(picker, showInfo, organization);
-  const refreshProfile = mountProfileMenu(picker, organization, showInfo);
+  mountProfileMenu(picker, organization, showInfo);
   const translatedText = $$("[data-i18n]").map(node => [node, node.textContent]);
   const translatedAttributes = [
     ...$$("[data-i18n-aria]").map(node => [node, "aria-label", node.getAttribute("aria-label")]),
@@ -475,5 +413,5 @@ function setupFlightWorkspace(picker, { title, onLanguageChange, onCurrencyChang
   for (const button of $$("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
   updateTheme(readPreference("popular.theme", "light"));
   applyLanguage(savedLanguage);
-  return { refreshBalance: sidebar.refreshBalance, updateOfficeLogo: sidebar.updateOfficeLogo, refreshProfile };
+  return { refreshBalance: sidebar.refreshBalance, updateOfficeLogo: sidebar.updateOfficeLogo };
 }

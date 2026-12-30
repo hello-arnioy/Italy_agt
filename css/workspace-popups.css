@@ -152,31 +152,9 @@ body:has(dialog:modal) { overflow: hidden; }
 .workspace-settings-field dd.is-missing { color: var(--muted); font-weight: 400; }
 .workspace-settings-field a { text-underline-offset: .2em; }
 .workspace-settings-field a:hover { color: var(--accent-text); }
-.workspace-settings-edit {
-  min-height: 44px;
-  padding: .4rem 1rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.workspace-settings-edit:hover { background: var(--selected); }
-.workspace-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.workspace-profile-fields label { display: grid; gap: .35rem; font-size: var(--text-sm); font-weight: 600; }
-.workspace-profile-fields input {
-  min-width: 0;
-  width: 100%;
-  min-height: 44px;
-  padding: .55rem .65rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--text-md);
-}
-.workspace-profile-actions { justify-content: flex-end; }
 .workspace-settings-feedback { margin-top: .65rem; color: var(--muted); font-size: var(--text-sm); }
 .workspace-settings-feedback:empty { display: none; }
 @media (max-width: 600px) {
-  .workspace-settings-sections, .workspace-profile-fields { grid-template-columns: minmax(0, 1fr); }
+  .workspace-settings-sections { grid-template-columns: minmax(0, 1fr); }
   .workspace-settings-summary { flex-wrap: wrap; }
 }

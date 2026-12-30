@@ -11,16 +11,14 @@
 .settings-heading { margin-block-end: 1.25rem; }
 .settings-heading h1 { font-size: var(--text-2xl); font-weight: 700; line-height: 1.4; }
 .settings-page .workspace-settings-summary,
-.settings-page .workspace-settings-section,
-.settings-page .workspace-profile-edit {
+.settings-page .workspace-settings-section {
   padding: 1.25rem;
   border: 0;
   background: var(--paper);
 }
 .settings-page .workspace-settings-sections { grid-template-columns: minmax(0, 1fr); }
 .settings-page .workspace-settings-section h3 { font-size: var(--text-xl); }
-.settings-page .workspace-settings-section dl,
-.settings-page .workspace-profile-fields {
+.settings-page .workspace-settings-section dl {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 1rem 1.5rem;
 }
