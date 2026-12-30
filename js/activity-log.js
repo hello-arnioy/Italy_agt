@@ -104,7 +104,7 @@
   const timeKey = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   let page = 1;
-  let activeDay = "";
+  let activeDay = null;
   let applied = readFilters();
   let matches = [];
   let refreshTimer;
@@ -287,7 +287,7 @@
     const newestEntry = entries.length ? dateKey.format(entries[0].at) : newestFile;
     const latestDay = newestEntry > newestFile ? newestEntry : newestFile;
     const cutoff = firstDayOfRange(latestDay, logDayLimit);
-    if (activeDay && activeDay < cutoff) activeDay = latestDay;
+    if (activeDay === null || (activeDay && activeDay < cutoff)) activeDay = latestDay;
     const dayCounts = new Map();
     for (const entry of entries) {
       const day = dateKey.format(entry.at);
@@ -419,7 +419,7 @@
       }
       if (index === 0) {
         const badge = flightElement("span", value, "log-badge");
-        if (category === "Warning") badge.dataset.tone = "warning";
+        badge.dataset.severity = category.toLowerCase();
         cell.replaceChildren(badge);
       }
       row.append(cell);

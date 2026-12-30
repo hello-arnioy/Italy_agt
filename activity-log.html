@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=log-sidebar-cleanup">
+  <link rel="stylesheet" href="css/activity-log.css?v=log-severity-colors">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=last-15-days" defer></script>
@@ -21,7 +21,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/activity-log.js?v=log-sidebar-cleanup" defer></script>
+  <script src="js/activity-log.js?v=log-severity-colors" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
@@ -83,7 +83,7 @@
                 <div class="log-days-control">
                   <span id="log-days-label" data-i18n>Days</span>
                   <select id="log-days" hidden>
-                    <option value="0" data-i18n>Last 15 days</option><option value="1">1</option><option value="3">3</option><option value="7">7</option>
+                    <option value="0" data-i18n>Last 15 days</option><option value="1" selected>1</option><option value="3">3</option><option value="7">7</option>
                   </select>
                   <button id="log-days-picker" class="payment-select log-filter-picker" type="button" aria-haspopup="dialog"
                     aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-days-label log-days-picker"></button>
