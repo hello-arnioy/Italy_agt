@@ -304,7 +304,7 @@
     const fees = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" });
     const plans = record.fare.legs ?? [record.fare];
     const terms = plans.flatMap((plan, index) => {
-      const amount = value => flightText("From {amount}", { amount: record.fare.legs ? fees.format(value) : money(balanceCents(value)) });
+      const amount = value => flightText("From {amount}", { amount: plan.seatIncluded !== undefined ? fees.format(value) : money(balanceCents(value)) });
       const prefix = record.fare.legs ? t(index ? "Return" : "Outbound") + " · " : "";
       return refund ? [
         [prefix + t("Refund"), t(plan.refundable ? "Partially refundable" : "Non-refundable")],

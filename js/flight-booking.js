@@ -8,7 +8,8 @@
   const match = request && matchingItineraries(request, { offeredAt: expires - DEMO_OFFER_DURATION }).find(item => item.id === params.get("offer"));
   const fareId = params.get("fare")?.replaceAll("Economy Standard-", "Economy-");
   const fare = match && (bookableFarePlans(match, request).find(item => item.id === fareId)
-    ?? resultFarePlans(match, request.travelers.cabin).find(item => item.id === fareId));
+    ?? (fareId?.includes("~") ? legacyEmiratesFarePlans(match, request) : resultFarePlans(match, request.travelers.cabin))
+      .find(item => item.id === fareId));
   const form = $("#booking-form");
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const outcome = $("#outcome");
@@ -361,7 +362,7 @@
 
   $("#rules").addEventListener("click", event => {
     if (!offerActive()) { showOutcome(); return; }
-    const format = fare.legs
+    const format = fare.legs?.[0]?.seatIncluded !== undefined
       ? new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "USD", currencyDisplay: "code" }).format
       : money;
     showFareRules(match.itinerary, request.trip, event.currentTarget, index => {

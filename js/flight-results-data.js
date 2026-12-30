@@ -40,15 +40,42 @@ function resultFarePlans(match, cabin, seatsNeeded = 1) {
   return lightOnly ? plans.filter(plan => plan.detail === "light") : plans;
 }
 
-function usesEmiratesFareSelection(match, request) {
-  return match.code === "EK" && request.trip === "round" && match.itinerary.length === 2;
+function usesAirArabiaFareSelection(match, request) {
+  return match.code === "G9" && request.trip === "round" && match.itinerary.length === 2;
+}
+
+function pairRoundTripFares(outbound, inbound) {
+  return outbound.flatMap(first => inbound.map(second => ({
+    id: `${first.id}~${second.id}`,
+    legs: [first, second],
+    category: first.category,
+    price: Math.round((first.price + second.price) * 100) / 100,
+    baggage: Math.min(first.baggage, second.baggage),
+    cabinPieces: Math.min(first.cabinPieces, second.cabinPieces),
+    refundable: first.refundable && second.refundable,
+  })));
 }
 
 function bookableFarePlans(match, request) {
   const { adults, children, infants, cabin } = request.travelers;
   const seatsNeeded = adults + children;
-  if (!usesEmiratesFareSelection(match, request)) return resultFarePlans(match, cabin, seatsNeeded);
+  if (!usesAirArabiaFareSelection(match, request)) return resultFarePlans(match, cabin, seatsNeeded);
 
+  const travelers = adults + children * .75 + infants * .1;
+  const cabins = cabin === "All" ? Object.keys(CABIN_MULTIPLIERS) : [cabin];
+  const [outbound, inbound] = match.itinerary;
+  function legFares(leg, category) {
+    const price = Math.round(leg.fare * travelers * CABIN_MULTIPLIERS[category] * 100) / 100;
+    return cabinFarePlans(match.code, category, price, seatsNeeded);
+  }
+  return cabins.flatMap(category => pairRoundTripFares(legFares(outbound, category), legFares(inbound, category)));
+}
+
+// Air Arabia now uses the two-step selection. Older Emirates booking links still resolve their original fares.
+function legacyEmiratesFarePlans(match, request) {
+  if (match.code !== "EK" || request.trip !== "round" || match.itinerary.length !== 2) return [];
+  const { adults, children, infants, cabin } = request.travelers;
+  const seatsNeeded = adults + children;
   const travelers = adults + children * .75 + infants * .1;
   const cabins = cabin === "All" ? Object.keys(CABIN_MULTIPLIERS) : [cabin];
   const families = [
@@ -67,18 +94,7 @@ function bookableFarePlans(match, request) {
       price: Math.round(leg.fare * travelers * CABIN_MULTIPLIERS[category] * family.multiplier * 100) / 100,
     }));
   }
-  return cabins.flatMap(category => {
-    const returns = legFares(inbound, category);
-    return legFares(outbound, category).flatMap(first => returns.map(second => ({
-      id: `${first.id}~${second.id}`,
-      legs: [first, second],
-      category,
-      price: Math.round((first.price + second.price) * 100) / 100,
-      baggage: Math.min(first.baggage, second.baggage),
-      cabinPieces: Math.min(first.cabinPieces, second.cabinPieces),
-      refundable: first.refundable && second.refundable,
-    })));
-  });
+  return cabins.flatMap(category => pairRoundTripFares(legFares(outbound, category), legFares(inbound, category)));
 }
 
 function cabinFarePlans(code, category, price, seatsNeeded) {
