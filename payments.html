@@ -8,7 +8,7 @@
   <title>Payments | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=table-sort-icons">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/payments.css?v=table-sort-icons">
+  <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-menu" defer></script>
@@ -17,7 +17,7 @@
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/payment-data.js?v=demo-ready" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/payments.js?v=date-sorting" defer></script>
+  <script src="js/payments.js?v=apply-search" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="payments-page">
@@ -67,6 +67,7 @@
               <button class="clear-payment-date" type="button" aria-label="Clear receiving date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
             </div>
           </div>
+          <button type="submit" class="yellow-action payment-search-submit" data-i18n>Search</button>
         </form>
         <p id="payments-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="payments-table" role="region" aria-label="Payments" data-i18n-aria tabindex="0" hidden>

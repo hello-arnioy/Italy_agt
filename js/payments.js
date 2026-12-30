@@ -22,6 +22,7 @@
     { key: "received", label: "Receiving Date", input: $("#receiving-date"), value: "" },
   ];
   let status = "";
+  let applied = { query: "", status: "", dates: [] };
   let sortKey = "paid";
   let sortDirection = "descending";
   let pageSize = PAYMENT_PAGE_SIZES[0];
@@ -121,10 +122,23 @@
     return [row, details];
   }
 
+  function updateFilterControls() {
+    query.placeholder = flightText("Search by office or email…");
+    statusButton.textContent = status ? flightText(status) : flightText("Payment status (all)");
+    statusButton.setAttribute("aria-label", status
+      ? flightText("Payment status ({status})", { status: flightText(status) })
+      : statusButton.textContent);
+    sizeButton.textContent = String(pageSize);
+    for (const { control, clear, input } of dates) {
+      control.translate();
+      clear.hidden = !input.value;
+    }
+  }
+
   function render() {
-    const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    filtered = records.filter(record => (!status || record.status === status)
-      && dates.every(({ key, value }) => !value || value === record[key])
+    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    filtered = records.filter(record => (!applied.status || record.status === applied.status)
+      && applied.dates.every(({ key, value }) => !value || value === record[key])
       && terms.every(term => [record.agency, record.office, record.email].some(value => value.toLocaleLowerCase().includes(term))));
     const alternate = sortKey === "paid" ? "received" : "paid";
     const direction = sortDirection === "ascending" ? 1 : -1;
@@ -148,19 +162,9 @@
     openDisclosure = null;
     rows.replaceChildren(...visible.flatMap(record => paymentRows(record, money, timestamp, expandedReference)));
 
-    query.placeholder = flightText("Search by office or email…");
-    statusButton.textContent = status ? flightText(status) : flightText("Payment status (all)");
-    statusButton.setAttribute("aria-label", status
-      ? flightText("Payment status ({status})", { status: flightText(status) })
-      : statusButton.textContent);
-    sizeButton.textContent = String(pageSize);
-    for (const { control, clear, input } of dates) {
-      control.translate();
-      clear.hidden = !input.value;
-    }
+    updateFilterControls();
     exportButton.disabled = viewport.hidden = !total;
     $("#payments-empty").hidden = Boolean(total);
-    resetButton.hidden = !status && !terms.length && !dates.some(({ input }) => input.value);
     $("#payment-count").textContent = total
       ? flightText("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total })
       : flightText("0 payments");
@@ -171,7 +175,7 @@
     updateScrollHint();
   }
 
-  function applyFilters() {
+  function showFirstPage() {
     page = 1;
     render();
     viewport.scrollLeft = 0;
@@ -188,15 +192,20 @@
       })), getValue(), value => {
         picker.close(true);
         choose(value);
-        applyFilters();
       });
       picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
   }
   bindOptions(statusButton, "Payment status (all)", [["", "Payment status (all)"],
-    ...statuses.map(value => [value, value])], () => status, value => { status = value; });
+    ...statuses.map(value => [value, value])], () => status, value => {
+    status = value;
+    updateFilterControls();
+  });
   bindOptions(sizeButton, "Per page", PAYMENT_PAGE_SIZES.map(value => [value, String(value)]),
-    () => pageSize, value => { pageSize = value; });
+    () => pageSize, value => {
+      pageSize = value;
+      showFirstPage();
+    });
 
   for (const filter of dates) {
     const { input, label } = filter;
@@ -208,17 +217,15 @@
       calendarOptions: () => ({ openOnToday: !filter.value }),
       onDate(value) {
         filter.value = value;
-        applyFilters();
       },
     });
     input.addEventListener("input", () => {
       filter.clear.hidden = !input.value;
-      if (input.value) resetButton.hidden = false;
     });
     filter.clear.addEventListener("click", () => {
       filter.control.write("");
       filter.value = "";
-      applyFilters();
+      filter.clear.hidden = true;
       input.focus();
     });
   }
@@ -235,9 +242,13 @@
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    applyFilters();
+    applied = {
+      query: query.value, status,
+      dates: dates.map(({ key, value }) => ({ key, value })),
+    };
+    picker.close();
+    showFirstPage();
   });
-  query.addEventListener("input", applyFilters);
   resetButton.addEventListener("click", () => {
     form.reset();
     status = "";
@@ -245,7 +256,7 @@
       filter.value = "";
       filter.control.write("");
     }
-    applyFilters();
+    updateFilterControls();
     query.focus();
   });
   exportButton.addEventListener("click", () => {

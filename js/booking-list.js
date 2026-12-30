@@ -48,12 +48,12 @@ function setupBookingList(unavailable, picker, duplicates) {
   const clearDate = $("#clear-booking-date");
   const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
   let bookingDate = "";
+  let applied = { query: query.value, scope, date: "", statuses: new Set(), systems: new Set() };
   const dateControl = picker.dateField(dateInput, dateInput.parentElement, {
     title: "Booking Date",
     feedbackAnchor: dateInput.closest(".booking-date-filter"),
     onDate(value) {
       bookingDate = value;
-      search();
     },
   });
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
@@ -98,10 +98,8 @@ function setupBookingList(unavailable, picker, duplicates) {
     return options;
   }
 
-  function openBookingFilter(filter, options = filterOptions(filter), choose = value => {
-    filter.value = value;
-    search();
-  }) {
+  function openBookingFilter(filter) {
+    const options = filterOptions(filter);
     const list = flightElement("div", "", "booking-filter-options");
     if (filter.selected) {
       const controls = options.map(({ value, label }) => {
@@ -115,7 +113,7 @@ function setupBookingList(unavailable, picker, duplicates) {
           else if (check.checked) filter.selected.add(value);
           else filter.selected.delete(value);
           sync();
-          search();
+          updateFilterLabels();
           picker.position();
         });
         return { check, value };
@@ -133,7 +131,8 @@ function setupBookingList(unavailable, picker, duplicates) {
         row.setAttribute("aria-pressed", String(filter.value === value));
         row.addEventListener("click", () => {
           picker.close(true);
-          choose(value);
+          filter.value = value;
+          showFirstPage();
         });
         list.append(row);
       }
@@ -247,6 +246,21 @@ function setupBookingList(unavailable, picker, duplicates) {
     return button;
   }
 
+  function updateFilterLabels() {
+    for (const filter of Object.values(filters)) {
+      const title = flightText(filter.title);
+      const selected = filter.selected ? [...filter.selected].map(value => flightText(value)) : [];
+      const value = filter.selected ? selected.length : filter.value;
+      const label = selected.length > 1
+        ? title + " (" + selected.length + ")"
+        : selected[0] ?? filterOptions(filter).find(option => option.value === (filter.value ?? "")).label;
+      filter.anchor.textContent = label;
+      filter.anchor.setAttribute("aria-label", value ? title + " · " + (selected.join(", ") || label) : label);
+    }
+    scopeLabel.hidden = !scope;
+    clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
+  }
+
   function render() {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
@@ -260,27 +274,17 @@ function setupBookingList(unavailable, picker, duplicates) {
     updatePlaceholder();
     const records = listBookings();
     const bookings = (duplicates ? findDuplicateBookings(records) : records).map(summarize);
-    for (const filter of Object.values(filters)) {
-      const title = flightText(filter.title);
-      const selected = filter.selected ? [...filter.selected].map(value => flightText(value)) : [];
-      const value = filter.selected ? selected.length : filter.value;
-      const label = selected.length > 1
-        ? title + " (" + selected.length + ")"
-        : selected[0] ?? filterOptions(filter).find(option => option.value === (filter.value ?? "")).label;
-      filter.anchor.textContent = label;
-      filter.anchor.setAttribute("aria-label", value ? title + " · " + (selected.join(", ") || label) : label);
-    }
+    updateFilterLabels();
 
-    const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = applied.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const compact = value => value.replace(/[^\p{L}\p{N}]/gu, "");
     const today = bookingCalendarDay(Date.now());
-    scopeLabel.hidden = !scope;
-    clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
+
     const filtered = bookings.filter(booking =>
-      matchesDashboardFilter(booking.record, scope, today) &&
-      (!bookingDate || isoDate(booking.record.created) === bookingDate) &&
-      (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
-      (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
+      matchesDashboardFilter(booking.record, applied.scope, today) &&
+      (!applied.date || isoDate(booking.record.created) === applied.date) &&
+      (!applied.statuses.size || applied.statuses.has(booking.record.status)) &&
+      (!applied.systems.size || applied.systems.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
     filtered.sort((a, b) => {
@@ -328,7 +332,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     pagination.replaceChildren(...buttons);
   }
 
-  function search() {
+  function showFirstPage() {
     page = 1;
     render();
     tableViewport.scrollTop = 0;
@@ -336,14 +340,19 @@ function setupBookingList(unavailable, picker, duplicates) {
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    search();
+    applied = {
+      query: query.value, scope, date: bookingDate,
+      statuses: new Set(filters.status.selected),
+      systems: new Set(filters.gds.selected),
+    };
+    picker.close();
+    showFirstPage();
   });
-  query.addEventListener("input", search);
   dateInput.addEventListener("input", () => { clearDate.hidden = !dateInput.value; });
   clearDate.addEventListener("click", () => {
     bookingDate = "";
     dateControl.write("");
-    search();
+    clearDate.hidden = true;
     dateInput.focus();
   });
   const retrievalDialog = $("#pnr-retrieval");
@@ -386,7 +395,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       const field = button.dataset.bookingSort;
       direction = sort === field && direction === "descending" ? "ascending" : "descending";
       sort = field;
-      search();
+      showFirstPage();
     });
   }
   exportButton.addEventListener("click", () => {
@@ -400,7 +409,7 @@ function setupBookingList(unavailable, picker, duplicates) {
   });
   clearScope.addEventListener("click", () => {
     scope = "";
-    search();
+    updateFilterLabels();
     query.focus();
   });
   reset.addEventListener("click", () => {
@@ -412,8 +421,9 @@ function setupBookingList(unavailable, picker, duplicates) {
       if (filter.selected) filter.selected.clear();
       else if (filter.all) filter.value = "";
     }
+    clearDate.hidden = true;
+    updateFilterLabels();
     query.focus();
-    search();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   return render;
