@@ -5,7 +5,7 @@
   min-height: calc(100dvh - 4.5rem);
   padding-block: 1.75rem 1.5rem;
 }
-.log-actions, .log-time-row, .log-time-row label, .log-days-control, .log-time-control, .log-page-size {
+.log-actions, .log-time-row, .log-time-row label, .log-days-control, .log-time-control {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -256,16 +256,6 @@
 [data-theme="dark"] .log-badge[data-tone="warning"] { background: #3c2f16; color: #ffdc88; }
 #log-results td a { color: var(--accent-text); }
 #log-empty { flex: 1; align-content: center; min-height: 10rem; padding: 2rem 1rem; text-align: center; color: var(--muted); }
-.log-footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .75rem;
-  margin-top: auto;
-  padding-top: 1.25rem;
-  font-size: var(--text-sm);
-}
 @media (max-width: 1050px) {
   .activity-layout { grid-template-columns: minmax(13rem, 14rem) minmax(0, 1fr); gap: 1rem; }
   .log-sidebar { padding-inline-end: 1rem; }

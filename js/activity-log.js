@@ -24,8 +24,7 @@
   const fileOrder = $("#log-file-order");
   const download = $("#log-download");
   const pageSize = $("#log-page-size");
-  const previous = $("#log-prev");
-  const next = $("#log-next");
+  const pagination = $("#log-pages");
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const filterButton = $("#log-filter-picker");
   const daysButton = $("#log-days-picker");
@@ -64,7 +63,7 @@
     [3840, "10:38:32", "Search job completed", 16],
     [3839, "10:38:32", "GDS exchanges archived", 7],
   ].map(([number, time, message, fields]) => sampleLogEntry(number, time, "Info", message, fields));
-  sampleSearches.push({
+  const tkTiming = {
     key: "tk-timing",
     at: Date.parse("2026-12-30T00:00:00"),
     timestamp: "2026-12-30",
@@ -77,7 +76,7 @@
       requestId: "cebb2898-dbac-4057-a0f1-762e96ad9399",
       journeyId: "81b020d8-3a02-4bac-84bb-77dc0fda31fe",
     },
-  });
+  };
   const idleTimeout = "[auth.idle_timeout] session ended after inactivity";
   const invoiceFailed = "invoice.ptt_v2.call_failed";
   const sampleBackend = [
@@ -289,7 +288,7 @@
   }
 
   function render() {
-    const entries = (backend ? backendEntries() : [...sampleSearches])
+    const entries = [tkTiming, ...(backend ? backendEntries() : sampleSearches)]
       .filter(entry => Number.isFinite(entry.at))
       .sort((first, second) => {
         if (first.time === null || second.time === null) {
@@ -465,10 +464,7 @@
     results.hidden = !matches.length;
     empty.hidden = Boolean(matches.length);
     download.disabled = !matches.length;
-    $("#log-pages").hidden = totalPages <= 1;
-    previous.disabled = page === 1;
-    next.disabled = page === totalPages;
-    $("#log-page").textContent = flightText("Page {page} of {total}", { page, total: totalPages });
+    renderPaymentPages(pagination, page, totalPages, changePage);
     count.textContent = flightText("Showing {first}–{last} of {total}", { first: matches.length ? start + 1 : 0, last: end, total: matches.length });
     reset.disabled = !query.value && !filter.value && !Number(days.value) && !from.value && !to.value;
   }
@@ -481,8 +477,8 @@
     results.scrollTop = 0;
   }
 
-  function changePage(offset) {
-    page += offset;
+  function changePage(target) {
+    page = target;
     renderPage();
     results.scrollTop = 0;
   }
@@ -515,9 +511,7 @@
     applyFilters();
     query.focus({ preventScroll: true });
   });
-  previous.addEventListener("click", () => changePage(-1));
-  next.addEventListener("click", () => changePage(1));
-  pageSize.addEventListener("change", () => { page = 1; changePage(0); });
+  pageSize.addEventListener("change", () => changePage(1));
   $("#log-refresh").addEventListener("click", render);
   $("#log-auto-refresh").addEventListener("change", event => {
     clearInterval(refreshTimer);
