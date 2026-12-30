@@ -108,16 +108,7 @@ body:has(dialog:modal) { overflow: hidden; }
   background: var(--paper);
 }
 .workspace-settings-summary .workspace-settings-avatar { border-radius: 0; object-fit: cover; }
-.workspace-logo-upload { position: relative; display: grid; flex: none; }
-.workspace-logo-upload .workspace-logo-edit {
-  position: absolute;
-  inset-inline-end: -.25rem;
-  inset-block-end: -.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: .15rem;
-  border: 1px solid var(--line);
-}
+.workspace-logo-upload { display: grid; flex: none; }
 .workspace-logo-upload:disabled { opacity: .55; cursor: wait; }
 .workspace-settings-identity { display: grid; gap: .2rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .workspace-settings-identity strong { font-size: var(--text-lg); font-weight: 700; }

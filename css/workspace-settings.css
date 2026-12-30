@@ -8,27 +8,8 @@
   z-index: 3;
 }
 .settings-page main { padding-block: 2rem; }
-.settings-heading { display: grid; gap: 1rem; margin-block-end: 1.25rem; }
+.settings-heading { margin-block-end: 1.25rem; }
 .settings-heading h1 { font-size: var(--text-2xl); font-weight: 700; line-height: 1.4; }
-.settings-navigation { display: flex; flex-wrap: wrap; gap: .5rem; }
-.settings-navigation a {
-  display: grid;
-  place-items: center;
-  min-height: 42px;
-  padding: .4rem 1rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--text-md);
-  font-weight: 600;
-  text-decoration: none;
-}
-.settings-navigation a:hover { background: var(--selected); }
-.settings-navigation a[aria-current="page"] {
-  border-color: var(--red);
-  background: var(--red);
-  color: #fff;
-}
 .settings-page .workspace-settings-summary,
 .settings-page .workspace-settings-section,
 .settings-page .workspace-profile-edit {

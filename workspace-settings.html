@@ -9,17 +9,17 @@
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
-  <link rel="stylesheet" href="css/workspace-popups.css?v=editable-profile">
-  <link rel="stylesheet" href="css/workspace-settings.css">
+  <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
+  <link rel="stylesheet" href="css/workspace-settings.css?v=agency-settings">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=settings-page" defer></script>
+  <script src="js/flight-language.js?v=agency-settings" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
-  <script src="js/workspace-sidebar.js?v=settings-page" defer></script>
+  <script src="js/workspace-sidebar.js?v=agency-settings" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
-  <script src="js/flight-workspace.js?v=settings-page" defer></script>
-  <script src="js/workspace-settings.js" defer></script>
+  <script src="js/flight-workspace.js?v=agency-settings" defer></script>
+  <script src="js/workspace-settings.js?v=agency-settings" defer></script>
 </head>
 <body class="settings-page">
   <a class="skip-link" href="#main" data-i18n>Skip to settings</a>
@@ -29,7 +29,7 @@
       <header class="settings-topbar">
         <div class="topbar">
           <div class="breadcrumb">
-            <span data-i18n>Settings</span><img class="ink-icon" src="assets/retrieve/breadcrumb-end.svg" alt="">
+            <span id="settings-parent"></span><img class="ink-icon" src="assets/retrieve/breadcrumb-end.svg" alt="">
             <strong id="settings-crumb"></strong>
           </div>
           <div class="toolbar">
@@ -45,10 +45,6 @@
       <main id="main" aria-labelledby="settings-title">
         <header class="settings-heading">
           <h1 id="settings-title"></h1>
-          <nav class="settings-navigation" aria-label="Settings" data-i18n-aria>
-            <a id="company-settings-link" data-i18n>Company settings</a>
-            <a id="profile-settings-link" data-i18n>Profile Settings</a>
-          </nav>
         </header>
         <div id="settings-content"></div>
       </main>

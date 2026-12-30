@@ -146,7 +146,7 @@ function companySettingsPanel(logo, updateLogo) {
   const image = flightElement("img", "");
   image.src = logo;
   image.alt = "";
-  trigger.append(image, flightIcon("edit-outline", "ink-icon workspace-logo-edit"));
+  trigger.append(image);
   const content = workspaceSettingsPanel("Popular Travels & Tours", trigger, [
     ["Company details", [
       ["Entity type"], ["Legal representative"], ["Trading number"], ["Office type", "Company"],

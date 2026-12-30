@@ -107,7 +107,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
   const companyOffice = organization.officeType === "company";
-  const settingsLabel = companyOffice ? "Company settings" : "Agency Settings";
+  const settingsLabel = companyOffice ? "Agency settings" : "Agency Settings";
   agencyCard.querySelector("strong").textContent = organization.name;
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
   const sidebarImages = [agencyCard.querySelector("img"), sidebar.querySelector(".sidebar-compact-brand img"),
