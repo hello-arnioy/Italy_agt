@@ -40,6 +40,7 @@
   const fileSizes = new Map((backend ? backendFileSizes : searchFileSizes).map((size, index) =>
     [`2026-12-${String(30 - index).padStart(2, "0")}`, size]));
   const fileOrders = ["Newest first", "Oldest first"];
+  const logDayLimit = 15;
   const sampleSearches = [
     [3859, "10:38:49", "Filter execution", 4],
     [3858, "10:38:47", "Filter execution", 4],
@@ -105,9 +106,8 @@
   const timeKey = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   let page = 1;
-  let activeDay = fileSizes.keys().next().value;
+  let activeDay = "";
   let sortFiles = fileOrders[0];
-  days.value = "1";
   let applied = readFilters();
   let matches = [];
   let refreshTimer;
@@ -260,8 +260,8 @@
     return [...sampleBackend, ...bookings];
   }
 
-  function renderFiles(dayCounts) {
-    const dates = [...new Set([...fileSizes.keys(), ...dayCounts.keys()])].sort();
+  function renderFiles(dayCounts, cutoff) {
+    const dates = [...new Set([...fileSizes.keys(), ...dayCounts.keys()])].filter(day => day >= cutoff).sort();
     if (sortFiles === fileOrders[0]) dates.reverse();
     const format = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium" });
     const buttons = dates.map(day => {
@@ -280,11 +280,10 @@
     if (focusedDay) buttons.find(button => button.dataset.day === focusedDay)?.focus({ preventScroll: true });
   }
 
-  function dateWindow(latestDay) {
-    if (!applied.days || !latestDay) return null;
-    const firstDate = new Date(`${latestDay}T12:00:00`);
-    firstDate.setDate(firstDate.getDate() - applied.days + 1);
-    return { first: dateKey.format(firstDate), last: latestDay };
+  function firstDayOfRange(lastDay, length) {
+    const firstDate = new Date(`${lastDay}T12:00:00`);
+    firstDate.setDate(firstDate.getDate() - length + 1);
+    return dateKey.format(firstDate);
   }
 
   function render() {
@@ -301,19 +300,25 @@
     $("#log-scope").textContent = flightText(backend ? "Sample backend entries and reservation events from this tab."
       : "Sample search engine entries.");
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
+    const newestFile = fileSizes.keys().next().value;
+    const newestEntry = entries.length ? dateKey.format(entries[0].at) : newestFile;
+    const latestDay = newestEntry > newestFile ? newestEntry : newestFile;
+    const cutoff = firstDayOfRange(latestDay, logDayLimit);
+    if (activeDay && activeDay < cutoff) activeDay = latestDay;
     const dayCounts = new Map();
     for (const entry of entries) {
-      const key = dateKey.format(entry.at);
-      dayCounts.set(key, (dayCounts.get(key) ?? 0) + 1);
+      const day = dateKey.format(entry.at);
+      if (day >= cutoff) dayCounts.set(day, (dayCounts.get(day) ?? 0) + 1);
     }
-    renderFiles(dayCounts);
-    const range = dateWindow(activeDay || dayCounts.keys().next().value);
+    renderFiles(dayCounts, cutoff);
+    const lastDay = activeDay || latestDay;
+    const firstDay = applied.days ? firstDayOfRange(lastDay, applied.days) : cutoff;
     matches = [];
     for (const entry of entries) {
       const category = entry.severity;
       if (applied.category && applied.category !== category) continue;
       const day = dateKey.format(entry.at);
-      if (range && (day < range.first || day > range.last)) continue;
+      if (day < cutoff || day < firstDay || day > lastDay) continue;
       if (applied.from || applied.to) {
         if (entry.time === null) continue;
         const time = timeKey.format(entry.at);

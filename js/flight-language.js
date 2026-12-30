@@ -639,7 +639,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "No sample entries are available for this file.": "Nessuna voce di esempio disponibile per questo file.",
   "Log dates": "Date del registro",
   "All dates": "Tutte le date",
-  "All days": "Tutti i giorni",
+  "Last 15 days": "Ultimi 15 giorni",
   "Days": "Giorni",
   "Refresh": "Aggiorna",
   "Refresh every 15 seconds": "Aggiorna ogni 15 secondi",
