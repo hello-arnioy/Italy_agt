@@ -44,7 +44,12 @@
   mask: var(--icon-expand) center / contain no-repeat;
 }
 #log-file-order[aria-expanded="true"]::after { transform: rotate(180deg); }
-#log-files { display: grid; gap: .375rem; max-height: min(39rem, 67dvh); overflow: auto; }
+#log-files { display: grid; align-content: start; gap: .375rem; overflow: auto; }
+@media (min-width: 801px) {
+  .log-sidebar, .log-sidebar > section { display: flex; flex-direction: column; min-height: 0; }
+  .log-sidebar > section, #log-files { flex: 1; }
+  #log-files { min-height: 0; contain: size; }
+}
 .log-file {
   display: flex;
   align-items: center;
