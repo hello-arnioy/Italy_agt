@@ -557,8 +557,63 @@
   --detail-row-divider: color-mix(in srgb, var(--accent-text) 9%, var(--soft));
   --detail-highlight: color-mix(in srgb, var(--accent-text) 11%, var(--paper));
 }
+#flight-details-dialog .flight-details-heading { flex-wrap: wrap; border-bottom: 0; }
+/* The divider sits under the title, above the tabs. */
+#flight-details-dialog .flight-details-heading::after { content: ""; flex: 0 0 100%; border-top: 1px solid var(--line); }
+/* Same segmented control as the Inbound / Outbound filter, on the panel's white background. */
+.detail-tabs { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 0 0 100%; padding: .35rem; background: var(--soft); }
+.detail-tabs button { min-height: 2.55rem; padding: .28rem .16rem; font-size: var(--text-md); }
+.detail-tabs button:hover { background: var(--selected); }
+.detail-tabs button[aria-selected="true"] { background: var(--red); color: #fff; }
+.detail-fares { display: grid; gap: var(--space-lg); padding-block: var(--space-lg) var(--space-xl); }
+.detail-fare-field { display: grid; gap: var(--space-sm); font-size: var(--text-md); }
+.detail-fare-field > span { color: var(--muted); }
+.detail-fare-field select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: .85rem 2.75rem;
+  border: 1px solid var(--line);
+  background: var(--paper) var(--select-icon-image) right 1rem center / var(--icon-control) no-repeat;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.detail-price { padding-block: var(--space-sm) var(--space-xl); }
+.detail-price > h3 {
+  padding-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.detail-price-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .75rem; }
+.detail-price-amount { font-family: var(--mono); white-space: nowrap; }
+.detail-price-row .detail-price-amount { margin-inline-start: auto; }
+.detail-price-group { margin-top: 2.5rem; }
+.detail-price-group h4 { margin-bottom: 1.25rem; font-size: var(--text-lg); font-weight: 700; text-transform: uppercase; }
+.detail-price-group .detail-price-row:not(h4) { margin-bottom: .55rem; color: var(--muted); font-size: var(--text-md); }
+.detail-price-unit {
+  padding-top: .7rem;
+  border-top: 1px dashed var(--line);
+  color: var(--body-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+.detail-price-total { margin-top: 3.5rem; }
+.detail-price-total h4 { font-size: var(--text-lg); font-weight: 600; }
+.detail-price-total h4 > span:last-child { font-size: var(--text-md); font-weight: 400; }
+.detail-price-total small { color: var(--muted); font-size: var(--text-md); font-weight: 400; }
+.detail-price-total strong {
+  display: block;
+  margin-top: var(--space-lg);
+  font: 700 clamp(var(--text-3xl), 10vw, 2.75rem)/1.15 var(--mono);
+  overflow-wrap: anywhere;
+}
 .detail-route { font-size: var(--text-xl); font-weight: 700; line-height: 1.3; }
 .detail-journey { padding-top: var(--space-2xl); }
+.detail-journey:first-child { padding-top: var(--space-lg); }
 .detail-journey + .detail-journey { border-top: 1px solid var(--line); margin-top: var(--space-2xl); }
 .detail-carrier {
   display: flex;

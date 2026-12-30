@@ -675,6 +675,8 @@
 
   const detailsDialog = $("#flight-details-dialog");
   const detailsBody = $("#flight-details-body");
+  const priceBody = $("#price-details-body");
+  const detailTabs = $$("[role=tab]", detailsDialog);
   const showFareRules = mountFareRulesPanel();
   let detailsTrigger;
   detailsDialog.addEventListener("close", () => detailsTrigger?.focus({ preventScroll: true }));
@@ -746,11 +748,120 @@
     return section;
   }
 
-  function showFlightDetails(match, trigger) {
+  function showDetailTab(selected) {
+    for (const tab of detailTabs) {
+      const active = tab === selected;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+    }
+    detailsDialog.scrollTop = 0;
+  }
+
+  detailTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => showDetailTab(tab));
+    tab.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const next = detailTabs[(index + 1) % detailTabs.length];
+      showDetailTab(next);
+      next.focus();
+    });
+  });
+
+  function detailFarePicker(label, fares, selected, onChange) {
+    const field = flightElement("label", "", "detail-fare-field");
+    field.append(flightElement("span", flightText(label)));
+    if (fares.length === 1) {
+      field.append(flightElement("strong", fareName(fares[0])));
+      return field;
+    }
+    const select = document.createElement("select");
+    select.append(...fares.map(fare => new Option(`${fareName(fare)} · ${money(fare.price)}`, fare.id)));
+    select.value = selected.id;
+    select.addEventListener("change", () => onChange(fares.find(fare => fare.id === select.value)));
+    field.append(select);
+    return field;
+  }
+
+  // Uses the same breakdown as the booking page, so the two always agree.
+  function detailPriceBreakdown(fare) {
+    const currency = $("#currency-button").textContent;
+    const digits = currency === "BDT" ? 0 : 2; // Taka fares are shown without paisa; the total keeps both decimals.
+    const format = new Intl.NumberFormat(flightLocale(), {
+      style: "currency", currency, currencyDisplay: "code", minimumFractionDigits: digits, maximumFractionDigits: digits,
+    });
+    const amount = cents => flightElement("span", format.format(cents / 100), "detail-price-amount");
+    const summary = flightElement("div", "", "detail-price");
+    summary.append(flightElement("h3", flightText("Fare summary")));
+    for (const { label, count, subtotal, each, base, tax } of bookingPricing(request.travelers, fare.price, currency).groups) {
+      const group = flightElement("section", "", "detail-price-group");
+      const heading = flightElement("h4", "", "detail-price-row");
+      heading.append(flightElement("span", flightText(label) + (count > 1 ? ` × ${count}` : "")), amount(subtotal));
+      group.append(heading);
+      for (const [caption, value] of [["Base / person", base], ["Tax / person", tax]]) {
+        const row = flightElement("p", "", "detail-price-row");
+        row.append(flightElement("span", flightText(caption)), amount(value));
+        group.append(row);
+      }
+      const name = flightText(count === 1 ? label : { Adult: "Adults", Child: "Children", Infant: "Infants" }[label]);
+      const unit = flightElement("p", "", "detail-price-unit");
+      const [before, after] = flightText("{group} · {amount} each", { group: name, amount: "\n" }).split("\n");
+      unit.append(before, amount(each), after);
+      group.append(unit);
+      summary.append(group);
+    }
+    const count = travelerCount(request.travelers);
+    const total = flightElement("section", "", "detail-price-total");
+    const heading = flightElement("h4", "", "detail-price-row");
+    const label = flightElement("span", flightText("Total"));
+    label.append(" ", flightElement("small", flightText(count === 1 ? "(for {count} Traveler)" : "(for {count} Travelers)", { count })));
+    heading.append(label, flightElement("span", currency));
+    const digitsOnly = new Intl.NumberFormat(flightLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    total.append(heading, flightElement("strong", digitsOnly.format(fare.price * SAMPLE_CURRENCY_RATES[currency])));
+    summary.append(total);
+    return summary;
+  }
+
+  function renderPriceDetails(match, fare) {
+    const pickers = flightElement("div", "", "detail-fares");
+    const breakdown = flightElement("div", "");
+    breakdown.setAttribute("aria-live", "polite");
+    const showBreakdown = plan => breakdown.replaceChildren(detailPriceBreakdown(plan));
+    if (usesAirArabiaFareSelection(match, request)) {
+      const renderPickers = plan => {
+        let current = plan;
+        const [outbound, inbound] = plan.legs;
+        const outboundFares = [...new Map(match.plans.map(item => [item.legs[0].id, item.legs[0]])).values()];
+        const pairs = match.plans.filter(item => item.legs[0].id === outbound.id);
+        pickers.replaceChildren(
+          detailFarePicker("Outbound fare", outboundFares, outbound, selected => {
+            const options = match.plans.filter(item => item.legs[0].id === selected.id);
+            renderPickers(options.find(item => item.legs[1].id === current.legs[1].id) ?? options[0]);
+            $("select", pickers)?.focus();
+          }),
+          detailFarePicker("Return fare", pairs.map(item => item.legs[1]), inbound,
+            selected => {
+              current = pairs.find(item => item.legs[1].id === selected.id);
+              showBreakdown(current);
+            }),
+        );
+        showBreakdown(plan);
+      };
+      renderPickers(fare);
+    } else {
+      pickers.append(detailFarePicker("Fare", match.plans, fare, showBreakdown));
+      showBreakdown(fare);
+    }
+    priceBody.replaceChildren(pickers, breakdown);
+  }
+
+  function showFlightDetails(match, fare, trigger, tab) {
     detailsTrigger = trigger;
+    renderPriceDetails(match, fare);
     detailsBody.replaceChildren(...match.itinerary.map(detailJourney));
     detailsDialog.showModal();
-    detailsDialog.scrollTop = 0;
+    showDetailTab($(`#${tab}-details-tab`));
   }
 
   function fareTermsTable(fare) {
@@ -965,7 +1076,7 @@
     const body = flightElement("div", "", "result-flight-body");
     const legs = flightElement("div", "", "result-legs");
     const leadFare = match.plans.find(plan => plan.price === match.price) ?? match.plans[0];
-    const showDetails = trigger => showFlightDetails(match, trigger);
+    const showDetails = (trigger, tab = "flight") => showFlightDetails(match, leadFare, trigger, tab);
     legs.append(...match.itinerary.map((flight, index) =>
       buildLeg(flight, leadFare.legs?.[index] ?? leadFare, match.fareType, showDetails)));
     const fare = flightElement("div", "", "result-fare");
@@ -1023,10 +1134,10 @@
     rules.setAttribute("aria-haspopup", "dialog");
     rules.setAttribute("aria-controls", "fare-rules-dialog");
     rules.addEventListener("click", () => showRules(match, rules));
-    details.setAttribute("aria-label", flightText("View flight details"));
+    details.setAttribute("aria-label", flightText("View price and flight details"));
     details.setAttribute("aria-haspopup", "dialog");
     details.setAttribute("aria-controls", "flight-details-dialog");
-    details.addEventListener("click", () => showDetails(details));
+    details.addEventListener("click", () => showDetails(details, "price"));
     links.append(rules, details);
     const booking = flightElement("div", "", "result-fare-booking");
     booking.append(amount, toggle);
