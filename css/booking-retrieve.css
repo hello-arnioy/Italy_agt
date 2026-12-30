@@ -48,7 +48,7 @@
 .pnr-tile { display: grid; align-content: center; gap: .5rem; padding: 1.5rem 1rem; background: var(--selected); min-width: 0; container-type: inline-size; }
 .pnr-tile strong { color: var(--accent-text); font-size: min(var(--text-3xl), 11cqi); line-height: 2.5rem; overflow-wrap: anywhere; }
 .retrieve-details { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; }
-.contact-details { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 1.25rem; }
+.contact-details { margin-top: 1.25rem; }
 .retrieve-details dt { font: 700 var(--text-xs)/1.25rem var(--mono); margin-bottom: .5rem; }
 .retrieve-details dd, .pnr-tile span { color: var(--body-ink); font-size: var(--text-md); line-height: 1.25rem; font-weight: 500; overflow-wrap: anywhere; }
 .retrieve-page .segment-scroll { margin-top: 1.25rem; }
@@ -176,6 +176,7 @@
   .retrieve-toolbar { margin-block-start: calc(32px - 1rem); }
   .reservation-meta { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
   .retrieve-details { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .contact-details > :first-child { grid-column: 1 / -1; }
   .booking-action-bar { flex-wrap: wrap; margin-inline: -.5rem; padding: .75rem .75rem 24px; }
   .booking-action-state { flex: 1 1 60%; }
   .booking-action-total { font-size: var(--text-lg); }

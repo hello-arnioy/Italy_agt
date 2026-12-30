@@ -155,7 +155,9 @@
     $("#rebook").href = flightSearchUrl("flight-loading.html", record.request);
     details($("#metadata"), [["Creation Date", time(record.created)], ["Booking Time Limit", na], ["Fare Time Limit", time(record.expires)],
       ["Username", "Sky Air Travels"], ["Contact No.", na], ["Email", na]]);
-    details($("#contact"), [["Email", record.contact.email], ["Contact No.", record.contact.phone]]);
+    const others = record.passengers.length - 1;
+    const leadName = bookingPassengerName(record.passengers[0]);
+    details($("#contact"), [["Passenger Name", leadName && leadName + (others ? " +" + others : "")], ["Email", record.contact.email], ["Contact No.", record.contact.phone]]);
     renderPassengers();
     renderSegments();
     renderPreferences();
