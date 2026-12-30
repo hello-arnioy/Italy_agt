@@ -241,8 +241,8 @@ function mountProfileMenu(picker, organization, showInfo) {
   const demo = new URLSearchParams(location.search).get("demo") === "1";
   const profileHref = organization.officeType === "company" ? workspaceSettingsUrl("profile") : null;
   const profileActions = [
-    ["Profile Settings", "account-circle", profileHref, () => {
-      showInfo("Profile Settings", profileSettingsPanel(organization, profileImage.cloneNode()), { wide: true });
+    ["My profile", "account-circle", profileHref, () => {
+      showInfo("My profile", profileSettingsPanel(organization, profileImage.cloneNode()), { wide: true });
     }],
     ["Password & security", "shield", null, () => openPasswordDialog(() => showInfo("Password & security",
       flightElement("p", flightText("Your new password meets all the rules. This demo has no sign-in, so nothing was changed."))))],

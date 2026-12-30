@@ -107,7 +107,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const agencyTrigger = agencyCard.querySelector(".agency-menu-trigger");
   const agencyMenu = sidebar.querySelector("#agency-menu");
   const companyOffice = organization.officeType === "company";
-  const settingsLabel = companyOffice ? "Agency settings" : "Agency Settings";
   agencyCard.querySelector("strong").textContent = organization.name;
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
   const sidebarImages = [agencyCard.querySelector("img"), sidebar.querySelector(".sidebar-compact-brand img"),
@@ -126,7 +125,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
   agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
   const agencyOptions = [
-    [settingsLabel, "storefront", companyOffice ? workspaceSettingsUrl("company") : null],
+    ["Agency profile", "storefront", companyOffice ? workspaceSettingsUrl("company") : null],
     ...(organization?.usersHref === null ? [] : [["Users", "account-circle", organization?.usersHref ?? "users.html" + demoSuffix]]),
     ["Documents & GDS", "agreement"],
     ["Help and support", "support"],
@@ -159,7 +158,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       closeAgencyMenu();
       agencyTrigger.focus({ preventScroll: true });
       let content;
-      if (label === settingsLabel) {
+      if (label === "Agency profile") {
         content = agencyMenu.querySelector(".agency-menu-profile").cloneNode(true);
       } else {
         content = flightElement("p", flightText("This page is not available in this release."));

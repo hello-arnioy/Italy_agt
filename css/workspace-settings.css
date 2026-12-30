@@ -25,3 +25,31 @@
 .settings-page .workspace-settings-field dt { font: 700 var(--text-xs)/1.5 var(--mono); }
 .settings-page .workspace-settings-field:has(a) { grid-column: auto; }
 .settings-page .workspace-settings-feedback { padding-inline: .25rem; }
+.profile-permissions { min-width: 0; margin-block-start: 1rem; padding: 1.25rem; background: var(--paper); }
+.profile-permissions > h2 { font-size: var(--text-xl); font-weight: 700; }
+.profile-permissions-description { margin-top: .55rem; color: var(--muted); font-size: var(--text-md); line-height: 1.5; }
+.profile-permissions select {
+  appearance: none;
+  width: min(12.5rem, 100%);
+  min-height: 2.5rem;
+  padding: .35rem 2rem .35rem .7rem;
+  border: 1px solid var(--line);
+  background: var(--paper) var(--select-icon-image) right .65rem center / var(--icon-small) no-repeat;
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+/* Values, not controls: no arrow, no pointer and nothing to focus. */
+.profile-permissions .permission-switch { cursor: default; }
+.profile-permissions .permission-switch[data-on] { justify-items: end; background: var(--red); }
+.permission-level {
+  flex: none;
+  width: min(16.25rem, 43%);
+  padding: .35rem .7rem;
+  border: 1px solid var(--line);
+  font-size: var(--text-md);
+}
+@media (max-width: 550px) {
+  .profile-permissions select { min-height: 44px; font-size: var(--text-base); }
+  .profile-permissions .permission-tabs button { min-height: 44px; }
+}
