@@ -21,17 +21,18 @@
   const exportButton = $("#export-users");
   const headers = [...viewport.querySelectorAll("th:not([data-user-actions])")].map(cell => cell.textContent);
   let status = "";
+  let applied = { query: "", status: "" };
   let sorting = "ascending";
   let pageSize = 10;
   let page = 1;
   let filtered = [];
 
   function matchingUsers(users) {
-    const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base" });
     const direction = sorting === "ascending" ? 1 : -1;
     return users
-      .filter(user => (!status || status === user.status) && terms.every(term =>
+      .filter(user => (!applied.status || applied.status === user.status) && terms.every(term =>
         [user.name, user.username, user.email].some(value => value.toLocaleLowerCase().includes(term))))
       .sort((first, second) => direction * collator.compare(first.name, second.name)
         || collator.compare(first.username, second.username));
@@ -148,8 +149,7 @@
     }));
 
     query.placeholder = flightText("Search by name, email, or username…");
-    statusButton.textContent = flightText(status || "User status (all)");
-    statusButton.setAttribute("aria-label", status ? flightText("User status ({status})", { status: flightText(status) }) : statusButton.textContent);
+    updateStatusButton();
     sortButton.textContent = flightText(sorts[sorting]);
     viewport.querySelector("th").setAttribute("aria-sort", sorting);
     sizeButton.textContent = String(pageSize);
@@ -171,7 +171,12 @@
     updateScrollHint();
   }
 
-  function applyFilters() {
+  function updateStatusButton() {
+    statusButton.textContent = flightText(status || "User status (all)");
+    statusButton.setAttribute("aria-label", status ? flightText("User status ({status})", { status: flightText(status) }) : statusButton.textContent);
+  }
+
+  function showFirstPage() {
     page = 1;
     viewport.scrollTop = 0;
     render();
@@ -187,16 +192,15 @@
       picker.preferences(button, flightText(title), options, selected(), value => {
         picker.close(true);
         choose(value);
-        applyFilters();
       });
       picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
   }
   bindOptions(statusButton, "User status", [["", "User status (all)"], ...statuses.map(value => [value, value])],
-    () => status, value => { status = value; });
-  bindOptions(sortButton, "Sort users", Object.entries(sorts), () => sorting, value => { sorting = value; });
+    () => status, value => { status = value; updateStatusButton(); });
+  bindOptions(sortButton, "Sort users", Object.entries(sorts), () => sorting, value => { sorting = value; showFirstPage(); });
   bindOptions(sizeButton, "Per page", [10, 25, 50, 100].map(value => [value, String(value)]),
-    () => pageSize, value => { pageSize = value; });
+    () => pageSize, value => { pageSize = value; showFirstPage(); });
 
   function mountAddUser() {
     const dialog = $("#add-user-dialog");
@@ -291,6 +295,7 @@
       }
       dialog.close();
       query.value = status = "";
+      applied = { query: "", status: "" };
       page = 1 + Math.floor(matchingUsers(officeUsers()).findIndex(person => person.username === user.username) / pageSize);
       render();
       const name = rows.querySelector(`[data-username="${CSS.escape(user.username)}"] td`);
@@ -303,9 +308,17 @@
     if (location.hash === "#new-user") addButton.click();
   }
 
-  $("#user-filters").addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
-  query.addEventListener("input", applyFilters);
-  $("#reset-user-filters").addEventListener("click", () => { query.value = status = ""; applyFilters(); query.focus(); });
+  $("#user-filters").addEventListener("submit", event => {
+    event.preventDefault();
+    applied = { query: query.value, status };
+    picker.close();
+    showFirstPage();
+  });
+  $("#reset-user-filters").addEventListener("click", () => {
+    query.value = status = "";
+    updateStatusButton();
+    query.focus();
+  });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("users.csv",
     [[...headers.map(label => flightText(label)), flightText("Email")], ...filtered.map(user => [...rowValues(user), user.email])]));
   window.addEventListener("storage", event => {

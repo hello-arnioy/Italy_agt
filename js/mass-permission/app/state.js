@@ -206,11 +206,11 @@ function options(it, p, keepExisting = false) {
   );
 }
 
+let appliedAudience = { query: "", people: "all", access: "all" };
+
 function audience() {
-  const q = $("peopleSearch").value.trim().toLowerCase(),
-    filter = $("peopleFilter").value,
-    af = $("accessFilter").value,
-    cs = columns(),
+  const { query: q, people: filter, access: af } = appliedAudience;
+  const cs = columns(),
     flow = cs.find((c) => c.it.type === "flow");
   return PEOPLE.filter(
     (p) =>

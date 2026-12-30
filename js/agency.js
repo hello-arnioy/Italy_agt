@@ -29,6 +29,7 @@
   let allowed = new Set();
   let status = "";
   let date = "";
+  let applied = { query: "", status: "", date: "" };
   let sorting = "ascending";
   let page = 1;
   let size = 10;
@@ -96,10 +97,10 @@
   }
 
   function render() {
-    const search = normalize(query.value);
+    const search = normalize(applied.query);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
     filtered = agencyDirectory()
-      .filter(record => (!status || record.status === status) && (!date || record.validity === date))
+      .filter(record => (!applied.status || record.status === applied.status) && (!applied.date || record.validity === applied.date))
       .filter(record => [record.name, record.owner, record.username, record.email].some(value => normalize(value).includes(search)))
       .sort((a, b) => (sorting === "ascending" ? 1 : -1) * collator.compare(a.name, b.name));
     const count = Math.ceil(filtered.length / size);
@@ -150,7 +151,6 @@
         ({ value, label: flightText(label) })), String(getValue()), value => {
         picker.close(true);
         setValue(value);
-        filter();
       });
       picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
@@ -158,35 +158,45 @@
 
   bindOptions($("#agency-status"), "Agency status", [
     ["", "Agency status (all)"], ...AGENCY_STATUSES.map(label => [label, label]),
-  ], () => status, value => { status = value; });
+  ], () => status, value => {
+    status = value;
+    $("#agency-status").textContent = flightText(status || "Agency status (all)");
+  });
   bindOptions($("#catalog-sort"), "Sort by name", [
     ["ascending", "Sort by Name (A–Z)"], ["descending", "Sort by Name (Z–A)"],
-  ], () => sorting, value => { sorting = value; });
+  ], () => sorting, value => { sorting = value; filter(); });
   bindOptions($("#catalog-page-size"), "Per page", ["10", "25", "50", "100"].map(value => [value, value]),
-    () => size, value => { size = Number(value); });
+    () => size, value => { size = Number(value); filter(); });
   const dateField = picker.dateField(validity, validity.parentElement, {
     title: "Validity Date",
     feedbackAnchor: validity.closest(".filter-date"),
     onDate(value) {
       date = value;
-      filter();
     },
   });
 
-  query.addEventListener("input", filter);
-  $("#catalog-filters").addEventListener("submit", event => event.preventDefault());
+  function applySearch() {
+    applied = { query: query.value, status, date };
+    filter();
+  }
+
+  $("#catalog-filters").addEventListener("submit", event => {
+    event.preventDefault();
+    picker.close();
+    applySearch();
+  });
   validity.addEventListener("input", () => { clearValidity.hidden = !validity.value; });
   clearValidity.addEventListener("click", () => {
     dateField.write("");
     date = "";
-    filter();
+    clearValidity.hidden = true;
     validity.focus();
   });
   $("#reset-catalog-filters").addEventListener("click", () => {
     query.value = date = status = "";
     dateField.write("");
-    sorting = "ascending";
-    filter();
+    clearValidity.hidden = true;
+    $("#agency-status").textContent = flightText("Agency status (all)");
     query.focus();
   });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("agencies.csv", [
@@ -355,7 +365,7 @@
     query.value = record.name;
     dateField.write("");
     date = status = "";
-    filter();
+    applySearch();
     $("#agency-feedback").textContent = flightText("{name} was created.", record);
   });
 

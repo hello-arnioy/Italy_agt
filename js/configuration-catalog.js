@@ -14,6 +14,7 @@
   const query = $("#catalog-query");
   const placeholder = query.placeholder;
   const sortButton = $("#catalog-sort");
+  const expirySort = $("#banner-expiry-sort");
   const expirationInput = $("#catalog-expiration");
   const clearExpiration = $("#clear-catalog-expiration");
   const cappingButton = $("#catalog-capping");
@@ -54,7 +55,6 @@
   const entryDescription = $("#catalog-record-description");
   const addDescription = entryDescription.textContent;
   const sortOptions = {
-    ...(isBanners ? { expiration: "Sort by expiry date (newest first)" } : {}),
     ascending: "Sort by Name (A–Z)",
     descending: "Sort by Name (Z–A)",
   };
@@ -71,6 +71,8 @@
   let sorting = isBanners ? "expiration" : "ascending";
   let capping = "";
   let expiration = "";
+  let applied = { query: "", capping: "", expiration: "" };
+  let expiryDirection = "descending";
   let savedBanners = {};
   let pageSize = 10;
   let page = 1;
@@ -110,12 +112,13 @@
   }
 
   function render() {
-    const terms = searchable(query.value).trim().split(/\s+/).filter(Boolean);
+    const terms = searchable(applied.query).trim().split(/\s+/).filter(Boolean);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
     const direction = sorting === "descending" ? -1 : 1;
     const byExpiry = sorting === "expiration";
     filtered = [...catalogRecords().values()]
-      .filter(record => (!capping || record.capping === capping) && (!expiration || record.expiration === expiration))
+      .filter(record => (!applied.capping || record.capping === applied.capping)
+        && (!applied.expiration || record.expiration === applied.expiration))
       .filter(record => {
         const values = isBanners ? [record.name] : [record.code, record.name, record.city, record.country,
           isAirlines ? "" : displayValue(record, "city"), isAirlines ? "" : displayValue(record, "country")];
@@ -124,7 +127,8 @@
       })
       .sort((a, b) => {
         if (byExpiry && a.expiration !== b.expiration) {
-          return (b.expiration ?? "").localeCompare(a.expiration ?? "");
+          if (!a.expiration || !b.expiration) return a.expiration ? -1 : 1;
+          return (expiryDirection === "ascending" ? 1 : -1) * a.expiration.localeCompare(b.expiration);
         }
         return direction * collator.compare(a.name, b.name) || collator.compare(a.code, b.code);
       });
@@ -141,10 +145,10 @@
       : flightText("0 records");
     query.placeholder = flightText(placeholder);
     if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
-    sortButton.textContent = flightText(sortOptions[sorting]);
+    sortButton.textContent = flightText(sortOptions[sorting] ?? "Sort by name");
     for (const header of headers) {
       if (header.dataset.field === (byExpiry ? "expiration" : "name")) {
-        header.setAttribute("aria-sort", byExpiry ? "descending" : sorting);
+        header.setAttribute("aria-sort", byExpiry ? expiryDirection : sorting);
       } else {
         header.removeAttribute("aria-sort");
       }
@@ -231,7 +235,7 @@
     else viewport.setAttribute("aria-describedby", hint.id);
   }
 
-  function applyFilters() {
+  function showFirstPage() {
     page = 1;
     viewport.scrollTop = 0;
     render();
@@ -247,28 +251,40 @@
         .map(([value, label]) => ({ value, label: flightText(label) })), String(selected()), value => {
         picker.close(true);
         choose(value);
-        applyFilters();
       });
       picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
   }
-  if (cappingButton) bindOptions(cappingButton, "Capping", cappingOptions, () => capping, value => { capping = value; });
-  bindOptions(sortButton, isBanners ? "Sort banners" : "Sort by name", sortOptions, () => sorting, value => { sorting = value; });
-  bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => { pageSize = Number(value); });
+  if (cappingButton) bindOptions(cappingButton, "Capping", cappingOptions, () => capping, value => {
+    capping = value;
+    cappingButton.textContent = flightText(cappingOptions[capping]);
+  });
+  bindOptions(sortButton, "Sort by name", sortOptions, () => sorting, value => {
+    sorting = value;
+    showFirstPage();
+  });
+  bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => {
+    pageSize = Number(value);
+    showFirstPage();
+  });
+  expirySort?.addEventListener("click", () => {
+    expiryDirection = sorting === "expiration" && expiryDirection === "descending" ? "ascending" : "descending";
+    sorting = "expiration";
+    showFirstPage();
+  });
 
   const expirationControl = expirationInput && picker.dateField(expirationInput, expirationInput.parentElement, {
     title: "Expire Date",
     feedbackAnchor: expirationInput.closest(".banner-date-filter"),
     onDate(value) {
       expiration = value;
-      applyFilters();
     },
   });
   expirationInput?.addEventListener("input", () => { clearExpiration.hidden = !expirationInput.value; });
   clearExpiration?.addEventListener("click", () => {
     expirationControl.write("");
     expiration = "";
-    applyFilters();
+    clearExpiration.hidden = true;
     expirationInput.focus();
   });
   const bannerDate = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
@@ -352,6 +368,7 @@
   function finishEntry(record) {
     entryDialog.close();
     query.value = capping = expiration = "";
+    applied = { query: "", capping: "", expiration: "" };
     expirationControl?.write("");
     render();
     page = Math.floor(filtered.findIndex(item => item.code === record.code) / pageSize) + 1;
@@ -447,12 +464,17 @@
   });
 
   $("#catalog-record").addEventListener("click", () => openEntry(null));
-  $("#catalog-filters").addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
-  query.addEventListener("input", applyFilters);
+  $("#catalog-filters").addEventListener("submit", event => {
+    event.preventDefault();
+    applied = { query: query.value, capping, expiration };
+    picker.close();
+    showFirstPage();
+  });
   $("#reset-catalog-filters").addEventListener("click", () => {
     query.value = capping = expiration = "";
     expirationControl?.write("");
-    applyFilters();
+    if (clearExpiration) clearExpiration.hidden = true;
+    if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
     query.focus();
   });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv(kind + ".csv", [

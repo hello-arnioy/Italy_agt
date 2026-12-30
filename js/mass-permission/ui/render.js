@@ -46,6 +46,16 @@ function permissionOffice(person) {
   return `<a class="office office-link" href="${esc(agencyRolesUrl(person.office))}" aria-label="${label}" title="${label}">${text}</a>`;
 }
 
+function updatePermissionFilterLabels() {
+  for (const button of document.querySelectorAll("[data-permission-select]")) {
+    const selectedLabel = flightText($(button.dataset.permissionSelect).selectedOptions[0].textContent);
+    button.firstElementChild.textContent = selectedLabel;
+    if (button.dataset.filterLabel) {
+      button.setAttribute("aria-label", `${flightText(button.dataset.filterLabel)}, ${selectedLabel}`);
+    }
+  }
+}
+
 function render() {
   const focused = document.activeElement;
   let restore = null;
@@ -80,13 +90,7 @@ function render() {
       : "");
   if (currentAccessFilter !== "all" && !flow) currentAccessFilter = "all";
   $("accessFilter").value = currentAccessFilter;
-  for (const button of document.querySelectorAll("[data-permission-select]")) {
-    const selectedLabel = flightText($(button.dataset.permissionSelect).selectedOptions[0].textContent);
-    button.firstElementChild.textContent = selectedLabel;
-    if (button.dataset.filterLabel) {
-      button.setAttribute("aria-label", `${flightText(button.dataset.filterLabel)}, ${selectedLabel}`);
-    }
-  }
+  updatePermissionFilterLabels();
   const list = audience(),
     size = +$("perPage").value,
     np = Math.max(1, Math.ceil(list.length / size));

@@ -8,9 +8,9 @@
   <title>Mass Permission | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/users.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/users.css?v=directory-search">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/mass-permission.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/mass-permission.css?v=directory-search">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-menu" defer></script>
@@ -26,16 +26,16 @@
   <script src="js/mass-permission/data/permission-items.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/data/people.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/app/state.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/ui/render.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/app/state.js?v=directory-search" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=directory-search" defer></script>
   <script src="js/mass-permission/ui/dialogs.js?v=popup-pattern" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/review.js?v=popup-pattern" defer></script>
   <script src="js/mass-permission/ui/dependency-repair.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/help.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/app/navigation.js" defer></script>
-  <script src="js/mass-permission/app/events.js?v=full-width-actions" defer></script>
+  <script src="js/mass-permission/app/navigation.js?v=directory-search" defer></script>
+  <script src="js/mass-permission/app/events.js?v=directory-search" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="mass-permission-page">
@@ -117,7 +117,8 @@
                   <option value="office" data-i18n>Sort by office</option>
                   <option value="attention" data-i18n>Needs attention first</option>
                 </select>
-              </form>
+                <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
+</form>
               <div class="bulkbar" id="bulkbar" hidden>
                 <b id="selectionCount"></b>
                 <button class="user-outline" id="bulkEdit" type="button" data-i18n>Edit access</button>

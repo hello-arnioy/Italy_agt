@@ -8,7 +8,7 @@
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/users.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/users.css?v=directory-search">
   <link rel="stylesheet" href="css/workspace-setup.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -20,7 +20,7 @@
   <script src="js/agency-permission-policy.js?agency-roster" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
-  <script src="js/users.js?agency-default-roles" defer></script>
+  <script src="js/users.js?v=directory-search" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="users-page">
@@ -62,7 +62,8 @@
           </label>
           <button id="user-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
           <button id="user-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-        </form>
+          <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
+</form>
         <p id="users-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="users-table" role="region" aria-label="Users" data-i18n-aria tabindex="0" hidden>
           <table>

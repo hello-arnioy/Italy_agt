@@ -6,9 +6,9 @@
   <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <title>Banners | Popular Travels &amp; Tours</title>
-  <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
+  <link rel="stylesheet" href="css/workspace.css?v=table-sort-icons">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/users.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/users.css?v=directory-search">
   <link rel="stylesheet" href="css/workspace-setup.css?v=popup-pattern">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -18,7 +18,7 @@
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js?v=demo-ready" defer></script>
-  <script src="js/configuration-catalog.js?v=dates-descending" defer></script>
+  <script src="js/configuration-catalog.js?v=directory-search" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="catalog-page" data-catalog="banners">
@@ -63,12 +63,13 @@
             </div>
           </div>
           <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-        </form>
+          <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
+</form>
         <p id="catalog-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="catalog-table" role="region" aria-label="Banners" data-i18n-aria tabindex="0" hidden>
           <table>
             <thead><tr>
-              <th scope="col" data-field="name" data-i18n>Banner Name</th><th scope="col" data-field="expiration" data-i18n>Expire Date</th><th scope="col" data-field="image" data-i18n>Banner</th><th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
+              <th scope="col" data-field="name" data-i18n>Banner Name</th><th scope="col" data-field="expiration" aria-sort="descending"><button id="banner-expiry-sort" type="button"><span data-i18n>Expire Date</span><span class="table-sort-icon" aria-hidden="true"></span></button></th><th scope="col" data-field="image" data-i18n>Banner</th><th scope="col"><span class="visually-hidden" data-i18n>Actions</span></th>
             </tr></thead>
             <tbody id="catalog-rows"></tbody>
           </table>

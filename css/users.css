@@ -32,11 +32,12 @@
 .user-outline img, .user-search img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 :is(#user-filters, #catalog-filters, #permission-filters) {
   display: grid;
-  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) minmax(0, .75fr);
   gap: 8px;
   padding: 14px;
   background: var(--soft);
 }
+.directory-search-submit { grid-column: -2; min-height: 42px; padding: .4rem .75rem; font-size: var(--text-md); }
 .user-search, .user-select {
   display: flex;
   align-items: center;
@@ -149,7 +150,7 @@
 }
 @media (max-width: 1050px) {
   :is(#user-filters, #catalog-filters, #permission-filters) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .user-search { grid-column: 1 / -1; }
+  .user-search, .directory-search-submit { grid-column: 1 / -1; }
   :is(#user-sort, #catalog-sort, #permission-sort) { grid-column: auto; }
 }
 @media (max-width: 700px) {
@@ -315,6 +316,7 @@
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(2) { width: 13%; }
 .catalog-page[data-catalog="banners"] #catalog-table th:nth-child(3) { width: 30%; }
 .catalog-page[data-catalog="banners"] #catalog-table td:nth-child(n+2):nth-child(-n+3) { font-family: var(--mono); }
+.catalog-page #banner-expiry-sort { display: inline-flex; align-items: center; gap: 6px; }
 .banner-date-filter {
   display: flex;
   min-width: 0;
