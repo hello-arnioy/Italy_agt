@@ -3,8 +3,7 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const statuses = ["Approved", "Pending", "Rejected"];
-  const records = samplePayments().sort((first, second) =>
-    first.paid.localeCompare(second.paid) || first.received.localeCompare(second.received));
+  const records = samplePayments();
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const form = $("#payment-filters");
   const query = $("#payment-query");
@@ -17,11 +16,14 @@
   const exportButton = $("#export-payments");
   const resetButton = $("#clear-payment-filters");
   const columns = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
+  const sortButtons = [...viewport.querySelectorAll("[data-payment-sort]")];
   const dates = [
     { key: "paid", label: "Payment Date", input: $("#payment-date"), value: "" },
     { key: "received", label: "Receiving Date", input: $("#receiving-date"), value: "" },
   ];
   let status = "";
+  let sortKey = "paid";
+  let sortDirection = "descending";
   let pageSize = PAYMENT_PAGE_SIZES[0];
   let page = 1;
   let filtered = [];
@@ -124,6 +126,15 @@
     filtered = records.filter(record => (!status || record.status === status)
       && dates.every(({ key, value }) => !value || value === record[key])
       && terms.every(term => [record.agency, record.office, record.email].some(value => value.toLocaleLowerCase().includes(term))));
+    const alternate = sortKey === "paid" ? "received" : "paid";
+    const direction = sortDirection === "ascending" ? 1 : -1;
+    filtered.sort((first, second) => direction * (
+      first[sortKey].localeCompare(second[sortKey]) || first[alternate].localeCompare(second[alternate])));
+    for (const button of sortButtons) {
+      const heading = button.closest("th");
+      if (button.dataset.paymentSort === sortKey) heading.setAttribute("aria-sort", sortDirection);
+      else heading.removeAttribute("aria-sort");
+    }
     const total = filtered.length;
     const pages = Math.ceil(total / pageSize);
     page = Math.min(page, Math.max(1, pages));
@@ -209,6 +220,16 @@
       filter.value = "";
       applyFilters();
       input.focus();
+    });
+  }
+
+  for (const button of sortButtons) {
+    button.addEventListener("click", () => {
+      const field = button.dataset.paymentSort;
+      sortDirection = field === sortKey && sortDirection === "descending" ? "ascending" : "descending";
+      sortKey = field;
+      page = 1;
+      render();
     });
   }
 

@@ -8,7 +8,7 @@
   <title>Payments | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=profile-agency-style">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/payments.css?v=type-scale">
+  <link rel="stylesheet" href="css/payments.css?v=date-sorting">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-menu" defer></script>
@@ -17,7 +17,7 @@
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/payment-data.js?v=demo-ready" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/payments.js?v=dates-ascending" defer></script>
+  <script src="js/payments.js?v=date-sorting" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="payments-page">
@@ -74,7 +74,8 @@
             <thead><tr>
               <th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Depositor Name</th>
               <th scope="col" data-i18n>Amount</th><th scope="col" data-i18n>Bank Name</th>
-              <th scope="col" aria-sort="ascending" data-i18n>Payment Date</th><th scope="col" data-i18n>Receiving Date</th>
+              <th scope="col" aria-sort="descending"><button type="button" data-payment-sort="paid"><span data-i18n>Payment Date</span><span class="payment-sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" data-payment-sort="received"><span data-i18n>Receiving Date</span><span class="payment-sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-i18n>Status</th>
             </tr></thead>
             <tbody id="payment-rows"></tbody>

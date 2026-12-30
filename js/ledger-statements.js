@@ -68,6 +68,7 @@
       indicator: "Sales", description: "Ticket charge", debit: booking.charge.amount, credit: 0,
     });
   }
+  // Compute the running balance in posting order before displaying newest first.
   let balance = 0;
   const records = [...payments, ...ticketTransactions]
     .sort((first, second) => first.postedAt.localeCompare(second.postedAt)
@@ -75,7 +76,8 @@
     .map(record => {
       balance += record.credit - record.debit;
       return { ...record, ...sampleTickets[record.reference], date: record.postedAt.slice(0, 10), balance };
-    });
+    })
+    .reverse();
   let filtered = [];
   let page = 1;
   let pageSize = PAYMENT_PAGE_SIZES[0];

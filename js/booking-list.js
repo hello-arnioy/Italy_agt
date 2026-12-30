@@ -48,9 +48,9 @@ function setupBookingList(unavailable, picker, duplicates) {
   const createdHeading = $("#booking-created-heading");
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
   const sortFields = {
-    created: { label: "Date", value: record => record.created, direction: "ascending" },
-    deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
-    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
+    created: { label: "Date", value: record => record.created, direction: "descending" },
+    deadline: { label: "Time Limit", value: record => record.expires, direction: "descending" },
+    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "descending" },
   };
   let sort = "created";
   let direction = sortFields[sort].direction;

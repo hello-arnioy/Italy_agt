@@ -18,7 +18,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js?v=dashboard-overview" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
-  <script src="js/dashboard.js?v=dates-ascending" defer></script>
+  <script src="js/dashboard.js?v=dates-descending" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="dashboard-page">
@@ -76,7 +76,7 @@
           <p class="dashboard-scroll-hint" id="attention-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
           <div class="dashboard-table" role="region" aria-labelledby="needs-attention" tabindex="0" hidden>
             <table aria-labelledby="needs-attention">
-              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" aria-sort="ascending" data-i18n>Time Limit</th><th scope="col" data-i18n>Time Left</th><th scope="col" data-i18n>Action</th></tr></thead>
+              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" aria-sort="descending" data-i18n>Time Limit</th><th scope="col" data-i18n>Time Left</th><th scope="col" data-i18n>Action</th></tr></thead>
               <tbody id="dashboard-attention"></tbody>
             </table>
           </div>
@@ -91,7 +91,7 @@
           <p class="dashboard-scroll-hint" id="bookings-scroll-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
           <div class="dashboard-table" role="region" aria-labelledby="recent-bookings" tabindex="0" hidden>
             <table aria-labelledby="recent-bookings">
-              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" aria-sort="ascending" data-i18n>Departure</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Action</th></tr></thead>
+              <thead><tr><th scope="col">PNR</th><th scope="col" data-i18n>Lead Passenger</th><th scope="col" data-i18n>Route</th><th scope="col" aria-sort="descending" data-i18n>Departure</th><th scope="col" data-i18n>Status</th><th scope="col" data-i18n>Action</th></tr></thead>
               <tbody id="dashboard-bookings"></tbody>
             </table>
           </div>

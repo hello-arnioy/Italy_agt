@@ -226,7 +226,7 @@
     }
 
     const upcoming = records.filter(record => matchesDashboardFilter(record, "deadlines", today))
-      .sort((first, second) => first.expires - second.expires);
+      .sort((first, second) => second.expires - first.expires);
     showRows(attention, upcoming.map(record => {
       const time = make("span", "", "dashboard-time-left");
       time.dataset.ticketingDeadline = record.expires;
@@ -234,7 +234,7 @@
     }));
     updateTimeLeft();
     const recent = records.slice(0, 10)
-      .sort((first, second) => bookingDeparture(first).localeCompare(bookingDeparture(second)));
+      .sort((first, second) => bookingDeparture(second).localeCompare(bookingDeparture(first)));
     showRows(list, recent.map(record => reservationRow(record, [
       dateLabel(bookingDeparture(record)), bookingStatus(record), bookingActions(record),
     ])));

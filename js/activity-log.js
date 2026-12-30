@@ -35,7 +35,7 @@
   for (const [index, heading] of headings.entries()) {
     const cell = flightElement("th", heading);
     cell.scope = "col";
-    if (index === 0) cell.setAttribute("aria-sort", "ascending");
+    if (index === 0) cell.setAttribute("aria-sort", "descending");
     cell.setAttribute("data-i18n", "");
     $("#log-head").append(cell);
   }
@@ -48,7 +48,7 @@
   }
 
   function render() {
-    const entries = (backend ? backendEntries() : readSearchActivity()).sort((first, second) => first.at - second.at);
+    const entries = (backend ? backendEntries() : readSearchActivity()).sort((first, second) => second.at - first.at);
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
     const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

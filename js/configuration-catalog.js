@@ -54,7 +54,7 @@
   const entryDescription = $("#catalog-record-description");
   const addDescription = entryDescription.textContent;
   const sortOptions = {
-    ...(isBanners ? { expiration: "Sort by expiry date (oldest first)" } : {}),
+    ...(isBanners ? { expiration: "Sort by expiry date (newest first)" } : {}),
     ascending: "Sort by Name (A–Z)",
     descending: "Sort by Name (Z–A)",
   };
@@ -124,7 +124,7 @@
       })
       .sort((a, b) => {
         if (byExpiry && a.expiration !== b.expiration) {
-          return (a.expiration || "9999").localeCompare(b.expiration || "9999");
+          return (b.expiration ?? "").localeCompare(a.expiration ?? "");
         }
         return direction * collator.compare(a.name, b.name) || collator.compare(a.code, b.code);
       });
@@ -144,7 +144,7 @@
     sortButton.textContent = flightText(sortOptions[sorting]);
     for (const header of headers) {
       if (header.dataset.field === (byExpiry ? "expiration" : "name")) {
-        header.setAttribute("aria-sort", byExpiry ? "ascending" : sorting);
+        header.setAttribute("aria-sort", byExpiry ? "descending" : sorting);
       } else {
         header.removeAttribute("aria-sort");
       }
