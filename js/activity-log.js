@@ -98,6 +98,7 @@
   let applied = readFilters();
   let matches = [];
   let refreshTimer;
+  let openDisclosure;
 
   for (const [index, label] of choices.entries()) {
     const option = flightElement("option", label);
@@ -238,8 +239,9 @@
   function backendEntries() {
     const bookings = listBookings().flatMap(record => {
       const route = activityRoute(record.request);
-      return bookingHistory(record).map(({ at, action }) => ({
+      return bookingHistory(record).map(({ at, action }, index) => ({
         at, action, route, reference: record.reference, severity: "Info", env: "demo",
+        key: `booking-${record.reference}-${index}`,
       }));
     });
     return [...sampleBackend, ...bookings];
@@ -308,10 +310,90 @@
     renderPage();
   }
 
-  function buildRow({ cells, category, entry, fieldCount }) {
-    const row = document.createElement("tr");
+  function logDetails(match, rawOpen) {
+    const { entry, cells } = match;
+    const message = entry.message ?? cells[3];
+    const record = { severity: entry.severity, datetime: entry.timestamp ?? new Date(entry.at).toISOString(), env: entry.env, message };
+    if (entry.number != null) record.number = entry.number;
+    const extra = entry.reference
+      ? { reference: entry.reference, route: entry.route }
+      : { field_count: entry.fields };
+    const rawText = JSON.stringify({ ...record, ...extra }, null, 2);
+    const panel = flightElement("div", "", "log-detail");
+    const header = flightElement("header", "", "log-detail-heading");
+    const title = flightElement("strong", message);
+    const actions = flightElement("div", "", "log-detail-actions");
+    const raw = flightElement("button", flightText("Raw"));
+    const copy = flightElement("button", flightText("Copy"));
+    raw.type = copy.type = "button";
+    actions.append(raw, copy);
+    header.append(title, actions);
+    const description = flightElement("div", "", "log-detail-fields");
+
+    for (const [group, fields] of [["", record], ["Extra", extra]]) {
+      if (group) description.append(flightElement("h3", flightText(group)));
+      const list = flightElement("dl", "");
+      for (const [key, value] of Object.entries(fields)) {
+        if (value == null || value === "") continue;
+        const field = flightElement("div", "", "log-detail-field");
+        field.append(flightElement("dt", key), flightElement("dd", String(value)));
+        list.append(field);
+      }
+      description.append(list);
+    }
+    const code = flightElement("pre", rawText, "log-detail-raw");
+    code.tabIndex = 0;
+    const status = flightElement("p", "", "log-copy-status");
+    status.setAttribute("role", "status");
+    panel.append(header, description, code, status);
+
+    function showRaw(show) {
+      raw.setAttribute("aria-pressed", String(show));
+      code.hidden = !show;
+      description.hidden = show;
+      if (openDisclosure?.panel === panel) openDisclosure.raw = show;
+    }
+
+    showRaw(rawOpen);
+    raw.addEventListener("click", () => showRaw(code.hidden));
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(rawText);
+        status.textContent = flightText("Log entry copied.");
+      } catch {
+        showRaw(true);
+        status.textContent = flightText("Copy unavailable. Select and copy the raw entry.");
+      }
+    });
+    return panel;
+  }
+
+  function setLogDetails(disclosure, expanded) {
+    disclosure.row.classList.toggle("is-expanded", expanded);
+    disclosure.button.setAttribute("aria-expanded", String(expanded));
+    disclosure.details.hidden = !expanded;
+    if (expanded && !disclosure.panel) {
+      disclosure.panel = logDetails(disclosure.match, disclosure.raw);
+      disclosure.detailCell.append(disclosure.panel);
+    }
+  }
+
+  function buildRows(match, previousDisclosure) {
+    const { cells, category, entry, fieldCount } = match;
+    const key = entry.key ?? `entry-${entry.number}`;
+    const row = flightElement("tr", "", "log-item");
+    const details = flightElement("tr", "", "log-detail-row");
+    details.id = `log-details-${key}`;
+    const detailCell = flightElement("td", "");
+    detailCell.colSpan = headings.length;
+    details.append(detailCell);
+    const button = flightElement("button", cells[1], "log-detail-toggle");
+    button.type = "button";
+    button.setAttribute("aria-label", flightText("Log entry details, {datetime}", { datetime: cells[1] }));
+    button.setAttribute("aria-controls", details.id);
     for (const [index, value] of cells.entries()) {
       const cell = flightElement("td", value);
+      if (index === 1) cell.replaceChildren(button);
       if (index === 3) {
         if (entry.reference) {
           const link = flightElement("a", value);
@@ -329,7 +411,20 @@
       }
       row.append(cell);
     }
-    return row;
+    const expanded = previousDisclosure?.key === key;
+    const disclosure = { key, match, row, button, details, detailCell, raw: expanded && previousDisclosure.raw };
+    if (expanded) openDisclosure = disclosure;
+    setLogDetails(disclosure, expanded);
+    button.addEventListener("click", () => {
+      const opening = openDisclosure !== disclosure;
+      if (openDisclosure) setLogDetails(openDisclosure, false);
+      openDisclosure = opening ? disclosure : undefined;
+      if (opening) setLogDetails(disclosure, true);
+    });
+    row.addEventListener("click", event => {
+      if (!event.target.closest("a, button")) button.click();
+    });
+    return [row, details];
   }
 
   function renderPage() {
@@ -338,7 +433,9 @@
     page = Math.min(page, totalPages);
     const start = (page - 1) * size;
     const end = Math.min(start + size, matches.length);
-    rows.replaceChildren(...matches.slice(start, end).map(buildRow));
+    const previousDisclosure = openDisclosure;
+    openDisclosure = undefined;
+    rows.replaceChildren(...matches.slice(start, end).flatMap(match => buildRows(match, previousDisclosure)));
     results.hidden = !matches.length;
     empty.hidden = Boolean(matches.length);
     download.disabled = !matches.length;
