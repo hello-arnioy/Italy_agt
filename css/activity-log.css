@@ -154,15 +154,20 @@
   min-height: min(18rem, 52dvh);
   margin-top: 1.5rem;
   overflow: auto;
-  container-type: inline-size;
 }
-#log-results table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--paper); }
+#log-results table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--paper);
+}
 #log-results :is(th, td) {
   padding: .55rem .75rem;
   border-block-end: 1px solid var(--line);
   border-inline-end: 1px solid var(--line);
   text-align: start;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 #log-results tr > :last-child { border-inline-end: 0; }
 #log-results th {
@@ -172,9 +177,12 @@
   background: var(--table-head);
   font: 700 var(--text-xs)/1.35 var(--mono);
 }
+#log-results th:nth-child(1) { width: 13%; }
+#log-results th:nth-child(2) { width: 26%; }
+#log-results th:nth-child(3) { width: 15%; }
+#log-results th:nth-child(5) { width: 8%; }
 #log-results td { height: 44px; font-size: var(--text-sm); }
 #log-results td:is(:nth-child(2), :last-child) { font-family: var(--mono); }
-#log-results td:nth-child(4) { white-space: normal; overflow-wrap: anywhere; }
 #log-results tr > :last-child { text-align: end; }
 .log-field-count { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 #log-results .log-item { cursor: pointer; }
@@ -188,7 +196,7 @@
 }
 .log-detail-toggle::after {
   content: "";
-  width: var(--icon-small);
+  flex: 0 0 var(--icon-small);
   height: var(--icon-small);
   background: currentColor;
   mask: var(--icon-expand) center / contain no-repeat;
@@ -203,10 +211,8 @@
   white-space: normal;
 }
 .log-detail {
-  position: sticky;
-  inset-inline-start: 0;
-  width: 100cqi;
-  padding: 1rem;
+  width: 100%;
+  padding: clamp(.5rem, 2vw, 1rem);
 }
 .log-detail-heading, .log-detail-actions {
   display: flex;
@@ -244,7 +250,7 @@
 }
 .log-detail-field {
   display: grid;
-  grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   font: var(--text-sm)/1.45 var(--mono);
 }
 .log-detail-field + .log-detail-field { border-block-start: 1px solid var(--faint-line); }
@@ -284,4 +290,8 @@
   .log-sidebar { padding: 0 0 .75rem; border-inline-end: 0; border-block-end: 1px solid var(--line); }
   #log-files { display: flex; }
   .log-file { flex: none; }
+  #log-results :is(th, td) { padding-inline: .35rem; }
+  #log-results .log-detail-row td { padding: 0; }
+  .log-detail-toggle { display: block; }
+  .log-detail-toggle::after { display: none; }
 }

@@ -64,6 +64,20 @@
     [3840, "10:38:32", "Search job completed", 16],
     [3839, "10:38:32", "GDS exchanges archived", 7],
   ].map(([number, time, message, fields]) => sampleLogEntry(number, time, "Info", message, fields));
+  sampleSearches.push({
+    key: "tk-timing",
+    at: Date.parse("2026-12-30T00:00:00"),
+    timestamp: "2026-12-30",
+    time: null,
+    severity: "Info",
+    env: "production",
+    message: "TK timing",
+    details: { provider: "TK", api_s: 1.202, parse_s: 0.0019 },
+    extra: {
+      requestId: "cebb2898-dbac-4057-a0f1-762e96ad9399",
+      journeyId: "81b020d8-3a02-4bac-84bb-77dc0fda31fe",
+    },
+  });
   const idleTimeout = "[auth.idle_timeout] session ended after inactivity";
   const invoiceFailed = "invoice.ptt_v2.call_failed";
   const sampleBackend = [
@@ -294,13 +308,17 @@
       if (applied.category && applied.category !== category) continue;
       const day = dateKey.format(entry.at);
       if (range && (day < range.first || day > range.last)) continue;
-      const time = timeKey.format(entry.at);
-      if ((applied.from && time < applied.from) || (applied.to && time > applied.to)) continue;
+      if (applied.from || applied.to) {
+        if (entry.time === null) continue;
+        const time = timeKey.format(entry.at);
+        if ((applied.from && time < applied.from) || (applied.to && time > applied.to)) continue;
+      }
       const timestamp = entry.timestamp ?? dateTime.format(entry.at);
       const message = entry.message ?? [flightText(entry.action), entry.reference, entry.route].filter(Boolean).join(" · ");
-      const fieldCount = entry.fields ? flightText(entry.fields === 1 ? "{count} field" : "{count} fields", { count: entry.fields }) : "";
+      const fields = entry.details ? Object.keys(entry.details).length : entry.fields;
+      const fieldCount = fields ? flightText(fields === 1 ? "{count} field" : "{count} fields", { count: fields }) : "";
       const cells = [flightText(category), timestamp, entry.env, [message, fieldCount].filter(Boolean).join(" · "), entry.number ?? "—"];
-      const text = cells.join(" ").toLocaleLowerCase();
+      const text = [...cells, ...Object.values(entry.details ?? {}), ...Object.values(entry.extra ?? {})].join(" ").toLocaleLowerCase();
       if (applied.terms.every(term => text.includes(term))) matches.push({ cells, category, entry, fieldCount });
     }
 
@@ -315,10 +333,11 @@
     const message = entry.message ?? cells[3];
     const record = { severity: entry.severity, datetime: entry.timestamp ?? new Date(entry.at).toISOString(), env: entry.env, message };
     if (entry.number != null) record.number = entry.number;
-    const extra = entry.reference
+    const primary = entry.details ?? record;
+    const extra = entry.extra ?? (entry.reference
       ? { reference: entry.reference, route: entry.route }
-      : { field_count: entry.fields };
-    const rawText = JSON.stringify({ ...record, ...extra }, null, 2);
+      : { field_count: entry.fields });
+    const rawText = JSON.stringify({ ...record, ...entry.details, ...extra }, null, 2);
     const panel = flightElement("div", "", "log-detail");
     const header = flightElement("header", "", "log-detail-heading");
     const title = flightElement("strong", message);
@@ -330,7 +349,7 @@
     header.append(title, actions);
     const description = flightElement("div", "", "log-detail-fields");
 
-    for (const [group, fields] of [["", record], ["Extra", extra]]) {
+    for (const [group, fields] of [["", primary], ["Extra", extra]]) {
       if (group) description.append(flightElement("h3", flightText(group)));
       const list = flightElement("dl", "");
       for (const [key, value] of Object.entries(fields)) {
