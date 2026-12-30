@@ -110,13 +110,20 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const settingsLabel = companyOffice ? "Company settings" : "Agency Settings";
   agencyCard.querySelector("strong").textContent = organization.name;
   agencyCard.querySelector("small").textContent = companyOffice ? organization.role : organization.type;
-  agencyCard.querySelector("img").src = organization.logo;
-  sidebar.querySelector(".sidebar-compact-brand img").src = organization.logo;
+  const sidebarImages = [agencyCard.querySelector("img"), sidebar.querySelector(".sidebar-compact-brand img"),
+    agencyMenu.querySelector(".agency-menu-profile img")];
+  let officeLogo = companyOffice ? readPreference(WORKSPACE_COMPANY_LOGO_KEY, organization.logo) : organization.logo;
+
+  function updateOfficeLogo(source) {
+    officeLogo = source;
+    for (const image of sidebarImages) image.src = source;
+  }
+
+  updateOfficeLogo(officeLogo);
   if (companyOffice) {
     agencyTrigger.setAttribute("aria-label", "Company options");
     agencyMenu.setAttribute("aria-label", "Company options");
   }
-  agencyMenu.querySelector(".agency-menu-profile img").src = organization.logo;
   agencyMenu.querySelector(".agency-menu-profile strong").textContent = organization.name;
   agencyMenu.querySelector(".agency-menu-profile small").textContent = organization.office;
   const agencyOptions = [
@@ -152,7 +159,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
       agencyTrigger.focus({ preventScroll: true });
       let content;
       if (label === settingsLabel && companyOffice) {
-        showInfo(label, companySettingsPanel(organization), { wide: true });
+        showInfo(label, companySettingsPanel(officeLogo, updateOfficeLogo), { wide: true });
         return;
       }
       if (label === settingsLabel) {
