@@ -502,6 +502,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Search PNR": "Cerca PNR",
   "Search PNR…": "Cerca PNR…",
   "Awaiting Ticketing": "In attesa di emissione",
+  "Quick filters": "Filtri rapidi",
+  "All bookings": "Tutte",
   "Time Limits Today": "Scadenze di oggi",
   "Departures Today": "Partenze di oggi",
   "Ticketed Today": "Emessi oggi",

@@ -62,8 +62,16 @@ function setupBookingList(unavailable, picker, duplicates) {
     deadline: record => record.expires,
     departure: record => Date.parse(bookingDeparture(record)),
   };
-  let sort = "created";
-  let direction = "descending";
+  // These columns look ahead: today comes first, then later dates, with past dates at the end.
+  const upcomingDays = {
+    deadline: record => bookingCalendarDay(record.expires),
+    departure: bookingDeparture,
+  };
+  const quickFilters = $("#booking-quick-filters");
+  const quickButtons = [...quickFilters.querySelectorAll("[data-quick-scope]")];
+  const quickSorts = { deadlines: "deadline", departures: "departure" };
+  let sort = quickSorts[scope] ?? "created";
+  let direction = quickSorts[scope] ? "ascending" : "descending";
   let exportRows = [];
   const missing = "—";
   const queryPlaceholder = query.placeholder;
@@ -173,7 +181,13 @@ function setupBookingList(unavailable, picker, duplicates) {
     };
   }
 
-  function bookingRow(booking, date, time) {
+  function todayLabel(suffix, urgent) {
+    const label = flightElement("span", [flightText("Today"), suffix].filter(Boolean).join(" "), "booking-today");
+    label.toggleAttribute("data-urgent", urgent);
+    return label;
+  }
+
+  function bookingRow(booking, date, time, today) {
     const { record, names, route, tickets } = booking;
     const reference = flightElement("a", record.reference, "booking-reference");
     reference.href = duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference);
@@ -194,9 +208,12 @@ function setupBookingList(unavailable, picker, duplicates) {
       badge.title = status;
       badge.append(flightElement("span", " " + status, "visually-hidden"));
     }
-    const deadline = record.expires
-      ? flightElement("span", date.format(record.expires))
-      : flightElement("span", flightText("N/A"), "booking-missing");
+    const localDate = new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric" });
+    const hour = new Intl.DateTimeFormat(flightLocale(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const deadline = !record.expires ? flightElement("span", flightText("N/A"), "booking-missing")
+      : bookingCalendarDay(record.expires) === today
+        ? todayLabel(hour.format(record.expires), matchesDashboardFilter(record, "deadlines", today))
+        : flightElement("span", localDate.format(record.expires));
     if (record.expires) deadline.title = time.format(record.expires);
     const ticket = tickets.length
       ? flightElement("span", tickets[0])
@@ -207,8 +224,12 @@ function setupBookingList(unavailable, picker, duplicates) {
     }
     const total = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: record.pricing.currency });
     const departure = bookingDeparture(record);
+    const departureDate = date.format(new Date(departure));
+    const departureLabel = departure === today ? todayLabel("", matchesDashboardFilter(record, "departures", today))
+      : flightElement("span", departureDate);
+    if (departure === today) departureLabel.title = departureDate;
     const values = [date.format(record.created), reference, passenger, route, deadline,
-      date.format(new Date(departure)), ticket, badge, total.format(record.pricing.total / 100)];
+      departureLabel, ticket, badge, total.format(record.pricing.total / 100)];
     const row = document.createElement("tr");
     for (const value of values) row.insertCell().append(value);
     const actions = row.insertCell();
@@ -260,7 +281,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       filter.anchor.textContent = label;
       filter.anchor.setAttribute("aria-label", value ? title + " · " + (selected.join(", ") || label) : label);
     }
-    scopeLabel.hidden = !scope;
+    scopeLabel.hidden = !scope || Object.hasOwn(quickSorts, scope);
     clearScope.textContent = scope ? flightText("Clear {filter}", { filter: flightText(BOOKING_DASHBOARD_FILTERS[scope]) }) : "";
   }
 
@@ -283,13 +304,20 @@ function setupBookingList(unavailable, picker, duplicates) {
     const compact = value => value.replace(/[^\p{L}\p{N}]/gu, "");
     const today = bookingCalendarDay(Date.now());
 
-    const filtered = bookings.filter(booking =>
-      matchesDashboardFilter(booking.record, applied.scope, today) &&
+    const matching = bookings.filter(booking =>
       (!applied.date || isoDate(booking.record.created) === applied.date) &&
       (!applied.statuses.size || applied.statuses.has(booking.record.status)) &&
       (!applied.systems.size || applied.systems.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
+    const inScope = value => matching.filter(booking => matchesDashboardFilter(booking.record, value, today));
+    quickFilters.hidden = !bookings.length;
+    for (const button of quickButtons) {
+      const { quickScope } = button.dataset;
+      button.setAttribute("aria-pressed", String(quickScope === applied.scope));
+      button.querySelector(".booking-quick-count").textContent = `(${inScope(quickScope).length})`;
+    }
+    const filtered = inScope(applied.scope);
     filtered.sort((a, b) => {
       const read = sortFields[sort];
       const first = read(a.record);
@@ -297,7 +325,13 @@ function setupBookingList(unavailable, picker, duplicates) {
       const hasFirst = Number.isFinite(first);
       const hasSecond = Number.isFinite(second);
       if (!hasFirst || !hasSecond) return Number(hasSecond) - Number(hasFirst);
-      return direction === "ascending" ? first - second : second - first;
+      if (direction === "descending") return second - first;
+      const day = upcomingDays[sort];
+      if (!day) return first - second;
+      const firstPast = day(a.record) < today;
+      const secondPast = day(b.record) < today;
+      if (firstPast !== secondPast) return Number(firstPast) - Number(secondPast);
+      return firstPast ? second - first : first - second;
     });
     exportRows = filtered;
     exportButton.disabled = !exportRows.length;
@@ -308,7 +342,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     const visible = filtered.slice(start, start + perPage);
     const date = new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
     const time = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
-    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time)));
+    rows.replaceChildren(...visible.map(booking => bookingRow(booking, date, time, today)));
 
     $("#booking-list-empty").hidden = visible.length > 0;
     tableViewport.hidden = !visible.length;
@@ -339,6 +373,33 @@ function setupBookingList(unavailable, picker, duplicates) {
     page = 1;
     render();
     tableViewport.scrollTop = 0;
+  }
+
+  function applyScope(value) {
+    const wasQuick = Object.hasOwn(quickSorts, applied.scope);
+    scope = value;
+    applied = { ...applied, scope };
+    if (quickSorts[scope]) {
+      sort = quickSorts[scope];
+      direction = "ascending";
+    } else if (wasQuick) {
+      sort = "created";
+      direction = "descending";
+    }
+    // Keep the choice when a booking is opened and the agent comes back.
+    const url = new URL(location.href);
+    if (scope) url.searchParams.set("scope", scope);
+    else url.searchParams.delete("scope");
+    history.replaceState(history.state, "", url);
+    showFirstPage();
+  }
+
+  for (const button of quickButtons) {
+    button.addEventListener("click", () => {
+      const { quickScope } = button.dataset;
+      picker.close();
+      applyScope(quickScope === applied.scope ? "" : quickScope);
+    });
   }
 
   form.addEventListener("submit", event => {
@@ -396,7 +457,9 @@ function setupBookingList(unavailable, picker, duplicates) {
   for (const button of sortHeaders) {
     button.addEventListener("click", () => {
       const field = button.dataset.bookingSort;
-      direction = sort === field && direction === "descending" ? "ascending" : "descending";
+      const initial = Object.hasOwn(upcomingDays, field) ? "ascending" : "descending";
+      if (sort !== field) direction = initial;
+      else direction = direction === "descending" ? "ascending" : "descending";
       sort = field;
       showFirstPage();
     });
@@ -404,28 +467,27 @@ function setupBookingList(unavailable, picker, duplicates) {
   exportButton.addEventListener("click", () => {
     const headers = ["Date", "PNR", "Passenger Name", "Route", "Time Limit", "Departure", "Ticket Number", "Status", "Total"];
     const values = exportRows.map(({ record, names, route, tickets }) => [
-      isoDate(record.created), record.reference, names.join(", "), route, isoDate(record.expires),
+      isoDate(record.created), record.reference, names.join(", "), route, bookingCalendarDay(record.expires),
       bookingDeparture(record), tickets.join(", "), flightText(record.status),
       `${record.pricing.currency} ${(record.pricing.total / 100).toFixed(2)}`,
     ]);
     downloadWorkspaceCsv("bookings.csv", [headers.map(label => flightText(label)), ...values]);
   });
   clearScope.addEventListener("click", () => {
-    scope = "";
-    updateFilterLabels();
+    applyScope("");
     query.focus();
   });
   reset.addEventListener("click", () => {
     form.reset();
     bookingDate = "";
     dateControl.write("");
-    scope = "";
     for (const filter of Object.values(filters)) {
       if (filter.selected) filter.selected.clear();
       else if (filter.all) filter.value = "";
     }
     clearDate.hidden = true;
-    updateFilterLabels();
+    applied = { query: "", scope: applied.scope, date: "", statuses: new Set(), systems: new Set() };
+    applyScope("");
     query.focus();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
