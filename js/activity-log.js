@@ -25,7 +25,9 @@
   const pageSize = $("#log-page-size");
   const previous = $("#log-prev");
   const next = $("#log-next");
-  const tripLabels = { one: "One way", round: "Round trip", multi: "Multi-city" };
+  const picker = new FlightSearchPicker($("#search-picker"), {});
+  const filterButton = $("#log-filter-picker");
+  const daysButton = $("#log-days-picker");
   const choices = ["All levels", "Emergency", "Alert", "Critical", "Error", "Warning", "Notice", "Info", "Debug"];
   const headings = ["Severity", "Datetime", "Env", "Message", "#"];
   const dateKey = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit" });
@@ -99,6 +101,31 @@
     $("#log-head").append(cell);
   }
 
+  function updatePickerLabels() {
+    filterButton.textContent = filter.selectedOptions[0].textContent;
+    daysButton.textContent = days.selectedOptions[0].textContent;
+  }
+
+  function bindOptions(button, select, title) {
+    button.addEventListener("click", () => {
+      if (picker.anchor === button) {
+        picker.close(true);
+        return;
+      }
+      const options = Array.from(select.options, ({ value, textContent }) => ({ value, label: textContent }));
+      picker.preferences(button, flightText(title), options, select.value, value => {
+        select.value = value;
+        updatePickerLabels();
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        picker.close(true);
+      });
+      picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
+  }
+
+  bindOptions(filterButton, filter, "Filter activity");
+  bindOptions(daysButton, days, "Days");
+
   function readFilters() {
     return {
       terms: [...query.value.matchAll(/"([^"]+)"|[^\s"]+/g)].map(match => (match[1] ?? match[0]).toLocaleLowerCase()),
@@ -127,22 +154,6 @@
     return [...sampleBackend, ...bookings];
   }
 
-  function searchEntries() {
-    const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
-    const recorded = readSearchActivity().filter(entry => Number.isFinite(entry?.at)).map(entry => {
-      const departure = new Date(entry.departure);
-      const message = [
-        flightText("Search job completed"),
-        entry.route,
-        flightText(tripLabels[entry.trip] ?? entry.trip ?? ""),
-        Number.isFinite(departure.getTime()) ? date.format(departure) : "",
-        flightText(entry.results === 1 ? "{count} flight found" : "{count} flights found", { count: entry.results }),
-      ].filter(Boolean).join(" · ");
-      return { at: entry.at, severity: "Info", env: "demo", message };
-    });
-    return [...sampleSearches, ...recorded];
-  }
-
   function renderDates(dayCounts, format) {
     const total = [...dayCounts.values()].reduce((sum, value) => sum + value, 0);
     const buttons = ["", ...dayCounts.keys()].map(day => {
@@ -168,11 +179,11 @@
   }
 
   function render() {
-    const entries = (backend ? backendEntries() : searchEntries())
+    const entries = (backend ? backendEntries() : [...sampleSearches])
       .filter(entry => Number.isFinite(entry.at))
       .sort((first, second) => second.at - first.at);
     $("#log-scope").textContent = flightText(backend ? "Sample backend entries and reservation events from this tab."
-      : "Sample search engine entries and flight searches from this tab.");
+      : "Sample search engine entries.");
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
     const dayCounts = new Map();
     for (const entry of entries) {
@@ -273,6 +284,7 @@
     activeDay = button.dataset.day;
     days.value = activeDay ? "1" : "0";
     applied.days = Number(days.value);
+    updatePickerLabels();
     page = 1;
     render();
     results.scrollTop = 0;
@@ -280,6 +292,7 @@
   reset.addEventListener("click", () => {
     query.value = filter.value = from.value = to.value = "";
     days.value = "0";
+    updatePickerLabels();
     applyFilters();
     query.focus({ preventScroll: true });
   });
@@ -303,10 +316,11 @@
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
 
-  setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+  setupFlightWorkspace(picker, {
     title: title + " | Popular Travels & Tours",
     onLanguageChange() {
       query.placeholder = flightText("Search by keyword or exact phrase…");
+      updatePickerLabels();
       render();
     },
   });

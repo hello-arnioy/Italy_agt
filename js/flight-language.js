@@ -613,7 +613,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "{count} fields": "{count} campi",
   "Sample backend entries and reservation events from this tab.": "Voci backend di esempio ed eventi di prenotazione di questa scheda.",
   "Backend Log": "Registro backend",
-  "Sample search engine entries and flight searches from this tab.": "Voci del motore di ricerca di esempio e ricerche voli di questa scheda.",
+  "Sample search engine entries.": "Voci del motore di ricerca di esempio.",
   "Search job completed": "Ricerca completata",
   "{count} field": "{count} campo",
   "{count} flight found": "{count} volo trovato",
