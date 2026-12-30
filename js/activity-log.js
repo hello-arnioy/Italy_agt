@@ -32,9 +32,10 @@
   const headings = backend
     ? ["Date and time", "Action", "PNR", "Route"]
     : ["Date and time", "Route", "Trip type", "Departure", "Results"];
-  for (const heading of headings) {
+  for (const [index, heading] of headings.entries()) {
     const cell = flightElement("th", heading);
     cell.scope = "col";
+    if (index === 0) cell.setAttribute("aria-sort", "ascending");
     cell.setAttribute("data-i18n", "");
     $("#log-head").append(cell);
   }
@@ -43,11 +44,11 @@
     return listBookings().flatMap(record => {
       const route = activityRoute(record.request);
       return bookingHistory(record).map(({ at, action }) => ({ at, action, route, reference: record.reference }));
-    }).sort((first, second) => second.at - first.at);
+    });
   }
 
   function render() {
-    const entries = backend ? backendEntries() : readSearchActivity();
+    const entries = (backend ? backendEntries() : readSearchActivity()).sort((first, second) => first.at - second.at);
     const dateTime = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "short" });
     const date = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeZone: "UTC" });
     const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

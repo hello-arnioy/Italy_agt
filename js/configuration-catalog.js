@@ -53,7 +53,11 @@
   const feedback = $("#catalog-form-feedback");
   const entryDescription = $("#catalog-record-description");
   const addDescription = entryDescription.textContent;
-  const sortOptions = { ascending: "Sort by Name (A–Z)", descending: "Sort by Name (Z–A)" };
+  const sortOptions = {
+    ...(isBanners ? { expiration: "Sort by expiry date (oldest first)" } : {}),
+    ascending: "Sort by Name (A–Z)",
+    descending: "Sort by Name (Z–A)",
+  };
   const cappingOptions = { "": "Capping (all)", true: "True", false: "False" };
   const airlines = { ...AIRLINES, SQ: "Singapore Airlines", JL: "Japan Airlines", QF: "Qantas",
     LH: "Lufthansa", UA: "United Airlines", DL: "Delta Air Lines", AC: "Air Canada" };
@@ -64,7 +68,7 @@
     }])
     : Object.entries(AIRPORTS).map(([code, [city, country, name, countryCode]]) =>
       [code, { code, name, city, country, countryCode }]));
-  let sorting = "ascending";
+  let sorting = isBanners ? "expiration" : "ascending";
   let capping = "";
   let expiration = "";
   let savedBanners = {};
@@ -108,7 +112,8 @@
   function render() {
     const terms = searchable(query.value).trim().split(/\s+/).filter(Boolean);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
-    const direction = sorting === "ascending" ? 1 : -1;
+    const direction = sorting === "descending" ? -1 : 1;
+    const byExpiry = sorting === "expiration";
     filtered = [...catalogRecords().values()]
       .filter(record => (!capping || record.capping === capping) && (!expiration || record.expiration === expiration))
       .filter(record => {
@@ -117,7 +122,12 @@
         const text = values.map(searchable);
         return terms.every(term => text.some(value => value.includes(term)));
       })
-      .sort((a, b) => direction * collator.compare(a.name, b.name) || collator.compare(a.code, b.code));
+      .sort((a, b) => {
+        if (byExpiry && a.expiration !== b.expiration) {
+          return (a.expiration || "9999").localeCompare(b.expiration || "9999");
+        }
+        return direction * collator.compare(a.name, b.name) || collator.compare(a.code, b.code);
+      });
 
     const pageCount = Math.ceil(filtered.length / pageSize);
     page = Math.min(page, Math.max(1, pageCount));
@@ -132,7 +142,13 @@
     query.placeholder = flightText(placeholder);
     if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
     sortButton.textContent = flightText(sortOptions[sorting]);
-    headers.find(header => header.dataset.field === "name").setAttribute("aria-sort", sorting);
+    for (const header of headers) {
+      if (header.dataset.field === (byExpiry ? "expiration" : "name")) {
+        header.setAttribute("aria-sort", byExpiry ? "ascending" : sorting);
+      } else {
+        header.removeAttribute("aria-sort");
+      }
+    }
     if (expirationInput) {
       expirationControl.translate();
       clearExpiration.hidden = !expirationInput.value;
@@ -237,7 +253,7 @@
     });
   }
   if (cappingButton) bindOptions(cappingButton, "Capping", cappingOptions, () => capping, value => { capping = value; });
-  bindOptions(sortButton, "Sort by name", sortOptions, () => sorting, value => { sorting = value; });
+  bindOptions(sortButton, isBanners ? "Sort banners" : "Sort by name", sortOptions, () => sorting, value => { sorting = value; });
   bindOptions(sizeButton, "Per page", { 10: "10", 25: "25", 50: "50", 100: "100" }, () => pageSize, value => { pageSize = Number(value); });
 
   const expirationControl = expirationInput && picker.dateField(expirationInput, expirationInput.parentElement, {

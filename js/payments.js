@@ -3,7 +3,8 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const statuses = ["Approved", "Pending", "Rejected"];
-  const records = samplePayments();
+  const records = samplePayments().sort((first, second) =>
+    first.paid.localeCompare(second.paid) || first.received.localeCompare(second.received));
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const form = $("#payment-filters");
   const query = $("#payment-query");

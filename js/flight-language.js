@@ -909,6 +909,8 @@ const ITALIAN_FLIGHT_TEXT = {
   "Edit Banner": "Modifica banner",
   "Banner Name": "Nome del banner",
   "Expire Date": "Data di scadenza",
+  "Sort banners": "Ordina banner",
+  "Sort by expiry date (oldest first)": "Ordina per scadenza (dalla più vicina)",
   "Clear expiration date": "Cancella data di scadenza",
   "Search banners": "Cerca banner",
   "Search by name…": "Cerca per nome…",

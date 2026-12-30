@@ -45,11 +45,12 @@ function setupBookingList(unavailable, picker, duplicates) {
   const reset = $("#reset-booking-search");
   const exportButton = $("#export-booking-list");
   const sortButton = $("#booking-sort");
+  const createdHeading = $("#booking-created-heading");
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
   const sortFields = {
-    created: { label: "Date", value: record => record.created, direction: "descending" },
-    deadline: { label: "Time Limit", value: record => record.expires, direction: "descending" },
-    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "descending" },
+    created: { label: "Date", value: record => record.created, direction: "ascending" },
+    deadline: { label: "Time Limit", value: record => record.expires, direction: "ascending" },
+    departure: { label: "Departure", value: record => Date.parse(bookingDeparture(record)), direction: "ascending" },
   };
   let sort = "created";
   let direction = sortFields[sort].direction;
@@ -240,6 +241,8 @@ function setupBookingList(unavailable, picker, duplicates) {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
     sortButton.textContent = flightText("Sort by {column}", { column: flightText(sortFields[sort].label) });
+    if (sort === "created") createdHeading.setAttribute("aria-sort", direction);
+    else createdHeading.removeAttribute("aria-sort");
     for (const button of sortHeaders) {
       if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
       else button.closest("th").removeAttribute("aria-sort");

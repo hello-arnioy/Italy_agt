@@ -20,7 +20,7 @@
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-list.js?v=booking-newest-first" defer></script>
+  <script src="js/booking-list.js?v=dates-ascending" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-retrieve.js?v=success-notices" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
@@ -79,7 +79,7 @@
             <div id="booking-table-viewport" class="segment-scroll" role="region" aria-label="Booking List" data-i18n-aria tabindex="0">
               <table>
                 <thead><tr>
-                  <th scope="col" data-i18n>Date</th><th scope="col">PNR</th>
+                  <th id="booking-created-heading" scope="col" data-i18n>Date</th><th scope="col">PNR</th>
                   <th scope="col" data-i18n>Passenger Name</th><th scope="col" data-i18n>Route</th>
                   <th scope="col"><button type="button" data-booking-sort="deadline"><span data-i18n>Time Limit</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>
                   <th scope="col"><button type="button" data-booking-sort="departure"><span data-i18n>Departure</span><span class="booking-sort-icon" aria-hidden="true"></span></button></th>

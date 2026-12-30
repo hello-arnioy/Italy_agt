@@ -17,7 +17,7 @@
   <script src="js/flight-workspace.js?v=profile-agency-style" defer></script>
   <script src="js/payment-data.js?v=demo-ready" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/payments.js?v=shared-payment-pagination" defer></script>
+  <script src="js/payments.js?v=dates-ascending" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=1">
 </head>
 <body class="payments-page">
@@ -74,7 +74,7 @@
             <thead><tr>
               <th scope="col" data-i18n>Agency Name</th><th scope="col" data-i18n>Depositor Name</th>
               <th scope="col" data-i18n>Amount</th><th scope="col" data-i18n>Bank Name</th>
-              <th scope="col" data-i18n>Payment Date</th><th scope="col" data-i18n>Receiving Date</th>
+              <th scope="col" aria-sort="ascending" data-i18n>Payment Date</th><th scope="col" data-i18n>Receiving Date</th>
               <th scope="col" data-i18n>Status</th>
             </tr></thead>
             <tbody id="payment-rows"></tbody>

@@ -233,7 +233,9 @@
       return reservationRow(record, [`${t("Today")} ${deadline.format(record.expires)}`, time, bookingActions(record)]);
     }));
     updateTimeLeft();
-    showRows(list, records.slice(0, 10).map(record => reservationRow(record, [
+    const recent = records.slice(0, 10)
+      .sort((first, second) => bookingDeparture(first).localeCompare(bookingDeparture(second)));
+    showRows(list, recent.map(record => reservationRow(record, [
       dateLabel(bookingDeparture(record)), bookingStatus(record), bookingActions(record),
     ])));
     renderDailyBookings(records, now, number);
