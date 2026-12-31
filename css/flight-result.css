@@ -521,7 +521,7 @@
   gap: var(--space-xl);
   min-width: 0;
 }
-.fare-amount { display: grid; justify-items: start; gap: .15rem; min-width: 0; }
+.fare-amount { display: grid; justify-items: start; gap: 4px; min-width: 0; }
 .fare-amount > .result-muted { color: var(--ink); font-size: var(--text-sm); }
 .price-accent {
   max-width: 100%;
