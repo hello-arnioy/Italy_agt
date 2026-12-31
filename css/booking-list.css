@@ -227,6 +227,7 @@
 }
 .booking-dashboard-filter button::after { content: " ×"; padding-inline-start: .35rem; }
 #booking-table-viewport {
+  isolation: isolate; /* Keeps the fixed columns below the sticky footer. */
   --scrollbar-thumb: color-mix(in srgb, var(--muted) 62%, var(--paper));
   position: relative;
   min-height: 0;

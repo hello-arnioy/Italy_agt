@@ -53,6 +53,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Booking Time-limit List": "Scadenze delle prenotazioni",
   "Booking Departure List": "Partenze delle prenotazioni",
   "Duplicate Booking List": "Prenotazioni duplicate",
+  "Duplicate Bookings": "Prenotazioni duplicate",
   "Duplicate Booking List | Popular Travels & Tours": "Prenotazioni duplicate | Popular Travels & Tours",
   "No duplicate bookings found.": "Nessuna prenotazione duplicata trovata.",
   "Ledger and statements": "Registro e rendiconti",

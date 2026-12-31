@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="css/flight-booking.css?v=profile-menu">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=liquid-checkbox">
-  <link rel="stylesheet" href="css/booking-list.css?v=independent-table-filters">
+  <link rel="stylesheet" href="css/booking-list.css?v=duplicates">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=profile-names" defer></script>
+  <script src="js/flight-language.js?v=duplicates" defer></script>
   <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
@@ -22,8 +22,8 @@
   <script src="js/control-motion.js?v=liquid-checkbox" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
-  <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-list.js?v=independent-table-filters" defer></script>
+  <script src="js/dashboard-sample.js?v=duplicates" defer></script>
+  <script src="js/booking-list.js?v=duplicates" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-retrieve.js?v=personal-activity" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
@@ -91,6 +91,7 @@
               <button type="button" data-quick-scope=""><span data-i18n>All bookings</span> <span class="booking-quick-count"></span></button>
               <button type="button" data-quick-scope="deadlines"><span data-i18n>Time Limits Today</span> <span class="booking-quick-count"></span></button>
               <button type="button" data-quick-scope="departures"><span data-i18n>Departures Today</span> <span class="booking-quick-count"></span></button>
+              <button type="button" data-quick-scope="duplicates"><span data-i18n>Duplicate Bookings</span> <span class="booking-quick-count"></span></button>
             </div>
             <p id="booking-unavailable" class="retrieve-feedback" role="status" data-i18n hidden>Reservation unavailable in this tab.</p>
             <p id="booking-action-feedback" class="visually-hidden" role="status"></p>

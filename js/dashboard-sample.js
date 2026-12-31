@@ -61,13 +61,18 @@ function dashboardSampleSearches(records) {
       ["SK7A2L", "Nila", "Saha", "Booked", "FCO", "DAC", "EK", 6, 40, 645, 0],
     ];
     const archivedCounts = [3, 2, 4, 2, 3, 1, 2, 0, 2, 1, 3, 1];
+    // The first two bookings share a passenger, which gives the Duplicate Bookings filter an example.
+    const archivedTravelers = ["Giulia Ferri", "Giulia Ferri", "Hasan Mahmud", "Paolo Greco", "Nadia Islam", "Marco Villa",
+      "Rina Akter", "Chiara Longo", "Tariq Aziz", "Anna Serra", "Imran Hossain", "Davide Rizzo",
+      "Farah Chowdhury", "Laura Bruno", "Sami Haddad", "Elisa Gatti", "Rafiq Uddin", "Pietro Leone",
+      "Tania Sultana", "Bruno Galli", "Yasmin Ali", "Carla Fontana", "Kamal Hasan", "Irene Testa"];
     let archiveNumber = 0;
     for (const [index, count] of archivedCounts.entries()) {
       const age = index + 2;
       for (let booking = 0; booking < count; booking++) {
         const reference = "HS" + String(++archiveNumber).padStart(4, "0");
         examples.push([
-          reference, "Sample", "Traveler", archiveNumber % 6 === 0 ? "Cancelled" : "Ticketed",
+          reference, ...archivedTravelers[archiveNumber - 1].split(" "), archiveNumber % 6 === 0 ? "Cancelled" : "Ticketed",
           "FCO", "CDG", "AF", 1 - age, 0, 285, age,
         ]);
       }
