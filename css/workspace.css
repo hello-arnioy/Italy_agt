@@ -332,67 +332,44 @@ img { display: block; max-width: 100%; }
 .navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
 .navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
 .nav-submenu {
-  --submenu-indent: 1.55rem;
-  --submenu-branch-width: 1rem;
-  --submenu-tip-width: 6px;
-  --submenu-stroke: 2px;
-  --submenu-bend: 6px;
-  --submenu-line: var(--muted);
   display: grid;
   gap: var(--nav-row-gap);
   margin: var(--nav-row-gap) 0 0;
-  margin-inline-start: calc(.375rem + var(--nav-icon-size) / 2);
+  margin-inline-start: calc(var(--nav-icon-size) + var(--nav-label-gap));
   padding: 0;
   list-style: none;
 }
-.nav-submenu li {
-  position: relative;
-  padding-inline-start: var(--submenu-indent);
-  --submenu-connector: var(--submenu-line);
-  --submenu-trunk: var(--submenu-line);
-}
-.nav-submenu li::before {
-  content: "";
-  position: absolute;
-  inset-block-start: calc(50% - var(--submenu-bend));
-  inset-block-end: 50%;
-  inset-inline-start: 0;
-  width: var(--submenu-branch-width);
-  border-inline-start: var(--submenu-stroke) solid var(--submenu-connector);
-  border-block-end: var(--submenu-stroke) solid var(--submenu-connector);
-  border-end-start-radius: var(--submenu-bend);
-  pointer-events: none;
-}
-.nav-submenu li::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-block-end: calc(-1 * var(--nav-row-gap));
-  inset-inline-start: 0;
-  width: var(--submenu-stroke);
-  background: var(--submenu-trunk);
-  pointer-events: none;
-}
-.nav-submenu li:last-child::after {
-  inset-block-end: calc(50% + var(--submenu-bend) - var(--submenu-stroke));
-}
-.nav-submenu li:is(.is-current, :has(~ .is-current)) {
-  --submenu-trunk: var(--accent-text);
-}
-.nav-submenu li.is-current {
-  --submenu-connector: var(--accent-text);
-}
-.nav-submenu li.is-current:not(:last-child)::after {
-  --submenu-branch-point: calc((100% - var(--nav-row-gap)) / 2 - var(--submenu-bend) + var(--submenu-stroke));
-  background: linear-gradient(to bottom, var(--accent-text) var(--submenu-branch-point), var(--submenu-line) var(--submenu-branch-point));
-}
+.navigation button.nav-submenu-trigger,
+.navigation .nav-submenu :is(a, button) { border-radius: .4rem; }
 .navigation .nav-submenu :is(a, button) {
-  position: relative;
   min-height: 2rem;
-  padding: .3rem .25rem;
-  font-weight: 400;
+  padding-block: .3rem;
 }
-.navigation .nav-submenu button:has(.nav-soon) { gap: .25rem; padding-inline-end: 0; }
+.navigation .nav-submenu :is(a:hover, button:hover),
+.navigation button.nav-submenu-trigger:hover { background: var(--soft); }
+.navigation .nav-submenu .is-current > a,
+.navigation button.nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper), var(--ink) 7%);
+  font-weight: 600;
+}
+.nav-submenu-trigger::after {
+  content: "";
+  flex: none;
+  inline-size: .75rem;
+  block-size: .75rem;
+  margin-inline-start: auto;
+  margin-inline-end: .25rem;
+  color: var(--muted);
+  background:
+    linear-gradient(currentColor, currentColor) center / .625rem 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px .625rem no-repeat;
+}
+.nav-submenu-trigger[aria-expanded="true"]::after { background-size: .625rem 1px, 0 0; }
+@media (min-width: 801px) {
+  .is-collapsed .nav-submenu-trigger::after { display: none; }
+}
+.navigation .nav-submenu button:has(.nav-soon) { gap: .25rem; }
 .nav-soon {
   flex: none;
   margin-inline-start: auto;
@@ -403,27 +380,6 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
-}
-.nav-submenu :is(a, button)::before {
-  content: "";
-  position: absolute;
-  inset-block-start: calc(50% - var(--submenu-stroke) / 2);
-  inset-inline-start: calc(var(--submenu-branch-width) - var(--submenu-indent) - var(--submenu-tip-width));
-  width: var(--submenu-tip-width);
-  height: 9px;
-  background: var(--submenu-connector);
-  clip-path: polygon(0 0, 2.5px 0, 100% 50%, 2.5px 100%, 0 100%, calc(100% - 2.5px) 50%);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.navigation .nav-submenu :is(a, button)[aria-current="page"] {
-  color: var(--accent-text);
-  background: transparent;
-  font-weight: 600;
-}
-.navigation .nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
-  background: var(--selected);
-  color: var(--accent-text);
 }
 .navigation > :is(a, button, .nav-submenu) + :is(a, button) { margin-block-start: var(--nav-row-gap); }
 @media (min-width: 801px) {
