@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#ffffff">
   <title>Activity Log | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/flight-search.css?v=activity-search-toolbar">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=log-severity-colors">
+  <link rel="stylesheet" href="css/activity-log.css?v=activity-search-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
@@ -22,7 +22,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/activity-log.js?v=log-severity-colors" defer></script>
+  <script src="js/activity-log.js?v=activity-search-toolbar" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
@@ -68,17 +68,21 @@
           </aside>
           <section class="activity-card" aria-labelledby="log-title">
             <form id="log-filters" role="search">
-              <div class="log-search-row">
-                <label class="payment-search">
-                  <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                  <span class="visually-hidden" data-i18n>Search activity</span>
-                  <input id="log-query" type="search" autocomplete="off">
-                </label>
-                <select id="log-filter" hidden></select>
-                <span id="log-filter-label" class="visually-hidden" data-i18n>Filter activity</span>
-                <button id="log-filter-picker" class="payment-select log-filter-picker" type="button" aria-haspopup="dialog"
-                  aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-filter-label log-filter-picker"></button>
-                <button class="yellow-action payment-search-submit" type="submit" data-i18n>Search</button>
+              <div class="log-search-row table-search-toolbar">
+                <div class="table-search-group">
+                  <label class="payment-search">
+                    <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                    <span class="visually-hidden" data-i18n>Search activity</span>
+                    <input id="log-query" type="search" autocomplete="off">
+                  </label>
+                  <button class="yellow-action payment-search-submit" type="submit" data-i18n>Search</button>
+                </div>
+                <div class="table-filter-group">
+                  <select id="log-filter" hidden></select>
+                  <span id="log-filter-label" class="visually-hidden" data-i18n>Filter activity</span>
+                  <button id="log-filter-picker" class="payment-select log-filter-picker" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="search-picker" aria-labelledby="log-filter-label log-filter-picker"></button>
+                </div>
               </div>
               <div class="log-time-row">
                 <div class="log-days-control">

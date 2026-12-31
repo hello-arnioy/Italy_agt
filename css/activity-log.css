@@ -49,11 +49,6 @@
 .log-file:focus-visible { outline-offset: -2px; }
 .activity-card { display: flex; flex-direction: column; }
 #log-filters { display: grid; gap: .75rem; padding: 14px; background: var(--soft); }
-.log-search-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr) minmax(5rem, .65fr);
-  gap: .5rem;
-}
 .log-select {
   min-width: 0;
   min-height: 2.25rem;
@@ -253,8 +248,6 @@
 @media (max-width: 1050px) {
   .activity-layout { grid-template-columns: minmax(13rem, 14rem) minmax(0, 1fr); gap: 1rem; }
   .log-sidebar { padding-inline-end: 1rem; }
-  .log-search-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .log-search-row .payment-search { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
   .activity-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(auto, 1fr); }

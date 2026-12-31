@@ -105,7 +105,7 @@
 
   let page = 1;
   let activeDay = null;
-  let applied = readFilters();
+  let submittedQuery = query.value;
   let matches = [];
   let refreshTimer;
   let openDisclosure;
@@ -131,7 +131,7 @@
     $("#log-to-value").textContent = to.value || flightText("Any time");
   }
 
-  function bindOptions(button, select, title) {
+  function bindOptions(button, select, title, onSelect = refreshResults) {
     button.addEventListener("click", () => {
       if (picker.anchor === button) {
         picker.close(true);
@@ -140,16 +140,18 @@
       const options = Array.from(select.options, ({ value, textContent }) => ({ value, label: textContent }));
       picker.preferences(button, flightText(title), options, select.value, value => {
         select.value = value;
-        updatePickerLabels();
-        select.dispatchEvent(new Event("input", { bubbles: true }));
         picker.close(true);
+        onSelect();
       });
       picker.body.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
   }
 
   bindOptions(filterButton, filter, "Filter activity");
-  bindOptions(daysButton, days, "Days");
+  bindOptions(daysButton, days, "Days", () => {
+    activeDay = Number(days.value) ? activeDay || null : "";
+    refreshResults();
+  });
 
   function timeOptions(name, label, limit, selected) {
     const field = flightElement("fieldset", "", "log-time-field");
@@ -191,9 +193,8 @@
 
       function commit(value) {
         input.value = value;
-        updatePickerLabels();
-        input.dispatchEvent(new Event("input", { bubbles: true }));
         picker.close(true);
+        refreshResults();
       }
 
       clear.addEventListener("click", () => commit(""));
@@ -212,16 +213,6 @@
 
   bindTimePicker($("#log-from-picker"), from, "From time", "00:00");
   bindTimePicker($("#log-to-picker"), to, "To time", "23:59");
-
-  function readFilters() {
-    return {
-      terms: [...query.value.matchAll(/"([^"]+)"|[^\s"]+/g)].map(match => (match[1] ?? match[0]).toLocaleLowerCase()),
-      category: filter.value,
-      days: Number(days.value),
-      from: from.value,
-      to: to.value,
-    };
-  }
 
   function sampleLogEntry(number, time, severity, message, fields) {
     return {
@@ -270,6 +261,12 @@
   }
 
   function render() {
+    updatePickerLabels();
+    const terms = [...submittedQuery.matchAll(/"([^"]+)"|[^\s"]+/g)].map(match => (match[1] ?? match[0]).toLocaleLowerCase());
+    const severity = filter.value;
+    const dayCount = Number(days.value);
+    const fromTime = from.value;
+    const toTime = to.value;
     const entries = [tkTiming, ...(backend ? backendEntries() : sampleSearches)]
       .filter(entry => Number.isFinite(entry.at))
       .sort((first, second) => {
@@ -295,17 +292,17 @@
     }
     renderFiles(dayCounts, cutoff);
     const lastDay = activeDay || latestDay;
-    const firstDay = applied.days ? firstDayOfRange(lastDay, applied.days) : cutoff;
+    const firstDay = dayCount ? firstDayOfRange(lastDay, dayCount) : cutoff;
     matches = [];
     for (const entry of entries) {
       const category = entry.severity;
-      if (applied.category && applied.category !== category) continue;
+      if (severity && severity !== category) continue;
       const day = dateKey.format(entry.at);
       if (day < cutoff || day < firstDay || day > lastDay) continue;
-      if (applied.from || applied.to) {
+      if (fromTime || toTime) {
         if (entry.time === null) continue;
         const time = timeKey.format(entry.at);
-        if ((applied.from && time < applied.from) || (applied.to && time > applied.to)) continue;
+        if ((fromTime && time < fromTime) || (toTime && time > toTime)) continue;
       }
       const timestamp = entry.timestamp ?? dateTime.format(entry.at);
       const message = entry.message ?? [flightText(entry.action), entry.reference, entry.route].filter(Boolean).join(" · ");
@@ -313,10 +310,10 @@
       const fieldCount = fields ? flightText(fields === 1 ? "{count} field" : "{count} fields", { count: fields }) : "";
       const cells = [flightText(category), timestamp, entry.env, [message, fieldCount].filter(Boolean).join(" · "), entry.number ?? "—"];
       const text = [...cells, ...Object.values(entry.details ?? {}), ...Object.values(entry.extra ?? {})].join(" ").toLocaleLowerCase();
-      if (applied.terms.every(term => text.includes(term))) matches.push({ cells, category, entry, fieldCount });
+      if (terms.every(term => text.includes(term))) matches.push({ cells, category, entry, fieldCount });
     }
 
-    empty.textContent = activeDay && fileSizes.has(activeDay) && !dayCounts.has(activeDay) && applied.days === 1
+    empty.textContent = activeDay && fileSizes.has(activeDay) && !dayCounts.has(activeDay) && dayCount === 1
       ? flightText("No sample entries are available for this file.")
       : flightText(entries.length ? "No matching activity." : "No activity in this tab yet.");
     renderPage();
@@ -454,12 +451,14 @@
     download.disabled = !matches.length;
     renderPaymentPages(pagination, page, totalPages, changePage);
     count.textContent = flightText("Showing {first}–{last} of {total}", { first: matches.length ? start + 1 : 0, last: end, total: matches.length });
-    reset.disabled = !query.value && !filter.value && !Number(days.value) && !from.value && !to.value;
+    updateResetButton();
   }
 
-  function applyFilters() {
-    applied = readFilters();
-    if (!applied.days) activeDay = "";
+  function updateResetButton() {
+    reset.disabled = !query.value && !submittedQuery && !filter.value && !Number(days.value) && !from.value && !to.value;
+  }
+
+  function refreshResults() {
     page = 1;
     render();
     results.scrollTop = 0;
@@ -477,26 +476,26 @@
     return '"' + safe.replaceAll('"', '""') + '"';
   }
 
-  form.addEventListener("submit", event => { event.preventDefault(); applyFilters(); });
-  form.addEventListener("input", () => {
-    reset.disabled = !query.value && !filter.value && !Number(days.value) && !from.value && !to.value;
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    submittedQuery = query.value;
+    picker.close();
+    refreshResults();
   });
+  query.addEventListener("input", updateResetButton);
   files.addEventListener("click", event => {
     const button = event.target.closest("[data-day]");
     if (!button) return;
     activeDay = button.dataset.day;
     days.value = "1";
-    applied.days = 1;
-    updatePickerLabels();
-    page = 1;
-    render();
-    results.scrollTop = 0;
+    refreshResults();
   });
   reset.addEventListener("click", () => {
-    query.value = filter.value = from.value = to.value = "";
+    query.value = submittedQuery = filter.value = from.value = to.value = "";
     days.value = "0";
-    updatePickerLabels();
-    applyFilters();
+    activeDay = "";
+    picker.close();
+    refreshResults();
     query.focus({ preventScroll: true });
   });
   pageSize.addEventListener("change", () => changePage(1));
@@ -521,7 +520,6 @@
     title: title + " | Popular Travels & Tours",
     onLanguageChange() {
       query.placeholder = flightText("Search by keyword or exact phrase…");
-      updatePickerLabels();
       render();
     },
   });
