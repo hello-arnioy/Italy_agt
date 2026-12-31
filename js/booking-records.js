@@ -26,7 +26,7 @@ function pendingBookingRequest(record) {
   return Object.values(BOOKING_ACTION_REQUESTS).includes(latest?.action) ? latest : null;
 }
 
-function bookingActionControls(record, { refresh, report, issueUrl }) {
+function bookingActionControls(record, { refresh, report, issueUrl, prefix = BOOKING_RECORD_PREFIX }) {
   const latest = record.events?.at(-1)?.action;
   const group = flightElement("div", "", "booking-actions");
   if (pendingBookingRequest(record)) {
@@ -61,14 +61,14 @@ function bookingActionControls(record, { refresh, report, issueUrl }) {
     const button = flightElement("button", flightText(label), "booking-action");
     button.type = "button";
     button.addEventListener("click", () => {
-      const current = readBooking(record.reference);
+      const current = readBooking(record.reference, prefix);
       if (!current || current.status !== record.status || current.events?.at(-1)?.action !== latest) {
         refresh();
         return;
       }
       const action = BOOKING_ACTION_REQUESTS[label];
       try {
-        saveBooking({ ...current, events: [...(current.events ?? []), { action, at: Date.now() }] });
+        saveBooking({ ...current, events: [...(current.events ?? []), { action, at: Date.now() }] }, prefix);
       } catch {
         report("Could not save changes in this tab.");
         return;
@@ -151,15 +151,15 @@ function createBookingReference() {
   return reference;
 }
 
-function readBooking(reference) {
+function readBooking(reference, prefix = BOOKING_RECORD_PREFIX) {
   const key = reference?.trim().toUpperCase();
   if (!BOOKING_REFERENCE.test(key) && !LEGACY_BOOKING_REFERENCE.test(key)) return null;
   try {
     if (BOOKING_REFERENCE.test(key)) {
-      const record = storedBooking(key);
+      const record = storedBooking(key, prefix);
       if (record?.reference === key) return record;
     }
-    return storedBookings().find(record => record.reference === key || record.legacyReference === key) ?? null;
+    return storedBookings(prefix).find(record => record.reference === key || record.legacyReference === key) ?? null;
   } catch {
     return null;
   }
@@ -200,9 +200,9 @@ function requotedBooking(record) {
   };
 }
 
-function bookingListUrl(filters = {}) {
+function bookingListUrl(filters = {}, preview = BOOKING_DEMO_PREVIEW) {
   const params = new URLSearchParams(filters);
-  if (BOOKING_DEMO_PREVIEW) params.set("demo", "1");
+  if (preview) params.set("demo", "1");
   return "booking-retrieve.html" + (params.size ? "?" + params : "");
 }
 

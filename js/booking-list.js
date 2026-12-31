@@ -183,10 +183,20 @@ function setupBookingList(unavailable, picker, duplicates) {
     return label;
   }
 
+  function currentBookingPrefix() {
+    return duplicates || scope === "duplicates" ? BOOKING_REGULAR_PREFIX : BOOKING_RECORD_PREFIX;
+  }
+
+  function detailsUrl(reference) {
+    if (duplicates) return bookingListUrl({ view: "duplicates", ref: reference }, false);
+    if (scope === "duplicates") return bookingListUrl({ scope, ref: reference }, false);
+    return bookingUrl(reference);
+  }
+
   function bookingRow(booking, date, time, today) {
     const { record, names, route, tickets } = booking;
     const reference = flightElement("a", record.reference, "booking-reference");
-    reference.href = duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference);
+    reference.href = detailsUrl(record.reference);
     const passenger = flightElement("span", names[0] || missing);
     if (names.length > 1) {
       const count = names.length - 1;
@@ -234,6 +244,7 @@ function setupBookingList(unavailable, picker, duplicates) {
     issueUrl.searchParams.set("action", "issue");
     actions.append(bookingActionControls(record, {
       issueUrl,
+      prefix: currentBookingPrefix(),
       refresh() {
         render();
         [...rows.querySelectorAll(".booking-reference")].find(link => link.textContent === record.reference)
@@ -292,23 +303,28 @@ function setupBookingList(unavailable, picker, duplicates) {
     tableViewport.setAttribute("aria-label", flightText(title));
     updatePlaceholder();
     const records = listBookings();
-    duplicateGroups = findDuplicateBookings(records);
-    const bookings = (duplicates ? records.filter(record => duplicateGroups.has(record)) : records).map(summarize);
+    const regularRecords = BOOKING_DEMO_PREVIEW ? listBookings(BOOKING_REGULAR_PREFIX) : records;
+    duplicateGroups = findDuplicateBookings(regularRecords);
+    const bookings = (duplicates ? [...duplicateGroups.keys()] : records).map(summarize);
     updateFilterLabels();
 
     const terms = submittedQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const compact = value => value.replace(/[^\p{L}\p{N}]/gu, "");
     const today = bookingCalendarDay(Date.now());
 
-    const matching = bookings.filter(booking =>
+    const matchesFilters = booking =>
       (!dateControl.value || isoDate(booking.record.created) === dateControl.value) &&
       (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
       (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
-        field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
-    const inScope = value => matching.filter(({ record }) =>
-      value === "duplicates" ? duplicateGroups.has(record) : matchesDashboardFilter(record, value, today));
-    quickFilters.hidden = !bookings.length;
+        field.includes(term) || (compact(term) && compact(field).includes(compact(term)))));
+    const matching = bookings.filter(matchesFilters);
+    const matchingDuplicates = BOOKING_DEMO_PREVIEW && !duplicates
+      ? [...duplicateGroups.keys()].map(summarize).filter(matchesFilters)
+      : matching.filter(({ record }) => duplicateGroups.has(record));
+    const inScope = value => value === "duplicates" ? matchingDuplicates
+      : matching.filter(({ record }) => matchesDashboardFilter(record, value, today));
+    quickFilters.hidden = !bookings.length && !duplicateGroups.size;
     for (const button of quickButtons) {
       const { quickScope } = button.dataset;
       button.setAttribute("aria-pressed", String(quickScope === scope));
@@ -343,12 +359,13 @@ function setupBookingList(unavailable, picker, duplicates) {
 
     $("#booking-list-empty").hidden = visible.length > 0;
     tableViewport.hidden = !visible.length;
-    const noBookings = !duplicates && !bookings.length;
+    const duplicateView = duplicates || scope === "duplicates";
+    const noBookings = !duplicateView && !bookings.length;
     $("#booking-empty-preview").hidden = $("#booking-empty-description").hidden = !noBookings;
-    const noDuplicates = !duplicateGroups.size && (duplicates || scope === "duplicates");
-    const emptyMessage = bookings.length ? "No bookings match your search." : "No bookings available yet";
-    $("#booking-list-message").textContent = flightText(noDuplicates && !noBookings ? "No duplicate bookings found." : emptyMessage);
-    reset.hidden = !bookings.length;
+    const emptyMessage = duplicateView && !duplicateGroups.size ? "No duplicate bookings found."
+      : noBookings ? "No bookings available yet" : "No bookings match your search.";
+    $("#booking-list-message").textContent = flightText(emptyMessage);
+    reset.hidden = !bookings.length && !duplicateGroups.size;
     $("#booking-list-count").textContent = visible.length ? flightText("Showing {first}–{last} of {total}", {
       first: start + 1, last: start + visible.length, total: filtered.length,
     }) : flightText("0 bookings");
@@ -428,11 +445,11 @@ function setupBookingList(unavailable, picker, duplicates) {
   retrievalForm.addEventListener("input", clearRetrievalFeedback);
   retrievalForm.addEventListener("submit", event => {
     event.preventDefault();
-    const record = readBooking(retrievalInput.value);
+    const record = readBooking(retrievalInput.value, currentBookingPrefix());
     const wrongGds = Boolean(record?.gds && bookingGds(record) !== retrievalGds.value);
     if (record && !wrongGds) {
       retrievalDialog.close();
-      location.assign(duplicates ? bookingListUrl({ view: "duplicates", ref: record.reference }) : bookingUrl(record.reference));
+      location.assign(detailsUrl(record.reference));
       return;
     }
     const invalidField = wrongGds ? retrievalGds : retrievalInput;

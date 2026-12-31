@@ -7,11 +7,21 @@
   const reference = params.get("ref");
   const justBooked = params.get("done") === "booked";
   const duplicates = params.get("view") === "duplicates";
+  const duplicateScope = params.get("scope") === "duplicates";
+  const duplicateView = duplicates || duplicateScope;
+  const listFilters = duplicates ? { view: "duplicates" } : duplicateScope ? { scope: "duplicates" } : {};
+  if (duplicateView && reference && BOOKING_DEMO_PREVIEW) {
+    params.delete("demo");
+    location.replace("booking-retrieve.html?" + params);
+    return;
+  }
   const listTitle = duplicates ? "Duplicate Booking List" : "Booking List";
-  $("#list-crumb").href = bookingListUrl(duplicates ? { view: "duplicates" } : {});
+  $("#list-crumb").href = bookingListUrl(listFilters, !duplicateView && BOOKING_DEMO_PREVIEW);
   $("#list-crumb").textContent = listTitle;
-  const record = readBooking(reference ?? (duplicates ? null : params.get("q")));
-  if (record && reference !== record.reference) history.replaceState(history.state, "", bookingUrl(record.reference));
+  const record = readBooking(reference ?? (duplicateView ? null : params.get("q")));
+  if (record && reference !== record.reference) {
+    history.replaceState(history.state, "", bookingListUrl({ ...listFilters, ref: record.reference }));
+  }
   const dialog = $("#info-dialog");
   const confirmation = $("#booking-confirmation");
   let formatDate, formatTime, money;
