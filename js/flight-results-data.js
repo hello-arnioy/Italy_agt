@@ -372,6 +372,15 @@ const SAMPLE_SEGMENT_WEIGHTS = {
   "SV:DAC": [420, 110, 330], "SV:FCO": [325, 100, 350],
 };
 const SAMPLE_AIRCRAFT = { "EK-583": "Boeing 77W", "EK-95": "Boeing 77W" };
+// Illustrative aircraft for each airline: [flights under 5 hours, longer flights].
+const SAMPLE_FLEETS = {
+  G9: ["Airbus A320", "Airbus A321neo"], BG: ["Boeing 737-800", "Boeing 787-9"],
+  EK: ["Boeing 77W", "Boeing 77W"], EY: ["Airbus A321neo", "Boeing 787-9"],
+  QR: ["Airbus A320", "Airbus A350-900"], SV: ["Airbus A320", "Airbus A330-300"],
+  TK: ["Airbus A321neo", "Airbus A330-300"], FZ: ["Boeing 737 MAX 8", "Boeing 737 MAX 8"],
+  AZ: ["Airbus A320neo", "Airbus A330-900"], BA: ["Airbus A320", "Boeing 787-9"],
+  AF: ["Airbus A320", "Airbus A350-900"],
+};
 
 function flightDetailTimeline(flight) {
   const schedule = flightSchedule(flight);
@@ -395,7 +404,7 @@ function flightDetailTimeline(flight) {
       ? Math.round(transit * (index + 1) / stops.length) - Math.round(transit * index / stops.length) : null;
     const number = numbers[index];
     const segment = {
-      from, to, number, aircraft: SAMPLE_AIRCRAFT[number], duration, connection,
+      from, to, number, aircraft: SAMPLE_AIRCRAFT[number] ?? SAMPLE_FLEETS[flight.airline]?.[Number(duration >= 300)], duration, connection,
       departure: localClockReading(departureTime, SAMPLE_TIME_ZONES[from]),
       arrival: localClockReading(arrivalTime, SAMPLE_TIME_ZONES[to]),
     };

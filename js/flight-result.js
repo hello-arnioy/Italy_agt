@@ -608,7 +608,7 @@
 
   function cardEndpoint(airport, { date, time }) {
     const point = flightElement("div", "", "flight-endpoint");
-    const clock = flightElement("time", `${airport} (${time})`, "flight-clock");
+    const clock = flightElement("time", `${time} ${airport}`, "flight-clock");
     clock.dateTime = `${date}T${time}`;
     point.append(clock, flightElement("small", `${dateLabel(date)} ’${date.slice(2, 4)}`, "result-muted"));
     return point;
@@ -624,29 +624,29 @@
     number.setAttribute("aria-controls", "flight-details-dialog");
     number.addEventListener("click", () => showDetails(number));
     const identity = flightElement("div", "", "result-flight-identity");
-    identity.append(number, flightElement("span", `, ${flightText(fareType)}`, "result-fare-type"));
-    const cabin = `${flightText(fare.category)} (${fare.bookingClass}-${fare.availableSeats})`;
-    service.append(identity, flightElement("small", cabin, "result-cabin-class"),
-      flightElement("small", AIRLINES[flight.airline], "result-muted"));
+    identity.append(number);
+    if (segment.aircraft) identity.append(flightElement("span", segment.aircraft, "result-muted"));
+    service.append(flightElement("strong", AIRLINES[flight.airline], "result-airline"), identity);
     carrier.append(logo(flight.airline), service);
 
     const route = flightElement("div", "", "result-segment-route");
     const elapsed = flightElement("div", "", "result-segment-elapsed");
-    const plane = flightIcon("route-flight", "result-plane ink-icon");
-    plane.setAttribute("aria-hidden", "true");
-    elapsed.append(plane, flightElement("span", durationLabel(segment.duration), "result-duration"));
+    elapsed.append(flightElement("span", durationLabel(segment.duration), "result-duration"));
     route.append(cardEndpoint(segment.from, segment.departure), elapsed,
       flightElement("span", flightText("To"), "visually-hidden"),
       cardEndpoint(segment.to, segment.arrival));
 
     const allowance = flightElement("div", "", "result-allowance");
-    const carryOn = fare.cabinBaggage == null ? flightText("Unconfirmed")
-      : `${fare.cabinBaggage} kg`;
-    allowance.append(
-      flightElement("small", flightText(fare.detail), "result-muted"),
-      flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
-      flightElement("small", flightText("Carry-on: {allowance}", { allowance: carryOn }), "result-muted"),
-    );
+    const carryOn = fare.cabinBaggage == null ? flightText("Carry-on: {allowance}", { allowance: flightText("Unconfirmed") })
+      : flightText("{weight} kg carry-on", { weight: fare.cabinBaggage });
+    const baggage = flightElement("div", "", "result-baggage");
+    baggage.append(flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
+      flightElement("small", carryOn, "result-muted"));
+    allowance.append(baggage, flightElement("small", flightText("{fareType} {cabin}, {detail}", {
+      fareType: flightText(fareType),
+      cabin: `${flightText(fare.category)} (${fare.bookingClass}-${fare.availableSeats})`,
+      detail: flightText(fare.detail),
+    }), "result-muted"));
     row.append(carrier, route, allowance);
     return row;
   }
@@ -1100,7 +1100,8 @@
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
       : flightText("From");
     const price = flightElement("strong", money(match.price), "price-accent");
-    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"), price);
+    price.style.setProperty("--price-length", price.textContent.length);
+    amount.append(price);
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
     let openOptions;
@@ -1139,10 +1140,11 @@
       });
     }
     const notes = flightElement("div", "", "result-notes");
-    notes.append(flightElement("span", "1F"), flightElement("span", "NDC"));
+    notes.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-price-label"),
+      flightElement("span", "1F"), flightElement("span", "NDC"));
     const links = flightElement("div", "", "result-footer-links");
-    const rules = flightElement("button", flightText("Fare rules"), "result-link accent");
-    const details = flightElement("button", flightText("Details"), "result-link accent");
+    const rules = flightElement("button", flightText("{name} rules", { name: "Fare" }), "result-link");
+    const details = flightElement("button", flightText("Details"), "result-link");
     rules.type = details.type = "button";
     rules.setAttribute("aria-haspopup", "dialog");
     rules.setAttribute("aria-controls", "fare-rules-dialog");
@@ -1153,9 +1155,24 @@
     details.addEventListener("click", () => showDetails(details, "price"));
     links.append(rules, details);
     const booking = flightElement("div", "", "result-fare-booking");
-    booking.append(amount, toggle);
+    booking.append(amount);
+    // A connecting trip lists each flight on its own, so the total travel times go beside the price.
+    if (match.itinerary.some(flight => flight.via)) {
+      const times = flightElement("dl", "", "result-travel-times");
+      const labels = request.trip === "round" ? ["Outbound", "Return"] : request.trip === "one" ? ["Duration"] : [];
+      times.append(...match.itinerary.map((flight, index) => {
+        const row = document.createElement("div");
+        const label = flightText(labels[index] ?? "Flight {number}", { number: index + 1 });
+        row.append(flightElement("dt", label), flightElement("dd", durationLabel(flight.minutes)));
+        return row;
+      }));
+      booking.append(times);
+    }
+    booking.append(toggle);
     fare.append(notes, booking, links);
     body.append(legs, fare);
+    const rows = $$(".result-segment", legs).length;
+    body.style.setProperty("--extra-rows", Math.max(0, rows - 2));
     card.append(body);
     if (openOptions && expandedFareId === match.id) openOptions();
     return card;
