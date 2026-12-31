@@ -18,7 +18,7 @@
     ["30", "30D", "Last 30 days"],
     ["90", "90D", "Last 90 days"],
     ["year", "1Y", "Past year"],
-    ["custom", "Custom", "Custom range"],
+    ["custom", "+", "Custom range"],
   ];
   let activityPreset = "30";
   let customActivityDates;

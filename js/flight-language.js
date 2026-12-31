@@ -820,7 +820,6 @@ const ITALIAN_FLIGHT_TEXT = {
   "Activity recorded in this tab.": "Attività registrata in questa scheda.",
   "Activity period": "Periodo di attività",
   "Custom range": "Intervallo personalizzato",
-  "Custom": "Date",
   "7D": "7G",
   "15D": "15G",
   "30D": "30G",
