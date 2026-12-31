@@ -68,7 +68,7 @@
     }])
     : Object.entries(AIRPORTS).map(([code, [city, country, name, countryCode]]) =>
       [code, { code, name, city, country, countryCode }]));
-  let sorting = isBanners ? "expiration" : "ascending";
+  let sorting = "ascending";
   let capping = "";
   let expiration = "";
   let applied = { query: "", capping: "", expiration: "" };

@@ -38,6 +38,16 @@
   background: var(--soft);
 }
 .directory-search-submit { grid-column: -2; min-height: 42px; padding: .4rem .75rem; font-size: var(--text-md); }
+:is(#user-filters, #catalog-filters).directory-toolbar {
+  --sort-spacing: 1.5rem;
+  --toolbar-filter-width: minmax(9rem, 19%);
+  --toolbar-search-width: minmax(6rem, 11%);
+  --toolbar-sort-width: minmax(12rem, calc(19% + var(--sort-spacing)));
+  grid-template-columns: minmax(0, 1fr) var(--toolbar-filter-width) var(--toolbar-search-width) var(--toolbar-sort-width);
+}
+#catalog-filters.directory-toolbar--without-filter {
+  grid-template-columns: minmax(0, 1fr) var(--toolbar-search-width) var(--toolbar-sort-width);
+}
 .user-search, .user-select {
   display: flex;
   align-items: center;
@@ -65,6 +75,11 @@
 }
 .user-select[aria-expanded="true"]::after { transform: rotate(180deg); }
 :is(#user-sort, #catalog-sort, #permission-sort) { grid-column: 4; }
+.directory-toolbar :is(#user-sort, #catalog-sort) {
+  grid-column: auto;
+  margin-inline-start: var(--sort-spacing);
+}
+.directory-toolbar .directory-search-submit { grid-column: auto; }
 :is(#user-sort, #catalog-sort, #permission-sort)::after {
   transform: none;
   mask: none;
@@ -152,6 +167,11 @@
   :is(#user-filters, #catalog-filters, #permission-filters) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .user-search, .directory-search-submit { grid-column: 1 / -1; }
   :is(#user-sort, #catalog-sort, #permission-sort) { grid-column: auto; }
+  :is(#user-filters, #catalog-filters).directory-toolbar {
+    --sort-spacing: 0px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #catalog-filters.directory-toolbar--without-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .users-heading { margin-bottom: 1.25rem; }
@@ -166,6 +186,8 @@
 @media (max-width: 550px) {
   :is(.users-page, .catalog-page) .breadcrumb strong { display: none; }
   :is(#user-filters, #catalog-filters, #permission-filters) { padding: 10px; }
+  :is(#user-filters, #catalog-filters).directory-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-toolbar :is(#user-status, #catalog-capping, .filter-date) { grid-column: 1 / -1; }
   .user-search input { font-size: var(--text-base); }
   .users-heading .user-actions button { flex: 1; min-width: 0; }
   .users-heading .user-actions { width: 100%; }

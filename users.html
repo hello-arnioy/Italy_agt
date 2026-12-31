@@ -8,7 +8,7 @@
   <title>Users | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/users.css?v=directory-search">
+  <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -55,16 +55,16 @@
           </div>
         </header>
         <p id="user-role-feedback" role="status"></p>
-        <form id="user-filters" role="search">
+        <form id="user-filters" class="directory-toolbar" role="search">
           <label class="user-search">
             <img class="ink-icon" src="assets/icons/search.svg" alt="">
             <span class="visually-hidden" data-i18n>Search users</span>
             <input id="user-query" type="search" autocomplete="off" placeholder="Search by name, email, or username…">
           </label>
           <button id="user-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-          <button id="user-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
           <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
-</form>
+          <button id="user-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+        </form>
         <p id="users-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="users-table" role="region" aria-label="Users" data-i18n-aria tabindex="0" hidden>
           <table>
