@@ -92,6 +92,10 @@ button.primary.is-filling {
 .primary, .yellow-action { min-height: 2.75rem; padding: .6rem 1.15rem; font-weight: 600; }
 .search-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 12.5rem; gap: .85rem 1.5rem; align-items: center; margin-top: .9rem; }
 .search-submit { min-height: 2.5rem; font-size: var(--text-md); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .search-submit { transition: translate .55s cubic-bezier(.2, 1.9, .4, 1); }
+  .search-submit.is-attracted { transition: translate .16s ease-out; }
+}
 .search-options { container: flight-options / inline-size; }
 .search-option-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.1rem; }
 .search-option { display: flex; align-items: center; gap: .55rem; min-height: 2.2rem; font-size: var(--text-md); cursor: pointer; }
