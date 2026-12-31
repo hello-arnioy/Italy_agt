@@ -1,7 +1,9 @@
 "use strict";
 
 const BOOKING_DEMO_PREVIEW = new URLSearchParams(location.search).get("demo") === "1";
-const BOOKING_RECORD_PREFIX = BOOKING_DEMO_PREVIEW ? "popular.dashboardSample.reservation." : "popular.reservation.";
+const BOOKING_REGULAR_PREFIX = "popular.reservation.";
+const BOOKING_PREVIEW_PREFIX = "popular.dashboardSample.reservation.";
+const BOOKING_RECORD_PREFIX = BOOKING_DEMO_PREVIEW ? BOOKING_PREVIEW_PREFIX : BOOKING_REGULAR_PREFIX;
 const BOOKING_REFERENCE = /^[A-Z0-9]{6}$/;
 const LEGACY_BOOKING_REFERENCE = /^DEMO-[A-F0-9]{8}$/;
 const BOOKING_REFERENCE_SPACE = 36 ** 6;
@@ -95,15 +97,15 @@ function bookingPricing(travelers, price, currency) {
   return { total, groups, currency };
 }
 
-function saveBooking(record) {
+function saveBooking(record, prefix = BOOKING_RECORD_PREFIX) {
   const { legacyReference, ...details } = record;
   if (!BOOKING_REFERENCE.test(details.reference)) throw new Error("Invalid booking reference");
-  sessionStorage.setItem(BOOKING_RECORD_PREFIX + (legacyReference ?? details.reference), JSON.stringify(details));
+  sessionStorage.setItem(prefix + (legacyReference ?? details.reference), JSON.stringify(details));
 }
 
-function storedBooking(key) {
+function storedBooking(key, prefix = BOOKING_RECORD_PREFIX) {
   try {
-    return JSON.parse(sessionStorage.getItem(BOOKING_RECORD_PREFIX + key));
+    return JSON.parse(sessionStorage.getItem(prefix + key));
   } catch {
     return null;
   }
@@ -113,14 +115,14 @@ function formatBookingReference(value) {
   return value.toString(36).toUpperCase().padStart(6, "0");
 }
 
-function storedBookings() {
+function storedBookings(prefix = BOOKING_RECORD_PREFIX) {
   const bookings = [];
   const legacy = [];
-  const keys = Object.keys(sessionStorage).filter(key => key.startsWith(BOOKING_RECORD_PREFIX)).sort();
+  const keys = Object.keys(sessionStorage).filter(key => key.startsWith(prefix)).sort();
   for (const key of keys) {
-    const reference = key.slice(BOOKING_RECORD_PREFIX.length);
+    const reference = key.slice(prefix.length);
     if (!BOOKING_REFERENCE.test(reference) && !LEGACY_BOOKING_REFERENCE.test(reference)) continue;
-    const record = storedBooking(reference);
+    const record = storedBooking(reference, prefix);
     if (!record) continue;
     if (LEGACY_BOOKING_REFERENCE.test(reference)) record.legacyReference = reference;
     if (BOOKING_REFERENCE.test(record.reference)) bookings.push(record);
@@ -132,7 +134,7 @@ function storedBookings() {
     while (used.has(formatBookingReference(value))) value = (value + 1) % BOOKING_REFERENCE_SPACE;
     record.reference = formatBookingReference(value);
     // Keep the original storage key so old links and booking receipts still resolve.
-    saveBooking(record);
+    saveBooking(record, prefix);
     used.add(record.reference);
     bookings.push(record);
   }
@@ -163,9 +165,9 @@ function readBooking(reference) {
   }
 }
 
-function listBookings() {
+function listBookings(prefix = BOOKING_RECORD_PREFIX) {
   try {
-    return storedBookings().sort((a, b) => b.created - a.created);
+    return storedBookings(prefix).sort((a, b) => b.created - a.created);
   } catch {
     return [];
   }

@@ -7,9 +7,9 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const picker = new FlightSearchPicker($("#search-picker"), AIRPORTS);
-  let submittedSearch = readFlightSearch(searching ? structuredClone(DEFAULT_SEARCH) : null);
-  const original = submittedSearch ?? { ...DEFAULT_SEARCH, flexible: false };
-  let searchActivityId = history.state?.searchActivityId;
+  let submittedSearch = readFlightSearch(null);
+  const original = submittedSearch ?? (searching ? structuredClone(DEFAULT_SEARCH) : { ...DEFAULT_SEARCH, flexible: false });
+  let searchActivityId = history.state?.searchActivityId ?? new URLSearchParams(location.search).get("activity");
   let request = structuredClone(original);
   const preferences = readResultPreferences();
   const fareCalendar = $("#fare-calendar");
@@ -234,7 +234,7 @@
 
   function setSearchUrl() {
     const target = flightSearchUrl("flight-result.html", request, expiry);
-    history.replaceState(history.state, "", target);
+    history.replaceState({ ...history.state, searchActivityId }, "", target);
   }
 
   const tripLabels = { one: "One Way", round: "Round Trip", multi: "Multi-city" };
@@ -1199,9 +1199,8 @@
     updateVisibleFareArrows();
     if (!matches.length) list.append(flightElement("p", flightText("No sample flights match the selected filters."), "result-empty"));
     for (const button of $$("[data-sort]")) button.setAttribute("aria-pressed", String(button.dataset.sort === sort));
-    if (submittedSearch && !searchActivityId) {
+    if (searching && submittedSearch && !searchActivityId) {
       searchActivityId = recordSearchActivity(original, matches.length);
-      history.replaceState({ ...history.state, searchActivityId }, "");
     }
     submittedSearch = null;
   }

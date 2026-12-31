@@ -21,9 +21,11 @@
     .at(-1)?.arrival.date;
   const partyCount = request ? travelerCount(request.travelers) : 0;
   const resultPreferences = params.get("resultPreferences");
+  const searchActivityId = params.get("activity");
   const searchUrl = request ? flightSearchUrl("flight-search.html", request) : "flight-search.html";
   const resultsUrl = new URL(request ? flightSearchUrl("flight-result.html", request, expires) : searchUrl, location.href);
   if (request && resultPreferences) resultsUrl.searchParams.set("resultPreferences", resultPreferences);
+  if (request && searchActivityId) resultsUrl.searchParams.set("activity", searchActivityId);
   const expiryDialog = mountOfferExpiryDialog({
     onSearchAgain: () => refreshFlightSearch(request, resultPreferences),
     onCancel: () => location.replace(searchUrl),
@@ -457,7 +459,8 @@
     }
     const record = {
       created: Date.now(), expires, status: "Booked", request, fare, segments,
-      searchActivityId: params.get("activity") || undefined,
+      createdBy: POPULAR_TRAVELS_ACCOUNT.username,
+      searchActivityId: searchActivityId || undefined,
       pricing: bookingPricing(request.travelers, fare.price, $("#currency-button").textContent),
       contact: { email: $("#contact-email").value.trim(), phone: number },
       passengers: cards.map(({ fields, type, dateControls }) => {

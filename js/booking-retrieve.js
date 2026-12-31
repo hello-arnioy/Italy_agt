@@ -273,14 +273,15 @@
     confirm("Issue Ticket", affordable ? "Check the details. The total is charged to your agency balance."
       : "Your balance and credit limit don’t cover this ticket. Top up before issuing.", () => {
       if (bookingFareExpired(record)) { render(); requote(); return; }
+      const passengers = record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) }));
+      const issued = passengers.reduce((total, person) => total + bookingTickets(record, person).length, 0);
       const saved = update({
         status: "Ticketed", ticketed: Date.now(),
         charge: { amount: Math.round(total / SAMPLE_CURRENCY_RATES[record.pricing.currency]), at: Date.now() },
-        passengers: record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) })),
-      }, "Ticketed");
+        passengers,
+      }, "Ticketed", { ticketCount: issued });
       if (!saved) return;
       workspace.refreshBalance();
-      const issued = record.passengers.flatMap(person => bookingTickets(record, person)).length;
       announce(() => ({
         title: t(issued === 1 ? "Ticket issued" : "{count} tickets issued", { count: issued }),
         detail: t("{amount} was charged. Available balance: {balance}.", {
@@ -371,8 +372,8 @@
     }
   }
 
-  function update(changes, action) {
-    const event = { action, at: Date.now() };
+  function update(changes, action, details = {}) {
+    const event = { action, at: Date.now(), actor: POPULAR_TRAVELS_ACCOUNT.username, ...details };
     const next = { ...record, ...changes, events: [...(record.events ?? []), event] };
     try { saveBooking(next); } catch {
       show("Reservation Information", flightElement("p", t("Could not save changes in this tab.")));
@@ -423,7 +424,7 @@
     }
 
     confirm("Split", "Create a separate demo reservation for the selected passengers?", () => {
-      const child = { ...subset(move, true), created: Date.now(), events: [] };
+      const child = { ...subset(move, true), created: Date.now(), createdBy: POPULAR_TRAVELS_ACCOUNT.username, events: [] };
       delete child.legacyReference;
       const original = subset(keep, false);
       original.events = [...(record.events ?? []), { action: "Split", at: Date.now() }];

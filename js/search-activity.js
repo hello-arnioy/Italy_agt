@@ -22,11 +22,18 @@ function readSearchActivity() {
   }
 }
 
+function searchActivityStart(now) {
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - 29);
+  return cutoff.setHours(0, 0, 0, 0);
+}
+
 function recordSearchActivity(request, results) {
   const { childDetailsId, ...search } = request;
   const entry = {
     id: crypto.randomUUID(),
     at: Date.now(),
+    actor: POPULAR_TRAVELS_ACCOUNT.username,
     route: activityRoute(request),
     trip: request.trip,
     departure: request.legs[0].date,
@@ -34,10 +41,8 @@ function recordSearchActivity(request, results) {
     search,
   };
   try {
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - 29);
-    cutoff.setHours(0, 0, 0, 0);
-    const recent = readSearchActivity().filter(item => item.at >= cutoff.getTime());
+    const cutoff = searchActivityStart(entry.at);
+    const recent = readSearchActivity().filter(item => item.at >= cutoff);
     sessionStorage.setItem(SEARCH_ACTIVITY_KEY, JSON.stringify([entry, ...recent]));
     return entry.id;
   } catch {

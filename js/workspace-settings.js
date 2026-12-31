@@ -12,6 +12,58 @@
   let permissionScope = "gds";
   let bookingSystem = bookingSystems[0].id;
 
+  function personalActivityCounts(username, now = Date.now()) {
+    const start = searchActivityStart(now);
+    const inPeriod = at => at >= start && at <= now;
+    const counts = { pnrs: 0, tickets: 0, cancelled: 0, flights: 0, calendar: 0 };
+
+    for (const entry of readSearchActivity()) {
+      if (!inPeriod(entry?.at) || (entry.actor ?? POPULAR_TRAVELS_ACCOUNT.username) !== username) continue;
+      if (entry.search?.flexible) counts.calendar++;
+      else counts.flights++;
+    }
+
+    for (const prefix of [BOOKING_REGULAR_PREFIX, BOOKING_PREVIEW_PREFIX]) {
+      // The original workspace stored real interactions for one account. Preview records may be seeded.
+      const legacyActor = prefix === BOOKING_REGULAR_PREFIX ? POPULAR_TRAVELS_ACCOUNT.username : null;
+      for (const record of listBookings(prefix)) {
+        if (inPeriod(record.created) && (record.createdBy ?? legacyActor) === username) counts.pnrs++;
+        const untrackedActor = record.createdBy == null ? legacyActor : null;
+        const events = record.events ?? [];
+        for (const event of events) {
+          if (!inPeriod(event.at) || (event.actor ?? untrackedActor) !== username) continue;
+          if (event.action === "Cancelled") counts.cancelled++;
+          if (event.action === "Ticketed") {
+            counts.tickets += event.ticketCount ?? (record.passengers ?? []).reduce(
+              (total, person) => total + bookingTickets(record, person).length, 0);
+          }
+        }
+      }
+    }
+    return counts;
+  }
+
+  function profileActivityPanel() {
+    const counts = personalActivityCounts(organization.username);
+    const number = new Intl.NumberFormat(flightLocale());
+    const panel = flightElement("section", "", "profile-activity");
+    const heading = flightElement("h2", flightText("My activity"));
+    heading.id = "profile-activity-title";
+    panel.setAttribute("aria-labelledby", heading.id);
+    const context = flightElement("p", flightText("Last 30 days in this tab"), "profile-activity-context");
+    const metrics = flightElement("dl", "", "profile-activity-metrics");
+    for (const [key, label] of [
+      ["pnrs", "Total PNRs"], ["tickets", "Tickets issued"], ["cancelled", "Cancelled"],
+      ["flights", "Flight searches"], ["calendar", "Calendar searches"],
+    ]) {
+      const metric = document.createElement("div");
+      metric.append(flightElement("dt", flightText(label)), flightElement("dd", number.format(counts[key])));
+      metrics.append(metric);
+    }
+    panel.append(heading, context, metrics);
+    return panel;
+  }
+
   // The same permissions as the role editor, shown as plain values so nothing here can be changed.
   function profilePermissionsPanel(role) {
     // The signed-in demo account is a Super Admin, a role that always has full access.
@@ -88,9 +140,15 @@
         const logo = readPreference(WORKSPACE_COMPANY_LOGO_KEY, organization.logo);
         content.replaceChildren(companySettingsPanel(logo, source => workspace.updateOfficeLogo(source)));
       } else {
-        content.replaceChildren(profileSettingsPanel(organization, avatar.cloneNode(), savedWorkspaceProfile()),
-          profilePermissionsPanel(organization.role));
+        const profile = profileSettingsPanel(organization, avatar.cloneNode(), savedWorkspaceProfile());
+        profile.querySelector(".workspace-settings-summary").after(profileActivityPanel());
+        content.replaceChildren(profile, profilePermissionsPanel(organization.role));
       }
     },
   });
+  if (view === "profile") {
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) $(".profile-activity").replaceWith(profileActivityPanel());
+    });
+  }
 })();
