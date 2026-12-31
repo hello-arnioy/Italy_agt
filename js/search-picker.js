@@ -51,6 +51,14 @@ class FlightSearchPicker {
     this.position();
   }
 
+  // Hands the open picker to the next field without closing it.
+  moveTo(anchor) {
+    this.anchor?.setAttribute("aria-expanded", "false");
+    this.anchor = anchor;
+    anchor.setAttribute("aria-expanded", "true");
+    this.position();
+  }
+
   close(restoreFocus = false) {
     if (!this.anchor) return;
     const anchor = this.anchor;
@@ -344,7 +352,7 @@ class FlightSearchPicker {
 
   calendarContent({
     value, start = value, end, min, max, viewDate, openOnToday = false,
-    twoMonths = false, selectReturn = false, onRangeSelect, onSelect,
+    twoMonths = false, selectReturn = false, onRangeStart, onRangeSelect, onSelect,
     rangeStartPrompt = "Select departure date", rangeEndPrompt = "Select return date",
   }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
@@ -411,6 +419,7 @@ class FlightSearchPicker {
       end = "";
       choosingReturn = true;
       active = dateObject(date);
+      onRangeStart?.(date);
       render();
       focusDay();
     }

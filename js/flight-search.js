@@ -77,6 +77,13 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
         start: search.legs[0].date,
         end: search.returnDate,
         min: today,
+        onRangeStart(departure) {
+          search.legs[0].date = departure;
+          syncRoundTripReturn();
+          renderDates();
+          showError();
+          picker.moveTo($("#return-field"));
+        },
         onRangeSelect(departure, returnDate) {
           search.legs[0].date = departure;
           search.returnDate = returnDate;
@@ -324,11 +331,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
           leg[key] = code;
           renderAirports();
           showError();
-          if (from) advanceTo(legSelector("airport", "to", index));
-          else {
-            picker.close();
-            $(legSelector("date", "departure", index)).focus();
-          }
+          advanceTo(from ? legSelector("airport", "to", index) : legSelector("date", "departure", index));
         },
       });
       return;
