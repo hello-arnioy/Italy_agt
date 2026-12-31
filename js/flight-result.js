@@ -1338,7 +1338,7 @@
   modifyButton.addEventListener("click", () => {
     picker.close();
     searchEditor.setSearch(request);
-    modifyTopbar.insertBefore(toolbar, modifyTopbar.querySelector("[data-close]"));
+    modifyTopbar.append(toolbar);
     modifyDialog.append(picker.panel);
     modifyDialog.showModal();
     modifyDialog.scrollTop = 0;

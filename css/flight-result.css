@@ -1126,20 +1126,32 @@
   inset: 0 0 auto;
   width: auto;
   max-width: none;
-  max-height: 100dvh;
+  /* Leaves a strip of the page to tap, which closes the window. */
+  max-height: calc(100dvh - 4rem);
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--paper);
+  background: var(--soft);
   color: var(--ink);
   overscroll-behavior: contain;
 }
-.modify-search-topbar { position: sticky; z-index: 1; top: 0; height: auto; min-height: 4.5rem; background: var(--paper); }
+.modify-search-topbar { position: sticky; z-index: 1; top: 0; height: auto; min-height: 4.5rem; padding-inline: var(--gutter); background: var(--paper); }
 .modify-search-topbar .toolbar { margin-inline-start: auto; }
 #modify-search-dialog #flight-search {
   width: min(68.5rem, calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
   padding-block: 1.6rem 2.5rem;
+}
+#modify-search-dialog .airport-pair { border-inline-end-style: dashed; }
+#modify-search-dialog .search-submit { min-height: 44px; }
+@media (min-width: 1200px) {
+  #modify-search-dialog .search-fields { padding-block: 1.15rem; }
+  #modify-search-dialog .search-field { gap: .55rem; }
+  #modify-search-dialog .search-field strong { font-size: var(--text-xl); }
+  #modify-search-dialog .swap { width: 2.75rem; height: 2.75rem; }
+  #modify-search-dialog .airport-pair { grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr); }
+  #modify-search-dialog .search-actions { grid-template-columns: minmax(0, 1fr) auto auto 13.75rem; column-gap: 2rem; }
+  #modify-search-dialog .search-submit { font-size: var(--text-base); }
 }
 @media (max-width: 800px) {
   .flight-result-page .sidebar { z-index: 3; }

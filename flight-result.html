@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/flight-search.css?v=liquid-checkbox">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=brand-route-trail">
-  <link rel="stylesheet" href="css/flight-result.css?v=select-80">
+  <link rel="stylesheet" href="css/flight-result.css?v=modify-sheet-2">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=expiry-heading-focus">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
@@ -36,7 +36,7 @@
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/progress-button.js?v=book-progress" defer></script>
-  <script src="js/flight-result.js?v=skeleton-handoff" defer></script>
+  <script src="js/flight-result.js?v=modify-sheet" defer></script>
   <script src="js/flight-loading.js?v=brand-route-trail" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
@@ -258,10 +258,11 @@
         </div>
         <dialog id="modify-search-dialog" aria-labelledby="modify-search-title">
           <header class="topbar modify-search-topbar">
-            <h2 id="modify-search-title" tabindex="-1" autofocus data-i18n>Modify search</h2>
-            <button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action">
-              <img class="ink-icon" src="assets/icons/close.svg" alt="">
-            </button>
+            <h2 id="modify-search-title" class="visually-hidden" tabindex="-1" autofocus data-i18n>Modify search</h2>
+            <div class="brand" aria-hidden="true">
+              <img src="assets/icons/brand.svg" alt="">
+              <img src="assets/icons/tagline.svg" alt="">
+            </div>
           </header>
           <form id="flight-search" data-i18n-aria aria-label="Flight search">
             <div class="trip-bar">
