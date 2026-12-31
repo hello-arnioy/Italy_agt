@@ -1,0 +1,31 @@
+.filter-button-theme {
+  --filter-button-border: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --filter-button-active-border: color-mix(in srgb, var(--ink) 34%, var(--paper));
+  --filter-button-active: color-mix(in srgb, var(--ink) 12%, var(--paper));
+}
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  max-width: 100%;
+}
+.filter-buttons button {
+  min-width: 2.75rem;
+  min-height: 40px;
+  padding: .35rem .8rem;
+  border: 1px solid var(--filter-button-border);
+  border-radius: .65rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.filter-buttons button:hover { background: var(--soft); }
+.filter-buttons button[aria-pressed="true"] {
+  border-color: var(--filter-button-active-border);
+  background: var(--filter-button-active);
+}
+.filter-buttons button:focus-visible { outline-offset: -3px; }
+@media (max-width: 550px) {
+  .filter-buttons button { min-height: 44px; }
+}

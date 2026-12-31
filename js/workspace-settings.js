@@ -84,8 +84,8 @@
     panel.setAttribute("aria-labelledby", heading.id);
     const context = flightElement("p", flightText("Activity recorded in this tab."), "profile-activity-context");
     intro.append(heading, context);
-    const controls = flightElement("div", "", "profile-activity-controls");
-    const periods = flightElement("div", "", "profile-activity-periods");
+    const controls = flightElement("div", "", "profile-activity-controls filter-button-theme");
+    const periods = flightElement("div", "", "filter-buttons");
     periods.setAttribute("role", "group");
     periods.setAttribute("aria-label", flightText("Activity period"));
     const periodButtons = new Map();

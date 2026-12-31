@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="css/flight-booking.css?v=profile-menu">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=liquid-checkbox">
-  <link rel="stylesheet" href="css/booking-list.css?v=duplicates">
+  <link rel="stylesheet" href="css/filter-buttons.css">
+  <link rel="stylesheet" href="css/booking-list.css?v=filter-buttons">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=shared-reservations" defer></script>
@@ -87,7 +88,7 @@
                 </div>
               </div>
             </form>
-            <div id="booking-quick-filters" class="booking-quick-filters" role="group" aria-label="Quick filters" data-i18n-aria hidden>
+            <div id="booking-quick-filters" class="booking-quick-filters filter-buttons filter-button-theme" role="group" aria-label="Quick filters" data-i18n-aria hidden>
               <button type="button" data-quick-scope=""><span data-i18n>All bookings</span> <span class="booking-quick-count"></span></button>
               <button type="button" data-quick-scope="deadlines"><span data-i18n>Time Limits Today</span> <span class="booking-quick-count"></span></button>
               <button type="button" data-quick-scope="departures"><span data-i18n>Departures Today</span> <span class="booking-quick-count"></span></button>

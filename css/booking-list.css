@@ -204,17 +204,7 @@
   min-height: 0;
   padding: 0;
 }
-.booking-quick-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
-.booking-quick-filters[hidden] { display: none; }
-.booking-quick-filters button {
-  min-height: 2.25rem;
-  padding: .4rem .9rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  font-size: var(--text-md);
-}
-.booking-quick-filters button:hover { background: var(--selected); }
-.booking-quick-filters button[aria-pressed="true"] { border-color: var(--red); background: var(--red); color: #fff; }
+.booking-quick-filters { margin-top: 1.25rem; }
 .booking-quick-count { font-variant-numeric: tabular-nums; }
 .booking-today { font-weight: 700; }
 .booking-today[data-urgent] { color: var(--accent-text); }
@@ -464,7 +454,7 @@
 @media (max-width: 700px), (min-width: 801px) and (max-width: 900px) {
   .booking-list-heading { margin-bottom: 1.25rem; }
   .booking-list-query input { font-size: var(--text-base); }
-  .booking-quick-filters button { min-height: 44px; padding-inline: .7rem; }
+  .booking-quick-filters button { min-height: 44px; }
   #booking-list-search { --booking-filter-height: 44px; }
   #booking-list-search .booking-list-select { padding-inline: 10px; }
   .booking-filter-option { min-height: 44px; }

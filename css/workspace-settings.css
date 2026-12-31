@@ -42,38 +42,17 @@
 .profile-activity-header h2 { font-size: var(--text-xl); font-weight: 700; }
 .profile-activity-context { margin-block-start: .35rem; color: var(--muted); font-size: var(--text-md); }
 .profile-activity-controls {
-  --activity-button-border: color-mix(in srgb, var(--ink) 20%, var(--paper));
-  --activity-button-active-border: color-mix(in srgb, var(--ink) 34%, var(--paper));
-  --activity-button-active: color-mix(in srgb, var(--ink) 12%, var(--paper));
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
   min-width: 0;
 }
-.profile-activity-periods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  max-width: 100%;
+.profile-activity-range:hover { background: var(--soft); }
+.profile-activity-range[aria-expanded="true"] {
+  border-color: var(--filter-button-active-border);
+  background: var(--filter-button-active);
 }
-.profile-activity-periods button {
-  min-width: 2.75rem;
-  min-height: 40px;
-  padding: .35rem .8rem;
-  border: 1px solid var(--activity-button-border);
-  border-radius: .65rem;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.profile-activity-periods button:hover, .profile-activity-range:hover { background: var(--soft); }
-.profile-activity-periods button[aria-pressed="true"], .profile-activity-range[aria-expanded="true"] {
-  border-color: var(--activity-button-active-border);
-  background: var(--activity-button-active);
-}
-.profile-activity-periods button:focus-visible { outline-offset: -3px; }
-.profile-activity-periods .profile-activity-custom {
+.filter-buttons .profile-activity-custom {
   display: grid;
   place-items: center;
   padding: 0;
@@ -86,7 +65,7 @@
   gap: .65rem;
   min-height: 40px;
   padding: .35rem .7rem;
-  border: 1px solid var(--activity-button-border);
+  border: 1px solid var(--filter-button-border);
   border-radius: .65rem;
   background: var(--paper);
   font-size: var(--text-md);
@@ -133,6 +112,5 @@
 }
 @media (max-width: 550px) {
   .profile-permissions select, .profile-activity-range { min-height: 44px; font-size: var(--text-base); }
-  .profile-activity-periods button { min-height: 44px; }
   .profile-permissions .permission-tabs button { min-height: 44px; }
 }
