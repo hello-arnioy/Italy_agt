@@ -21,18 +21,18 @@
   const exportButton = $("#export-users");
   const headers = [...viewport.querySelectorAll("th:not([data-user-actions])")].map(cell => cell.textContent);
   let status = "";
-  let applied = { query: "", status: "" };
+  let submittedQuery = "";
   let sorting = "ascending";
   let pageSize = 10;
   let page = 1;
   let filtered = [];
 
   function matchingUsers(users) {
-    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = submittedQuery.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base" });
     const direction = sorting === "ascending" ? 1 : -1;
     return users
-      .filter(user => (!applied.status || applied.status === user.status) && terms.every(term =>
+      .filter(user => (!status || status === user.status) && terms.every(term =>
         [user.name, user.username, user.email].some(value => value.toLocaleLowerCase().includes(term))))
       .sort((first, second) => direction * collator.compare(first.name, second.name)
         || collator.compare(first.username, second.username));
@@ -197,7 +197,7 @@
     });
   }
   bindOptions(statusButton, "User status", [["", "User status (all)"], ...statuses.map(value => [value, value])],
-    () => status, value => { status = value; updateStatusButton(); });
+    () => status, value => { status = value; showFirstPage(); });
   bindOptions(sortButton, "Sort users", Object.entries(sorts), () => sorting, value => { sorting = value; showFirstPage(); });
   bindOptions(sizeButton, "Per page", [10, 25, 50, 100].map(value => [value, String(value)]),
     () => pageSize, value => { pageSize = value; showFirstPage(); });
@@ -294,8 +294,7 @@
         return;
       }
       dialog.close();
-      query.value = status = "";
-      applied = { query: "", status: "" };
+      query.value = submittedQuery = status = "";
       page = 1 + Math.floor(matchingUsers(officeUsers()).findIndex(person => person.username === user.username) / pageSize);
       render();
       const name = rows.querySelector(`[data-username="${CSS.escape(user.username)}"] td`);
@@ -310,13 +309,13 @@
 
   $("#user-filters").addEventListener("submit", event => {
     event.preventDefault();
-    applied = { query: query.value, status };
+    submittedQuery = query.value;
     picker.close();
     showFirstPage();
   });
   $("#reset-user-filters").addEventListener("click", () => {
-    query.value = status = "";
-    updateStatusButton();
+    query.value = submittedQuery = status = "";
+    showFirstPage();
     query.focus();
   });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("users.csv",

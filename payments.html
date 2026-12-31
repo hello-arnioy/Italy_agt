@@ -7,19 +7,19 @@
   <meta name="theme-color" content="#ffffff">
   <title>Payments | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=clickable-date-filters">
-  <link rel="stylesheet" href="css/payments.css?v=amount-align-right">
+  <link rel="stylesheet" href="css/flight-search.css?v=independent-table-filters">
+  <link rel="stylesheet" href="css/payments.css?v=independent-table-filters">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
-  <script src="js/search-picker.js?v=clickable-date-filters" defer></script>
+  <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/payment-data.js?v=demo-ready" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/payments.js?v=clickable-date-filters" defer></script>
+  <script src="js/payments.js?v=independent-table-filters" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
@@ -51,26 +51,30 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export CSV</span>
           </button>
         </header>
-        <form id="payment-filters" class="payment-filters" role="search">
-          <label class="payment-search">
-            <img class="ink-icon" src="assets/icons/search.svg" alt="">
-            <span class="visually-hidden" data-i18n>Search payments by office or email</span>
-            <input id="payment-query" type="search" autocomplete="off" placeholder="Search by office or email…">
-          </label>
-          <button id="payment-status" class="payment-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-label="Payment status (all)"></button>
-          <div class="filter-date">
-            <div class="payment-date">
-              <button id="payment-date" class="date-filter-trigger" type="button">Payment Date</button>
-              <button class="clear-payment-date" type="button" aria-label="Clear payment date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+        <form id="payment-filters" class="payment-filters table-search-toolbar" role="search">
+          <div class="table-search-group">
+            <label class="payment-search">
+              <img class="ink-icon" src="assets/icons/search.svg" alt="">
+              <span class="visually-hidden" data-i18n>Search payments by office or email</span>
+              <input id="payment-query" type="search" autocomplete="off" placeholder="Search by office or email…">
+            </label>
+            <button type="submit" class="yellow-action payment-search-submit" data-i18n>Search</button>
+          </div>
+          <div class="table-filter-group">
+            <button id="payment-status" class="payment-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" aria-label="Payment status (all)"></button>
+            <div class="filter-date">
+              <div class="payment-date">
+                <button id="payment-date" class="date-filter-trigger" type="button">Payment Date</button>
+                <button class="clear-payment-date" type="button" aria-label="Clear payment date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+              </div>
+            </div>
+            <div class="filter-date">
+              <div class="payment-date">
+                <button id="receiving-date" class="date-filter-trigger" type="button">Receiving Date</button>
+                <button class="clear-payment-date" type="button" aria-label="Clear receiving date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+              </div>
             </div>
           </div>
-          <div class="filter-date">
-            <div class="payment-date">
-              <button id="receiving-date" class="date-filter-trigger" type="button">Receiving Date</button>
-              <button class="clear-payment-date" type="button" aria-label="Clear receiving date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
-            </div>
-          </div>
-          <button type="submit" class="yellow-action payment-search-submit" data-i18n>Search</button>
         </form>
         <p id="payments-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="payments-table" role="region" aria-label="Payments" data-i18n-aria tabindex="0" hidden>

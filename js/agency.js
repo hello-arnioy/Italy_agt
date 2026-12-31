@@ -26,7 +26,7 @@
   let scope = "gds";
   let allowed = new Set();
   let status = "";
-  let applied = { query: "", status: "", date: "" };
+  let submittedQuery = "";
   let sorting = "ascending";
   let page = 1;
   let size = 10;
@@ -94,10 +94,11 @@
   }
 
   function render() {
-    const search = normalize(applied.query);
+    const search = normalize(submittedQuery);
+    const date = dateFilter.value;
     const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
     filtered = agencyDirectory()
-      .filter(record => (!applied.status || record.status === applied.status) && (!applied.date || record.validity === applied.date))
+      .filter(record => (!status || record.status === status) && (!date || record.validity === date))
       .filter(record => [record.name, record.owner, record.username, record.email].some(value => normalize(value).includes(search)))
       .sort((a, b) => (sorting === "ascending" ? 1 : -1) * collator.compare(a.name, b.name));
     const count = Math.ceil(filtered.length / size);
@@ -124,7 +125,7 @@
     $("#agency-status").textContent = flightText(status || "Agency status (all)");
     $("#catalog-sort").textContent = flightText(sorting === "ascending" ? "Sort by Name (A–Z)" : "Sort by Name (Z–A)");
     $("#catalog-page-size").textContent = size;
-    query.placeholder = flightText("Search by agency or email…");
+    query.placeholder = flightText("Search by office or email…");
     updateScrollHint();
   }
 
@@ -156,17 +157,17 @@
     ["", "Agency status (all)"], ...AGENCY_STATUSES.map(label => [label, label]),
   ], () => status, value => {
     status = value;
-    $("#agency-status").textContent = flightText(status || "Agency status (all)");
+    filter();
   });
   bindOptions($("#catalog-sort"), "Sort by name", [
     ["ascending", "Sort by Name (A–Z)"], ["descending", "Sort by Name (Z–A)"],
   ], () => sorting, value => { sorting = value; filter(); });
   bindOptions($("#catalog-page-size"), "Per page", ["10", "25", "50", "100"].map(value => [value, value]),
     () => size, value => { size = Number(value); filter(); });
-  const dateFilter = picker.dateFilter($("#agency-validity"), $("#clear-agency-validity"), "Validity Date");
+  const dateFilter = picker.dateFilter($("#agency-validity"), $("#clear-agency-validity"), "Validity Date", filter);
 
   function applySearch() {
-    applied = { query: query.value, status, date: dateFilter.value };
+    submittedQuery = query.value;
     filter();
   }
 
@@ -176,9 +177,9 @@
     applySearch();
   });
   $("#reset-catalog-filters").addEventListener("click", () => {
-    query.value = status = "";
+    query.value = submittedQuery = status = "";
     dateFilter.clear();
-    $("#agency-status").textContent = flightText("Agency status (all)");
+    filter();
     query.focus();
   });
   exportButton.addEventListener("click", () => downloadWorkspaceCsv("agencies.csv", [

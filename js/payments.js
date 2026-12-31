@@ -22,10 +22,10 @@
     ["received", "#receiving-date", "Receiving Date"],
   ].map(([key, selector, label]) => {
     const button = $(selector);
-    return { key, control: picker.dateFilter(button, button.nextElementSibling, label) };
+    return { key, control: picker.dateFilter(button, button.nextElementSibling, label, showFirstPage) };
   });
   let status = "";
-  let applied = { query: "", status: "", dates: [] };
+  let submittedQuery = "";
   let sortKey = "paid";
   let sortDirection = "descending";
   let pageSize = PAYMENT_PAGE_SIZES[0];
@@ -136,9 +136,9 @@
   }
 
   function render() {
-    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    filtered = records.filter(record => (!applied.status || record.status === applied.status)
-      && applied.dates.every(({ key, value }) => !value || value === record[key])
+    const terms = submittedQuery.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    filtered = records.filter(record => (!status || record.status === status)
+      && dates.every(({ key, control }) => !control.value || control.value === record[key])
       && terms.every(term => [record.agency, record.office, record.email].some(value => value.toLocaleLowerCase().includes(term))));
     const alternate = sortKey === "paid" ? "received" : "paid";
     const direction = sortDirection === "ascending" ? 1 : -1;
@@ -199,7 +199,7 @@
   bindOptions(statusButton, "Payment status (all)", [["", "Payment status (all)"],
     ...statuses.map(value => [value, value])], () => status, value => {
     status = value;
-    updateFilterControls();
+    showFirstPage();
   });
   bindOptions(sizeButton, "Per page", PAYMENT_PAGE_SIZES.map(value => [value, String(value)]),
     () => pageSize, value => {
@@ -219,18 +219,15 @@
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    applied = {
-      query: query.value, status,
-      dates: dates.map(({ key, control }) => ({ key, value: control.value })),
-    };
+    submittedQuery = query.value;
     picker.close();
     showFirstPage();
   });
   resetButton.addEventListener("click", () => {
     form.reset();
-    status = "";
+    submittedQuery = status = "";
     for (const { control } of dates) control.clear();
-    updateFilterControls();
+    showFirstPage();
     query.focus();
   });
   exportButton.addEventListener("click", () => {

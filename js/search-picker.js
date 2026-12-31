@@ -520,7 +520,7 @@ class FlightSearchPicker {
     return { content, render, focusDay };
   }
 
-  dateFilter(button, clearButton, title) {
+  dateFilter(button, clearButton, title, onChange) {
     const label = FlightSearchPicker.make("span", "");
     button.replaceChildren(label, flightIcon("calendar-month", "ink-icon"));
     button.setAttribute("aria-haspopup", "dialog");
@@ -554,12 +554,14 @@ class FlightSearchPicker {
           value = date;
           translate();
           this.close(true);
+          onChange?.();
         },
       });
     });
     clearButton.addEventListener("click", () => {
       clear();
       button.focus();
+      onChange?.();
     });
     translate();
     return { get value() { return value; }, clear, translate };

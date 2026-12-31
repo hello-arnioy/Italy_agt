@@ -7,19 +7,19 @@
   <meta name="theme-color" content="#ffffff">
   <title>Banners | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=clickable-date-filters">
+  <link rel="stylesheet" href="css/flight-search.css?v=independent-table-filters">
   <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
-  <script src="js/search-picker.js?v=clickable-date-filters" defer></script>
+  <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/banner-catalog.js?v=demo-ready" defer></script>
-  <script src="js/configuration-catalog.js?v=clickable-date-filters" defer></script>
+  <script src="js/configuration-catalog.js?v=independent-table-filters" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
 <body class="catalog-page" data-catalog="banners">
@@ -51,20 +51,24 @@
             <button class="primary action-with-icon" id="catalog-record" type="button" disabled aria-haspopup="dialog" aria-controls="catalog-record-dialog"><img src="assets/icons/add.svg" alt=""><span data-i18n>Add Banner</span></button>
           </div>
         </header>
-        <form id="catalog-filters" class="directory-toolbar" role="search">
-          <label class="user-search">
-            <img class="ink-icon" src="assets/icons/search.svg" alt="">
-            <span class="visually-hidden" data-i18n>Search banners</span>
-            <input id="catalog-query" type="search" autocomplete="off" placeholder="Search by name…">
-          </label>
-          <div class="filter-date">
-            <div class="banner-date-filter">
-              <button id="catalog-expiration" class="date-filter-trigger" type="button">Expire Date</button>
-              <button id="clear-catalog-expiration" class="symbol-action" type="button" aria-label="Clear expiration date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
-            </div>
+        <form id="catalog-filters" class="directory-toolbar table-search-toolbar" role="search">
+          <div class="table-search-group">
+            <label class="user-search">
+              <img class="ink-icon" src="assets/icons/search.svg" alt="">
+              <span class="visually-hidden" data-i18n>Search banners</span>
+              <input id="catalog-query" type="search" autocomplete="off" placeholder="Search by name…">
+            </label>
+            <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
           </div>
-          <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
-          <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+          <div class="table-filter-group">
+            <div class="filter-date">
+              <div class="banner-date-filter">
+                <button id="catalog-expiration" class="date-filter-trigger" type="button">Expire Date</button>
+                <button id="clear-catalog-expiration" class="symbol-action" type="button" aria-label="Clear expiration date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+              </div>
+            </div>
+            <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+          </div>
         </form>
         <p id="catalog-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="catalog-table" role="region" aria-label="Banners" data-i18n-aria tabindex="0" hidden>
