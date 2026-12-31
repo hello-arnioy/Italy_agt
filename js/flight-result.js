@@ -67,7 +67,6 @@
   window.addEventListener("scroll", hideBaggagePopup, true);
   window.addEventListener("resize", hideBaggagePopup);
   const supportedAirlines = Object.keys(AIRLINES);
-  let resultAirlines = new Set();
   const providedExpiry = Number(new URLSearchParams(location.search).get("expires"));
   let expiry;
   const expiryDialog = mountOfferExpiryDialog({
@@ -435,10 +434,8 @@
     const mobileToggle = $("#toggle-result-filters");
     mobileToggle.textContent = flightText(mobileToggle.getAttribute("aria-expanded") === "true" ? "Hide filters" : "Show filters");
     const query = FlightSearchPicker.searchText($("#find-airline").value);
-    const availableAirlines = supportedAirlines.filter(code => resultAirlines.has(code));
-    const selectedAirlines = supportedAirlines.filter(code => request.airlines.includes(code));
-    const ordered = [...new Set([...availableAirlines, ...selectedAirlines, ...supportedAirlines])];
-    const pool = query || browsing ? ordered : ordered.slice(0, 3);
+    // Rows keep one order; the short list also shows any selected airline further down.
+    const pool = supportedAirlines.filter((code, index) => query || browsing || index < 3 || request.airlines.includes(code));
     const list = $("#result-airlines");
     list.replaceChildren();
     for (const code of pool) {
@@ -457,7 +454,7 @@
         request.airlines = [...filtered];
         setSearchUrl();
         render();
-        $(`input[value="${code}"]`, list)?.focus({ preventScroll: true });
+        ($(`input[value="${code}"]`, list) || $("#browse-airlines")).focus({ preventScroll: true });
       });
       row.append(logo(code), flightElement("span", name), checkbox);
       list.append(row);
@@ -1201,7 +1198,6 @@
   function renderList() {
     hideBaggagePopup();
     const matches = sortMatches(visibleMatches(request));
-    resultAirlines = new Set(matches.map(match => match.code));
     renderFilters();
     $("#result-count").textContent = flightText(matches.length === 1 ? "{count} Available Flight" : "{count} Available Flights", { count: matches.length });
     const list = $("#flight-list");
