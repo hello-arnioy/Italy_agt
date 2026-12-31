@@ -526,7 +526,7 @@
 .price-accent {
   max-width: 100%;
   color: var(--accent-text);
-  font-size: clamp(1.55rem, 3.7cqi, 2.4rem);
+  font-size: 20px;
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
