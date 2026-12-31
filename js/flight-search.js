@@ -30,7 +30,7 @@ function upcomingFlightSearch(item) {
 
 function newFlightSearchDraft() {
   const draft = structuredClone(DEFAULT_SEARCH);
-  draft.legs = [{ from: "FCO", to: "DAC", date: flightTomorrow() }];
+  draft.legs = [{ from: "FCO", to: "DAC", date: flightToday() }];
   draft.returnDate = "";
   draft.flexible = false;
   draft.travelers.adults = 1;
@@ -73,6 +73,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
         title: flightText("Select travel dates"),
         twoMonths: true,
         selectReturn: returning,
+        showRangePrompt: false,
         value: returning ? search.returnDate : search.legs[0].date,
         start: search.legs[0].date,
         end: search.returnDate,
@@ -228,7 +229,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
     const departure = search.legs[0].date;
     if (search.trip !== "round" || (!automaticReturn && search.returnDate >= departure)) return;
     const date = localDate(departure);
-    date.setDate(date.getDate() + 7);
+    date.setDate(date.getDate() + 5);
     search.returnDate = FlightSearchPicker.dateKey(date);
     automaticReturn = true;
   }

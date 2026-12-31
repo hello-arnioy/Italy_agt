@@ -353,12 +353,13 @@ class FlightSearchPicker {
   calendarContent({
     value, start = value, end, min, max, viewDate, openOnToday = false,
     twoMonths = false, selectReturn = false, onRangeStart, onRangeSelect, onSelect,
-    rangeStartPrompt = "Select departure date", rangeEndPrompt = "Select return date",
+    rangeStartPrompt = "Select departure date", rangeEndPrompt = "Select return date", showRangePrompt = true,
   }) {
     const { make, button, dateKey, dateObject } = FlightSearchPicker;
     const content = make("div", "", "calendar-picker");
     content.classList.toggle("calendar-two-months", twoMonths);
     const rangePrompt = make("p", "", "calendar-range-prompt");
+    rangePrompt.classList.toggle("visually-hidden", !showRangePrompt);
     rangePrompt.setAttribute("role", "status");
     const navigation = make("div", "", "calendar-navigation");
     const months = make("div", "", "calendar-months");
