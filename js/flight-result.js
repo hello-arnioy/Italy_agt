@@ -1440,6 +1440,18 @@
     setInterval(renderTimer, 1000);
   }
 
+  // The placeholders fade into the real results in place, instead of being swapped in one frame.
+  function handOffPlaceholders() {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      revealResults();
+      return;
+    }
+    root.classList.add("is-handing-off");
+    const transition = document.startViewTransition(revealResults);
+    transition.ready.catch(() => {}); // The results still appear if the browser skips the animation.
+    transition.finished.finally(() => root.classList.remove("is-handing-off"));
+  }
+
   if (searching) {
     const placeholders = $(".result-loading-cards");
     const card = placeholders.firstElementChild;
@@ -1482,7 +1494,7 @@
     window.addEventListener("resize", fillLoadingPlaceholders);
     document.addEventListener("flight-search-animation-end", () => {
       window.removeEventListener("resize", fillLoadingPlaceholders);
-      revealResults();
+      handOffPlaceholders();
     }, { once: true });
   } else {
     revealResults();

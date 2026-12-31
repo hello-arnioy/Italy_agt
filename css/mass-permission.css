@@ -324,13 +324,12 @@ main.mass-permission {
     height: 13px;
     border-radius: 50%;
     background: white;
-    transition: transform 0.15s;
   }
   .switch[aria-checked="true"] span {
     background: var(--red);
   }
   .switch[aria-checked="true"] span:after {
-    transform: translateX(13px);
+    left: 16px;
   }
   .status {
     color: var(--muted);

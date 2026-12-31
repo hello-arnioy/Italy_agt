@@ -97,6 +97,18 @@
 .result-loading-card > span { width: 26%; }
 .result-loading-card > div span { width: 24%; height: 1.5rem; }
 @keyframes result-placeholder-pulse { to { opacity: .52; } }
+.is-handing-off .result-heading { view-transition-name: result-heading; }
+.is-handing-off :is(.result-loading-filters, .result-filters) { view-transition-name: result-filters; }
+.is-handing-off :is(.result-loading-list, .result-list) { view-transition-name: result-list; }
+.is-handing-off::view-transition-group(*) { animation: none; }
+.is-handing-off::view-transition-old(*) { animation: result-handoff-out .3s ease-out both; }
+.is-handing-off::view-transition-new(*) { animation: result-handoff-in .45s ease-out both; }
+.is-handing-off::view-transition-new(result-list) { animation-name: result-handoff-in, result-handoff-rise; }
+.is-handing-off::view-transition-old(root), .is-handing-off::view-transition-new(root) { animation: none; }
+.is-handing-off::view-transition-old(root) { display: none; }
+@keyframes result-handoff-out { to { opacity: 0; } }
+@keyframes result-handoff-in { from { opacity: 0; } }
+@keyframes result-handoff-rise { from { translate: 0 .75rem; } }
 @media (prefers-reduced-motion: reduce) {
   .result-loading span:where(:not(.loading-map *)) { animation: none; }
 }
@@ -890,6 +902,7 @@
   margin: 0;
   background: var(--line);
   cursor: pointer;
+  transition: background-color .2s;
 }
 .filter-switch::before {
   position: absolute;

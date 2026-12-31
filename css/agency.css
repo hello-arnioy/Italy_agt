@@ -90,7 +90,7 @@
   background: white;
 }
 .agency-permission-row input:checked { background: var(--red); }
-.agency-permission-row input:checked::before { transform: translateX(13px); }
+.agency-permission-row input:checked::before { margin-inline-start: 16px; }
 #agency-setup-error:not(:empty) { margin-top: 1rem; color: var(--red); }
 @media (max-width: 550px) {
   .agency-page #catalog-filters { grid-template-columns: minmax(0, 1fr); }

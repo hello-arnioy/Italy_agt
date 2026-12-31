@@ -577,6 +577,7 @@ img { display: block; max-width: 100%; }
   background: var(--muted);
   cursor: pointer;
   flex: none;
+  transition: background-color .2s;
 }
 .permission-switch::before { content: ""; width: .92rem; height: .92rem; border-radius: 50%; background: #fff; }
 .permission-switch:checked { justify-items: end; background: var(--red); }

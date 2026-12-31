@@ -90,6 +90,7 @@
   height: 24px;
   border-radius: 12px;
   background: var(--muted);
+  transition: background-color .2s;
 }
 .passport-toggle::after {
   content: "";
