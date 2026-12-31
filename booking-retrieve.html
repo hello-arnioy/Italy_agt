@@ -7,22 +7,22 @@
   <meta name="theme-color" content="#ffffff">
   <title>Retrieve | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=clickable-date-filters">
+  <link rel="stylesheet" href="css/flight-search.css?v=grouped-table-search">
   <link rel="stylesheet" href="css/flight-booking.css?v=profile-menu">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/booking-retrieve.css?v=contact-name">
-  <link rel="stylesheet" href="css/booking-list.css?v=today-filters">
+  <link rel="stylesheet" href="css/booking-list.css?v=independent-table-filters">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
-  <script src="js/search-picker.js?v=clickable-date-filters" defer></script>
+  <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/dashboard-sample.js?v=booked-fare-rules" defer></script>
-  <script src="js/booking-list.js?v=clickable-date-filters" defer></script>
+  <script src="js/booking-list.js?v=independent-table-filters" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
   <script src="js/booking-retrieve.js?v=personal-activity" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
@@ -66,21 +66,25 @@
             <div id="booking-dashboard-filter" class="booking-dashboard-filter" hidden>
               <button type="button" id="clear-booking-dashboard-filter"></button>
             </div>
-            <form id="booking-list-search" role="search">
-              <label class="booking-list-query">
-                <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                <span class="visually-hidden" data-i18n>Search bookings</span>
-                <input id="booking-query" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search PNR, email, ticket number, or mobile number…">
-              </label>
-              <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
-              <div class="filter-date">
-                <div class="booking-date-filter">
-                  <button id="booking-date" class="date-filter-trigger" type="button">Booking Date</button>
-                  <button id="clear-booking-date" type="button" aria-label="Clear booking date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+            <form id="booking-list-search" class="table-search-toolbar" role="search">
+              <div class="table-search-group">
+                <label class="booking-list-query">
+                  <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                  <span class="visually-hidden" data-i18n>Search bookings</span>
+                  <input id="booking-query" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search PNR, email, ticket number, or mobile number…">
+                </label>
+                <button type="submit" class="yellow-action booking-list-search-submit" data-i18n>Search</button>
+              </div>
+              <div class="table-filter-group">
+                <button id="booking-status-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+                <button id="booking-gds-filter" class="booking-list-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
+                <div class="filter-date">
+                  <div class="booking-date-filter">
+                    <button id="booking-date" class="date-filter-trigger" type="button">Booking Date</button>
+                    <button id="clear-booking-date" type="button" aria-label="Clear booking date" data-i18n-aria hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+                  </div>
                 </div>
               </div>
-              <button type="submit" class="yellow-action booking-list-search-submit" data-i18n>Search</button>
             </form>
             <div id="booking-quick-filters" class="booking-quick-filters" role="group" aria-label="Quick filters" data-i18n-aria hidden>
               <button type="button" data-quick-scope=""><span data-i18n>All bookings</span> <span class="booking-quick-count"></span></button>

@@ -45,8 +45,8 @@ function setupBookingList(unavailable, picker, duplicates) {
   const reset = $("#reset-booking-search");
   const exportButton = $("#export-booking-list");
   const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
-  let applied = { query: query.value, scope, date: "", statuses: new Set(), systems: new Set() };
-  const dateControl = picker.dateFilter($("#booking-date"), $("#clear-booking-date"), "Booking Date");
+  let submittedQuery = query.value;
+  const dateControl = picker.dateFilter($("#booking-date"), $("#clear-booking-date"), "Booking Date", showFirstPage);
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
   const sortFields = {
     created: record => record.created,
@@ -115,7 +115,7 @@ function setupBookingList(unavailable, picker, duplicates) {
           else if (check.checked) filter.selected.add(value);
           else filter.selected.delete(value);
           sync();
-          updateFilterLabels();
+          showFirstPage();
           picker.position();
         });
         return { check, value };
@@ -290,24 +290,24 @@ function setupBookingList(unavailable, picker, duplicates) {
     const bookings = (duplicates ? findDuplicateBookings(records) : records).map(summarize);
     updateFilterLabels();
 
-    const terms = applied.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = submittedQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const compact = value => value.replace(/[^\p{L}\p{N}]/gu, "");
     const today = bookingCalendarDay(Date.now());
 
     const matching = bookings.filter(booking =>
-      (!applied.date || isoDate(booking.record.created) === applied.date) &&
-      (!applied.statuses.size || applied.statuses.has(booking.record.status)) &&
-      (!applied.systems.size || applied.systems.has(booking.gds)) &&
+      (!dateControl.value || isoDate(booking.record.created) === dateControl.value) &&
+      (!filters.status.selected.size || filters.status.selected.has(booking.record.status)) &&
+      (!filters.gds.selected.size || filters.gds.selected.has(booking.gds)) &&
       terms.every(term => booking.fields.some(field =>
         field.includes(term) || (compact(term) && compact(field).includes(compact(term))))));
     const inScope = value => matching.filter(booking => matchesDashboardFilter(booking.record, value, today));
     quickFilters.hidden = !bookings.length;
     for (const button of quickButtons) {
       const { quickScope } = button.dataset;
-      button.setAttribute("aria-pressed", String(quickScope === applied.scope));
+      button.setAttribute("aria-pressed", String(quickScope === scope));
       button.querySelector(".booking-quick-count").textContent = `(${inScope(quickScope).length})`;
     }
-    const filtered = inScope(applied.scope);
+    const filtered = inScope(scope);
     filtered.sort((a, b) => {
       const read = sortFields[sort];
       const first = read(a.record);
@@ -366,9 +366,8 @@ function setupBookingList(unavailable, picker, duplicates) {
   }
 
   function applyScope(value) {
-    const wasQuick = Object.hasOwn(quickSorts, applied.scope);
+    const wasQuick = Object.hasOwn(quickSorts, scope);
     scope = value;
-    applied = { ...applied, scope };
     if (quickSorts[scope]) {
       sort = quickSorts[scope];
       direction = "ascending";
@@ -388,17 +387,13 @@ function setupBookingList(unavailable, picker, duplicates) {
     button.addEventListener("click", () => {
       const { quickScope } = button.dataset;
       picker.close();
-      applyScope(quickScope === applied.scope ? "" : quickScope);
+      applyScope(quickScope === scope ? "" : quickScope);
     });
   }
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    applied = {
-      query: query.value, scope, date: dateControl.value,
-      statuses: new Set(filters.status.selected),
-      systems: new Set(filters.gds.selected),
-    };
+    submittedQuery = query.value;
     picker.close();
     showFirstPage();
   });
@@ -467,7 +462,7 @@ function setupBookingList(unavailable, picker, duplicates) {
       if (filter.selected) filter.selected.clear();
       else if (filter.all) filter.value = "";
     }
-    applied = { query: "", scope: applied.scope, date: "", statuses: new Set(), systems: new Set() };
+    submittedQuery = query.value = "";
     applyScope("");
     query.focus();
   });

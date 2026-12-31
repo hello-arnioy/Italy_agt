@@ -225,10 +225,7 @@
   .payment-search input { font-size: var(--text-base); }
 }
 
-.ledger-filters {
-  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.35fr) minmax(0, .7fr);
-  align-items: stretch;
-}
+.table-filter-group > .ledger-date-range { flex-basis: min(100%, 20rem); }
 .ledger-date-range {
   display: flex;
   min-width: 0;
@@ -322,8 +319,4 @@
   }
   .ledger-transaction-amounts { text-align: end; font-variant-numeric: tabular-nums; }
   .ledger-mobile-transaction:not([data-type="ticket-charge"]) .ledger-transaction-amounts strong { color: var(--status-positive-ink); }
-}
-@media (max-width: 1050px) {
-  .ledger-filters { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
-  .ledger-filters .payment-search { grid-column: 1 / -1; }
 }

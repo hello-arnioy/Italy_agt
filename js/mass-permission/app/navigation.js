@@ -7,7 +7,6 @@ function changeView(newCat, newGroup, newView) {
   selected.clear();
   currentAccessFilter = "all";
   $("peopleFilter").value = "all";
-  appliedAudience.people = appliedAudience.access = "all";
   $("permissionSearch").value = "";
   lastSaved = false;
   render();

@@ -191,14 +191,13 @@ main.mass-permission {
   .permission-results { min-width: 0; container-type: inline-size; }
   #permission-filters .user-select span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @container (max-width: 820px) {
-    #permission-filters {
-      --sort-spacing: 0px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    #permission-filters .user-search { grid-column: 1 / -1; }
+    #permission-filters.table-search-toolbar { flex-wrap: wrap; gap: 8px; }
+    #permission-filters :is(.table-search-group, .table-filter-group) { flex: 1 1 100%; }
+    #permission-filters .table-filter-group > button { flex: 1; }
   }
   @container (max-width: 390px) {
-    #permission-filters { grid-template-columns: minmax(0, 1fr); }
+    #permission-filters .table-filter-group { flex-wrap: wrap; }
+    #permission-filters .table-filter-group > button { flex: 1 1 min(100%, 9.5rem); }
   }
   #permission-table { scrollbar-width: thin; }
   #permission-table table { table-layout: fixed; }

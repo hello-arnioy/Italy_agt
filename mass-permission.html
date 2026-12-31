@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#ffffff">
   <title>Mass Permission | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/flight-search.css?v=grouped-table-search">
   <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/mass-permission.css?v=directory-toolbar">
+  <link rel="stylesheet" href="css/mass-permission.css?v=independent-table-filters">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
@@ -28,7 +28,7 @@
   <script src="js/mass-permission/data/permission-items.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/data/people.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/app/state.js?v=directory-search" defer></script>
+  <script src="js/mass-permission/app/state.js?v=independent-table-filters" defer></script>
   <script src="js/mass-permission/ui/render.js?v=directory-search" defer></script>
   <script src="js/mass-permission/ui/dialogs.js?v=popup-pattern" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js?v=demo-ready" defer></script>
@@ -36,8 +36,8 @@
   <script src="js/mass-permission/ui/dependency-repair.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/help.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/app/navigation.js?v=directory-search" defer></script>
-  <script src="js/mass-permission/app/events.js?v=directory-search" defer></script>
+  <script src="js/mass-permission/app/navigation.js?v=independent-table-filters" defer></script>
+  <script src="js/mass-permission/app/events.js?v=independent-table-filters" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
@@ -94,33 +94,37 @@
               <p id="description">Manage each person’s booking and fare access.</p>
             </header>
             <section class="permission-results" data-i18n-aria aria-label="People permissions">
-              <form id="permission-filters" class="directory-toolbar directory-toolbar--two-filters" role="search">
-                <label class="user-search">
-                  <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                  <span class="visually-hidden" data-i18n>Search people or offices</span>
-                  <input id="peopleSearch" type="search" autocomplete="off" data-i18n-placeholder placeholder="Search people or offices…">
-                </label>
-                <button id="permission-people-filter" class="user-select" type="button" data-permission-select="peopleFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter people"><span>Everyone</span></button>
-                <select id="peopleFilter" hidden>
-                  <option value="all" data-i18n>Everyone</option>
-                  <option value="edited" data-i18n>Edited people</option>
-                  <option value="attention" data-i18n>Needs attention</option>
-                  <optgroup label="Office">
-                    <option value="office" data-i18n>My office</option>
-                    <option value="company" data-i18n>Company offices</option>
-                    <option value="agency" data-i18n>Agency offices</option>
-                  </optgroup>
-                </select>
-                <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
-                <select id="accessFilter" hidden></select>
-                <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
-                <button id="permission-sort" class="user-select" type="button" data-permission-select="sort" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Sort people"><span>Sort by Name (A–Z)</span></button>
-                <select id="sort" hidden>
-                  <option value="az" data-i18n>Sort by Name (A–Z)</option>
-                  <option value="za" data-i18n>Sort by Name (Z–A)</option>
-                  <option value="office" data-i18n>Sort by office</option>
-                  <option value="attention" data-i18n>Needs attention first</option>
-                </select>
+              <form id="permission-filters" class="directory-toolbar directory-toolbar--two-filters table-search-toolbar" role="search">
+                <div class="table-search-group">
+                  <label class="user-search">
+                    <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                    <span class="visually-hidden" data-i18n>Search people or offices</span>
+                    <input id="peopleSearch" type="search" autocomplete="off" data-i18n-placeholder placeholder="Search people or offices…">
+                  </label>
+                  <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
+                </div>
+                <div class="table-filter-group">
+                  <button id="permission-people-filter" class="user-select" type="button" data-permission-select="peopleFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter people"><span>Everyone</span></button>
+                  <select id="peopleFilter" hidden>
+                    <option value="all" data-i18n>Everyone</option>
+                    <option value="edited" data-i18n>Edited people</option>
+                    <option value="attention" data-i18n>Needs attention</option>
+                    <optgroup label="Office">
+                      <option value="office" data-i18n>My office</option>
+                      <option value="company" data-i18n>Company offices</option>
+                      <option value="agency" data-i18n>Agency offices</option>
+                    </optgroup>
+                  </select>
+                  <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
+                  <select id="accessFilter" hidden></select>
+                  <button id="permission-sort" class="user-select" type="button" data-permission-select="sort" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Sort people"><span>Sort by Name (A–Z)</span></button>
+                  <select id="sort" hidden>
+                    <option value="az" data-i18n>Sort by Name (A–Z)</option>
+                    <option value="za" data-i18n>Sort by Name (Z–A)</option>
+                    <option value="office" data-i18n>Sort by office</option>
+                    <option value="attention" data-i18n>Needs attention first</option>
+                  </select>
+                </div>
               </form>
               <div class="bulkbar" id="bulkbar" hidden>
                 <b id="selectionCount"></b>

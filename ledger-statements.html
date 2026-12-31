@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>Ledger and statements | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/payments.css?v=ledger-search-toolbar">
+  <link rel="stylesheet" href="css/flight-search.css?v=grouped-table-search">
+  <link rel="stylesheet" href="css/payments.css?v=grouped-table-search">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
@@ -19,7 +19,7 @@
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/payment-data.js?v=demo-ready" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/ledger-statements.js?v=segment-tickets" defer></script>
+  <script src="js/ledger-statements.js?v=independent-table-filters" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
@@ -51,21 +51,25 @@
             <img class="ink-icon" src="assets/icons/download.svg" alt=""><span data-i18n>Export statement</span>
           </button>
         </header>
-        <form id="ledger-filters" class="payment-filters ledger-filters" role="search">
-          <label class="payment-search">
-            <img class="ink-icon" src="assets/icons/search.svg" alt="">
-            <span class="visually-hidden" data-i18n>Search transactions</span>
-            <input id="ledger-query" type="search" autocomplete="off" placeholder="Search transactions">
-          </label>
-          <div class="ledger-date-range">
-            <button id="ledger-range" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
-              <span id="ledger-range-label"></span><img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
-            </button>
-            <button id="clear-ledger-range" type="button" class="symbol-action" aria-label="Clear date range" data-i18n-aria hidden>
-              <img class="ink-icon" src="assets/icons/close.svg" alt="">
-            </button>
+        <form id="ledger-filters" class="payment-filters table-search-toolbar" role="search">
+          <div class="table-search-group">
+            <label class="payment-search">
+              <img class="ink-icon" src="assets/icons/search.svg" alt="">
+              <span class="visually-hidden" data-i18n>Search transactions</span>
+              <input id="ledger-query" type="search" autocomplete="off" placeholder="Search transactions">
+            </label>
+            <button type="submit" class="yellow-action payment-search-submit" data-i18n>Search</button>
           </div>
-          <button type="submit" class="yellow-action payment-search-submit" data-i18n>Search</button>
+          <div class="table-filter-group">
+            <div class="ledger-date-range">
+              <button id="ledger-range" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">
+                <span id="ledger-range-label"></span><img class="ink-icon" src="assets/icons/calendar-month.svg" alt="">
+              </button>
+              <button id="clear-ledger-range" type="button" class="symbol-action" aria-label="Clear date range" data-i18n-aria hidden>
+                <img class="ink-icon" src="assets/icons/close.svg" alt="">
+              </button>
+            </div>
+          </div>
         </form>
         <p id="ledger-table-hint" data-i18n hidden>Scroll horizontally to see all columns.</p>
         <div id="ledger-table" role="region" aria-label="Transaction history" data-i18n-aria tabindex="0" hidden>

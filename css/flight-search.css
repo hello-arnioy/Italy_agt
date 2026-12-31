@@ -512,7 +512,7 @@ h2 { font-size: var(--text-xl); font-weight: 600; }
 }
 .date-field-error:empty { position: absolute; }
 .filter-date { min-width: 0; }
-:is(.directory-toolbar, .payment-filters).table-search-toolbar {
+:is(.directory-toolbar, .payment-filters, #booking-list-search).table-search-toolbar {
   display: flex;
   align-items: flex-start;
   gap: 1.5rem;
@@ -527,9 +527,9 @@ h2 { font-size: var(--text-xl); font-weight: 600; }
 .table-search-group button { flex: 0 0 clamp(5rem, 30%, 7.5rem); }
 .table-filter-group { flex: 1; justify-content: flex-end; }
 .table-filter-group > * { flex: 0 1 12.5rem; min-width: 0; }
-.table-search-toolbar .table-filter-group :is(#user-sort, #catalog-sort) { margin-inline-start: 0; }
+.table-search-toolbar .table-filter-group :is(#user-sort, #catalog-sort, #permission-sort) { margin-inline-start: 0; }
 @media (max-width: 1150px) {
-  :is(.directory-toolbar, .payment-filters).table-search-toolbar { flex-wrap: wrap; gap: 8px; }
+  :is(.directory-toolbar, .payment-filters, #booking-list-search).table-search-toolbar { flex-wrap: wrap; gap: 8px; }
   .table-search-group, .table-filter-group { flex: 1 1 100%; }
   .table-filter-group > * { flex: 1; }
 }

@@ -46,11 +46,7 @@ function applyPermissionFilters() {
 
 $("permission-filters").addEventListener("submit", (event) => {
   event.preventDefault();
-  appliedAudience = {
-    query: $("peopleSearch").value.trim().toLowerCase(),
-    people: $("peopleFilter").value,
-    access: currentAccessFilter,
-  };
+  submittedPeopleQuery = $("peopleSearch").value.trim().toLowerCase();
   massPermissionPicker.close();
   applyPermissionFilters();
 });
@@ -60,10 +56,10 @@ $("permissionSearch").oninput = renderMenu;
 for (const id of ["sort", "perPage"])
   $(id).onchange = applyPermissionFilters;
 
-$("peopleFilter").onchange = updatePermissionFilterLabels;
+$("peopleFilter").onchange = applyPermissionFilters;
 $("accessFilter").onchange = () => {
   currentAccessFilter = $("accessFilter").value;
-  updatePermissionFilterLabels();
+  applyPermissionFilters();
 };
 
 $("system").onchange = () => changeView(cat, $("system").value);
@@ -92,10 +88,10 @@ $("modal").addEventListener("click", (e) => {
 });
 
 $("clearFilters").onclick = () => {
-  $("peopleSearch").value = "";
+  submittedPeopleQuery = $("peopleSearch").value = "";
   $("peopleFilter").value = "all";
   currentAccessFilter = $("accessFilter").value = "all";
-  updatePermissionFilterLabels();
+  applyPermissionFilters();
   $("peopleSearch").focus();
 };
 

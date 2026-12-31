@@ -86,7 +86,7 @@
   let pageSize = PAYMENT_PAGE_SIZES[0];
   let startDate = "";
   let endDate = "";
-  let applied = { query: query.value, start: "", end: "" };
+  let submittedQuery = query.value;
   let money;
 
   function updateScrollHint() {
@@ -182,9 +182,9 @@
 
   function render() {
     query.placeholder = flightText("Search transactions");
-    const terms = applied.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = submittedQuery.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const period = records.filter(record =>
-      record.date >= applied.start && (!applied.end || record.date <= applied.end));
+      record.date >= startDate && (!endDate || record.date <= endDate));
     filtered = period.filter(record => {
       const searchable = [record.reference, record.bank, record.depositor, ...ticketFields(record),
         flightText(record.indicator), flightText(record.description)].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -221,7 +221,7 @@
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    applied = { query: query.value, start: startDate, end: endDate };
+    submittedQuery = query.value;
     picker.close();
     showFirstPage();
   });
@@ -239,14 +239,14 @@
         startDate = from;
         endDate = to;
         picker.close(true);
-        updateRangeLabel();
+        showFirstPage();
       },
     });
   });
   clearRange.addEventListener("click", () => {
     if (picker.anchor === rangeButton) picker.close();
     startDate = endDate = "";
-    updateRangeLabel();
+    showFirstPage();
     rangeButton.focus({ preventScroll: true });
   });
   sizeButton.addEventListener("click", () => {
