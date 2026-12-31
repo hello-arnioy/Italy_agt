@@ -509,8 +509,8 @@ function recentFlightSearchCard(item, { restoreSearch, targetPage = "flight-sear
 
   const first = item.legs[0];
   const last = item.legs.at(-1);
-  const end = item.displayEnd || (item.trip === "round" ? item.returnDate : item.trip === "multi" ? last.date : "");
-  const mode = item.trip === "round" ? "round-trip" : "one-way";
+  const multiCity = item.trip === "multi";
+  const end = item.displayEnd || (item.trip === "round" ? item.returnDate : multiCity ? last.date : "");
   const card = flightElement(restoreSearch ? "button" : "a", "", "history-card");
   if (restoreSearch) {
     card.type = "button";
@@ -518,13 +518,20 @@ function recentFlightSearchCard(item, { restoreSearch, targetPage = "flight-sear
   } else {
     card.href = flightSearchUrl(targetPage, upcomingFlightSearch(item));
   }
-  const route = flightElement("span", first.from, "history-route");
-  route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
+  const route = flightElement("span", "", "history-route");
+  if (multiCity) {
+    route.classList.add("history-route-multi");
+    route.append(...item.legs.map(({ from, to }) => flightElement("span", `${from} → ${to}`)));
+  } else {
+    const mode = item.trip === "round" ? "round-trip" : "one-way";
+    route.textContent = first.from;
+    route.append(flightIcon(mode, "ink-icon"), document.createTextNode(last.to));
+  }
   const dates = end ? `${historyDate(first.date)} – ${historyDate(end)}` : historyDate(first.date);
   const count = travelerCount(item.travelers);
   const travelers = flightText(count === 1 ? "{count} Traveler" : "{count} Travelers", { count });
   card.append(
-    flightElement("strong", flightText(AIRPORTS[last.to][0])),
+    flightElement("strong", flightText(multiCity ? "Multi-city" : AIRPORTS[last.to][0])),
     flightIcon("open", "open-icon ink-icon"),
     route,
     flightElement("small", `${dates} · ${travelers.toLowerCase()}`),
@@ -570,6 +577,7 @@ function mountRecentFlightSearches(section, restoreSearch) {
     initialSearch,
     onSubmit(request) {
       saveFlightHistory(request);
+      renderHistory();
       location.assign(flightSearchUrl("flight-loading.html", request));
     },
   });
