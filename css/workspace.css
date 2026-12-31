@@ -351,9 +351,11 @@ img { display: block; max-width: 100%; }
 .nav-submenu {
   display: grid;
   gap: var(--nav-row-gap);
-  margin: var(--nav-row-gap) 0 0;
-  margin-inline-start: calc(var(--nav-icon-size) + var(--nav-label-gap));
+  margin: var(--nav-row-gap) 0 .5rem;
   padding: 0;
+  padding-inline-start: calc(var(--nav-icon-size) + var(--nav-label-gap));
+  padding-block-end: .5rem;
+  border-block-end: 1px solid var(--faint-line);
   list-style: none;
 }
 .navigation button.nav-submenu-trigger { border-radius: 0; }
