@@ -8,15 +8,12 @@
 .search-control-page .user-status { white-space: nowrap; }
 .search-control-page .user-status[data-status="Graced"] { color: var(--status-pending-ink); background: var(--status-pending-bg); }
 .search-control-page .user-status[data-status="Blocked"] { color: var(--status-negative-ink); background: var(--status-negative-bg); }
-.office-pagination, #office-page-jump { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-#office-page-jump input, #office-editor input {
+#office-editor input {
   min-height: 2.25rem;
   border: 1px solid var(--line);
   background: var(--paper);
   padding: .35rem .5rem;
 }
-#office-page-jump input { width: 4rem; }
-#office-page-jump .user-outline { min-height: 2.25rem; padding-inline: .6rem; }
 #search-control-feedback:not(:empty) { margin-top: .75rem; color: var(--muted); }
 #office-dialog-name { font-weight: 700; margin-bottom: 1rem; }
 #office-details { display: grid; gap: .55rem; }
@@ -31,6 +28,5 @@
 .office-edit-note { color: var(--muted); font-size: var(--text-sm); }
 #office-edit-error { color: var(--accent-text); }
 @media (max-width: 700px) {
-  .office-pagination { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
   .search-control-page .catalog-row-action { width: 44px; height: 44px; }
 }

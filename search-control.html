@@ -11,18 +11,18 @@
   <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=search-control-actions" defer></script>
+  <script src="js/flight-language.js?v=search-control-sort" defer></script>
   <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=search-control" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
-  <link rel="stylesheet" href="css/search-control.css?v=toolbar-actions">
+  <link rel="stylesheet" href="css/search-control.css?v=sort-pagination">
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/agency-permission-policy.js?agency-header" defer></script>
   <script src="js/demo-users.js?popular-travels-team" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/search-control.js?v=toolbar-actions" defer></script>
+  <script src="js/search-control.js?v=sort-pagination" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
 <body class="catalog-page search-control-page">
@@ -63,6 +63,8 @@
           <div class="table-filter-group">
             <button id="office-status-filter" class="user-select" type="button" aria-haspopup="dialog"
               aria-controls="search-picker" aria-expanded="false"></button>
+            <button id="catalog-sort" class="user-select" type="button" aria-haspopup="dialog"
+              aria-controls="search-picker" aria-expanded="false"></button>
           </div>
         </form>
         <p id="search-control-feedback" role="status"></p>
@@ -70,7 +72,7 @@
           <table>
             <thead>
               <tr>
-                <th scope="col" data-i18n>Office Name</th>
+                <th id="office-name-heading" scope="col" aria-sort="ascending" data-i18n>Agency Name</th>
                 <th scope="col" data-i18n>Status</th>
                 <th scope="col" data-i18n>Status Updated</th>
                 <th scope="col" data-i18n>Grace Period</th>
@@ -90,14 +92,7 @@
         </div>
         <footer class="users-footer">
           <p id="office-count" role="status"></p>
-          <div class="office-pagination">
-            <nav id="catalog-pages" aria-label="Pages" data-i18n-aria hidden></nav>
-            <form id="office-page-jump" hidden>
-              <label for="office-page-number" data-i18n>Go to page</label>
-              <input id="office-page-number" type="number" min="1" required>
-              <button class="user-outline" type="submit" data-i18n>Go</button>
-            </form>
-          </div>
+          <nav id="catalog-pages" aria-label="Pages" data-i18n-aria hidden></nav>
           <div class="users-per-page"><span id="office-size-label" data-i18n>Per page</span>
             <button id="catalog-page-size" class="user-select" type="button" aria-haspopup="dialog" aria-controls="search-picker"
               aria-expanded="false" aria-labelledby="office-size-label catalog-page-size"></button>
@@ -119,6 +114,7 @@
       <button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
     </div>
     <p id="office-dialog-name"></p>
+    <p class="office-edit-note" id="office-guest-note" data-i18n hidden>Read-only agency preview.</p>
     <dl id="office-details"></dl>
     <form id="office-editor" hidden>
       <label><span data-i18n>Status</span><select id="office-edit-status" class="user-select" required></select></label>

@@ -1,7 +1,7 @@
 "use strict";
 
 const SEARCH_CONTROL_KEY = "popular.configuration.searchControl";
-const SEARCH_CONTROL_STATUSES = ["Blocked", "Active", "Graced", "Inactive", "Pending"];
+const SEARCH_CONTROL_STATUSES = ["Blocked", "Active", "Graced"];
 
 // The visible offices in the reference are an example snapshot. Emails and unshown records are left unspecified.
 function referenceSearchOffices() {
@@ -35,18 +35,20 @@ function referenceSearchOffices() {
 }
 
 function searchControlOffices(changes) {
-  const latestPayments = new Map();
+  const agencyPayments = new Map();
   for (const payment of samplePayments()) {
     if (payment.status !== "Approved") continue;
-    const current = latestPayments.get(payment.agency);
-    if (!current || payment.paid >= current.paid) latestPayments.set(payment.agency, payment);
+    if (!agencyPayments.has(payment.agency)) agencyPayments.set(payment.agency, []);
+    agencyPayments.get(payment.agency).push(payment);
   }
   const directory = agencyDirectory().map(agency => {
-    const payment = latestPayments.get(agency.name);
+    const payments = (agencyPayments.get(agency.name) ?? []).sort((first, second) =>
+      second.paid.localeCompare(first.paid) || second.reference.localeCompare(first.reference));
+    const payment = payments[0];
     return {
       ...agency, id: "office:" + agency.name,
       transactionDate: payment?.paid ?? "", amount: payment ? payment.amount / 100 : null,
-      paymentReference: payment?.reference,
+      payments,
       users: listAgencyUsers(agency),
     };
   });
@@ -76,12 +78,11 @@ function matchingSearchOffices(offices, { query, status }) {
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const query = $("#office-query");
   const statusButton = $("#office-status-filter");
+  const sortButton = $("#catalog-sort");
   const sizeButton = $("#catalog-page-size");
   const viewport = $("#catalog-table");
   const rows = $("#office-rows");
   const pagination = $("#catalog-pages");
-  const jump = $("#office-page-jump");
-  const pageNumber = $("#office-page-number");
   const dialog = $("#office-dialog");
   const editor = $("#office-editor");
   const statusInput = $("#office-edit-status");
@@ -92,14 +93,16 @@ function matchingSearchOffices(offices, { query, status }) {
   const editError = $("#office-edit-error");
   const feedback = $("#search-control-feedback");
   const statusChoices = [["", "Status (any)"], ...SEARCH_CONTROL_STATUSES.map(status => [status, status])];
+  const sortChoices = [["ascending", "Sort by Name (A–Z)"], ["descending", "Sort by Name (Z–A)"]];
   const actions = [
-    ["office", "Office details"],
-    ["history", "Status history"],
-    ["transaction", "Last transaction"],
-    ["edit", "Edit search control"],
+    ["guest", "View as a Guest"],
+    ["ledger", "View Ledger"],
+    ["operation", "Operation"],
+    ["access", "Manage Access"],
   ];
   let submittedQuery = "";
   let status = "";
+  let sorting = "ascending";
   let page = 1;
   let pageSize = PAYMENT_PAGE_SIZES[0];
   let selectedOffice;
@@ -143,24 +146,34 @@ function matchingSearchOffices(offices, { query, status }) {
     picker.close();
     $("#office-dialog-title").textContent = t(actions.find(([key]) => key === action)[1]);
     $("#office-dialog-name").textContent = office.name;
-    editor.hidden = action !== "edit";
+    editor.hidden = action !== "access";
+    $("#office-guest-note").hidden = action !== "guest";
     editError.hidden = true;
     details([]);
-    if (action === "edit") {
+    if (action === "access") {
       selectedOffice = office.id;
       statusInput.replaceChildren(...SEARCH_CONTROL_STATUSES.map(value => new Option(t(value), value)));
-      statusInput.value = office.status;
+      if (SEARCH_CONTROL_STATUSES.includes(office.status)) {
+        statusInput.value = office.status;
+      } else {
+        const placeholder = new Option(t("Select status"), "", true, true);
+        placeholder.disabled = true;
+        statusInput.prepend(placeholder);
+        statusInput.value = "";
+      }
       limitInput.value = office.limit ?? "";
       graceStart.value = office.graceStart ?? "";
       graceEnd.value = office.graceEnd ?? "";
       updateGraceFields();
-    } else if (action === "history") {
+    } else if (action === "operation") {
       const changes = office.history ?? [];
       details(changes.length ? changes.map(change => [change.status, time(change.at)])
         : [["Status", t(office.status)], ["Status Updated", time(office.updated)]]);
-    } else if (action === "transaction") {
-      details([["Last Transaction Date", day(office.transactionDate)], ["Last Transaction Amount", amount(office.amount)],
-        ["Reference", office.paymentReference || "—"]]);
+    } else if (action === "ledger") {
+      const transactions = office.payments?.length
+        ? office.payments.map(payment => [payment.reference, day(payment.paid) + " · " + amount(payment.amount / 100)])
+        : [["Last Transaction Date", day(office.transactionDate)], ["Last Transaction Amount", amount(office.amount)]];
+      details([...transactions, ["Due", amount(office.due)], ["Due Limit", amount(office.limit)]]);
     } else {
       details([["Email", office.email || "—"], ["Status", t(office.status)], ["Grace Period", gracePeriod(office)],
         ["Due", amount(office.due)], ["Due Limit", amount(office.limit)]]);
@@ -206,8 +219,13 @@ function matchingSearchOffices(offices, { query, status }) {
     timeFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
     moneyFormat = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "EUR" });
     statusButton.textContent = t(status || "Status (any)");
+    sortButton.textContent = t(sortChoices.find(([value]) => value === sorting)[1]);
+    $("#office-name-heading").setAttribute("aria-sort", sorting);
     sizeButton.textContent = String(pageSize);
-    const matches = matchingSearchOffices(searchControlOffices(savedChanges()), { query: submittedQuery, status });
+    const collator = new Intl.Collator(flightLocale(), { sensitivity: "base", numeric: true });
+    const direction = sorting === "ascending" ? 1 : -1;
+    const matches = matchingSearchOffices(searchControlOffices(savedChanges()), { query: submittedQuery, status })
+      .sort((first, second) => direction * collator.compare(first.name, second.name));
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, pages);
     const start = (page - 1) * pageSize;
@@ -218,9 +236,6 @@ function matchingSearchOffices(offices, { query, status }) {
     $("#office-count").textContent = visible.length
       ? t("Showing {first}–{last} of {total}", { first: start + 1, last: start + visible.length, total: matches.length })
       : t("0 records");
-    pageNumber.max = pages;
-    pageNumber.value = page;
-    jump.hidden = pages < 2;
     renderPaymentPages(pagination, page, pages, showPage);
   }
 
@@ -231,6 +246,7 @@ function matchingSearchOffices(offices, { query, status }) {
   }
 
   bindOptions(statusButton, "Status", statusChoices, () => status, value => { status = value; showPage(1); });
+  bindOptions(sortButton, "Sort by name", sortChoices, () => sorting, value => { sorting = value; showPage(1); });
   bindOptions(sizeButton, "Per page", PAYMENT_PAGE_SIZES.map(value => [value, String(value)]), () => pageSize, value => {
     pageSize = value;
     showPage(1);
@@ -245,10 +261,6 @@ function matchingSearchOffices(offices, { query, status }) {
     query.value = submittedQuery = status = "";
     showPage(1);
     query.focus();
-  });
-  jump.addEventListener("submit", event => {
-    event.preventDefault();
-    showPage(pageNumber.valueAsNumber);
   });
   statusInput.addEventListener("change", updateGraceFields);
   editor.addEventListener("submit", event => {
