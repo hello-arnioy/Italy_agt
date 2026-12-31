@@ -172,7 +172,6 @@
     return panel;
   }
 
-  // The same permissions as the role editor, shown as plain values so nothing here can be changed.
   function profilePermissionsPanel(role) {
     // The signed-in demo account is a Super Admin, a role that always has full access.
     const allowed = role === "Super Admin";
@@ -192,14 +191,19 @@
 
     function permissionRow(row) {
       const item = flightElement("div", "", "permission-row");
-      item.append(flightElement("span", flightText(row.name), "permission-name"));
+      const name = flightText(row.name);
+      item.append(flightElement("span", name, "permission-name"));
       if (row.steps) {
         item.append(flightElement("span", flightText(allowed ? "All steps" : "No access"), "permission-level"));
       } else {
-        const mark = flightElement("span", "", "permission-switch");
-        mark.toggleAttribute("data-on", allowed);
-        mark.append(flightElement("span", flightText(allowed ? "Allowed" : "Not allowed"), "visually-hidden"));
-        item.append(mark);
+        const control = document.createElement("input");
+        control.type = "checkbox";
+        control.className = "permission-switch";
+        control.checked = allowed;
+        control.disabled = true;
+        control.setAttribute("role", "switch");
+        control.setAttribute("aria-label", name);
+        item.append(control);
       }
       return item;
     }

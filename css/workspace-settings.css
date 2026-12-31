@@ -123,9 +123,7 @@
   font-weight: 600;
   text-overflow: ellipsis;
 }
-/* Values, not controls: no arrow, no pointer and nothing to focus. */
-.profile-permissions .permission-switch { cursor: default; }
-.profile-permissions .permission-switch[data-on] { justify-items: end; background: var(--red); }
+.profile-permissions .permission-switch:disabled { cursor: not-allowed; }
 .permission-level {
   flex: none;
   width: min(16.25rem, 43%);
