@@ -278,16 +278,13 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     trigger.setAttribute("aria-controls", id);
     trigger.setAttribute("aria-expanded", "false");
 
-    for (const entry of items) {
+    for (const item of items) {
+      const entry = typeof item === "string" ? { label: item } : item;
       const row = document.createElement("li");
       const option = flightElement(entry.href ? "a" : "button", "");
-      const icon = flightElement("span", "", "nav-submenu-icon");
-      icon.setAttribute("aria-hidden", "true");
-      icon.dataset.tone = entry.tone;
-      icon.style.setProperty("--navigation-icon", `var(--symbol-${entry.icon})`);
       const caption = flightElement("span", entry.label);
       caption.setAttribute("data-i18n", "");
-      option.append(icon, caption);
+      option.append(caption);
       if (entry.href) {
         option.href = entry.href;
         if (entry.current) {
@@ -341,39 +338,25 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     ]],
     ["Administration", [
       { label: "Agreement", id: "agreement-submenu", icon: "agreement",
-        items: [
-          { label: "Profiles", icon: "account-circle", tone: "blue" },
-          { label: "Templates", icon: "agreement", tone: "violet" },
-          { label: "Drafts", icon: "edit-outline", tone: "amber" },
-          { label: "Signed", icon: "check", tone: "green" },
-        ] },
+        items: ["Profiles", "Templates", "Drafts", "Signed"] },
       { label: "Reports & Analysis", id: "reports-analysis-submenu",
         icon: "reports",
-        items: [
-          { label: "Search List", icon: "search", tone: "blue" },
-          { label: "Request List", icon: "booking", tone: "amber" },
-          { label: "Login Report", icon: "history", tone: "violet" },
-          { label: "Daily Report", icon: "clock", tone: "cyan" },
-          { label: "Sales Reports", icon: "reports", tone: "rose" },
-          { label: "Ledger", icon: "ledger", tone: "green" },
-        ] },
+        items: ["Search List", "Request List", "Login Report", "Daily Report", "Sales Reports", "Ledger"] },
       { label: "Configuration", id: "configuration-submenu", icon: "configuration",
-        items: [
-          { label: "Agency", icon: "storefront", tone: "amber", href: "agency.html" + demoSuffix, current: page === "agency.html" && "page" },
-          { label: "Users", icon: "material-person", tone: "blue", href: configurationUsers, current: onAllUsers && "page" },
-          { label: "Roles & Permissions", icon: "shield", tone: "violet", href: organization.rolesHref ?? "roles-permissions.html" + demoSuffix, current: page === "roles-permissions.html" && "page" },
-          { label: "Mass Permission", icon: "configuration", tone: "rose", href: "mass-permission.html" + demoSuffix, current: page === "mass-permission.html" && "page" },
-          { label: "Airlines", icon: "flight", tone: "cyan", href: "airlines.html", current: page === "airlines.html" && "page" },
-          { label: "Airports", icon: "takeoff", tone: "blue", href: "airports.html", current: page === "airports.html" && "page" },
-          { label: "Forms of Payment", icon: "payments", tone: "green" },
-          { label: "Banners", icon: "dashboard", tone: "amber", href: "banners.html", current: page === "banners.html" && "page" },
-          { label: "Search Control", icon: "search", tone: "violet", href: "search-control.html" + demoSuffix,
-            current: page === "search-control.html" && "page" },
-        ] },
+        items: [{ label: "Agency", href: "agency.html" + demoSuffix, current: page === "agency.html" && "page" },
+          { label: "Users", href: configurationUsers, current: onAllUsers && "page" },
+          { label: "Roles & Permissions", href: organization.rolesHref ?? "roles-permissions.html" + demoSuffix, current: page === "roles-permissions.html" && "page" },
+          { label: "Mass Permission", href: "mass-permission.html" + demoSuffix, current: page === "mass-permission.html" && "page" },
+          { label: "Airlines", href: "airlines.html", current: page === "airlines.html" && "page" },
+          { label: "Airports", href: "airports.html", current: page === "airports.html" && "page" },
+          "Forms of Payment",
+          { label: "Banners", href: "banners.html", current: page === "banners.html" && "page" },
+          { label: "Search Control", href: "search-control.html" + demoSuffix,
+            current: page === "search-control.html" && "page" }] },
       { label: "Activity Log", id: "activity-log-submenu",
         icon: "history", items: [
-          { label: "Backend", icon: "ledger", tone: "violet", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },
-          { label: "Search Engine", icon: "search", tone: "cyan", href: "activity-log.html?view=search-engine", current: document.body.dataset.activityView === "search-engine" && "page" },
+          { label: "Backend", href: "activity-log.html?view=backend", current: document.body.dataset.activityView === "backend" && "page" },
+          { label: "Search Engine", href: "activity-log.html?view=search-engine", current: document.body.dataset.activityView === "search-engine" && "page" },
         ] },
     ]],
   ];
