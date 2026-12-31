@@ -39,7 +39,16 @@
 #create-role { width: 100%; }
 #assign-role, #role-add-agency { min-width: 10rem; }
 #role-add-agency, #agency-create-user { text-decoration: none; }
-#agency-all-users { margin-block-end: 1rem; }
+#agency-all-users {
+  width: 100%;
+  min-height: 2.25rem;
+  margin-block-end: 1rem;
+  padding-inline: var(--navigation-padding);
+  font-size: var(--text-md);
+  text-align: start;
+}
+#agency-all-users:hover { background: var(--soft); }
+#agency-all-users[aria-current="true"] { background: var(--navigation-selection); font-weight: 600; }
 .role-action { min-height: 44px; font-size: var(--text-md); }
 .role-heading, .role-actions, .role-bulk {
   display: flex;

@@ -51,6 +51,8 @@
   --paper: #fff;
   --soft: #f8f8f8;
   --selected: #fcf4f4;
+  --navigation-selection: color-mix(in srgb, var(--paper), var(--ink) 7%);
+  --navigation-padding: 12px;
   --selection-inset: 16px;
   --icon-small: 16px;
   --icon-control: 20px;
@@ -124,8 +126,6 @@ img { display: block; max-width: 100%; }
 .work-area > main { width: 100%; max-width: var(--workspace-content-width); margin-inline: auto; }
 .flight-result-page .work-area > main { max-width: none; }
 .sidebar {
-  --sidebar-selection: color-mix(in srgb, var(--paper), var(--ink) 7%);
-  --sidebar-menu-padding: 12px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -228,7 +228,7 @@ img { display: block; max-width: 100%; }
   text-align: start;
   text-decoration: none;
 }
-.sidebar .agency-menu-option { padding-inline: var(--sidebar-menu-padding); }
+.sidebar .agency-menu-option { padding-inline: var(--navigation-padding); }
 .agency-menu > .agency-menu-option + .agency-menu-option { margin-block-start: 4px; }
 .profile-menu > .profile-menu-option + .profile-menu-option { margin-block-start: 4px; }
 .agency-menu :is(.agency-menu-help, .agency-menu-invite),
@@ -251,7 +251,7 @@ img { display: block; max-width: 100%; }
   outline-offset: -2px;
 }
 .agency-menu-option[aria-current="page"] {
-  background: var(--sidebar-selection);
+  background: var(--navigation-selection);
   color: var(--ink);
   font-weight: 600;
 }
@@ -333,7 +333,7 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: var(--nav-label-gap);
   min-height: 2.25rem;
-  padding: 0 var(--sidebar-menu-padding);
+  padding: 0 var(--navigation-padding);
   color: var(--ink);
   text-align: left;
   text-decoration: none;
@@ -344,7 +344,7 @@ img { display: block; max-width: 100%; }
 .navigation :is(a:hover, button:hover):not(.agency-menu-option) { background: var(--soft); }
 .navigation :is(a, button)[aria-current]:not(.agency-menu-option),
 .navigation .nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
-  background: var(--sidebar-selection);
+  background: var(--navigation-selection);
   color: var(--ink);
   font-weight: 600;
 }
@@ -474,7 +474,7 @@ img { display: block; max-width: 100%; }
   .is-collapsed .sidebar > .navigation {
     --nav-icon-size: var(--icon-large);
     --nav-row-gap: 8px;
-    width: calc(var(--nav-icon-size) + 2 * var(--sidebar-menu-padding));
+    width: calc(var(--nav-icon-size) + 2 * var(--navigation-padding));
     margin: 0;
     padding-block: 8px 19px;
     border-top: 1px solid var(--sidebar-search-line, var(--line));
