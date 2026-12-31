@@ -41,25 +41,37 @@
 }
 .profile-activity-header h2 { font-size: var(--text-xl); font-weight: 700; }
 .profile-activity-context { margin-block-start: .35rem; color: var(--muted); font-size: var(--text-md); }
-.profile-activity-controls { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.profile-activity-controls {
+  --activity-button-border: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --activity-button-active-border: color-mix(in srgb, var(--ink) 34%, var(--paper));
+  --activity-button-active: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  min-width: 0;
+}
 .profile-activity-periods {
   display: flex;
   flex-wrap: wrap;
-  gap: 1px;
+  gap: .5rem;
   max-width: 100%;
-  border: 1px solid var(--line);
-  background: var(--line);
 }
 .profile-activity-periods button {
-  flex: 1 0 3.9rem;
+  min-width: 2.75rem;
   min-height: 40px;
-  padding: .35rem .6rem;
+  padding: .35rem .8rem;
+  border: 1px solid var(--activity-button-border);
+  border-radius: .65rem;
   background: var(--paper);
+  color: var(--ink);
   font-size: var(--text-md);
   font-weight: 600;
 }
-.profile-activity-periods button:hover { background: var(--selected); }
-.profile-activity-periods button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.profile-activity-periods button:hover, .profile-activity-range:hover { background: var(--soft); }
+.profile-activity-periods button[aria-pressed="true"], .profile-activity-range[aria-expanded="true"] {
+  border-color: var(--activity-button-active-border);
+  background: var(--activity-button-active);
+}
 .profile-activity-periods button:focus-visible { outline-offset: -3px; }
 .profile-activity-periods .profile-activity-custom {
   display: grid;
@@ -67,20 +79,19 @@
   padding: 0;
 }
 .profile-activity-custom img { width: 24px; height: 24px; }
-.profile-activity-custom[aria-pressed="true"] img { filter: invert(1); }
 .profile-activity-range {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: .65rem;
-  min-height: 42px;
+  min-height: 40px;
   padding: .35rem .7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--activity-button-border);
+  border-radius: .65rem;
   background: var(--paper);
   font-size: var(--text-md);
   text-align: start;
 }
-.profile-activity-range:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
 .profile-activity-range img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .profile-activity-metrics {
   display: grid;
