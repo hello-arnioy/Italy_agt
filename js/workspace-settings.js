@@ -14,7 +14,10 @@
   const activityPresets = [
     ["1", "Today", "Today"],
     ["7", "7D", "Last 7 days"],
+    ["15", "15D", "Last 15 days"],
     ["30", "30D", "Last 30 days"],
+    ["90", "90D", "Last 90 days"],
+    ["year", "1Y", "Past year"],
     ["custom", "Custom", "Custom range"],
   ];
   let activityPreset = "30";
@@ -28,7 +31,15 @@
       return { start: new Date(from + "T00:00:00").getTime(), end: Math.min(now, lastDay.getTime() - 1) };
     }
     const start = new Date(now);
-    start.setDate(start.getDate() - Number(activityPreset) + 1);
+    if (activityPreset === "year") {
+      // Include today and start the day after last year's anniversary.
+      // February 29 already rolls forward to March 1 in a non-leap year.
+      const month = start.getMonth();
+      start.setFullYear(start.getFullYear() - 1);
+      if (start.getMonth() === month) start.setDate(start.getDate() + 1);
+    } else {
+      start.setDate(start.getDate() - Number(activityPreset) + 1);
+    }
     return { start: start.setHours(0, 0, 0, 0), end: now };
   }
 

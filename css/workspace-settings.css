@@ -43,14 +43,15 @@
 .profile-activity-context { margin-block-start: .35rem; color: var(--muted); font-size: var(--text-md); }
 .profile-activity-controls { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
 .profile-activity-periods {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   max-width: 100%;
   border: 1px solid var(--line);
   background: var(--line);
 }
 .profile-activity-periods button {
+  flex: 1 0 3.9rem;
   min-height: 40px;
   padding: .35rem .6rem;
   background: var(--paper);
