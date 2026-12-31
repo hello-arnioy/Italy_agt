@@ -968,25 +968,6 @@
 @media (max-width: 700px) {
   .fare-options :is(.fare-select, .round-trip-fare-select) { min-height: 44px; }
 }
-.result-flight button.is-selecting {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--red) 58%, #000);
-  color: #fff;
-  cursor: progress;
-  font-variant-numeric: tabular-nums;
-  padding-inline: 0;
-}
-.is-selecting::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--red);
-  transform: scaleX(var(--select-progress, 0));
-  transform-origin: left;
-}
 .fare-allowances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .fare-allowance {
   display: flex;

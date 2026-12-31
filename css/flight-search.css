@@ -69,6 +69,24 @@ h2 { font-size: var(--text-xl); font-weight: 600; }
 .travelers::before { content: ""; position: absolute; inset-inline-start: 0; top: 12%; bottom: 12%; border-inline-start: 1px solid var(--line); }
 .swap, .primary { background: var(--red); color: #fff; }
 .swap:hover, .primary:hover { background: #bb1c1d; }
+button.primary.is-filling {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: 0;
+  background: color-mix(in srgb, var(--red) 58%, #000);
+  cursor: progress;
+  font-variant-numeric: tabular-nums;
+}
+.is-filling::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--red);
+  transform: scaleX(var(--button-progress, 0));
+  transform-origin: left;
+}
 .swap { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; }
 .swap img { width: 1.35rem; height: 1.35rem; }
 .primary, .yellow-action { min-height: 2.75rem; padding: .6rem 1.15rem; font-weight: 600; }

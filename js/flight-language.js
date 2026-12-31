@@ -206,6 +206,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Book Flight": "Prenotazione volo",
   "Book Flight | Popular Travels & Tours": "Prenotazione volo | Popular Travels & Tours",
   "Book flight": "Prenota volo",
+  "Booking flight…": "Prenotazione del volo in corso…",
   "Skip to booking": "Vai alla prenotazione",
   "Hurry up! Time remaining": "Affrettati! Tempo rimasto",
   "Flight Segment": "Tratte del volo",

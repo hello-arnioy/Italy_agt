@@ -442,10 +442,8 @@
   }
   form.addEventListener("input", () => { updateProgress(); renderErrors(); saveDraft(); });
   form.addEventListener("change", () => { updateProgress(); renderErrors(); saveDraft(); });
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    if (!offerActive()) { showOutcome(); return; }
-    const number = contactNumber();
+  function readyToBook() {
+    if (!offerActive()) { showOutcome(); return false; }
     const invalid = invalidFields();
     if (invalid.length) {
       attempted = true;
@@ -455,8 +453,14 @@
       const firstCard = cards.find(entry => !validatePassenger(entry));
       if (firstCard) firstCard.card.open = true;
       $("#form-errors").focus();
-      return;
+      return false;
     }
+    return true;
+  }
+  function saveReservation() {
+    // Check again: the offer can expire, or a field can change, while the button fills.
+    if (!readyToBook()) return false;
+    const number = contactNumber();
     const record = {
       created: Date.now(), expires, status: "Booked", request, fare, segments,
       createdBy: POPULAR_TRAVELS_ACCOUNT.username,
@@ -476,7 +480,7 @@
       saveBooking(record);
     } catch {
       $("#booking-error").textContent = flightText("Could not save the reservation in this tab. Your form is still available.");
-      return;
+      return false;
     }
     reference = record.reference;
     try { sessionStorage.setItem(receiptKey, reference); } catch { /* The reservation was saved. */ }
@@ -484,6 +488,11 @@
     draftReady = false;
     form.reset();
     location.assign(bookingListUrl({ ref: reference, done: "booked" }));
+    return true;
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (readyToBook()) runWithProgress($(".book-submit"), flightText("Booking flight…"), saveReservation);
   });
   if (offerActive()) {
     const childBirthDates = readFlightChildBirthDates(request);

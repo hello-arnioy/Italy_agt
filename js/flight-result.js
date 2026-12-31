@@ -22,7 +22,6 @@
   let money;
   let expandedFareId = null;
   let selectedOutboundFareId = null;
-  const FARE_SELECT_TIME = 1200;
   const baggagePopup = flightElement("div", "", "carry-on-popup");
   baggagePopup.popover = "manual";
   baggagePopup.setAttribute("aria-hidden", "true");
@@ -930,7 +929,7 @@
   function startBooking(match, fare) {
     if (Date.now() >= expiry) {
       showOfferExpiry();
-      return;
+      return false;
     }
     const target = new URL(flightSearchUrl("flight-booking.html", request, expiry), location.href);
     target.searchParams.set("offer", match.id);
@@ -938,46 +937,15 @@
     target.searchParams.set("resultPreferences", serializeResultPreferences());
     if (searchActivityId) target.searchParams.set("activity", searchActivityId);
     location.assign(target);
+    return true;
   }
 
-  // Fills the pressed button while the booking opens. A real price check can replace the fixed time.
   function bookWithProgress(button, match, fare) {
-    if ($(".is-selecting")) return;
-    if (Date.now() >= expiry || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (Date.now() >= expiry) {
       startBooking(match, fare);
       return;
     }
-    const label = button.getAttribute("aria-label");
-    const content = [...button.childNodes];
-    const percent = new Intl.NumberFormat(flightLocale(), { style: "percent" });
-    const started = performance.now();
-    button.style.width = `${button.getBoundingClientRect().width}px`; // Keep the size while the text changes.
-    const showProgress = () => {
-      if (!button.classList.contains("is-selecting")) return;
-      const progress = Math.min(1, Math.max(0, performance.now() - started) / (FARE_SELECT_TIME - 150)); // Leaves 100% on screen briefly.
-      button.style.setProperty("--select-progress", progress);
-      button.textContent = percent.format(progress);
-      if (progress < 1) requestAnimationFrame(showProgress);
-    };
-    const reset = () => {
-      button.replaceChildren(...content);
-      button.style.removeProperty("width");
-      button.style.removeProperty("--select-progress");
-      button.classList.remove("is-selecting");
-      button.removeAttribute("aria-busy");
-      if (label === null) button.removeAttribute("aria-label");
-      else button.setAttribute("aria-label", label);
-    };
-    button.classList.add("is-selecting");
-    button.setAttribute("aria-busy", "true");
-    button.setAttribute("aria-label", flightText("Selecting {fare}…", { fare: fareName(fare) }));
-    showProgress();
-    setTimeout(() => {
-      // Stop if the fare was closed or filtered out while the button was filling.
-      if (!button.getClientRects().length || Date.now() >= expiry) reset();
-      if (button.getClientRects().length) startBooking(match, fare);
-    }, FARE_SELECT_TIME);
-    window.addEventListener("pageshow", event => { if (event.persisted) reset(); }, { once: true });
+    runWithProgress(button, flightText("Selecting {fare}…", { fare: fareName(fare) }), () => startBooking(match, fare));
   }
 
   function roundTripFareOptions(match) {
