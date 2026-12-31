@@ -83,7 +83,7 @@
 .role-agencies tbody tr:is(:hover, :focus-within) { background: var(--selected); }
 .role-agencies a { display: block; }
 .role-agencies + .role-table:not([hidden]) { margin-top: 1rem; }
-.role-table .selection-box { width: 20px; height: 20px; vertical-align: middle; }
+.role-table .selection-box { display: block; width: 20px; height: 20px; }
 .role-row-menu { margin-inline: auto; }
 .role-row-menu[aria-expanded="true"] { background: var(--selected); color: var(--accent-text); }
 .roles-page:has(.role-row-menu[aria-expanded="true"]) #search-picker[data-picker="preferences"]:popover-open {

@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#ffffff">
   <title>Activity Log | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=activity-search-toolbar">
+  <link rel="stylesheet" href="css/flight-search.css?v=liquid-checkbox">
   <link rel="stylesheet" href="css/payments.css?v=search-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/activity-log.css?v=activity-search-toolbar">
+  <link rel="stylesheet" href="css/activity-log.css?v=liquid-checkbox">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
@@ -18,6 +18,7 @@
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
+  <script src="js/control-motion.js?v=liquid-checkbox" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/search-activity.js" defer></script>
@@ -109,7 +110,7 @@
                     <span id="log-to-value"></span><img class="ink-icon" src="assets/icons/clock.svg" alt="">
                   </button>
                 </div>
-                <label class="log-auto-refresh"><input id="log-auto-refresh" type="checkbox"><span data-i18n>Refresh every 15 seconds</span></label>
+                <label class="log-auto-refresh"><input id="log-auto-refresh" class="selection-box" type="checkbox"><span data-i18n>Refresh every 15 seconds</span></label>
                 <button type="button" id="log-reset" data-i18n>Clear filters</button>
               </div>
             </form>

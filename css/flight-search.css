@@ -104,23 +104,39 @@ button.primary.is-filling {
   .search-option-row { column-gap: 1rem; }
   .direct-only { padding-inline-start: 0; border-inline-start: 0; }
 }
-.selection-box {
+/* One drawing for every checkbox. js/control-motion.js pours the liquid in and out. */
+:is(.selection-box, .check) {
+  --check-inset: 12.5%;
   appearance: none;
-  display: grid;
-  place-items: center;
+  position: relative;
   flex: none;
   width: 1.55rem;
   height: 1.55rem;
   margin: 0;
   cursor: pointer;
 }
-.selection-box:checked { background: url("../assets/icons/checked.svg") center / contain no-repeat; }
-.selection-box:not(:checked)::before {
+:is(.selection-box, .check)::before {
   content: "";
-  width: 100%;
-  height: 100%;
-  background: currentColor;
-  mask: var(--symbol-checkbox) center / contain no-repeat;
+  position: absolute;
+  inset: var(--check-inset);
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  transition: border-color .2s;
+}
+:is(.selection-box, .check):is(:checked, :indeterminate)::before { border-color: #d42324; background-color: #d42324; }
+:is(.selection-box, .check)::after {
+  content: "";
+  position: absolute;
+  inset: var(--check-inset);
+  background: #fff;
+  opacity: 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%223 3 18 18%22%3E%3Cpath d=%22M10.6 16.2L17.65 9.15L16.25 7.75L10.6 13.4L7.75 10.55L6.35 11.95Z%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:is(.selection-box, .check):is(:checked, :indeterminate)::after { opacity: 1; }
+:is(.selection-box, .check):indeterminate::after { mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%223 3 18 18%22%3E%3Cpath d=%22M7 11h10v2H7Z%22/%3E%3C/svg%3E"); }
+@media (forced-colors: active) {
+  :is(.selection-box, .check) { appearance: auto; }
+  :is(.selection-box, .check)::before, :is(.selection-box, .check)::after { content: none; }
 }
 .search-preference {
   display: grid;

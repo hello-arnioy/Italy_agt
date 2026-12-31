@@ -122,7 +122,7 @@
 }
 .activity-page:has(.log-filter-picker[aria-expanded="true"]) #search-picker .preference-icon { display: none; }
 .log-time-row { flex-wrap: wrap; column-gap: .85rem; font-size: var(--text-sm); }
-#log-auto-refresh { accent-color: var(--red); }
+#log-auto-refresh { width: 1.25rem; height: 1.25rem; }
 #log-reset { margin-inline-start: auto; min-height: 2.25rem; color: var(--accent-text); text-decoration: underline; }
 #log-reset:disabled { color: var(--muted); cursor: default; }
 #log-results {
