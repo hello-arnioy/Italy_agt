@@ -516,19 +516,31 @@ h2 { font-size: var(--text-xl); font-weight: 600; }
 @media (max-width: 370px) {
   .filter-date { grid-column: 1 / -1; }
 }
-.filter-date-entry { flex: 1; }
-.filter-date-entry.styled-date-field > input {
-  width: 100%;
+.date-filter-trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
   min-width: 0;
-  height: 40px;
-  padding: 0 0 0 .65rem;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
+  min-height: 40px;
+  padding: 0 .65rem;
+  color: var(--muted);
+  text-align: start;
 }
-.filter-date-entry.styled-date-field { display: grid; grid-template-columns: minmax(0, 1fr) 36px; }
-.filter-date-entry input::placeholder { color: var(--muted); text-overflow: ellipsis; }
-.filter-date-entry .date-calendar-trigger { position: static; width: 100%; }
+.date-filter-trigger[data-date-selected] { color: var(--ink); }
+.date-filter-trigger:is(:hover, [aria-expanded="true"]) { background: var(--soft); }
+.date-filter-trigger:focus-visible { outline-offset: -2px; }
+.date-filter-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.date-filter-trigger img {
+  flex: none;
+  width: var(--icon-control);
+  height: var(--icon-control);
+}
 .date-calendar-trigger {
   position: absolute;
   inset-block: 1px;

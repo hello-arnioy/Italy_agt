@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#ffffff">
   <title>Agency | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
-  <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
+  <link rel="stylesheet" href="css/flight-search.css?v=clickable-date-filters">
   <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
-  <script src="js/search-picker.js?v=popup-pattern" defer></script>
+  <script src="js/search-picker.js?v=clickable-date-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
@@ -22,7 +22,7 @@
   <script src="js/role-permission-catalog.js?v=permission-requirements" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/agency-permission-policy.js?agency-header" defer></script>
-  <script src="js/agency.js?v=directory-search" defer></script>
+  <script src="js/agency.js?v=clickable-date-filters" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
 <body class="catalog-page agency-page" data-catalog="agency">
@@ -63,7 +63,7 @@
           <button id="agency-status" class="user-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"></button>
           <div class="filter-date">
             <div class="banner-date-filter">
-              <div class="filter-date-entry"><input id="agency-validity" data-i18n-aria aria-label="Validity Date" data-date-placeholder="Validity Date"></div>
+              <button id="agency-validity" class="date-filter-trigger" type="button">Validity Date</button>
               <button id="clear-agency-validity" class="symbol-action" type="button" data-i18n-aria aria-label="Clear validity date" hidden><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
             </div>
           </div>

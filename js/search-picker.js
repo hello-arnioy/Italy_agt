@@ -520,6 +520,51 @@ class FlightSearchPicker {
     return { content, render, focusDay };
   }
 
+  dateFilter(button, clearButton, title) {
+    const label = FlightSearchPicker.make("span", "");
+    button.replaceChildren(label, flightIcon("calendar-month", "ink-icon"));
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", this.panel.id);
+    button.setAttribute("aria-expanded", "false");
+    let value = "";
+
+    function translate() {
+      const name = flightText(title);
+      label.textContent = value ? FlightSearchPicker.formatTypedDate(value) : name;
+      button.setAttribute("aria-label", value ? `${name}, ${label.textContent}` : name);
+      button.toggleAttribute("data-date-selected", Boolean(value));
+      clearButton.hidden = !value;
+    }
+
+    const clear = () => {
+      if (this.anchor === button) this.close();
+      value = "";
+      translate();
+    };
+
+    button.addEventListener("click", () => {
+      if (this.anchor === button) {
+        this.close(true);
+        return;
+      }
+      this.calendar(button, {
+        title: flightText(title),
+        value,
+        onSelect: date => {
+          value = date;
+          translate();
+          this.close(true);
+        },
+      });
+    });
+    clearButton.addEventListener("click", () => {
+      clear();
+      button.focus();
+    });
+    translate();
+    return { get value() { return value; }, clear, translate };
+  }
+
   dateField(input, field, {
     title, min, max, viewDate,
     calendarOptions = () => ({}), validateDate = () => "", onDate, onPick,

@@ -15,8 +15,7 @@
   const placeholder = query.placeholder;
   const sortButton = $("#catalog-sort");
   const expirySort = $("#banner-expiry-sort");
-  const expirationInput = $("#catalog-expiration");
-  const clearExpiration = $("#clear-catalog-expiration");
+  const expirationButton = $("#catalog-expiration");
   const cappingButton = $("#catalog-capping");
   const sizeButton = $("#catalog-page-size");
   const viewport = $("#catalog-table");
@@ -70,7 +69,6 @@
       [code, { code, name, city, country, countryCode }]));
   let sorting = "ascending";
   let capping = "";
-  let expiration = "";
   let applied = { query: "", capping: "", expiration: "" };
   let expiryDirection = "descending";
   let savedBanners = {};
@@ -153,10 +151,7 @@
         header.removeAttribute("aria-sort");
       }
     }
-    if (expirationInput) {
-      expirationControl.translate();
-      clearExpiration.hidden = !expirationInput.value;
-    }
+    expirationControl?.translate();
     sizeButton.textContent = String(pageSize);
     pagination.replaceChildren();
     pagination.hidden = pageCount < 2;
@@ -273,20 +268,7 @@
     showFirstPage();
   });
 
-  const expirationControl = expirationInput && picker.dateField(expirationInput, expirationInput.parentElement, {
-    title: "Expire Date",
-    feedbackAnchor: expirationInput.closest(".banner-date-filter"),
-    onDate(value) {
-      expiration = value;
-    },
-  });
-  expirationInput?.addEventListener("input", () => { clearExpiration.hidden = !expirationInput.value; });
-  clearExpiration?.addEventListener("click", () => {
-    expirationControl.write("");
-    expiration = "";
-    clearExpiration.hidden = true;
-    expirationInput.focus();
-  });
+  const expirationControl = expirationButton && picker.dateFilter(expirationButton, $("#clear-catalog-expiration"), "Expire Date");
   const bannerDate = bannerExpiry && picker.dateField(bannerExpiry, bannerExpiry.parentElement, {
     title: "Expiry Date",
   });
@@ -367,9 +349,9 @@
 
   function finishEntry(record) {
     entryDialog.close();
-    query.value = capping = expiration = "";
+    query.value = capping = "";
     applied = { query: "", capping: "", expiration: "" };
-    expirationControl?.write("");
+    expirationControl?.clear();
     render();
     page = Math.floor(filtered.findIndex(item => item.code === record.code) / pageSize) + 1;
     viewport.scrollTop = 0;
@@ -466,14 +448,13 @@
   $("#catalog-record").addEventListener("click", () => openEntry(null));
   $("#catalog-filters").addEventListener("submit", event => {
     event.preventDefault();
-    applied = { query: query.value, capping, expiration };
+    applied = { query: query.value, capping, expiration: expirationControl?.value ?? "" };
     picker.close();
     showFirstPage();
   });
   $("#reset-catalog-filters").addEventListener("click", () => {
-    query.value = capping = expiration = "";
-    expirationControl?.write("");
-    if (clearExpiration) clearExpiration.hidden = true;
+    query.value = capping = "";
+    expirationControl?.clear();
     if (cappingButton) cappingButton.textContent = flightText(cappingOptions[capping]);
     query.focus();
   });

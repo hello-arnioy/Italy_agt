@@ -18,9 +18,12 @@
   const columns = [...viewport.querySelectorAll("th")].map(cell => cell.textContent);
   const sortButtons = [...viewport.querySelectorAll("[data-payment-sort]")];
   const dates = [
-    { key: "paid", label: "Payment Date", input: $("#payment-date"), value: "" },
-    { key: "received", label: "Receiving Date", input: $("#receiving-date"), value: "" },
-  ];
+    ["paid", "#payment-date", "Payment Date"],
+    ["received", "#receiving-date", "Receiving Date"],
+  ].map(([key, selector, label]) => {
+    const button = $(selector);
+    return { key, control: picker.dateFilter(button, button.nextElementSibling, label) };
+  });
   let status = "";
   let applied = { query: "", status: "", dates: [] };
   let sortKey = "paid";
@@ -32,7 +35,7 @@
 
   function formatDate(value) {
     const date = FlightSearchPicker.dateObject(value);
-    return new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date);
+    return new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric" }).format(date);
   }
 
   function updateScrollHint() {
@@ -129,10 +132,7 @@
       ? flightText("Payment status ({status})", { status: flightText(status) })
       : statusButton.textContent);
     sizeButton.textContent = String(pageSize);
-    for (const { control, clear, input } of dates) {
-      control.translate();
-      clear.hidden = !input.value;
-    }
+    for (const { control } of dates) control.translate();
   }
 
   function render() {
@@ -156,7 +156,7 @@
     const visible = filtered.slice(start, start + pageSize);
     const money = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "EUR" });
     const timestamp = new Intl.DateTimeFormat(flightLocale(), {
-      day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+      day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
     });
     const expandedReference = openDisclosure?.reference;
     openDisclosure = null;
@@ -207,29 +207,6 @@
       showFirstPage();
     });
 
-  for (const filter of dates) {
-    const { input, label } = filter;
-    const field = input.parentElement;
-    filter.clear = field.nextElementSibling;
-    filter.control = picker.dateField(input, field, {
-      title: label,
-      feedbackAnchor: field.parentElement,
-      calendarOptions: () => ({ openOnToday: !filter.value }),
-      onDate(value) {
-        filter.value = value;
-      },
-    });
-    input.addEventListener("input", () => {
-      filter.clear.hidden = !input.value;
-    });
-    filter.clear.addEventListener("click", () => {
-      filter.control.write("");
-      filter.value = "";
-      filter.clear.hidden = true;
-      input.focus();
-    });
-  }
-
   for (const button of sortButtons) {
     button.addEventListener("click", () => {
       const field = button.dataset.paymentSort;
@@ -244,7 +221,7 @@
     event.preventDefault();
     applied = {
       query: query.value, status,
-      dates: dates.map(({ key, value }) => ({ key, value })),
+      dates: dates.map(({ key, control }) => ({ key, value: control.value })),
     };
     picker.close();
     showFirstPage();
@@ -252,10 +229,7 @@
   resetButton.addEventListener("click", () => {
     form.reset();
     status = "";
-    for (const filter of dates) {
-      filter.value = "";
-      filter.control.write("");
-    }
+    for (const { control } of dates) control.clear();
     updateFilterControls();
     query.focus();
   });

@@ -14,8 +14,6 @@
   const categories = [...form.querySelectorAll("[data-scope]")];
   const groups = $("#agency-permission-groups");
   const query = $("#catalog-query");
-  const validity = $("#agency-validity");
-  const clearValidity = $("#clear-agency-validity");
   const viewport = $("#catalog-table");
   const table = viewport.querySelector("table");
   const pagination = $("#catalog-pages");
@@ -28,7 +26,6 @@
   let scope = "gds";
   let allowed = new Set();
   let status = "";
-  let date = "";
   let applied = { query: "", status: "", date: "" };
   let sorting = "ascending";
   let page = 1;
@@ -128,7 +125,6 @@
     $("#catalog-sort").textContent = flightText(sorting === "ascending" ? "Sort by Name (A–Z)" : "Sort by Name (Z–A)");
     $("#catalog-page-size").textContent = size;
     query.placeholder = flightText("Search by agency or email…");
-    clearValidity.hidden = !validity.value;
     updateScrollHint();
   }
 
@@ -167,16 +163,10 @@
   ], () => sorting, value => { sorting = value; filter(); });
   bindOptions($("#catalog-page-size"), "Per page", ["10", "25", "50", "100"].map(value => [value, value]),
     () => size, value => { size = Number(value); filter(); });
-  const dateField = picker.dateField(validity, validity.parentElement, {
-    title: "Validity Date",
-    feedbackAnchor: validity.closest(".filter-date"),
-    onDate(value) {
-      date = value;
-    },
-  });
+  const dateFilter = picker.dateFilter($("#agency-validity"), $("#clear-agency-validity"), "Validity Date");
 
   function applySearch() {
-    applied = { query: query.value, status, date };
+    applied = { query: query.value, status, date: dateFilter.value };
     filter();
   }
 
@@ -185,17 +175,9 @@
     picker.close();
     applySearch();
   });
-  validity.addEventListener("input", () => { clearValidity.hidden = !validity.value; });
-  clearValidity.addEventListener("click", () => {
-    dateField.write("");
-    date = "";
-    clearValidity.hidden = true;
-    validity.focus();
-  });
   $("#reset-catalog-filters").addEventListener("click", () => {
-    query.value = date = status = "";
-    dateField.write("");
-    clearValidity.hidden = true;
+    query.value = status = "";
+    dateFilter.clear();
     $("#agency-status").textContent = flightText("Agency status (all)");
     query.focus();
   });
@@ -363,8 +345,8 @@
     }
     dialog.close();
     query.value = record.name;
-    dateField.write("");
-    date = status = "";
+    dateFilter.clear();
+    status = "";
     applySearch();
     $("#agency-feedback").textContent = flightText("{name} was created.", record);
   });
@@ -379,7 +361,7 @@
     title: "Agency | Popular Travels & Tours",
     onLanguageChange() {
       renderCountries();
-      dateField.translate();
+      dateFilter.translate();
       render();
     },
   });

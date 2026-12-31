@@ -44,18 +44,9 @@ function setupBookingList(unavailable, picker, duplicates) {
   const pagination = $("#booking-list-pagination");
   const reset = $("#reset-booking-search");
   const exportButton = $("#export-booking-list");
-  const dateInput = $("#booking-date");
-  const clearDate = $("#clear-booking-date");
   const isoDate = value => Number.isFinite(value) ? new Date(value).toISOString().slice(0, 10) : "";
-  let bookingDate = "";
   let applied = { query: query.value, scope, date: "", statuses: new Set(), systems: new Set() };
-  const dateControl = picker.dateField(dateInput, dateInput.parentElement, {
-    title: "Booking Date",
-    feedbackAnchor: dateInput.closest(".booking-date-filter"),
-    onDate(value) {
-      bookingDate = value;
-    },
-  });
+  const dateControl = picker.dateFilter($("#booking-date"), $("#clear-booking-date"), "Booking Date");
   const sortHeaders = [...document.querySelectorAll("[data-booking-sort]")];
   const sortFields = {
     created: record => record.created,
@@ -289,7 +280,6 @@ function setupBookingList(unavailable, picker, duplicates) {
     $("#current-page").textContent = flightText(title);
     $("#booking-list-title").textContent = flightText(duplicates ? title : "Manage Bookings");
     dateControl.translate();
-    clearDate.hidden = !dateInput.value;
     for (const button of sortHeaders) {
       if (button.dataset.bookingSort === sort) button.closest("th").setAttribute("aria-sort", direction);
       else button.closest("th").removeAttribute("aria-sort");
@@ -405,19 +395,12 @@ function setupBookingList(unavailable, picker, duplicates) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     applied = {
-      query: query.value, scope, date: bookingDate,
+      query: query.value, scope, date: dateControl.value,
       statuses: new Set(filters.status.selected),
       systems: new Set(filters.gds.selected),
     };
     picker.close();
     showFirstPage();
-  });
-  dateInput.addEventListener("input", () => { clearDate.hidden = !dateInput.value; });
-  clearDate.addEventListener("click", () => {
-    bookingDate = "";
-    dateControl.write("");
-    clearDate.hidden = true;
-    dateInput.focus();
   });
   const retrievalDialog = $("#pnr-retrieval");
   const retrievalForm = $("#pnr-retrieval-form");
@@ -479,13 +462,11 @@ function setupBookingList(unavailable, picker, duplicates) {
   });
   reset.addEventListener("click", () => {
     form.reset();
-    bookingDate = "";
-    dateControl.write("");
+    dateControl.clear();
     for (const filter of Object.values(filters)) {
       if (filter.selected) filter.selected.clear();
       else if (filter.all) filter.value = "";
     }
-    clearDate.hidden = true;
     applied = { query: "", scope: applied.scope, date: "", statuses: new Set(), systems: new Set() };
     applyScope("");
     query.focus();
