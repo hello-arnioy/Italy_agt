@@ -155,7 +155,7 @@
       if (BAGGAGE_FILTERS.includes(selected.baggage)) filters.baggage = selected.baggage;
       filters.confirmed = selected.confirmed === true;
       if (filters.confirmed && Number.isInteger(selected.cabinPieces)
-        && selected.cabinPieces >= 1 && selected.cabinPieces <= MAX_CARRY_ON_PIECES) {
+        && selected.cabinPieces > 1 && selected.cabinPieces <= MAX_CARRY_ON_PIECES) {
         filters.cabinPieces = selected.cabinPieces;
       }
       filters.refundable = selected.refundable === true;
@@ -515,10 +515,11 @@
 
     $("#confirmed-baggage").checked = filters.confirmed;
     $("#cabin-piece-filter").hidden = !filters.confirmed;
+    const minimumCabinPieces = filters.cabinPieces ?? 1;
     for (const button of $$("[data-cabin-pieces]")) {
       const count = Number(button.dataset.cabinPieces);
       button.textContent = flightText(count === 1 ? "{count} piece" : "{count} pieces", { count });
-      button.setAttribute("aria-pressed", String(count === filters.cabinPieces));
+      button.setAttribute("aria-pressed", String(filters.confirmed && count === minimumCabinPieces));
     }
     $("#refundable-fares").checked = filters.refundable;
     $("#direction-options").hidden = request.trip !== "round";
@@ -577,7 +578,7 @@
 
     for (const [id, values, attribute, change] of [
       ["cabin-piece-options", Array.from({ length: MAX_CARRY_ON_PIECES }, (_, index) => [index + 1, ""]), "cabinPieces",
-        value => { filters.cabinPieces = filters.cabinPieces === value ? null : value; }],
+        value => { filters.cabinPieces = value === 1 || filters.cabinPieces === value ? null : value; }],
       ["baggage-options", BAGGAGE_FILTERS.map(weight => [weight, `${weight} kg`]), "baggage",
         value => { filters.baggage = filters.baggage === value ? null : value; }],
       ["time-options", FLIGHT_TIME_RANGES.map((label, index) => [index, label]), "timeRange",
