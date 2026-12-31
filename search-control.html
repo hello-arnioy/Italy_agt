@@ -11,17 +11,18 @@
   <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=search-control" defer></script>
+  <script src="js/flight-language.js?v=search-control-actions" defer></script>
   <script src="js/search-picker.js?v=independent-table-filters" defer></script>
   <script src="js/workspace-sidebar.js?v=search-control" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/flight-workspace.js?v=profile-names" defer></script>
-  <link rel="stylesheet" href="css/search-control.css">
+  <link rel="stylesheet" href="css/search-control.css?v=toolbar-actions">
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
   <script src="js/agency-permission-policy.js?agency-header" defer></script>
+  <script src="js/demo-users.js?popular-travels-team" defer></script>
   <script src="js/payment-data.js" defer></script>
   <script src="js/payment-pagination.js" defer></script>
-  <script src="js/search-control.js" defer></script>
+  <script src="js/search-control.js?v=toolbar-actions" defer></script>
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
 </head>
 <body class="catalog-page search-control-page">
@@ -51,15 +52,12 @@
         </header>
         <form id="search-control-filters" class="directory-toolbar table-search-toolbar" role="search">
           <div class="table-search-group">
-            <div class="office-search-field">
-              <label class="user-search">
-                <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                <span id="office-query-label" class="visually-hidden"></span>
-                <input id="office-query" type="search" autocomplete="off">
-              </label>
-              <button id="office-search-mode" class="user-select" type="button" aria-haspopup="dialog"
-                aria-controls="search-picker" aria-expanded="false"></button>
-            </div>
+            <label class="user-search">
+              <img class="ink-icon" src="assets/icons/search.svg" alt="">
+              <span class="visually-hidden" data-i18n>Search by agency, username, email or mobile…</span>
+              <input id="office-query" type="search" autocomplete="off" data-i18n-placeholder
+                placeholder="Search by agency, username, email or mobile…">
+            </label>
             <button class="yellow-action directory-search-submit" type="submit" data-i18n>Search</button>
           </div>
           <div class="table-filter-group">

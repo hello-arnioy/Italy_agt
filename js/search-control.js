@@ -1,7 +1,7 @@
 "use strict";
 
 const SEARCH_CONTROL_KEY = "popular.configuration.searchControl";
-const SEARCH_CONTROL_STATUSES = ["Active", "Graced", "Inactive", "Pending"];
+const SEARCH_CONTROL_STATUSES = ["Blocked", "Active", "Graced", "Inactive", "Pending"];
 
 // The visible offices in the reference are an example snapshot. Emails and unshown records are left unspecified.
 function referenceSearchOffices() {
@@ -47,16 +47,27 @@ function searchControlOffices(changes) {
       ...agency, id: "office:" + agency.name,
       transactionDate: payment?.paid ?? "", amount: payment ? payment.amount / 100 : null,
       paymentReference: payment?.reference,
+      users: listAgencyUsers(agency),
     };
   });
   return [...referenceSearchOffices(), ...directory].map(office => ({ ...office, ...changes[office.id] }));
 }
 
-function matchingSearchOffices(offices, { query, field, status }) {
+function matchingSearchOffices(offices, { query, status }) {
   const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-  return offices.filter(office => (!status || office.status === status)
-    && terms.every(term => normalize(office[field]).includes(term)));
+  const digits = query.replace(/\D/g, "");
+  const phoneQuery = digits && /^[\d\s+().-]+$/.test(query);
+  return offices.filter(office => {
+    if (status && office.status !== status) return false;
+    if (!terms.length) return true;
+    const contacts = [office, ...(office.users ?? [])];
+    const fields = [office.name, ...contacts.flatMap(contact => [contact.username, contact.email, contact.mobile, contact.phone])]
+      .map(normalize);
+    return terms.every(term => fields.some(value => value.includes(term)))
+      || Boolean(phoneQuery && contacts.some(contact =>
+        [contact.mobile, contact.phone].some(number => number?.replace(/\D/g, "").includes(digits))));
+  });
 }
 
 (() => {
@@ -64,7 +75,6 @@ function matchingSearchOffices(offices, { query, field, status }) {
   const t = flightText;
   const picker = new FlightSearchPicker($("#search-picker"), {});
   const query = $("#office-query");
-  const modeButton = $("#office-search-mode");
   const statusButton = $("#office-status-filter");
   const sizeButton = $("#catalog-page-size");
   const viewport = $("#catalog-table");
@@ -81,16 +91,14 @@ function matchingSearchOffices(offices, { query, field, status }) {
   const graceEnd = $("#office-grace-end");
   const editError = $("#office-edit-error");
   const feedback = $("#search-control-feedback");
-  const modes = [["email", "Email"], ["name", "Office Name"]];
   const statusChoices = [["", "Status (any)"], ...SEARCH_CONTROL_STATUSES.map(status => [status, status])];
   const actions = [
-    ["office", "Office details", "open-in-new"],
-    ["history", "Status history", "retrieve/history.svg"],
-    ["transaction", "Last transaction", "retrieve/ledger.svg"],
-    ["edit", "Edit search control", "edit-outline"],
+    ["office", "Office details"],
+    ["history", "Status history"],
+    ["transaction", "Last transaction"],
+    ["edit", "Edit search control"],
   ];
-  let submitted = { query: "", field: "email" };
-  let field = "email";
+  let submittedQuery = "";
   let status = "";
   let page = 1;
   let pageSize = PAYMENT_PAGE_SIZES[0];
@@ -115,14 +123,6 @@ function matchingSearchOffices(offices, { query, field, status }) {
         choose(value);
       });
     });
-  }
-
-  function updateSearchLabel() {
-    const label = field === "email" ? "Search by email…" : "Search by office name…";
-    query.placeholder = t(label);
-    $("#office-query-label").textContent = t(label);
-    modeButton.textContent = t(modes.find(([mode]) => mode === field)[1]);
-    modeButton.setAttribute("aria-label", t("Search field") + ": " + modeButton.textContent);
   }
 
   function details(entries) {
@@ -186,33 +186,28 @@ function matchingSearchOffices(offices, { query, field, status }) {
       cell.className = "office-money";
       cell.textContent = amount(value);
     }
-    const buttons = flightElement("div", "", "office-actions");
-    for (const [key, label, icon] of actions) {
-      const button = flightElement("button", "", "symbol-action");
-      button.type = "button";
-      button.dataset.officeAction = key;
-      button.dataset.office = office.id;
-      button.title = t(label);
-      button.setAttribute("aria-label", t(label) + ": " + office.name);
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-controls", dialog.id);
-      button.append(icon.includes("/") ? Object.assign(flightElement("img", "", "ink-icon"), { src: "assets/" + icon, alt: "" })
-        : flightIcon(icon, "ink-icon"));
-      button.addEventListener("click", () => openOffice(office, key));
-      buttons.append(button);
-    }
-    row.insertCell().append(buttons);
+    const button = flightElement("button", "", "catalog-row-action");
+    button.type = "button";
+    button.dataset.office = office.id;
+    const label = t("Actions for {name}", { name: office.name });
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "search-picker");
+    button.append(flightIcon("more-vert", "ink-icon"));
+    bindOptions(button, label, actions, () => null, action => openOffice(office, action));
+    row.insertCell().append(button);
     return row;
   }
 
   function render() {
+    if (picker.anchor && rows.contains(picker.anchor)) picker.close();
     dateFormat = new Intl.DateTimeFormat(flightLocale(), { day: "2-digit", month: "short", year: "numeric" });
     timeFormat = new Intl.DateTimeFormat(flightLocale(), { dateStyle: "medium", timeStyle: "medium" });
     moneyFormat = new Intl.NumberFormat(flightLocale(), { style: "currency", currency: "EUR" });
-    updateSearchLabel();
     statusButton.textContent = t(status || "Status (any)");
     sizeButton.textContent = String(pageSize);
-    const matches = matchingSearchOffices(searchControlOffices(savedChanges()), { ...submitted, status });
+    const matches = matchingSearchOffices(searchControlOffices(savedChanges()), { query: submittedQuery, status });
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, pages);
     const start = (page - 1) * pageSize;
@@ -235,11 +230,6 @@ function matchingSearchOffices(offices, { query, field, status }) {
     viewport.scrollTop = 0;
   }
 
-  bindOptions(modeButton, "Search field", modes, () => field, value => {
-    field = value;
-    updateSearchLabel();
-    query.focus();
-  });
   bindOptions(statusButton, "Status", statusChoices, () => status, value => { status = value; showPage(1); });
   bindOptions(sizeButton, "Per page", PAYMENT_PAGE_SIZES.map(value => [value, String(value)]), () => pageSize, value => {
     pageSize = value;
@@ -247,13 +237,12 @@ function matchingSearchOffices(offices, { query, field, status }) {
   });
   $("#search-control-filters").addEventListener("submit", event => {
     event.preventDefault();
-    submitted = { query: query.value, field };
+    submittedQuery = query.value;
     picker.close();
     showPage(1);
   });
   $("#office-reset").addEventListener("click", () => {
-    query.value = status = "";
-    submitted = { query: "", field };
+    query.value = submittedQuery = status = "";
     showPage(1);
     query.focus();
   });
@@ -294,10 +283,10 @@ function matchingSearchOffices(offices, { query, field, status }) {
     dialog.close();
     render();
     feedback.textContent = t("Search control updated for {office}.", { office: office.name });
-    (rows.querySelector('[data-office-action="edit"][data-office="' + CSS.escape(key) + '"]') ?? statusButton).focus();
+    (rows.querySelector('[data-office="' + CSS.escape(key) + '"]') ?? statusButton).focus();
   });
   window.addEventListener("storage", event => {
-    if (event.key === null || event.key === SEARCH_CONTROL_KEY || event.key === AGENCY_DIRECTORY_KEY) render();
+    if (event.key === null || [SEARCH_CONTROL_KEY, AGENCY_DIRECTORY_KEY, DEMO_USERS_KEY].includes(event.key)) render();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   setupFlightWorkspace(picker, { title: "Search Control | Popular Travels & Tours", onLanguageChange: render });
