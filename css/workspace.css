@@ -363,7 +363,21 @@ img { display: block; max-width: 100%; }
   border-radius: 0;
   min-height: 2rem;
   padding-block: .3rem;
+  gap: .45rem;
 }
+.nav-submenu-icon {
+  flex: none;
+  inline-size: var(--icon-small);
+  block-size: var(--icon-small);
+  background: currentColor;
+  mask: var(--navigation-icon) center / contain no-repeat;
+}
+.nav-submenu-icon[data-tone="amber"] { color: light-dark(#b45309, #fbbf24); }
+.nav-submenu-icon[data-tone="blue"] { color: light-dark(#2563eb, #93c5fd); }
+.nav-submenu-icon[data-tone="cyan"] { color: light-dark(#0e7490, #67e8f9); }
+.nav-submenu-icon[data-tone="green"] { color: light-dark(#047857, #6ee7b7); }
+.nav-submenu-icon[data-tone="rose"] { color: light-dark(#be185d, #f9a8d4); }
+.nav-submenu-icon[data-tone="violet"] { color: light-dark(#7c3aed, #c4b5fd); }
 .nav-submenu-trigger::after {
   content: "";
   flex: none;
