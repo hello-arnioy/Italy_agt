@@ -8,9 +8,9 @@
   <title>Mass Permission | Popular Travels &amp; Tours</title>
   <link rel="stylesheet" href="css/workspace.css?v=password-screen">
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/users.css?v=directory-search">
+  <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
   <link rel="stylesheet" href="css/roles-permissions.css?v=popup-pattern">
-  <link rel="stylesheet" href="css/mass-permission.css?v=directory-search">
+  <link rel="stylesheet" href="css/mass-permission.css?v=directory-toolbar">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
   <script src="js/flight-language.js?v=profile-names" defer></script>
@@ -94,7 +94,7 @@
               <p id="description">Manage each person’s booking and fare access.</p>
             </header>
             <section class="permission-results" data-i18n-aria aria-label="People permissions">
-              <form id="permission-filters" role="search">
+              <form id="permission-filters" class="directory-toolbar directory-toolbar--two-filters" role="search">
                 <label class="user-search">
                   <img class="ink-icon" src="assets/icons/search.svg" alt="">
                   <span class="visually-hidden" data-i18n>Search people or offices</span>
@@ -113,6 +113,7 @@
                 </select>
                 <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
                 <select id="accessFilter" hidden></select>
+                <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
                 <button id="permission-sort" class="user-select" type="button" data-permission-select="sort" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Sort people"><span>Sort by Name (A–Z)</span></button>
                 <select id="sort" hidden>
                   <option value="az" data-i18n>Sort by Name (A–Z)</option>
@@ -120,8 +121,7 @@
                   <option value="office" data-i18n>Sort by office</option>
                   <option value="attention" data-i18n>Needs attention first</option>
                 </select>
-                <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
-</form>
+              </form>
               <div class="bulkbar" id="bulkbar" hidden>
                 <b id="selectionCount"></b>
                 <button class="user-outline" id="bulkEdit" type="button" data-i18n>Edit access</button>

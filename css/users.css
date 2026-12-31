@@ -30,22 +30,23 @@
 .user-outline:disabled { opacity: .5; cursor: default; }
 .user-outline:hover:not(:disabled) { background: var(--soft); }
 .user-outline img, .user-search img { flex: none; width: var(--icon-control); height: var(--icon-control); }
-:is(#user-filters, #catalog-filters, #permission-filters) {
-  display: grid;
-  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) minmax(0, .75fr);
-  gap: 8px;
-  padding: 14px;
-  background: var(--soft);
-}
-.directory-search-submit { grid-column: -2; min-height: 42px; padding: .4rem .75rem; font-size: var(--text-md); }
-:is(#user-filters, #catalog-filters).directory-toolbar {
+.directory-toolbar {
   --sort-spacing: 1.5rem;
   --toolbar-filter-width: minmax(9rem, 19%);
   --toolbar-search-width: minmax(6rem, 11%);
   --toolbar-sort-width: minmax(12rem, calc(19% + var(--sort-spacing)));
+  display: grid;
   grid-template-columns: minmax(0, 1fr) var(--toolbar-filter-width) var(--toolbar-search-width) var(--toolbar-sort-width);
+  gap: 8px;
+  padding: 14px;
+  background: var(--soft);
 }
-#catalog-filters.directory-toolbar--without-filter {
+.directory-search-submit { min-height: 42px; padding: .4rem .75rem; font-size: var(--text-md); }
+.directory-toolbar--two-filters {
+  --toolbar-filter-width: minmax(8rem, 15%);
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--toolbar-filter-width)) var(--toolbar-search-width) var(--toolbar-sort-width);
+}
+.directory-toolbar--without-filter {
   grid-template-columns: minmax(0, 1fr) var(--toolbar-search-width) var(--toolbar-sort-width);
 }
 .user-search, .user-select {
@@ -74,12 +75,6 @@
   mask: var(--icon-expand) center / contain no-repeat;
 }
 .user-select[aria-expanded="true"]::after { transform: rotate(180deg); }
-:is(#user-sort, #catalog-sort, #permission-sort) { grid-column: 4; }
-.directory-toolbar :is(#user-sort, #catalog-sort) {
-  grid-column: auto;
-  margin-inline-start: var(--sort-spacing);
-}
-.directory-toolbar .directory-search-submit { grid-column: auto; }
 :is(#user-sort, #catalog-sort, #permission-sort)::after {
   transform: none;
   mask: none;
@@ -87,6 +82,7 @@
     linear-gradient(currentColor, currentColor) center 7px / 10px 2px no-repeat,
     linear-gradient(currentColor, currentColor) center 11px / 4px 2px no-repeat;
 }
+.directory-toolbar :is(#user-sort, #catalog-sort, #permission-sort) { margin-inline-start: var(--sort-spacing); }
 :is(.users-page, .catalog-page, .mass-permission-page):has(.user-select[aria-expanded="true"]) #search-picker[data-picker="preferences"] {
   width: var(--picker-anchor-width);
   border-top: 1px solid var(--line);
@@ -164,14 +160,19 @@
   background: linear-gradient(currentColor, currentColor) right var(--chevron-column) center / 1px 100% no-repeat var(--paper);
 }
 @media (max-width: 1050px) {
-  :is(#user-filters, #catalog-filters, #permission-filters) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .user-search, .directory-search-submit { grid-column: 1 / -1; }
-  :is(#user-sort, #catalog-sort, #permission-sort) { grid-column: auto; }
-  :is(#user-filters, #catalog-filters).directory-toolbar {
+  .user-search { grid-column: 1 / -1; }
+  .directory-toolbar {
     --sort-spacing: 0px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #catalog-filters.directory-toolbar--without-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-toolbar--without-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1150px) {
+  .directory-toolbar--two-filters {
+    --sort-spacing: 0px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .directory-toolbar--two-filters .user-search { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
   .users-heading { margin-bottom: 1.25rem; }
@@ -185,8 +186,10 @@
 }
 @media (max-width: 550px) {
   :is(.users-page, .catalog-page) .breadcrumb strong { display: none; }
-  :is(#user-filters, #catalog-filters, #permission-filters) { padding: 10px; }
-  :is(#user-filters, #catalog-filters).directory-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-toolbar {
+    padding: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .directory-toolbar :is(#user-status, #catalog-capping, .filter-date) { grid-column: 1 / -1; }
   .user-search input { font-size: var(--text-base); }
   .users-heading .user-actions button { flex: 1; min-width: 0; }
