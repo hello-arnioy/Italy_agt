@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="264x264" href="assets/icons/favicon.png">
+  <meta name="theme-color" content="#ffffff">
+  <title>Search Control | Popular Travels &amp; Tours</title>
+  <link rel="stylesheet" href="css/workspace.css?v=toggle-squash">
+  <link rel="stylesheet" href="css/flight-search.css?v=liquid-checkbox">
+  <link rel="stylesheet" href="css/users.css?v=directory-toolbar">
+  <script src="js/airport-catalog.js" defer></script>
+  <script src="js/flight-data.js?v=safe-ticketing" defer></script>
+  <script src="js/flight-language.js?v=search-control" defer></script>
+  <script src="js/search-picker.js?v=independent-table-filters" defer></script>
+  <script src="js/workspace-sidebar.js?v=search-control" defer></script>
+  <script src="js/password-dialog.js?v=password-screen" defer></script>
+  <script src="js/flight-workspace.js?v=profile-names" defer></script>
+  <link rel="stylesheet" href="css/search-control.css">
+  <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
+  <script src="js/agency-permission-policy.js?agency-header" defer></script>
+  <script src="js/payment-data.js" defer></script>
+  <script src="js/payment-pagination.js" defer></script>
+  <script src="js/search-control.js" defer></script>
+  <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
+</head>
+<body class="catalog-page search-control-page">
+  <a class="skip-link" href="#main" data-i18n>Skip to main content</a>
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="work-area">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span data-i18n>Administration</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><span data-i18n>Configuration</span><img class="ink-icon" src="assets/icons/chevron.svg" alt=""><strong data-i18n>Search Control</strong>
+        </div>
+        <div class="toolbar">
+          <button id="currency-button" type="button" aria-label="Search currency, EUR" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker">EUR</button>
+          <button id="language-button" class="icon-button" type="button" aria-label="Language" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker"><img src="assets/icons/flag-uk.svg" alt=""></button>
+          <button class="navbar-guide" type="button" data-info="guide" aria-label="How it works" data-i18n-aria><img class="ink-icon" src="assets/icons/open-in-new.svg" alt=""><span data-i18n>How it works</span></button>
+          <button id="theme-button" class="icon-button" type="button" data-i18n-aria aria-label="Toggle dark mode" aria-pressed="false"><img class="ink-icon" src="assets/icons/theme.svg" alt=""></button>
+          <button class="icon-button" type="button" data-info="notifications" data-i18n-aria aria-label="Notifications"><img class="ink-icon" src="assets/icons/notifications.svg" alt=""></button>
+          <button class="icon-button avatar" type="button" data-info="profile" data-i18n-aria aria-label="Profile"><img src="assets/images/arghyaraj-niloy.jpg" alt=""></button>
+        </div>
+      </header>
+      <main id="main" aria-labelledby="search-control-title">
+        <header class="users-heading">
+          <div>
+            <h1 id="search-control-title" data-i18n>Search Control</h1>
+            <p data-i18n>Review office search status, grace periods, and due limits. Includes sample data.</p>
+          </div>
+        </header>
+        <form id="search-control-filters" class="directory-toolbar table-search-toolbar" role="search">
+          <div class="table-search-group">
+            <div class="office-search-field">
+              <label class="user-search">
+                <img class="ink-icon" src="assets/icons/search.svg" alt="">
+                <span id="office-query-label" class="visually-hidden"></span>
+                <input id="office-query" type="search" autocomplete="off">
+              </label>
+              <button id="office-search-mode" class="user-select" type="button" aria-haspopup="dialog"
+                aria-controls="search-picker" aria-expanded="false"></button>
+            </div>
+            <button class="yellow-action directory-search-submit" type="submit" data-i18n>Search</button>
+          </div>
+          <div class="table-filter-group">
+            <button id="office-status-filter" class="user-select" type="button" aria-haspopup="dialog"
+              aria-controls="search-picker" aria-expanded="false"></button>
+          </div>
+        </form>
+        <p id="search-control-feedback" role="status"></p>
+        <div id="catalog-table" role="region" aria-labelledby="search-control-title" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n>Office Name</th>
+                <th scope="col" data-i18n>Status</th>
+                <th scope="col" data-i18n>Status Updated</th>
+                <th scope="col" data-i18n>Grace Period</th>
+                <th scope="col" data-i18n>Last Transaction Date</th>
+                <th scope="col" class="office-money" data-i18n>Last Transaction Amount</th>
+                <th scope="col" class="office-money" data-i18n>Due</th>
+                <th scope="col" class="office-money" data-i18n>Due Limit</th>
+                <th scope="col" data-i18n>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="office-rows"></tbody>
+          </table>
+        </div>
+        <div id="office-empty" class="users-empty" hidden>
+          <h2 data-i18n>No records match your filters.</h2>
+          <button id="office-reset" type="button" class="user-outline" data-i18n>Clear filters</button>
+        </div>
+        <footer class="users-footer">
+          <p id="office-count" role="status"></p>
+          <div class="office-pagination">
+            <nav id="catalog-pages" aria-label="Pages" data-i18n-aria hidden></nav>
+            <form id="office-page-jump" hidden>
+              <label for="office-page-number" data-i18n>Go to page</label>
+              <input id="office-page-number" type="number" min="1" required>
+              <button class="user-outline" type="submit" data-i18n>Go</button>
+            </form>
+          </div>
+          <div class="users-per-page"><span id="office-size-label" data-i18n>Per page</span>
+            <button id="catalog-page-size" class="user-select" type="button" aria-haspopup="dialog" aria-controls="search-picker"
+              aria-expanded="false" aria-labelledby="office-size-label catalog-page-size"></button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+  <div id="search-picker" popover="manual" role="dialog" aria-labelledby="picker-heading">
+    <div class="picker-header">
+      <h2 id="picker-heading"></h2>
+      <button id="close-picker" type="button" data-i18n-aria aria-label="Close picker" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </div>
+    <div id="picker-body"></div>
+  </div>
+  <dialog id="office-dialog" class="popup" aria-labelledby="office-dialog-title" aria-describedby="office-dialog-name">
+    <div class="popup-heading">
+      <h2 id="office-dialog-title" tabindex="-1" autofocus></h2>
+      <button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button>
+    </div>
+    <p id="office-dialog-name"></p>
+    <dl id="office-details"></dl>
+    <form id="office-editor" hidden>
+      <label><span data-i18n>Status</span><select id="office-edit-status" class="user-select" required></select></label>
+      <label><span data-i18n>Due limit (EUR)</span><input id="office-edit-limit" type="number" min="0" step="0.01" required></label>
+      <fieldset id="office-grace" hidden>
+        <legend data-i18n>Grace Period</legend>
+        <label><span data-i18n>Start date</span><input id="office-grace-start" type="date"></label>
+        <label><span data-i18n>End date</span><input id="office-grace-end" type="date"></label>
+      </fieldset>
+      <p class="office-edit-note" data-i18n>Changes are saved in this browser.</p>
+      <p id="office-edit-error" role="alert" hidden></p>
+      <div class="popup-actions">
+        <button type="button" data-close data-i18n>Cancel</button>
+        <button type="submit" class="primary" data-i18n>Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="info-dialog" class="popup" aria-labelledby="info-title">
+    <div class="popup-heading"><h2 id="info-title"></h2><button type="button" data-close data-i18n-aria aria-label="Close" class="symbol-action"><img class="ink-icon" src="assets/icons/close.svg" alt=""></button></div>
+    <div id="info-body"></div>
+  </dialog>
+</body>
+</html>

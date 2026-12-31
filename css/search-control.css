@@ -1,0 +1,51 @@
+.search-control-page .table-search-group { flex-basis: 62%; }
+.office-search-field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.office-search-field:focus-within { border-color: var(--focus-ring); }
+.office-search-field .user-search, .office-search-field .user-select { border: 0; min-height: 40px; }
+.office-search-field .user-select { flex: none; border-inline-start: 1px solid var(--line); }
+.search-control-page #catalog-table table { min-width: 64rem; }
+.search-control-page #catalog-table th:nth-child(3) { width: auto; }
+.search-control-page #catalog-table :is(th, td).office-money { text-align: end; white-space: nowrap; }
+.office-money, .office-date { font-family: var(--mono); }
+.office-date { white-space: nowrap; }
+.office-name { display: flex; align-items: center; gap: .4rem; }
+.office-code { padding: .12rem .36rem; background: var(--table-head); font: 600 var(--text-xs)/1.25 var(--mono); }
+.search-control-page .user-status[data-status="Graced"] { color: var(--status-pending-ink); background: var(--status-pending-bg); }
+.office-actions { display: flex; gap: .2rem; }
+.office-actions button { min-width: 1.9rem; min-height: 2rem; }
+.office-actions button:hover { background: var(--selected); }
+.office-pagination, #office-page-jump { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#office-page-jump input, #office-editor input {
+  min-height: 2.25rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: .35rem .5rem;
+}
+#office-page-jump input { width: 4rem; }
+#office-page-jump .user-outline { min-height: 2.25rem; padding-inline: .6rem; }
+#search-control-feedback:not(:empty) { margin-top: .75rem; color: var(--muted); }
+#office-dialog-name { font-weight: 700; margin-bottom: 1rem; }
+#office-details { display: grid; gap: .55rem; }
+#office-details:empty { display: none; }
+#office-details > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .65rem; }
+#office-details dt { color: var(--muted); }
+#office-details dd { margin: 0; overflow-wrap: anywhere; }
+#office-editor, #office-editor label { display: grid; gap: .4rem; }
+#office-editor { gap: .9rem; }
+#office-grace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: .75rem; border: 1px solid var(--line); }
+#office-editor input { min-width: 0; }
+.office-edit-note { color: var(--muted); font-size: var(--text-sm); }
+#office-edit-error { color: var(--accent-text); }
+@media (max-width: 1150px) {
+  .search-control-page .table-search-group { flex-basis: 100%; }
+}
+@media (max-width: 700px) {
+  .office-pagination { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .office-actions button { min-width: 44px; min-height: 44px; }
+}
