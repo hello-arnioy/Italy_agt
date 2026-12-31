@@ -428,15 +428,17 @@
 .result-flight {
   container-type: inline-size;
   min-width: 0;
-  padding: var(--result-card-padding);
   background: var(--paper);
 }
 .result-flight-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(11rem, 25%, 13.5rem);
-  gap: var(--space-lg);
 }
-.result-legs { min-width: 0; align-self: center; }
+.result-legs {
+  min-width: 0;
+  align-self: center;
+  padding: var(--result-card-padding);
+}
 .result-leg + .result-leg {
   margin-block-start: 8px;
   border-block-start: 1px solid rgb(0 0 0 / 40%);
@@ -503,12 +505,13 @@
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
   display: grid;
+  align-self: stretch;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-md);
   min-width: 0;
   min-block-size: 14rem;
-  padding: var(--space-lg);
-  border: 1px solid var(--faint-line);
+  padding: var(--result-card-padding);
+  border-inline-start: 1px solid var(--line);
   background: var(--paper);
 }
 .result-fare-booking {
@@ -766,8 +769,12 @@
   .result-segment-route > .flight-endpoint:last-child { text-align: end; }
 }
 @container (max-width: 37rem) {
-  .result-flight-body { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-  .result-fare { min-block-size: 0; }
+  .result-flight-body { grid-template-columns: minmax(0, 1fr); }
+  .result-fare {
+    min-block-size: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
   .result-fare-booking { gap: var(--space-md); }
   .result-fare-button { min-height: 44px; font-size: var(--text-md); }
   .result-footer-links button { min-width: 44px; min-height: 44px; }
@@ -916,8 +923,8 @@
 .fare-options {
   --fare-card-gap: var(--space-md);
   --fare-card-inset: var(--space-md);
-  margin-top: var(--space-lg);
-  padding-block: var(--space-lg) var(--space-xs);
+  margin-inline: var(--result-card-padding);
+  padding-block: var(--space-lg) var(--result-card-padding);
   border-top: 1px solid var(--line);
 }
 .fare-carousel-header, .round-trip-fare-heading { margin-bottom: var(--space-lg); }
