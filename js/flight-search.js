@@ -28,8 +28,9 @@ function upcomingFlightSearch(item) {
   };
 }
 
-function newFlightSearchDraft() {
+function newFlightSearchDraft(trip = DEFAULT_SEARCH.trip) {
   const draft = structuredClone(DEFAULT_SEARCH);
+  draft.trip = trip;
   draft.legs = [{ from: "FCO", to: "DAC", date: flightToday() }];
   draft.returnDate = "";
   draft.flexible = false;
@@ -437,7 +438,7 @@ function mountFlightSearchForm(form, picker, { initialSearch, onSubmit }) {
   form.addEventListener("reset", event => {
     event.preventDefault();
     picker.close();
-    search = newFlightSearchDraft();
+    search = newFlightSearchDraft(search.trip);
     childAges = [];
     automaticReturn = true;
     renderForm();
