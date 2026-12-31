@@ -42,6 +42,24 @@
 .profile-activity-header h2 { font-size: var(--text-xl); font-weight: 700; }
 .profile-activity-context { margin-block-start: .35rem; color: var(--muted); font-size: var(--text-md); }
 .profile-activity-controls { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.profile-activity-periods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.profile-activity-periods button {
+  min-height: 40px;
+  padding: .35rem .6rem;
+  background: var(--paper);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.profile-activity-periods button:hover { background: var(--selected); }
+.profile-activity-periods button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.profile-activity-periods button:focus-visible { outline-offset: -3px; }
 .profile-activity-range {
   display: inline-flex;
   align-items: center;
@@ -75,7 +93,7 @@
 .profile-permissions { min-width: 0; margin-block-start: 1rem; padding: 1.25rem; background: var(--paper); }
 .profile-permissions > h2 { font-size: var(--text-xl); font-weight: 700; }
 .profile-permissions-description { margin-top: .55rem; color: var(--muted); font-size: var(--text-md); line-height: 1.5; }
-:is(.profile-permissions, .profile-activity-controls) select {
+.profile-permissions select {
   appearance: none;
   width: min(12.5rem, 100%);
   min-height: 2.5rem;
@@ -86,7 +104,6 @@
   font-weight: 600;
   text-overflow: ellipsis;
 }
-.profile-activity-controls select { width: auto; min-height: 42px; }
 /* Values, not controls: no arrow, no pointer and nothing to focus. */
 .profile-permissions .permission-switch { cursor: default; }
 .profile-permissions .permission-switch[data-on] { justify-items: end; background: var(--red); }
@@ -98,6 +115,7 @@
   font-size: var(--text-md);
 }
 @media (max-width: 550px) {
-  :is(.profile-permissions, .profile-activity-controls) select, .profile-activity-range { min-height: 44px; font-size: var(--text-base); }
+  .profile-permissions select, .profile-activity-range { min-height: 44px; font-size: var(--text-base); }
+  .profile-activity-periods button { min-height: 44px; }
   .profile-permissions .permission-tabs button { min-height: 44px; }
 }

@@ -11,7 +11,12 @@
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
   let permissionScope = "gds";
   let bookingSystem = bookingSystems[0].id;
-  const activityPresets = [["1", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"]];
+  const activityPresets = [
+    ["1", "Today", "Today"],
+    ["7", "7D", "Last 7 days"],
+    ["30", "30D", "Last 30 days"],
+    ["custom", "Custom", "Custom range"],
+  ];
   let activityPreset = "30";
   let customActivityDates;
 
@@ -69,10 +74,10 @@
     const context = flightElement("p", flightText("Activity recorded in this tab."), "profile-activity-context");
     intro.append(heading, context);
     const controls = flightElement("div", "", "profile-activity-controls");
-    const period = document.createElement("select");
-    period.setAttribute("aria-label", flightText("Activity period"));
-    period.append(...[...activityPresets, ["custom", "Custom range"]].map(([value, label]) => new Option(flightText(label), value)));
-    period.value = activityPreset;
+    const periods = flightElement("div", "", "profile-activity-periods");
+    periods.setAttribute("role", "group");
+    periods.setAttribute("aria-label", flightText("Activity period"));
+    const periodButtons = new Map();
 
     const range = flightElement("button", "", "profile-activity-range");
     range.type = "button";
@@ -81,7 +86,7 @@
     range.setAttribute("aria-expanded", "false");
     const rangeLabel = document.createElement("span");
     range.append(rangeLabel, flightIcon("calendar-month", "ink-icon"));
-    controls.append(period, range);
+    controls.append(periods, range);
     header.append(intro, controls);
 
     const metrics = flightElement("dl", "", "profile-activity-metrics");
@@ -101,6 +106,7 @@
     function refresh() {
       const counts = personalActivityCounts(organization.username, activityPeriod());
       for (const [key, value] of values) value.textContent = number.format(counts[key]);
+      for (const [preset, button] of periodButtons) button.setAttribute("aria-pressed", String(preset === activityPreset));
       range.hidden = activityPreset !== "custom";
       if (!range.hidden) {
         const label = dates.formatRange(...customActivityDates.map(FlightSearchPicker.dateObject));
@@ -109,16 +115,25 @@
       }
     }
 
-    period.addEventListener("change", () => {
+    function selectPeriod(preset) {
       if (picker.anchor === range) picker.close();
-      if (period.value === "custom" && !customActivityDates) {
+      if (preset === "custom" && !customActivityDates) {
         const { start, end } = activityPeriod();
         customActivityDates = [start, end].map(at => FlightSearchPicker.dateKey(new Date(at)));
       }
-      activityPreset = period.value;
+      activityPreset = preset;
       refresh();
       if (activityPreset === "custom") range.click();
-    });
+    }
+
+    for (const [preset, text, label] of activityPresets) {
+      const button = flightElement("button", flightText(text));
+      button.type = "button";
+      button.setAttribute("aria-label", flightText(label));
+      button.addEventListener("click", () => selectPeriod(preset));
+      periodButtons.set(preset, button);
+      periods.append(button);
+    }
     range.addEventListener("click", () => {
       if (picker.anchor === range) {
         picker.close(true);
