@@ -442,6 +442,8 @@
   min-width: 0;
   background: var(--paper);
 }
+/* An inset outline adds the border without changing the 144px and 280px card heights. */
+.result-flight { outline: 1px solid var(--line); outline-offset: -1px; }
 .result-flight-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(148px, 19.8%, 200px);
