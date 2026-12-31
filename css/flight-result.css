@@ -501,20 +501,22 @@
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  padding: .4rem var(--result-card-padding);
+  gap: var(--space-sm) var(--space-lg);
+  padding: .625rem var(--result-card-padding);
   border-radius: .4rem .4rem 0 0;
   background: color-mix(in srgb, var(--accent-text) 10%, var(--paper));
 }
 .result-fare-summary, .result-fare-actions, .fare-amount {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
 }
-.result-fare-summary, .result-fare-actions { gap: var(--space-sm) var(--space-md); white-space: nowrap; }
-.result-fare-actions { margin-inline-start: auto; }
+.result-fare-summary { gap: var(--space-sm) var(--space-lg); }
+.result-fare-actions { gap: var(--space-sm) var(--space-lg); margin-inline-start: auto; }
 .fare-amount { align-items: baseline; gap: .35rem; }
 .fare-price-label { font-size: var(--text-md); }
 .price-accent { font-size: var(--text-2xl); line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
@@ -523,8 +525,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
-  padding: .25rem .8rem;
+  min-height: 40px;
+  padding: .35rem .9rem;
   font-size: var(--text-md);
 }
 .fare-toggle-label { display: grid; }
@@ -749,8 +751,6 @@
   .result-segment-route > .flight-endpoint:last-child { text-align: end; }
 }
 @container (max-width: 35rem) {
-  .result-fare, .result-fare-summary, .result-fare-actions, .fare-amount { flex-wrap: wrap; }
-  .result-fare-summary, .result-fare-actions { white-space: normal; }
   .result-fare-actions { flex-basis: 100%; margin-inline-start: 0; }
   .result-fare-button { min-height: 44px; margin-inline-start: auto; }
   .result-fare-actions .result-link { min-width: 44px; min-height: 44px; }
