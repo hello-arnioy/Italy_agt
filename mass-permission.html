@@ -13,29 +13,29 @@
   <link rel="stylesheet" href="css/mass-permission.css?v=liquid-checkbox">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=profile-names" defer></script>
+  <script src="js/flight-language.js?v=agency-terminology" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=search-control" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
   <script src="js/record-image-upload.js?v=upload-dropzone" defer></script>
   <script src="js/control-motion.js?v=liquid-checkbox" defer></script>
-  <script src="js/flight-workspace.js?v=profile-names" defer></script>
+  <script src="js/flight-workspace.js?v=agency-terminology" defer></script>
   <script src="js/agency-permission-policy.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/data/italian.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/data/italian.js?v=agency-terminology" defer></script>
   <script src="js/mass-permission/data/people-directory.js?v=agency-permission-sync" defer></script>
-  <script src="js/mass-permission/data/catalog.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/data/definitions.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/data/catalog.js?v=agency-terminology" defer></script>
+  <script src="js/mass-permission/data/definitions.js?v=agency-terminology" defer></script>
   <script src="js/mass-permission/logic/dependencies.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/data/permission-items.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/data/people.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/logic/permission-engine.js?v=agency-permission-sync" defer></script>
   <script src="js/mass-permission/app/state.js?v=independent-table-filters" defer></script>
-  <script src="js/mass-permission/ui/render.js?v=directory-search" defer></script>
+  <script src="js/mass-permission/ui/render.js?v=agency-terminology" defer></script>
   <script src="js/mass-permission/ui/dialogs.js?v=popup-pattern" defer></script>
   <script src="js/mass-permission/actions/permission-actions.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/ui/review.js?v=popup-pattern" defer></script>
   <script src="js/mass-permission/ui/dependency-repair.js?v=demo-ready" defer></script>
-  <script src="js/mass-permission/ui/help.js?v=demo-ready" defer></script>
+  <script src="js/mass-permission/ui/help.js?v=agency-terminology" defer></script>
   <script src="js/mass-permission/ui/bulk-edit.js?v=demo-ready" defer></script>
   <script src="js/mass-permission/app/navigation.js?v=independent-table-filters" defer></script>
   <script src="js/mass-permission/app/events.js?v=independent-table-filters" defer></script>
@@ -99,8 +99,8 @@
                 <div class="table-search-group">
                   <label class="user-search">
                     <img class="ink-icon" src="assets/icons/search.svg" alt="">
-                    <span class="visually-hidden" data-i18n>Search people or offices</span>
-                    <input id="peopleSearch" type="search" autocomplete="off" data-i18n-placeholder placeholder="Search people or offices…">
+                    <span class="visually-hidden" data-i18n>Search people or agencies</span>
+                    <input id="peopleSearch" type="search" autocomplete="off" data-i18n-placeholder placeholder="Search people or agencies…">
                   </label>
                   <button type="submit" class="yellow-action directory-search-submit" data-i18n>Search</button>
                 </div>
@@ -110,10 +110,10 @@
                     <option value="all" data-i18n>Everyone</option>
                     <option value="edited" data-i18n>Edited people</option>
                     <option value="attention" data-i18n>Needs attention</option>
-                    <optgroup label="Office">
-                      <option value="office" data-i18n>My office</option>
-                      <option value="company" data-i18n>Company offices</option>
-                      <option value="agency" data-i18n>Agency offices</option>
+                    <optgroup label="Agency">
+                      <option value="office" data-i18n>My agency</option>
+                      <option value="company" data-i18n>Company agencies</option>
+                      <option value="agency" data-i18n>Partner agencies</option>
                     </optgroup>
                   </select>
                   <button id="permission-access-filter" class="user-select" type="button" data-permission-select="accessFilter" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-picker" data-filter-label="Filter access"><span>Booking access: All</span></button>
@@ -122,7 +122,7 @@
                   <select id="sort" hidden>
                     <option value="az" data-i18n>Sort by Name (A–Z)</option>
                     <option value="za" data-i18n>Sort by Name (Z–A)</option>
-                    <option value="office" data-i18n>Sort by office</option>
+                    <option value="office" data-i18n>Sort by agency</option>
                     <option value="attention" data-i18n>Needs attention first</option>
                   </select>
                 </div>
@@ -142,7 +142,7 @@
               </div>
               <div class="users-empty" id="empty" hidden>
                 <h2 data-i18n>No people found</h2>
-                <p data-i18n>Try a different name, office or filter.</p>
+                <p data-i18n>Try a different name, agency or filter.</p>
                 <button class="user-outline" id="clearFilters" type="button" data-i18n>Clear filters</button>
               </div>
             </section>

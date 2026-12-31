@@ -161,8 +161,8 @@ const ROLE_PERMISSION_CATALOG = [
       {name: "Two-step login", code: "TWO_FACTOR_MANAGE"},
     ],
   } },
-  { id: "offices", name: "Offices & agencies", scope: "general", groups: {
-    "Offices": [
+  { id: "offices", name: "Agencies", scope: "general", groups: {
+    "Agency directory": [
       {name: "See list", code: "OFFICE_LIST"},
       {name: "Open", code: "OFFICE_VIEW"},
       {name: "Add", code: "OFFICE_CREATE"},
@@ -170,14 +170,14 @@ const ROLE_PERMISSION_CATALOG = [
       {name: "Deactivate", code: "OFFICE_INACTIVE"},
       {name: "Delete", code: "OFFICE_DELETE"},
     ],
-    "Office settings & PCC": [
+    "Agency settings & PCC": [
       {name: "Markup", code: "OFFICE_MARGIN"},
       {name: "Search access", code: "OFFICE_SEARCH_CONTROL"},
       {name: "Add PCC", code: "GDS_OFFICE_CREATE"},
       {name: "Link PCC", code: "GDS_OFFICE_ASSIGN"},
       {name: "Edit PCC", code: "GDS_OFFICE_UPDATE"},
     ],
-    "Office documents": [
+    "Agency documents": [
       {name: "Open", code: "DOCUMENT_VIEW"},
       {name: "Upload", code: "DOCUMENT_UPLOAD"},
       {name: "Download", code: "DOCUMENT_DOWNLOAD"},
@@ -199,7 +199,7 @@ const ROLE_PERMISSION_CATALOG = [
       {name: "Fare time-limit report", code: "REPORT_FARE_TIMELIMIT"},
       {name: "Upcoming departures", code: "REPORT_UPCOMING_DEPARTURE"},
       {name: "User statistics", code: "REPORT_USER_ACTIVITY"},
-      {name: "Office activity report", code: "REPORT_OFFICE_ACTIVITY"},
+      {name: "Agency activity report", code: "REPORT_OFFICE_ACTIVITY"},
       {name: "Duplicate booking report", code: "REPORT_DUPLICATE_BOOKING"},
       {name: "System logs", code: "REPORT_REQUEST"},
     ],

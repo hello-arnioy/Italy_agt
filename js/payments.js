@@ -126,7 +126,7 @@
   }
 
   function updateFilterControls() {
-    query.placeholder = flightText("Search by office or email…");
+    query.placeholder = flightText("Search by agency or email…");
     statusButton.textContent = status ? flightText(status) : flightText("Payment status (all)");
     statusButton.setAttribute("aria-label", status
       ? flightText("Payment status ({status})", { status: flightText(status) })

@@ -13,7 +13,7 @@ const SECTIONS = [
     id: "general",
     name: "General",
     full: "General permissions",
-    sub: "Users, offices, reports and settings",
+    sub: "Users, agencies, reports and settings",
     color: "text-default-black",
     icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   },
@@ -36,7 +36,7 @@ const GROUPS = [
   { id: "allgds", sec: "gds", name: "All booking systems" },
   { id: "gdsunused", sec: "gds", name: "Not in use yet", hidden: true },
   { id: "users", sec: "general", name: "Users" },
-  { id: "offices", sec: "general", name: "Offices & agencies" },
+  { id: "offices", sec: "general", name: "Agencies" },
   { id: "reports", sec: "general", name: "Reports" },
   { id: "reference", sec: "general", name: "Airlines, airports & banners" },
   { id: "legacy", sec: "general", name: "Unused old roles", hidden: true },
@@ -185,8 +185,8 @@ const MULTIS = [
   {
     id: "m_offices",
     g: "offices",
-    name: "Offices",
-    desc: "Work with offices and agencies.",
+    name: "Agency directory",
+    desc: "Manage the agency directory.",
     perms: [
       "OFFICE_LIST",
       "OFFICE_VIEW",
@@ -199,7 +199,7 @@ const MULTIS = [
   {
     id: "m_offset",
     g: "offices",
-    name: "Office settings & PCC",
+    name: "Agency settings & PCC",
     desc: "Markup, search access and booking-system IDs (PCC).",
     perms: [
       "OFFICE_MARGIN",
@@ -212,8 +212,8 @@ const MULTIS = [
   {
     id: "m_docs",
     g: "offices",
-    name: "Office documents",
-    desc: "Documents uploaded for an office.",
+    name: "Agency documents",
+    desc: "Documents uploaded for an agency.",
     perms: [
       "DOCUMENT_VIEW",
       "DOCUMENT_UPLOAD",
@@ -268,7 +268,7 @@ const MULTIS = [
     id: "m_limit",
     g: "money",
     name: "Credit limits",
-    desc: "How much credit an office can use.",
+    desc: "How much credit an agency can use.",
     perms: ["LIMIT_LIST", "LIMIT_VIEW", "LIMIT_CREATE", "LIMIT_UPDATE"],
   },
   {

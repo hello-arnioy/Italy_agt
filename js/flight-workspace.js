@@ -4,7 +4,7 @@ const POPULAR_TRAVELS_ACCOUNT = Object.freeze({
   name: "Popular Travels",
   profileName: "ArghyaRaj Niloy",
   username: "popular.admin",
-  type: "Company office",
+  type: "Company agency",
   role: "Super Admin",
   office: "Popular Travels · Roma",
   officeType: "company",
@@ -148,10 +148,10 @@ function companySettingsPanel(logo, updateLogo) {
   trigger.append(image);
   const content = workspaceSettingsPanel("Popular Travels & Tours", trigger, [
     ["Company details", [
-      ["Entity type"], ["Legal representative"], ["Trading number"], ["Office type", "Company"],
+      ["Entity type"], ["Legal representative"], ["Trading number"], ["Agency type", "Company"],
     ]],
     ["Address", [
-      ["Office address", "Via Principe Amadeo 269, 00185"], ["Country", "Italy"], ["City", "Rome"],
+      ["Agency address", "Via Principe Amadeo 269, 00185"], ["Country", "Italy"], ["City", "Rome"],
       ["Province"], ["Region"], ["Postal code"],
     ], "workspace-settings-address"],
     ["Contact details", [
@@ -204,9 +204,9 @@ function profileSettingsPanel(organization, image, profile) {
   const fields = profile
     ? [
       ["First Name", profile.firstName], ["Last Name", profile.lastName], ["Username", "arniloy_2027"],
-      ["Designation", "Office Staff"], ["Office", "Bangladesh"],
+      ["Designation", "Agency Staff"], ["Agency", "Bangladesh"],
     ]
-    : [["Username", organization.username], ["Designation", organization.role], ["Office", organization.office]];
+    : [["Username", organization.username], ["Designation", organization.role], ["Agency", organization.office]];
   const sections = [["Personal information", fields]];
   if (profile) {
     sections.push(["Contact details", [

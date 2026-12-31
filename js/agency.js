@@ -125,7 +125,7 @@
     $("#agency-status").textContent = flightText(status || "Agency status (all)");
     $("#catalog-sort").textContent = flightText(sorting === "ascending" ? "Sort by Name (A–Z)" : "Sort by Name (Z–A)");
     $("#catalog-page-size").textContent = size;
-    query.placeholder = flightText("Search by office or email…");
+    query.placeholder = flightText("Search by agency or email…");
     updateScrollHint();
   }
 

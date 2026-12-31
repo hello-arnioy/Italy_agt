@@ -110,7 +110,7 @@ function render() {
   $("rows").closest("table").style.minWidth =
     (compact ? 760 : 380 + cs.reduce((s, c) => s + (c.it.type === "flow" ? 210 : 140), 0)) + "px";
   $("tablehead").innerHTML =
-    '<tr><th scope="col"><div class="personhead"><input type="checkbox" class="check" id="selectPage" aria-label="' + esc(flightText("Select this page")) + '"><span>' + esc(flightText("Person / office")) + "</span></div></th>" +
+    '<tr><th scope="col"><div class="personhead"><input type="checkbox" class="check" id="selectPage" aria-label="' + esc(flightText("Select this page")) + '"><span>' + esc(flightText("Person / agency")) + "</span></div></th>" +
     cs
       .map(
         (c) =>

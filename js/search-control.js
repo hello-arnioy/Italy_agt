@@ -294,7 +294,7 @@ function matchingSearchOffices(offices, { query, status }) {
     }
     dialog.close();
     render();
-    feedback.textContent = t("Search control updated for {office}.", { office: office.name });
+    feedback.textContent = t("Search control updated for {agency}.", { agency: office.name });
     (rows.querySelector('[data-office="' + CSS.escape(key) + '"]') ?? statusButton).focus();
   });
   window.addEventListener("storage", event => {
