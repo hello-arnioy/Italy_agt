@@ -640,11 +640,12 @@
     const carryOn = fare.cabinBaggage == null ? flightText("Carry-on: {allowance}", { allowance: flightText("Unconfirmed") })
       : flightText("{weight} kg carry-on", { weight: fare.cabinBaggage });
     const baggage = flightElement("div", "", "result-baggage");
+    baggage.classList.toggle("is-unconfirmed", fare.cabinBaggage == null);
     baggage.append(flightElement("strong", flightText("{weight} kg", { weight: fare.baggage })),
       flightElement("small", carryOn, "result-muted"));
     allowance.append(baggage, flightElement("small", flightText("{fareType} {cabin}, {detail}", {
       fareType: flightText(fareType),
-      cabin: `${flightText(fare.category)} (${fare.bookingClass}-${fare.availableSeats})`,
+      cabin: `${flightText(fare.category)} (${fare.bookingClass}-\u2060${fare.availableSeats})`,
       detail: flightText(fare.detail),
     }), "result-muted"));
     row.append(carrier, route, allowance);

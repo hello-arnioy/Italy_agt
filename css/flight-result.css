@@ -774,6 +774,20 @@
   .result-leg, .result-leg + .result-leg, .result-segment { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
   .result-layover { grid-column: 1 / -1; }
 }
+/* Smaller laptops: keep each block to three lines so cards hold their 144px and 280px heights. */
+@container (min-width: 46.01rem) and (max-width: 770px) {
+  .result-flight-body { grid-template-columns: minmax(0, 1fr) 142px; }
+  .result-legs { grid-template-columns: minmax(min-content, auto) max-content minmax(min-content, auto); column-gap: 8px; padding-inline: 12px; }
+  .result-fare { padding-inline: 12px; }
+  .result-carrier { gap: 6px; }
+  .result-carrier .result-logo { width: 1.5rem; height: 1.5rem; }
+  .result-segment-route { grid-template-columns: minmax(70px, auto) 44px minmax(70px, auto); column-gap: 6px; }
+  .result-flight-identity, .result-baggage { flex-wrap: nowrap; column-gap: 5px; white-space: nowrap; }
+  .result-airline, .result-allowance > small { line-height: 1.2; }
+  .result-baggage strong { white-space: nowrap; }
+  .result-baggage.is-unconfirmed { white-space: normal; }
+  .result-baggage.is-unconfirmed small { line-height: 1.15; }
+}
 @container (min-width: 37.01rem) and (max-width: 46rem) {
   .result-leg, .result-leg + .result-leg { padding-block: 12px; }
   .result-layover { margin-block: 7px; }
