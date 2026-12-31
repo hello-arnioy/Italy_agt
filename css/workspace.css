@@ -370,10 +370,10 @@ img { display: block; max-width: 100%; }
   margin-inline-start: auto;
   color: var(--muted);
   background: currentColor;
-  mask: url("../assets/icons/add.svg") center / contain no-repeat;
+  mask: var(--symbol-add) center / contain no-repeat;
 }
 .nav-submenu-trigger[aria-expanded="true"]::after {
-  mask-image: url("../assets/icons/remove.svg");
+  mask-image: var(--symbol-remove);
 }
 @media (min-width: 801px) {
   .is-collapsed .nav-submenu-trigger::after { display: none; }
