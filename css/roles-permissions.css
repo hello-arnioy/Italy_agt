@@ -29,13 +29,9 @@
   flex: none;
   min-width: 1.5rem;
   padding: .14rem .35rem;
-  border-radius: 1rem;
-  background: var(--selected);
-  color: var(--ink);
   font-size: var(--text-sm);
   text-align: center;
 }
-.role-list-choice[aria-current="true"] .role-count { background: var(--red); color: #fff; }
 #create-role { width: 100%; }
 #assign-role, #role-add-agency { min-width: 10rem; }
 #role-add-agency, #agency-create-user { text-decoration: none; }
