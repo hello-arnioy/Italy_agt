@@ -4,7 +4,7 @@ function mountOfferExpiryDialog({ onSearchAgain, onCancel }) {
   document.body.insertAdjacentHTML("beforeend", `
   <dialog id="offer-expiry-dialog" class="popup popup-wide" aria-labelledby="offer-expiry-title" aria-describedby="offer-expiry-message offer-expiry-guidance">
     <header class="popup-heading">
-      <h2 id="offer-expiry-title" data-i18n>Offer expired</h2>
+      <h2 id="offer-expiry-title" tabindex="-1" autofocus data-i18n>Offer expired</h2>
       <p id="offer-expiry-message" data-i18n>Search again to see the latest fares and availability for this trip.</p>
     </header>
     <div class="offer-expiry-layout">
@@ -17,7 +17,7 @@ function mountOfferExpiryDialog({ onSearchAgain, onCancel }) {
         <h3><span data-i18n>Oops.</span><span data-i18n>Time’s up!</span></h3>
         <p id="offer-expiry-guidance" data-i18n>Your filters and preferences are saved. Run your search again to continue.</p>
         <div class="popup-actions">
-          <button id="refresh-flight-search" class="primary" type="button" data-i18n autofocus>Search again</button>
+          <button id="refresh-flight-search" class="primary" type="button" data-i18n>Search again</button>
           <button type="button" data-close data-i18n>Cancel</button>
         </div>
       </div>

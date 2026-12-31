@@ -1,3 +1,4 @@
+#offer-expiry-title:focus { outline: none; }
 .offer-expiry-layout {
   display: grid;
   grid-template-columns: 8.25rem minmax(0, 1fr);
