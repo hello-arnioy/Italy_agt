@@ -45,6 +45,7 @@
   --ink: #171717;
   --body-ink: #414141;
   --muted: #6b6b6b;
+  --search-placeholder: color-mix(in srgb, var(--muted) 78%, var(--paper));
   --red: #d42324;
   --accent-text: #d42324;
   --focus-ring: var(--accent-text);
@@ -136,7 +137,6 @@ img { display: block; max-width: 100%; }
 :root:not([data-theme="dark"]) .sidebar {
   --sidebar-edge: #f5f5f5;
   --sidebar-search-line: #e5e5e5;
-  --sidebar-placeholder: #9d9d9d;
   --sidebar-balance-fill: #fafafa;
   --sidebar-balance-divider: #d4d4d4;
 }
@@ -287,10 +287,9 @@ img { display: block; max-width: 100%; }
   color: var(--ink);
   background: transparent;
   font-size: var(--text-md);
-  font-weight: 500;
   line-height: 20px;
 }
-.sidebar-pnr input::placeholder { color: var(--sidebar-placeholder, color-mix(in srgb, var(--ink) 42%, var(--paper))); }
+.sidebar-pnr input::placeholder { color: var(--search-placeholder); }
 .sidebar-pnr kbd {
   display: inline-flex;
   flex: none;

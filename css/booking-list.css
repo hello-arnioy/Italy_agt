@@ -101,7 +101,7 @@
   font-size: var(--text-md);
   text-overflow: ellipsis;
 }
-.booking-list-query input::placeholder { color: color-mix(in srgb, var(--muted) 78%, var(--paper)); }
+.booking-list-query input::placeholder { color: var(--search-placeholder); }
 .booking-list-query input:focus { outline: none; }
 .booking-date-filter {
   display: flex;
@@ -453,7 +453,7 @@
 }
 @media (max-width: 700px), (min-width: 801px) and (max-width: 900px) {
   .booking-list-heading { margin-bottom: 1.25rem; }
-  .booking-list-query input { font-size: var(--text-base); }
+  :is(.booking-list-query, .sidebar-pnr) input { font-size: var(--text-base); }
   .booking-quick-filters button { min-height: 44px; }
   #booking-list-search { --booking-filter-height: 44px; }
   #booking-list-search .booking-list-select { padding-inline: 10px; }
