@@ -389,11 +389,8 @@
         const description = `${dates} · ${displayPrice}`;
         button.setAttribute("aria-label", isLowest ? `${description} · ${flightText("Lowest fare")}` : description);
         button.addEventListener("click", () => {
-          request = candidate;
-          expandedFareId = selectedOutboundFareId = null;
-          setSearchUrl();
-          render();
-          $('[aria-pressed="true"]', table)?.focus({ preventScroll: true });
+          saveFlightHistory(candidate);
+          refreshFlightSearch(candidate, serializeResultPreferences());
         });
         cell.append(button);
         if (active) selected = button;
