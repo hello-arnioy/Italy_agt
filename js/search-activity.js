@@ -22,12 +22,6 @@ function readSearchActivity() {
   }
 }
 
-function searchActivityStart(now) {
-  const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - 29);
-  return cutoff.setHours(0, 0, 0, 0);
-}
-
 function recordSearchActivity(request, results) {
   const { childDetailsId, ...search } = request;
   const entry = {
@@ -41,9 +35,7 @@ function recordSearchActivity(request, results) {
     search,
   };
   try {
-    const cutoff = searchActivityStart(entry.at);
-    const recent = readSearchActivity().filter(item => item.at >= cutoff);
-    sessionStorage.setItem(SEARCH_ACTIVITY_KEY, JSON.stringify([entry, ...recent]));
+    sessionStorage.setItem(SEARCH_ACTIVITY_KEY, JSON.stringify([entry, ...readSearchActivity()]));
     return entry.id;
   } catch {
     // Flight results remain usable if storage is unavailable.

@@ -11,10 +11,24 @@
   const bookingSystems = ROLE_PERMISSION_CATALOG.filter(group => group.scope === "gds");
   let permissionScope = "gds";
   let bookingSystem = bookingSystems[0].id;
+  const activityPresets = [["1", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"]];
+  let activityPreset = "30";
+  let customActivityDates;
 
-  function personalActivityCounts(username, now = Date.now()) {
-    const start = searchActivityStart(now);
-    const inPeriod = at => at >= start && at <= now;
+  function activityPeriod(now = Date.now()) {
+    if (activityPreset === "custom") {
+      const [from, to] = customActivityDates;
+      const lastDay = new Date(to + "T00:00:00");
+      lastDay.setDate(lastDay.getDate() + 1);
+      return { start: new Date(from + "T00:00:00").getTime(), end: Math.min(now, lastDay.getTime() - 1) };
+    }
+    const start = new Date(now);
+    start.setDate(start.getDate() - Number(activityPreset) + 1);
+    return { start: start.setHours(0, 0, 0, 0), end: now };
+  }
+
+  function personalActivityCounts(username, { start, end }) {
+    const inPeriod = at => at >= start && at <= end;
     const counts = { pnrs: 0, tickets: 0, cancelled: 0, flights: 0, calendar: 0 };
 
     for (const entry of readSearchActivity()) {
@@ -44,23 +58,87 @@
   }
 
   function profileActivityPanel() {
-    const counts = personalActivityCounts(organization.username);
     const number = new Intl.NumberFormat(flightLocale());
+    const dates = new Intl.DateTimeFormat(flightLocale(), { day: "numeric", month: "short", year: "numeric" });
     const panel = flightElement("section", "", "profile-activity");
+    const header = flightElement("header", "", "profile-activity-header");
+    const intro = document.createElement("div");
     const heading = flightElement("h2", flightText("My activity"));
     heading.id = "profile-activity-title";
     panel.setAttribute("aria-labelledby", heading.id);
-    const context = flightElement("p", flightText("Last 30 days in this tab"), "profile-activity-context");
+    const context = flightElement("p", flightText("Activity recorded in this tab."), "profile-activity-context");
+    intro.append(heading, context);
+    const controls = flightElement("div", "", "profile-activity-controls");
+    const period = document.createElement("select");
+    period.setAttribute("aria-label", flightText("Activity period"));
+    period.append(...[...activityPresets, ["custom", "Custom range"]].map(([value, label]) => new Option(flightText(label), value)));
+    period.value = activityPreset;
+
+    const range = flightElement("button", "", "profile-activity-range");
+    range.type = "button";
+    range.setAttribute("aria-haspopup", "dialog");
+    range.setAttribute("aria-controls", picker.panel.id);
+    range.setAttribute("aria-expanded", "false");
+    const rangeLabel = document.createElement("span");
+    range.append(rangeLabel, flightIcon("calendar-month", "ink-icon"));
+    controls.append(period, range);
+    header.append(intro, controls);
+
     const metrics = flightElement("dl", "", "profile-activity-metrics");
+    metrics.setAttribute("aria-live", "polite");
+    const values = new Map();
     for (const [key, label] of [
       ["pnrs", "Total PNRs"], ["tickets", "Tickets issued"], ["cancelled", "Cancelled"],
       ["flights", "Flight searches"], ["calendar", "Calendar searches"],
     ]) {
       const metric = document.createElement("div");
-      metric.append(flightElement("dt", flightText(label)), flightElement("dd", number.format(counts[key])));
+      const value = document.createElement("dd");
+      values.set(key, value);
+      metric.append(flightElement("dt", flightText(label)), value);
       metrics.append(metric);
     }
-    panel.append(heading, context, metrics);
+
+    function refresh() {
+      const counts = personalActivityCounts(organization.username, activityPeriod());
+      for (const [key, value] of values) value.textContent = number.format(counts[key]);
+      range.hidden = activityPreset !== "custom";
+      if (!range.hidden) {
+        const label = dates.formatRange(...customActivityDates.map(FlightSearchPicker.dateObject));
+        rangeLabel.textContent = label;
+        range.setAttribute("aria-label", `${flightText("Date range")}, ${label}`);
+      }
+    }
+
+    period.addEventListener("change", () => {
+      if (picker.anchor === range) picker.close();
+      if (period.value === "custom" && !customActivityDates) {
+        const { start, end } = activityPeriod();
+        customActivityDates = [start, end].map(at => FlightSearchPicker.dateKey(new Date(at)));
+      }
+      activityPreset = period.value;
+      refresh();
+      if (activityPreset === "custom") range.click();
+    });
+    range.addEventListener("click", () => {
+      if (picker.anchor === range) {
+        picker.close(true);
+        return;
+      }
+      const [start, end] = customActivityDates;
+      picker.calendar(range, {
+        title: flightText("Date range"), start, end, value: end,
+        max: FlightSearchPicker.dateKey(new Date()),
+        twoMonths: matchMedia("(min-width: 701px)").matches,
+        rangeStartPrompt: "Select start date", rangeEndPrompt: "Select end date",
+        onRangeSelect(from, to) {
+          customActivityDates = [from, to];
+          picker.close(true);
+          refresh();
+        },
+      });
+    });
+    refresh();
+    panel.append(header, metrics);
     return panel;
   }
 
@@ -130,7 +208,8 @@
     return panel;
   }
 
-  const workspace = setupFlightWorkspace(new FlightSearchPicker($("#search-picker"), {}), {
+  const picker = new FlightSearchPicker($("#search-picker"), {});
+  const workspace = setupFlightWorkspace(picker, {
     title: title + " | Popular Travels & Tours",
     onLanguageChange() {
       $("#settings-parent").textContent = flightText(parent);
@@ -148,7 +227,10 @@
   });
   if (view === "profile") {
     window.addEventListener("pageshow", event => {
-      if (event.persisted) $(".profile-activity").replaceWith(profileActivityPanel());
+      if (!event.persisted) return;
+      const activity = $(".profile-activity");
+      if (picker.anchor && activity.contains(picker.anchor)) picker.close();
+      activity.replaceWith(profileActivityPanel());
     });
   }
 })();

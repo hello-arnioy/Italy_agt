@@ -31,8 +31,31 @@
   padding: 1.25rem;
   background: var(--paper);
 }
-.profile-activity > h2 { font-size: var(--text-xl); font-weight: 700; }
-.profile-activity-context { margin-block: .35rem 1rem; color: var(--muted); font-size: var(--text-md); }
+.profile-activity-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-block-end: 1rem;
+}
+.profile-activity-header h2 { font-size: var(--text-xl); font-weight: 700; }
+.profile-activity-context { margin-block-start: .35rem; color: var(--muted); font-size: var(--text-md); }
+.profile-activity-controls { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.profile-activity-range {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-height: 42px;
+  padding: .35rem .7rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: var(--text-md);
+  text-align: start;
+}
+.profile-activity-range:is(:hover, [aria-expanded="true"]) { background: var(--selected); }
+.profile-activity-range img { flex: none; width: var(--icon-control); height: var(--icon-control); }
 .profile-activity-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -52,7 +75,7 @@
 .profile-permissions { min-width: 0; margin-block-start: 1rem; padding: 1.25rem; background: var(--paper); }
 .profile-permissions > h2 { font-size: var(--text-xl); font-weight: 700; }
 .profile-permissions-description { margin-top: .55rem; color: var(--muted); font-size: var(--text-md); line-height: 1.5; }
-.profile-permissions select {
+:is(.profile-permissions, .profile-activity-controls) select {
   appearance: none;
   width: min(12.5rem, 100%);
   min-height: 2.5rem;
@@ -63,6 +86,7 @@
   font-weight: 600;
   text-overflow: ellipsis;
 }
+.profile-activity-controls select { width: auto; min-height: 42px; }
 /* Values, not controls: no arrow, no pointer and nothing to focus. */
 .profile-permissions .permission-switch { cursor: default; }
 .profile-permissions .permission-switch[data-on] { justify-items: end; background: var(--red); }
@@ -74,6 +98,6 @@
   font-size: var(--text-md);
 }
 @media (max-width: 550px) {
-  .profile-permissions select { min-height: 44px; font-size: var(--text-base); }
+  :is(.profile-permissions, .profile-activity-controls) select, .profile-activity-range { min-height: 44px; font-size: var(--text-base); }
   .profile-permissions .permission-tabs button { min-height: 44px; }
 }
