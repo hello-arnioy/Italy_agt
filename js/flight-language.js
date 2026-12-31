@@ -395,6 +395,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "{count} additional passengers": "{count} passeggeri aggiuntivi",
   "{weight}kg/adult": "{weight} kg/adulto",
   "{from} to {to}": "Da {from} a {to}",
+  "Selecting {fare}…": "Selezione di {fare}…",
   "Choose your outbound fare": "Scegli la tariffa di andata",
   "Choose your inbound fare": "Scegli la tariffa di ritorno",
   "Change outbound fare": "Modifica la tariffa di andata",

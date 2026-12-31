@@ -22,6 +22,7 @@
   let money;
   let expandedFareId = null;
   let selectedOutboundFareId = null;
+  const FARE_SELECT_TIME = 1200;
   const baggagePopup = flightElement("div", "", "carry-on-popup");
   baggagePopup.popover = "manual";
   baggagePopup.setAttribute("aria-hidden", "true");
@@ -939,6 +940,46 @@
     location.assign(target);
   }
 
+  // Fills the pressed button while the booking opens. A real price check can replace the fixed time.
+  function bookWithProgress(button, match, fare) {
+    if ($(".is-selecting")) return;
+    if (Date.now() >= expiry || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      startBooking(match, fare);
+      return;
+    }
+    const label = button.getAttribute("aria-label");
+    const content = [...button.childNodes];
+    const percent = new Intl.NumberFormat(flightLocale(), { style: "percent" });
+    const started = performance.now();
+    button.style.width = `${button.getBoundingClientRect().width}px`; // Keep the size while the text changes.
+    const showProgress = () => {
+      if (!button.classList.contains("is-selecting")) return;
+      const progress = Math.min(1, Math.max(0, performance.now() - started) / (FARE_SELECT_TIME - 150)); // Leaves 100% on screen briefly.
+      button.style.setProperty("--select-progress", progress);
+      button.textContent = percent.format(progress);
+      if (progress < 1) requestAnimationFrame(showProgress);
+    };
+    const reset = () => {
+      button.replaceChildren(...content);
+      button.style.removeProperty("width");
+      button.style.removeProperty("--select-progress");
+      button.classList.remove("is-selecting");
+      button.removeAttribute("aria-busy");
+      if (label === null) button.removeAttribute("aria-label");
+      else button.setAttribute("aria-label", label);
+    };
+    button.classList.add("is-selecting");
+    button.setAttribute("aria-busy", "true");
+    button.setAttribute("aria-label", flightText("Selecting {fare}…", { fare: fareName(fare) }));
+    showProgress();
+    setTimeout(() => {
+      // Stop if the fare was closed or filtered out while the button was filling.
+      if (!button.getClientRects().length || Date.now() >= expiry) reset();
+      if (button.getClientRects().length) startBooking(match, fare);
+    }, FARE_SELECT_TIME);
+    window.addEventListener("pageshow", event => { if (event.persisted) reset(); }, { once: true });
+  }
+
   function roundTripFareOptions(match) {
     const section = flightElement("section", "", "fare-options round-trip-fare-options");
     const titleId = `fare-heading-${match.id}`;
@@ -1003,7 +1044,7 @@
           select.type = "button";
           select.setAttribute("aria-label", flightText("Select {fare}", { fare: fareName(fare) }));
           select.addEventListener("click", () => {
-            if (combined) startBooking(match, combined);
+            if (combined) bookWithProgress(select, match, combined);
             else {
               selectedOutboundFareId = fare.id;
               renderStep(true);
@@ -1073,7 +1114,7 @@
         flightElement("small", flightText(count === 1 ? "{count} passenger" : "{count} passengers", { count })));
       const select = flightElement("button", flightText("Select"), "primary fare-select");
       select.type = "button";
-      select.addEventListener("click", () => startBooking(match, fare));
+      select.addEventListener("click", () => bookWithProgress(select, match, fare));
       summary.append(amount, select);
       option.append(summary, fareBaggage(fare, match), fareTermsTable(fare));
       track.append(option);
@@ -1103,7 +1144,7 @@
     let openOptions;
     if (singleFare) {
       toggle.textContent = flightText("Book now");
-      toggle.addEventListener("click", () => startBooking(match, singleFare));
+      toggle.addEventListener("click", () => bookWithProgress(toggle, match, singleFare));
     } else {
       const toggleLabel = flightElement("span", "", "fare-toggle-label");
       toggleLabel.append(flightElement("span", flightText("View fares"), "fare-view-label"),
