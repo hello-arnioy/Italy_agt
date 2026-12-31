@@ -331,6 +331,11 @@ img { display: block; max-width: 100%; }
 .navigation-icon { flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); background: currentColor; mask: var(--navigation-icon) center / contain no-repeat; }
 .navigation :is([aria-current], a:hover, button:hover):not(.agency-menu-option) { background: var(--selected); }
 .navigation [aria-current]:not(.agency-menu-option) { color: var(--accent-text); font-weight: 600; }
+.navigation .nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
+  background: var(--selected);
+  color: var(--accent-text);
+  font-weight: 600;
+}
 .nav-submenu {
   display: grid;
   gap: var(--nav-row-gap);
@@ -340,18 +345,10 @@ img { display: block; max-width: 100%; }
   list-style: none;
 }
 .navigation button.nav-submenu-trigger,
-.navigation .nav-submenu :is(a, button) { border-radius: .4rem; }
+.navigation .nav-submenu :is(a, button) { border-radius: 0; }
 .navigation .nav-submenu :is(a, button) {
   min-height: 2rem;
   padding-block: .3rem;
-}
-.navigation .nav-submenu :is(a:hover, button:hover),
-.navigation button.nav-submenu-trigger:hover { background: var(--soft); }
-.navigation .nav-submenu .is-current > a,
-.navigation button.nav-submenu-trigger.has-current-submenu[aria-expanded="false"] {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--paper), var(--ink) 7%);
-  font-weight: 600;
 }
 .nav-submenu-trigger::after {
   content: "";

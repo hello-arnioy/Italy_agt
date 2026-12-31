@@ -289,7 +289,6 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
         option.href = entry.href;
         if (entry.current) {
           option.setAttribute("aria-current", entry.current);
-          row.classList.add("is-current");
           trigger.classList.add("has-current-submenu");
           expandedSubmenu = menu;
         }
