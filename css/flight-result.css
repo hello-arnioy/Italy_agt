@@ -433,7 +433,7 @@
 }
 .result-flight-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(10.75rem, 24%, 12rem);
+  grid-template-columns: minmax(0, 1fr) clamp(11rem, 25%, 13.5rem);
   gap: var(--space-lg);
 }
 .result-legs { min-width: 0; align-self: center; }
@@ -503,23 +503,39 @@
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: .45rem;
-  padding: .625rem 20px;
-  background: var(--soft);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  min-width: 0;
+  min-block-size: 14rem;
+  padding: var(--space-lg);
+  border: 1px solid var(--faint-line);
+  background: var(--paper);
 }
-.result-fare-booking { display: grid; gap: 12px; align-self: center; min-width: 0; }
-.fare-amount { display: flex; gap: .25rem; align-items: baseline; flex-wrap: wrap; min-width: 0; }
-.fare-amount > .result-muted { font-size: var(--text-2xs); }
-.price-accent { font-size: 18px; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
+.result-fare-booking {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+.fare-amount { display: grid; justify-items: start; gap: .15rem; min-width: 0; }
+.fare-amount > .result-muted { color: var(--ink); font-size: var(--text-sm); }
+.price-accent {
+  max-width: 100%;
+  color: var(--accent-text);
+  font-size: clamp(1.55rem, 3.7cqi, 2.4rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
 .result-fare-button {
   inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
-  padding: .3rem .5rem;
+  min-height: 40px;
+  padding: .4rem .55rem;
+  border-radius: .25rem;
   font-size: var(--text-md);
 }
 .fare-toggle-label { display: grid; }
@@ -543,11 +559,18 @@
   align-items: flex-start;
   gap: .3rem;
   color: var(--ink);
-  font: var(--text-xs)/1.25 var(--mono);
+  font-size: var(--text-xs);
+  line-height: 1.25;
 }
-.result-notes > span { padding: .2rem .4rem; background: rgb(0 0 0 / 6%); }
-.result-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.result-footer-links { justify-content: space-between; font-size: var(--text-xs); text-align: start; }
+.result-notes > span { padding: .3rem .45rem; border-radius: .15rem; background: var(--table-head); }
+.result-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  font-size: var(--text-sm);
+}
 .result-footer-links button { min-width: 24px; min-height: 24px; text-align: start; }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }
 #flight-details-dialog {
@@ -744,6 +767,8 @@
 }
 @container (max-width: 37rem) {
   .result-flight-body { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .result-fare { min-block-size: 0; }
+  .result-fare-booking { gap: var(--space-md); }
   .result-fare-button { min-height: 44px; font-size: var(--text-md); }
   .result-footer-links button { min-width: 44px; min-height: 44px; }
   .result-footer-links button:last-child { text-align: end; }
