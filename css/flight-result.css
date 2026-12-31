@@ -428,13 +428,15 @@
 .result-flight {
   container-type: inline-size;
   min-width: 0;
+  padding: var(--result-card-padding);
   background: var(--paper);
 }
-.result-legs {
-  container-type: inline-size;
-  min-width: 0;
-  padding: var(--result-card-padding);
+.result-flight-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(10.75rem, 24%, 12rem);
+  gap: var(--space-lg);
 }
+.result-legs { min-width: 0; align-self: center; }
 .result-leg + .result-leg {
   margin-block-start: 8px;
   border-block-start: 1px solid rgb(0 0 0 / 40%);
@@ -500,33 +502,24 @@
 .result-logo img { width: 100%; height: 100%; object-fit: contain; }
 .result-carrier .result-logo { width: 1.75rem; height: 1.75rem; }
 .result-fare {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm) var(--space-lg);
-  padding: .625rem var(--result-card-padding);
-  border-radius: .4rem .4rem 0 0;
-  background: color-mix(in srgb, var(--accent-text) 10%, var(--paper));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: .45rem;
+  padding: .625rem 20px;
+  background: var(--soft);
 }
-.result-fare-summary, .result-fare-actions, .fare-amount {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
-}
-.result-fare-summary { gap: var(--space-sm) var(--space-lg); }
-.result-fare-actions { gap: var(--space-sm) var(--space-lg); margin-inline-start: auto; }
-.fare-amount { align-items: baseline; gap: .35rem; }
-.fare-price-label { font-size: var(--text-md); }
-.price-accent { font-size: var(--text-2xl); line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
+.result-fare-booking { display: grid; gap: 12px; align-self: center; min-width: 0; }
+.fare-amount { display: flex; gap: .25rem; align-items: baseline; flex-wrap: wrap; min-width: 0; }
+.fare-amount > .result-muted { font-size: var(--text-2xs); }
+.price-accent { font-size: 18px; line-height: 1.1; color: var(--accent-text); overflow-wrap: anywhere; }
 .result-fare-button {
+  inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: .35rem .9rem;
+  min-height: 36px;
+  padding: .3rem .5rem;
   font-size: var(--text-md);
 }
 .fare-toggle-label { display: grid; }
@@ -549,15 +542,13 @@
   display: flex;
   align-items: flex-start;
   gap: .3rem;
-  color: var(--accent-text);
-  font: 600 var(--text-xs)/1.25 var(--mono);
+  color: var(--ink);
+  font: var(--text-xs)/1.25 var(--mono);
 }
-.result-notes > span {
-  padding: .3rem .5rem;
-  border: 1px solid color-mix(in srgb, var(--accent-text) 30%, transparent);
-  border-radius: .3rem;
-}
-.result-fare-actions .result-link { min-height: 24px; font-size: var(--text-md); }
+.result-notes > span { padding: .2rem .4rem; background: rgb(0 0 0 / 6%); }
+.result-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.result-footer-links { justify-content: space-between; font-size: var(--text-xs); text-align: start; }
+.result-footer-links button { min-width: 24px; min-height: 24px; text-align: start; }
 .result-empty { padding: 1.5rem; background: var(--paper); color: var(--muted); }
 #flight-details-dialog {
   --detail-card-inset: 1.25rem;
@@ -730,6 +721,7 @@
   .result-segment-route { column-gap: 12px; }
   .result-duration { font-size: var(--text-xs); }
   .result-fare-type { font-size: var(--text-2xs); }
+  .result-fare-button { padding-inline: .5rem; font-size: var(--text-xs); white-space: nowrap; }
   .flight-endpoint small, .result-allowance small { font-size: var(--text-2xs); }
 }
 @container (max-width: 46rem) {
@@ -750,13 +742,11 @@
   .result-segment-route > .flight-endpoint:first-child { text-align: start; }
   .result-segment-route > .flight-endpoint:last-child { text-align: end; }
 }
-@container (max-width: 35rem) {
-  .result-fare-actions { flex-basis: 100%; margin-inline-start: 0; }
-  .result-fare-button { min-height: 44px; margin-inline-start: auto; }
-  .result-fare-actions .result-link { min-width: 44px; min-height: 44px; }
-}
-@container (max-width: 22rem) {
-  .result-fare-button { flex: 1 0 100%; }
+@container (max-width: 37rem) {
+  .result-flight-body { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .result-fare-button { min-height: 44px; font-size: var(--text-md); }
+  .result-footer-links button { min-width: 44px; min-height: 44px; }
+  .result-footer-links button:last-child { text-align: end; }
 }
 @media (max-width: 700px) {
   .result-heading {
@@ -901,8 +891,9 @@
 .fare-options {
   --fare-card-gap: var(--space-md);
   --fare-card-inset: var(--space-md);
-  margin-inline: var(--result-card-padding);
-  padding-block: var(--space-lg) var(--result-card-padding);
+  margin-top: var(--space-lg);
+  padding-block: var(--space-lg) var(--space-xs);
+  border-top: 1px solid var(--line);
 }
 .fare-carousel-header, .round-trip-fare-heading { margin-bottom: var(--space-lg); }
 .fare-carousel-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }

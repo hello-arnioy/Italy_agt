@@ -1082,6 +1082,7 @@
 
   function buildCard(match) {
     const card = flightElement("article", "", "result-flight");
+    const body = flightElement("div", "", "result-flight-body");
     const legs = flightElement("div", "", "result-legs");
     const leadFare = match.plans.find(plan => plan.price === match.price) ?? match.plans[0];
     const showDetails = (trigger, tab = "flight") => showFlightDetails(match, leadFare, trigger, tab);
@@ -1095,7 +1096,7 @@
       ? flightText(count === 1 ? "For {count} traveler" : "For {count} travelers", { count })
       : flightText("From");
     const price = flightElement("strong", money(match.price), "price-accent");
-    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "fare-price-label"), price);
+    amount.append(flightElement("span", priceLabel, singleFare ? "visually-hidden" : "result-muted"), price);
     const toggle = flightElement("button", "", "primary result-fare-button");
     toggle.type = "button";
     let openOptions;
@@ -1135,7 +1136,7 @@
     }
     const notes = flightElement("div", "", "result-notes");
     notes.append(flightElement("span", "1F"), flightElement("span", "NDC"));
-    const actions = flightElement("div", "", "result-fare-actions");
+    const links = flightElement("div", "", "result-footer-links");
     const rules = flightElement("button", flightText("Fare rules"), "result-link accent");
     const details = flightElement("button", flightText("Details"), "result-link accent");
     rules.type = details.type = "button";
@@ -1146,11 +1147,12 @@
     details.setAttribute("aria-haspopup", "dialog");
     details.setAttribute("aria-controls", "flight-details-dialog");
     details.addEventListener("click", () => showDetails(details, "price"));
-    actions.append(rules, details, toggle);
-    const summary = flightElement("div", "", "result-fare-summary");
-    summary.append(amount, notes);
-    fare.append(summary, actions);
-    card.append(legs, fare);
+    links.append(rules, details);
+    const booking = flightElement("div", "", "result-fare-booking");
+    booking.append(amount, toggle);
+    fare.append(notes, booking, links);
+    body.append(legs, fare);
+    card.append(body);
     if (openOptions && expandedFareId === match.id) openOptions();
     return card;
   }
