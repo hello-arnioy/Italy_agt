@@ -978,6 +978,12 @@
 }
 .fare-options :is(.fare-option-amount, .round-trip-fare-card-heading) small { color: var(--muted); font-size: var(--text-xs); }
 .fare-options :is(.fare-select, .round-trip-fare-select) { min-height: 36px; padding: .45rem .75rem; font-size: var(--text-sm); }
+.fare-options .fare-select { width: 80px; padding-inline: .25rem; }
+/* On narrow cards the button goes under the price, so the price stays on one line. */
+.fare-option { container-type: inline-size; }
+@container (max-width: 210px) {
+  .fare-option-header { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) {
   .fare-options :is(.fare-select, .round-trip-fare-select) { min-height: 44px; }
 }
