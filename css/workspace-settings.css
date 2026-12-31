@@ -61,6 +61,13 @@
 .profile-activity-periods button:hover { background: var(--selected); }
 .profile-activity-periods button[aria-pressed="true"] { background: var(--red); color: #fff; }
 .profile-activity-periods button:focus-visible { outline-offset: -3px; }
+.profile-activity-periods .profile-activity-custom {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.profile-activity-custom img { width: 24px; height: 24px; }
+.profile-activity-custom[aria-pressed="true"] img { filter: invert(1); }
 .profile-activity-range {
   display: inline-flex;
   align-items: center;

@@ -18,7 +18,7 @@
     ["30", "30D", "Last 30 days"],
     ["90", "90D", "Last 90 days"],
     ["year", "1Y", "Past year"],
-    ["custom", "+", "Custom range"],
+    ["custom", "", "Custom range"],
   ];
   let activityPreset = "30";
   let customActivityDates;
@@ -141,6 +141,10 @@
       const button = flightElement("button", flightText(text));
       button.type = "button";
       button.setAttribute("aria-label", flightText(label));
+      if (preset === "custom") {
+        button.classList.add("profile-activity-custom");
+        button.append(flightIcon("add", "ink-icon"));
+      }
       button.addEventListener("click", () => selectPeriod(preset));
       periodButtons.set(preset, button);
       periods.append(button);
