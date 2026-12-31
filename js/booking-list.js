@@ -491,6 +491,9 @@ function setupBookingList(unavailable, picker, duplicates) {
     applyScope("");
     query.focus();
   });
+  window.addEventListener("storage", event => {
+    if (event.storageArea === localStorage && (event.key === null || event.key.startsWith(BOOKING_REGULAR_PREFIX))) render();
+  });
   window.addEventListener("pageshow", event => { if (event.persisted) render(); });
   return render;
 }

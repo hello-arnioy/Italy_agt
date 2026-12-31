@@ -18,7 +18,7 @@
   const listTitle = duplicates ? "Duplicate Booking List" : "Booking List";
   $("#list-crumb").href = bookingListUrl(listFilters, !duplicateView && BOOKING_DEMO_PREVIEW);
   $("#list-crumb").textContent = listTitle;
-  const record = readBooking(reference ?? (duplicateView ? null : params.get("q")));
+  let record = readBooking(reference ?? (duplicateView ? null : params.get("q")));
   if (record && reference !== record.reference) {
     history.replaceState(history.state, "", bookingListUrl({ ...listFilters, ref: record.reference }));
   }
@@ -283,6 +283,7 @@
     confirm("Issue Ticket", affordable ? "Check the details. The total is charged to your agency balance."
       : "Your balance and credit limit don’t cover this ticket. Top up before issuing.", () => {
       if (bookingFareExpired(record)) { render(); requote(); return; }
+      if (record.pricing.total > balanceCents(workspaceBalance().spendable)) { issueTicket(); return; }
       const passengers = record.passengers.map((person, index) => ({ ...person, ticket: record.reference + "-" + (index + 1) }));
       const issued = passengers.reduce((total, person) => total + bookingTickets(record, person).length, 0);
       const saved = update({
@@ -370,6 +371,19 @@
     $("form", confirmation).onsubmit = event => {
       event.preventDefault();
       confirmation.close();
+      if (!BOOKING_DEMO_PREVIEW) {
+        const latest = readBooking(record.reference);
+        if (!latest) {
+          show("Reservation Information", flightElement("p", t("Reservation unavailable in this tab.")));
+          return;
+        }
+        if (latest.bookingRevision !== record.bookingRevision) {
+          record = latest;
+          render();
+          show("Reservation Information", flightElement("p", t("This reservation changed in another tab. Review the updated details before trying again.")));
+          return;
+        }
+      }
       action();
     };
     confirmation.showModal();
@@ -436,15 +450,18 @@
     confirm("Split", "Create a separate demo reservation for the selected passengers?", () => {
       const child = { ...subset(move, true), created: Date.now(), createdBy: POPULAR_TRAVELS_ACCOUNT.username, events: [] };
       delete child.legacyReference;
+      delete child.bookingRevision;
       const original = subset(keep, false);
       original.events = [...(record.events ?? []), { action: "Split", at: Date.now() }];
+      let childSaved = false;
       try {
         child.reference = createBookingReference();
         saveBooking(child);
+        childSaved = true;
         saveBooking(original);
       } catch {
-        if (child.reference) {
-          try { sessionStorage.removeItem(BOOKING_RECORD_PREFIX + child.reference); } catch { /* Storage may be unavailable. */ }
+        if (childSaved) {
+          try { removeBooking(child); } catch { /* Storage may be unavailable. */ }
         }
         show("Split", flightElement("p", t("Could not save changes in this tab.")));
         return;
@@ -523,6 +540,24 @@
     title: record ? "Retrieve | Popular Travels & Tours" : listTitle + " | Popular Travels & Tours",
     onLanguageChange: renderList ?? render,
   });
+  if (record && !BOOKING_DEMO_PREVIEW) {
+    const storageKey = BOOKING_REGULAR_PREFIX + (record.legacyReference ?? record.reference);
+    window.addEventListener("storage", event => {
+      if (event.storageArea !== localStorage || event.key !== storageKey || confirmation.open) return;
+      const latest = readBooking(record.reference);
+      if (!latest || latest.bookingRevision === record.bookingRevision) return;
+      record = latest;
+      render();
+    });
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted || confirmation.open) return;
+      const latest = readBooking(record.reference);
+      if (latest) {
+        record = latest;
+        render();
+      }
+    });
+  }
   const requestedAction = params.get("action");
   if (record && (requestedAction || justBooked)) {
     const target = new URL(location.href);

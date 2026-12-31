@@ -1,18 +1,50 @@
 "use strict";
 
 const WORKSPACE_ACCOUNT_BALANCE = Object.freeze({ available: 12450, creditLimit: 2980, outstanding: 0 });
+const BOOKING_REGULAR_PREFIX = "popular.reservation.";
+const BOOKING_PREVIEW_PREFIX = "popular.dashboardSample.reservation.";
+const BOOKING_REFERENCE = /^[A-Z0-9]{6}$/;
+const TAB_ONLY_PASSENGER_FIELDS = ["number", "expiry", "birth", "issuing", "nationality", "gender"];
+
+function bookingStorageKeys(prefix, shared = false) {
+  try {
+    return Object.keys(shared ? localStorage : sessionStorage).filter(key => key.startsWith(prefix));
+  } catch {
+    return [];
+  }
+}
+
+function savedBookingRecord(key, shared = false) {
+  try {
+    return JSON.parse((shared ? localStorage : sessionStorage).getItem(key));
+  } catch {
+    return null;
+  }
+}
+
+function shareBooking(key, record) {
+  const { childDetailsId, ...request } = record.request;
+  const passengers = record.passengers.map(person =>
+    Object.fromEntries(Object.entries(person).filter(([field]) => !TAB_ONLY_PASSENGER_FIELDS.includes(field))));
+  localStorage.setItem(key, JSON.stringify({ ...record, request, passengers }));
+}
+
+function shareTabBooking(key, record) {
+  if (!record || !BOOKING_REFERENCE.test(record.reference) || savedBookingRecord(key, true)) return;
+  try {
+    const bookingRevision = crypto.randomUUID();
+    shareBooking(key, { ...record, bookingRevision });
+    record.bookingRevision = bookingRevision;
+  } catch { /* Existing reservations remain available in this tab. */ }
+}
 
 // Each issued ticket stores its charge on the booking, so the balance and ledger always agree with the bookings.
 function chargedBookings() {
   const preview = new URLSearchParams(location.search).get("demo") === "1";
-  const prefix = preview ? "popular.dashboardSample.reservation." : "popular.reservation.";
-  try {
-    return Object.keys(sessionStorage).filter(key => key.startsWith(prefix))
-      .map(key => JSON.parse(sessionStorage.getItem(key))).filter(record => record?.charge)
-      .sort((first, second) => first.charge.at - second.charge.at);
-  } catch {
-    return [];
-  }
+  const prefix = preview ? BOOKING_PREVIEW_PREFIX : BOOKING_REGULAR_PREFIX;
+  const keys = new Set([...bookingStorageKeys(prefix), ...(preview ? [] : bookingStorageKeys(prefix, true))]);
+  return [...keys].map(key => (preview ? null : savedBookingRecord(key, true)) ?? savedBookingRecord(key))
+    .filter(record => record?.charge).sort((first, second) => first.charge.at - second.charge.at);
 }
 
 // A passenger holds one ticket number per flight segment, built from the number stored when the ticket was issued.
@@ -53,6 +85,7 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
   const submenus = [];
   let expandedSubmenu;
 
+  for (const key of bookingStorageKeys(BOOKING_REGULAR_PREFIX)) shareTabBooking(key, savedBookingRecord(key));
   const balance = workspaceBalance();
   let formatBalance;
 
@@ -417,13 +450,18 @@ function mountWorkspaceSidebar(picker, showInfo, organization) {
     }
   }
 
+  function refreshBalance() {
+    const current = workspaceBalance();
+    for (const amount of sidebar.querySelectorAll("[data-balance]")) amount.dataset.balanceAmount = current[amount.dataset.balance];
+    if (formatBalance) renderAmounts();
+  }
+  if (!preview) window.addEventListener("storage", event => {
+    if (event.storageArea === localStorage && (event.key === null || event.key.startsWith(BOOKING_REGULAR_PREFIX))) refreshBalance();
+  });
+
   return {
     updateOfficeLogo,
-    refreshBalance() {
-      const current = workspaceBalance();
-      for (const amount of sidebar.querySelectorAll("[data-balance]")) amount.dataset.balanceAmount = current[amount.dataset.balance];
-      renderAmounts();
-    },
+    refreshBalance,
     updateLanguage() {
       pnrInput.placeholder = flightText("Search PNR…");
       setSidebar(collapse.getAttribute("aria-expanded") === "true");

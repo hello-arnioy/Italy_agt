@@ -223,7 +223,7 @@
   }
 
   function backendEntries() {
-    const bookings = listBookings().flatMap(record => {
+    const bookings = listBookings(BOOKING_RECORD_PREFIX, { currentTabOnly: true }).flatMap(record => {
       const route = activityRoute(record.request);
       return bookingHistory(record).map(({ at, action }, index) => ({
         at, action, route, reference: record.reference, severity: "Info", env: "demo",

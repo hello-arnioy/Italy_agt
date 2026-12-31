@@ -33,6 +33,6 @@ Open [Flight Search](http://127.0.0.1:8769/flight-search.html). The app uses HTM
 
 The flight schedules, fares, availability, balances, and currency rates are demo data. Live inventory and booking require a flight provider integration.
 
-Passport import reads the first photo page locally using PDF.js and Tesseract.js, loaded on demand. Manual entry works without those downloads. Only a demo confirmation reference is saved for the browser session.
+Passport import reads the first photo page locally using PDF.js and Tesseract.js, loaded on demand. Manual entry works without those downloads. Reservations created in the workspace are shared across tabs on the same site in this browser. Passport fields and sample reservations are kept in the current tab.
 
 Airport data comes from [OurAirports](https://ourairports.com/data/). Map boundaries come from [Natural Earth](https://www.naturalearthdata.com/).

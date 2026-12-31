@@ -194,6 +194,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Select {name}": "Seleziona {name}",
   "Could not save the reservation in this tab. Your form is still available.": "Impossibile salvare la prenotazione in questa scheda. Il modulo è ancora disponibile.",
   "Could not save changes in this tab.": "Impossibile salvare le modifiche in questa scheda.",
+  "This reservation changed in another tab. Review the updated details before trying again.": "Questa prenotazione è stata modificata in un’altra scheda. Controlla i dettagli aggiornati prima di riprovare.",
   "Select passengers so each reservation has an adult and infants can stay with an adult.": "Seleziona i passeggeri in modo che ogni prenotazione includa un adulto e che i neonati restino con un adulto.",
   "Create a separate demo reservation for the selected passengers?": "Creare una prenotazione demo separata per i passeggeri selezionati?",
   "Reservation total": "Totale prenotazione",

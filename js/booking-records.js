@@ -1,10 +1,7 @@
 "use strict";
 
 const BOOKING_DEMO_PREVIEW = new URLSearchParams(location.search).get("demo") === "1";
-const BOOKING_REGULAR_PREFIX = "popular.reservation.";
-const BOOKING_PREVIEW_PREFIX = "popular.dashboardSample.reservation.";
 const BOOKING_RECORD_PREFIX = BOOKING_DEMO_PREVIEW ? BOOKING_PREVIEW_PREFIX : BOOKING_REGULAR_PREFIX;
-const BOOKING_REFERENCE = /^[A-Z0-9]{6}$/;
 const LEGACY_BOOKING_REFERENCE = /^DEMO-[A-F0-9]{8}$/;
 const BOOKING_REFERENCE_SPACE = 36 ** 6;
 const BOOKING_TRAVELER_GROUPS = [["adults", "Adult", 1], ["children", "Child", .75], ["infants", "Infant", .1]];
@@ -100,29 +97,63 @@ function bookingPricing(travelers, price, currency) {
 function saveBooking(record, prefix = BOOKING_RECORD_PREFIX) {
   const { legacyReference, ...details } = record;
   if (!BOOKING_REFERENCE.test(details.reference)) throw new Error("Invalid booking reference");
-  sessionStorage.setItem(prefix + (legacyReference ?? details.reference), JSON.stringify(details));
+  const key = prefix + (legacyReference ?? details.reference);
+  if (prefix === BOOKING_PREVIEW_PREFIX) {
+    sessionStorage.setItem(key, JSON.stringify(details));
+    return;
+  }
+  const current = savedBookingRecord(key, true);
+  if (current && current.bookingRevision !== details.bookingRevision) throw new Error("Reservation changed in another tab");
+  details.bookingRevision = crypto.randomUUID();
+  shareBooking(key, details);
+  record.bookingRevision = details.bookingRevision;
+  try { sessionStorage.setItem(key, JSON.stringify(details)); } catch { /* The shared reservation has already been saved. */ }
+}
+
+function removeBooking(record, prefix = BOOKING_RECORD_PREFIX) {
+  const key = prefix + (record.legacyReference ?? record.reference);
+  if (prefix === BOOKING_REGULAR_PREFIX) {
+    if (savedBookingRecord(key, true)?.bookingRevision !== record.bookingRevision) return;
+    localStorage.removeItem(key);
+  }
+  sessionStorage.removeItem(key);
 }
 
 function storedBooking(key, prefix = BOOKING_RECORD_PREFIX) {
-  try {
-    return JSON.parse(sessionStorage.getItem(prefix + key));
-  } catch {
-    return null;
+  const storageKey = prefix + key;
+  const own = savedBookingRecord(storageKey);
+  if (prefix !== BOOKING_REGULAR_PREFIX) return own;
+  const shared = savedBookingRecord(storageKey, true);
+  if (!shared) {
+    shareTabBooking(storageKey, own);
+    return own;
   }
+  if (!own || own.created !== shared.created) return shared;
+  if (own.request.childDetailsId) shared.request.childDetailsId = own.request.childDetailsId;
+  // Only restore tab-local details when the passenger still occupies the same place in the booking.
+  if (own.passengers.length === shared.passengers.length) shared.passengers.forEach((person, index) => {
+    const previous = own.passengers[index];
+    if (previous.given === person.given && previous.surname === person.surname && previous.type === person.type) {
+      for (const key of TAB_ONLY_PASSENGER_FIELDS) if (Object.hasOwn(previous, key)) person[key] = previous[key];
+    }
+  });
+  return shared;
 }
 
 function formatBookingReference(value) {
   return value.toString(36).toUpperCase().padStart(6, "0");
 }
 
-function storedBookings(prefix = BOOKING_RECORD_PREFIX) {
+function storedBookings(prefix = BOOKING_RECORD_PREFIX, currentTabOnly = false) {
   const bookings = [];
   const legacy = [];
-  const keys = Object.keys(sessionStorage).filter(key => key.startsWith(prefix)).sort();
+  const tabKeys = bookingStorageKeys(prefix);
+  const sharedKeys = prefix === BOOKING_REGULAR_PREFIX && !currentTabOnly ? bookingStorageKeys(prefix, true) : [];
+  const keys = [...new Set([...tabKeys, ...sharedKeys])].sort();
   for (const key of keys) {
     const reference = key.slice(prefix.length);
     if (!BOOKING_REFERENCE.test(reference) && !LEGACY_BOOKING_REFERENCE.test(reference)) continue;
-    const record = storedBooking(reference, prefix);
+    const record = currentTabOnly ? savedBookingRecord(key) : storedBooking(reference, prefix);
     if (!record) continue;
     if (LEGACY_BOOKING_REFERENCE.test(reference)) record.legacyReference = reference;
     if (BOOKING_REFERENCE.test(record.reference)) bookings.push(record);
@@ -134,7 +165,9 @@ function storedBookings(prefix = BOOKING_RECORD_PREFIX) {
     while (used.has(formatBookingReference(value))) value = (value + 1) % BOOKING_REFERENCE_SPACE;
     record.reference = formatBookingReference(value);
     // Keep the original storage key so old links and booking receipts still resolve.
-    saveBooking(record, prefix);
+    if (currentTabOnly && prefix === BOOKING_REGULAR_PREFIX) {
+      sessionStorage.setItem(prefix + record.legacyReference, JSON.stringify(record));
+    } else saveBooking(record, prefix);
     used.add(record.reference);
     bookings.push(record);
   }
@@ -165,13 +198,16 @@ function readBooking(reference, prefix = BOOKING_RECORD_PREFIX) {
   }
 }
 
-function listBookings(prefix = BOOKING_RECORD_PREFIX) {
+function listBookings(prefix = BOOKING_RECORD_PREFIX, { currentTabOnly = false } = {}) {
   try {
-    return storedBookings(prefix).sort((a, b) => b.created - a.created);
+    return storedBookings(prefix, currentTabOnly).sort((a, b) => b.created - a.created);
   } catch {
     return [];
   }
 }
+
+// Publish reservations from older tabs as soon as they load the updated workspace.
+if (bookingStorageKeys(BOOKING_REGULAR_PREFIX).length) listBookings(BOOKING_REGULAR_PREFIX);
 
 const REQUOTE_HOLD = 15 * 60_000;
 

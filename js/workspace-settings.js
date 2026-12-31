@@ -56,7 +56,7 @@
     for (const prefix of [BOOKING_REGULAR_PREFIX, BOOKING_PREVIEW_PREFIX]) {
       // The original workspace stored real interactions for one account. Preview records may be seeded.
       const legacyActor = prefix === BOOKING_REGULAR_PREFIX ? POPULAR_TRAVELS_ACCOUNT.username : null;
-      for (const record of listBookings(prefix)) {
+      for (const record of listBookings(prefix, { currentTabOnly: true })) {
         if (inPeriod(record.created) && (record.createdBy ?? legacyActor) === username) counts.pnrs++;
         const untrackedActor = record.createdBy == null ? legacyActor : null;
         const events = record.events ?? [];
