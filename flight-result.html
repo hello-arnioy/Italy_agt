@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="css/flight-search.css?v=popup-pattern">
   <link rel="stylesheet" href="css/fare-rules-panel.css?v=popup-pattern">
   <link rel="stylesheet" href="css/flight-loading.css?v=brand-route-trail">
-  <link rel="stylesheet" href="css/flight-result.css?v=fare-price-28">
+  <link rel="stylesheet" href="css/flight-result.css?v=cabin-piece-help">
   <link rel="stylesheet" href="css/offer-expiry-dialog.css?v=expiry-heading-focus">
   <script src="js/airport-catalog.js" defer></script>
   <script src="js/flight-data.js?v=safe-ticketing" defer></script>
-  <script src="js/flight-language.js?v=profile-names" defer></script>
+  <script src="js/flight-language.js?v=cabin-piece-help" defer></script>
   <script src="js/search-picker.js?v=popup-pattern" defer></script>
   <script src="js/workspace-sidebar.js?v=profile-names" defer></script>
   <script src="js/password-dialog.js?v=password-screen" defer></script>
@@ -33,7 +33,7 @@
   <script src="js/offer-expiry-dialog.js?v=expiry-heading-focus" defer></script>
   <script src="js/booking-records.js?v=clear-form" defer></script>
   <script src="js/fare-rules-panel.js?v=booked-fare-rules" defer></script>
-  <script src="js/flight-result.js?v=personal-activity" defer></script>
+  <script src="js/flight-result.js?v=cabin-piece-help" defer></script>
   <script src="js/flight-loading.js?v=brand-route-trail" defer></script>
   <link rel="stylesheet" href="css/workspace-setup.css?v=password-plain">
   <link rel="stylesheet" href="css/workspace-popups.css?v=agency-settings">
@@ -157,7 +157,11 @@
                     <span><strong data-i18n>Cabin baggage included</strong><small data-i18n>Confirmed allowances only</small></span>
                     <input id="confirmed-baggage" class="filter-switch" type="checkbox" role="switch">
                   </label>
-                  <div id="cabin-piece-options" class="filter-chip-grid" role="group" aria-label="Cabin baggage pieces" data-i18n-aria hidden></div>
+                  <div id="cabin-piece-filter" hidden>
+                    <div id="cabin-piece-options" class="filter-chip-grid" role="group" aria-label="Cabin baggage pieces"
+                      aria-describedby="cabin-piece-help" data-i18n-aria></div>
+                    <p id="cabin-piece-help" class="filter-help" data-i18n>Choose the minimum number of carry-on bags included in the fare.</p>
+                  </div>
                   <div id="baggage-options" class="filter-chip-grid" role="group" aria-label="Checked baggage allowance" data-i18n-aria></div>
                   <p class="filter-footnote" data-i18n>Fares with unknown baggage allowances are excluded.</p>
                 </section>

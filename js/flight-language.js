@@ -416,6 +416,7 @@ const ITALIAN_FLIGHT_TEXT = {
   "Carry-on: {allowance}": "Bagaglio a mano: {allowance}",
   "Details": "Dettagli",
   "Cabin baggage pieces": "Colli del bagaglio a mano",
+  "Choose the minimum number of carry-on bags included in the fare.": "Scegli il numero minimo di colli di bagaglio a mano inclusi nella tariffa.",
   "{count} piece": "{count} collo",
   "{count} pieces": "{count} colli",
   "{weight} kg / piece": "{weight} kg / collo",

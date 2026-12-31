@@ -909,7 +909,8 @@
   background: var(--paper);
   font-size: var(--text-sm);
 }
-#cabin-piece-options { padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+#cabin-piece-filter { padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+#cabin-piece-help { margin-block-start: var(--space-sm); color: var(--muted); }
 .filter-chip-grid button:hover { background: var(--selected); }
 .filter-chip-grid button[aria-pressed="true"] { border-color: var(--focus-ring); background: var(--selected); color: var(--accent-text); }
 .direction-options { margin-block: var(--space-xl) 0; background: var(--paper); padding: .35rem; gap: 0; }

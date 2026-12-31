@@ -514,7 +514,7 @@
     renderLimit("budget", low, high, filters.budget, budgetMoney);
 
     $("#confirmed-baggage").checked = filters.confirmed;
-    $("#cabin-piece-options").hidden = !filters.confirmed;
+    $("#cabin-piece-filter").hidden = !filters.confirmed;
     for (const button of $$("[data-cabin-pieces]")) {
       const count = Number(button.dataset.cabinPieces);
       button.textContent = flightText(count === 1 ? "{count} piece" : "{count} pieces", { count });
